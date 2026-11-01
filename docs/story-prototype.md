@@ -31,12 +31,12 @@ Every subtitle line sets a **talk beat** (`G.talkLine`: who, when it began, a se
 ## Written vs placeholder
 - Written pages: sampaguita, gumamela, santan, dama de noche. The other 14 pages are generated from the flower cards and marked "placeholder".
 - **Poems are placeholders** (`story/story-poems.js`): 18 short verses written for the prototype so the reward page can be played and timed. They are not Ma'am Alburo's and the page says so ("pansamantalang balak"). Her poems replace them when they arrive.
-- Lola Almira is a placeholder figure built from simple shapes, with spring animation. In story mode Ikaw is the hand-built body too (same art style; the glTF body stays on the main garden).
+- Lola Almira is a placeholder figure built from simple shapes, with spring animation.
 - Nang Iday, Bebe and Toto Ben speak in subtitles only (no models yet).
 - All Cebuano lines are placeholders for a native speaker to check.
 
 ## Dev switches
-`&fresh=1` reset progress · `&chapter=1..6` start at a chapter · `&lolacam=1.6` frame Lola · `&storyshot=journal|tell|card|mata|sub|poem` open a screen for screenshots
+`&fresh=1` reset progress · `&chapter=1..6` start at a chapter · `&lolacam=1.6` frame Lola · `&storyshot=journal|tell|card|mata|sub|poem` open a screen for screenshots · `&procavatar=1` the hand-built Ikaw instead of the glTF body
 
 ## Files
 `public/js/story/story-data.js` (text), `story-poems.js` (placeholder verses), `cine.js` (camera), `lola.js` (Lola), `ikaw-story.js` (Ikaw's props and poses), `house-story.js` (the house), `story.js` (director + UI), `public/css/story.css`.

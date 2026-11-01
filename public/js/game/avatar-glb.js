@@ -11,7 +11,7 @@
    ===================================================================== */
 (() => {
 const { B, V3, scene, clamp } = G; const A = G.avatar;
-if (!A || G.params.has('procavatar') || G.params.get('story') === '1' || !B.SceneLoader) return;   // the story (?story=1) keeps the hand-built body: same art style as Lola and the garden
+if (!A || G.params.has('procavatar') || !B.SceneLoader) return;
 const C = G.CONFIG.avatar, HEIGHT = 1.58 * (C.scale || 1), sm = G.smooth, PH = G.physics;
 const holder = new B.TransformNode('ikawBody', scene); holder.parent = A.root;
 const lin = hex => B.Color3.FromHexString(hex);
