@@ -33,8 +33,8 @@ function setMode(m) {
   if (m === P.mode) return; P.mode = m;
   if (m === 'walk') {
     const f = camera.getForwardRay().direction; P.yaw = Math.atan2(f.x, f.z); P.pitch = Math.asin(clamp(f.y, -1, 1)) * -1; camera.position.y = hFn(camera.position.x, camera.position.z) + 1.65;
-    modeBtn.textContent = '🎞 Tour'; hint.innerHTML = WALK_HINT; if (G.avatar) G.avatar.enter(camera.position.x, camera.position.z, P.yaw);
-  } else { if (document.pointerLockElement) document.exitPointerLock(); modeBtn.textContent = '🚶 Walk'; hint.innerHTML = TOUR_HINT; P.fly = false; if (G.avatar) G.avatar.exit(); }
+    modeBtn.textContent = 'Tour'; hint.innerHTML = WALK_HINT; if (G.avatar) G.avatar.enter(camera.position.x, camera.position.z, P.yaw);
+  } else { if (document.pointerLockElement) document.exitPointerLock(); modeBtn.textContent = 'Walk'; hint.innerHTML = TOUR_HINT; P.fly = false; if (G.avatar) G.avatar.exit(); }
 }
 modeBtn.onclick = () => setMode(P.mode === 'tour' ? 'walk' : 'tour');
 function toggleView() {                                                  // your own eyes <-> a camera behind you

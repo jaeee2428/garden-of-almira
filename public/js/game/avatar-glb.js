@@ -22,9 +22,25 @@ B.SceneLoader.ImportMeshAsync(null, '/assets/avatar/', 'ikaw.gltf', scene).then(
   res.animationGroups.forEach(g => g.stop());
   // one flat standard material per colour (matches the rest of the garden's lighting), shadows on
   const mats = {};
-  res.meshes.forEach(m => { if (!m.material) return; const n = m.material.name, mt = mats[n] || (mats[n] = G.mat('ikaw_' + n, { diffuse: COLOURS[n] || (m.material.albedoColor ? m.material.albedoColor.toGammaSpace() : lin('#888888')), specular: new B.Color3(.06, .05, .05), power: 18, emissive: new B.Color3(.07, .055, .05) }));
+  // per surface: skin with a soft sheen and a warm rim (light scattering through the edges of the face and arms), glossy black hair,
+  // matte cotton for the dress, a little shine on the gold and the sandals
+  const LOOK = {
+    Skin:      { specular: new B.Color3(.16, .12, .1), power: 40, emissive: new B.Color3(.1, .06, .045), rim: [new B.Color3(.42, .25, .17), .5, 2.4] },
+    Red:       { specular: new B.Color3(.38, .33, .3), power: 96, emissive: new B.Color3(.025, .02, .02), rim: [new B.Color3(.16, .14, .13), .35, 3] },
+    LimeGreen: { specular: new B.Color3(.05, .045, .04), power: 14, emissive: new B.Color3(.08, .06, .055) },
+    Gold:      { specular: new B.Color3(.3, .27, .2), power: 48, emissive: new B.Color3(.07, .06, .04) },
+    Brown:     { specular: new B.Color3(.2, .17, .14), power: 32, emissive: new B.Color3(.04, .03, .025) },
+  };
+  res.meshes.forEach(m => { if (!m.material) return; const n = m.material.name, L = LOOK[n] || { specular: new B.Color3(.06, .05, .05), power: 18, emissive: new B.Color3(.07, .055, .05) };
+    const mt = mats[n] || (mats[n] = G.mat('ikaw_' + n, { diffuse: COLOURS[n] || (m.material.albedoColor ? m.material.albedoColor.toGammaSpace() : lin('#888888')), specular: L.specular, power: L.power, emissive: L.emissive }));
+    if (L.rim && !mt.emissiveFresnelParameters) { const f = new B.FresnelParameters(); f.bias = L.rim[1]; f.power = L.rim[2]; f.leftColor = L.rim[0]; f.rightColor = B.Color3.Black(); mt.emissiveFresnelParameters = f; }
     if (m.material.sideOrientation !== undefined && m.material.sideOrientation !== null) mt.sideOrientation = m.material.sideOrientation;   // glTF faces wind the other way: keep the loader's setting or she renders inside-out (lit from behind)
     m.material = mt; m.isPickable = false; m.receiveShadows = true; G.cast(m); m.alwaysSelectAsActiveMesh = true; });
+  // her own soft fill: a warm glow on her surfaces that follows the time of day (a real extra light would recompile every material in the garden)
+  const emBase = Object.fromEntries(Object.entries(mats).map(([n, m]) => [n, m.emissiveColor.clone()]));
+  const fillK = S => .55 + .9 * (1 - (S.night || 0));
+  G.onTime.push(S => { const k = fillK(S); for (const n in mats) mats[n].emissiveColor.copyFrom(emBase[n]).scaleInPlace(k); });
+  if (G.state) { const k = fillK(G.state); for (const n in mats) mats[n].emissiveColor.copyFrom(emBase[n]).scaleInPlace(k); }
   // size: bind-pose height -> her height, feet on the ground
   const nodesOf = n => res.transformNodes.find(q => q.name === n);
   const updateAll = () => { top.computeWorldMatrix(true); res.transformNodes.forEach(q => q.computeWorldMatrix(true)); res.meshes.forEach(q => q.computeWorldMatrix(true)); };

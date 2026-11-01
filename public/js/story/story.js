@@ -7,7 +7,7 @@
    Staging (story/cine.js): shots on Lola while she speaks, a push-in when you pick a flower, each day begins at the house.
    Characters: Lola (story/lola.js) hands over her book, reaches for the flower and smells it; Ikaw (story/ikaw-story.js) carries
    the bayong, the journal and the flower, reads, looks at Lola, examines plants.
-   Keys: J journal · E talk / pick / take (nearest thing in reach) · hold O Mata ni Lola · N next line · ` skip this page
+   Keys: Enter talk to Lola · I pick / take (nearest thing in reach) · J journal · hold O Mata ni Lola · N next line · ` skip this page
    Dev: &chapter=1..6 start chapter · &fresh=1 reset progress · &storyshot=journal|tell|card|mata|sub|poem
    ===================================================================== */
 (() => {
@@ -19,8 +19,10 @@ document.body.classList.add('story');
 /* ---------- progress ---------- */
 const KEY = 'almira.story';
 let st = (() => { if (params.has('fresh')) return null; try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } })();
-if (!st || params.has('chapter')) st = { ch: Math.max(0, Math.min(S.chapters.length - 1, (parseInt(params.get('chapter') || '1') - 1))), pg: 0, solved: [], words: {}, found: {}, tales: [], met: false, fill: {}, picked: {}, lamp: false };
+if (!st || params.has('chapter')) st = { ch: Math.max(0, Math.min(S.chapters.length - 1, (parseInt(params.get('chapter') || '1') - 1))), pg: 0, solved: [], words: {}, found: {}, tales: [], met: false, fill: {}, picked: {}, lamp: false, briefed: {} };
 if (params.has('chapter') && st.ch > 0) { st.met = true; for (let i = 0; i < st.ch; i++) st.solved.push(...S.chapters[i].pages); }
+st.briefed = st.briefed || {}; if (params.has('chapter')) S.chapters.slice(0, st.ch).forEach(c => { st.briefed[c.id] = true; });
+if (st.met && (st.ch === 0 || st.pg > 0)) st.briefed[S.chapters[st.ch].id] = true;     // older saves, or a day already under way
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { } };
 const chapter = () => S.chapters[st.ch], pageId = () => chapter().pages[st.pg];
 const info = id => G.INFO[id];
@@ -45,18 +47,19 @@ const brownoutNow = () => !!(chapter() && chapter().brownout);
 const ui = el('div', null); ui.id = 'story'; document.body.appendChild(ui);
 ui.innerHTML = `
 <div id="st-bars"><i></i><i></i></div>
+<div id="st-chap"></div>
 <div id="st-goal"></div>
 <div id="st-steps"></div>
 <div id="st-toast"></div>
-<div id="st-way"><span class="arr"></span><span class="lbl"></span><span class="dist"></span></div>
-<div id="st-prompt"><b>E</b> <span></span></div>
+<div id="st-way"><span class="arr"><svg viewBox="0 0 24 24" width="28" height="28"><path d="M4 12h13M12 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="lbl"></span><span class="dist"></span></div>
+<div id="st-prompt"><b></b> <span></span></div>
 <div id="st-sub"><div class="who"></div><div class="ceb"></div><div class="en"></div><div class="opts"></div></div>
 <div id="st-card"><div class="n"></div><div class="t"></div><div class="l"></div><div class="e"></div><div class="f"></div></div>
 <div id="st-brown"></div><div id="st-scent"></div>
 <div id="st-journal"><div class="book"><div class="pg left"></div><div class="pg right"></div></div><div class="tabs"></div><button class="x">Sirado · J</button></div>
 <div id="st-tell"><div class="box"><div class="who">Lola Almira</div><div class="ceb"></div><div class="en"></div><div class="chips"></div><div class="bar"><span class="cnt"></span><button class="go">Isulti</button></div></div></div>
 <div id="st-poem"><div class="sheet"><span class="stamp">Nahuman</span><h3></h3><div class="sci"></div><div class="verse"></div><div class="note"></div><div class="two"><div><b>Sa naandan</b><span class="tr"></span></div><div><b>Nakat-unan</b><span class="kp"></span></div></div><button class="ok">Sunod · next</button></div></div>
-<div id="st-keys">story prototype · <b>E</b> talk / pick · <b>J</b> journal · hold <b>O</b> Mata ni Lola · <b>N</b> next line · <b>\`</b> skip page</div>`;
+<div id="st-keys"><b>Enter</b> talk to Lola · <b>I</b> pick, take · <b>J</b> journal · hold <b>O</b> Mata ni Lola · <b>N</b> next line · <b>\`</b> skip page</div>`;
 const sub = $('st-sub'), goal = $('st-goal'), card = $('st-card'), jr = $('st-journal'), tell = $('st-tell'), poem = $('st-poem'), steps = $('st-steps'), way = $('st-way'), prompt = $('st-prompt');
 
 let tt = 0; function toast(h) { const t = $('st-toast'); t.innerHTML = h; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 3200); }
@@ -66,9 +69,9 @@ const q = []; let cur = null, subT = 0;
 function say(lines, cb) { lines.forEach(l => q.push(l)); if (cb) q.push(cb); if (!cur) next(); }
 function next() {
   while (q.length && typeof q[0] === 'function') q.shift()();
-  cur = q.shift() || null; G.lolaTalk = false; G.ikawTalk = false;
+  cur = q.shift() || null; G.lolaTalk = false; G.ikawTalk = false; G.talkName = null;
   if (!cur) { sub.classList.remove('on'); return; }
-  const [who, ceb, en, opts] = cur; G.lolaTalk = who === 'Lola Almira'; G.ikawTalk = who === 'Ikaw';
+  const [who, ceb, en, opts] = cur; G.lolaTalk = who === 'Lola Almira'; G.ikawTalk = who === 'Ikaw'; G.talkName = who;
   // the talk beat: who speaks, when the line began, a seed for the rhythm and a gesture picked for this line (the characters act it out)
   const seed = [...ceb].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 9973, 7); G.talkLine = { who, t0: G.clock, seed, gesture: /[?]/.test(ceb) ? 0 : seed % 4, len: ceb.length };
   sub.querySelector('.who').textContent = who; sub.querySelector('.ceb').innerHTML = ceb.split(' ').map((w, i) => `<span style="animation-delay:${(i * .11).toFixed(2)}s">${esc(w)}</span>`).join(' '); sub.querySelector('.en').textContent = en || '';
@@ -76,6 +79,10 @@ function next() {
   sub.classList.add('on'); subT = opts ? 1e9 : 2.2 + (ceb.length + (en || '').length * .4) * .045;
 }
 sub.onclick = () => next();
+// a scene: lines spoken by someone other than Ikaw are always on screen: the camera frames the first speaker, input waits until it ends
+const PPL = G.people, headOf = who => who === 'Lola Almira' ? (G.lola.head.computeWorldMatrix(true), G.lola.head.getAbsolutePosition().add(new V3(0, .08, 0))) : who === 'Nang Iday' ? PPL.iday.headPos() : who === 'Bebe' ? PPL.bebe.headPos() : who === 'Radyo' ? G.houseLocalToWorld(3.1, 3.85, -4.9) : null;
+function act(lines, cb) { const sp = lines.find(l => Array.isArray(l) && l[0] && l[0] !== 'Ikaw' && headOf(l[0])), h = sp && headOf(sp[0]); const shot = h && !cine.busy() && P.mode === 'walk';
+  if (shot) cine.personShot(h, { hold: Infinity }); say(lines, () => { if (shot) cine.release(); if (cb) cb(); }); }
 G.systems.add('storySub', (t, dt) => { if (cur && (subT -= dt) <= 0) next(); }, { order: 92 });
 
 function chapterCard(ch, cb) {                                // the title card over a day that passes: the light sweeps to the chapter's hour
@@ -91,16 +98,19 @@ function chapterCard(ch, cb) {                                // the title card 
 const STEPS = [['Timailhan', 'clues'], ['Pahina', 'fill the page'], ['Bulak', 'find + pick'], ['Lola', 'bring it to her']];
 function stepIndex(id) { if (!id) return -1; if (st.picked[id]) return 3; if (filled(id)) return 2; const pg = page(id), f = st.found[id] || []; return f.length >= pg.clues.filter(c => c.kind !== 'lola').length ? 1 : 0; }
 function refreshGoal() {
-  const id = pageId(), n = st.solved.length + 1, chId = chapter().id;
+  const id = pageId(), n = st.solved.length + 1, chId = chapter().id, C = chapter();
+  $('st-chap').innerHTML = '<span>' + esc(C.n) + '</span><b>' + esc(C.title) + '</b>' + (C.goal ? '<i>' + esc(C.goal[0]) + ' · ' + esc(C.goal[1]) + '</i>' : '');
   steps.innerHTML = ''; const si = st.met && id ? stepIndex(id) : -1;
   if (si >= 0) STEPS.forEach(([c, e], i) => { const d = el('span', i < si ? 'done' : i === si ? 'now' : '', c); d.title = e; steps.appendChild(d); });
   if (!st.met) { goal.innerHTML = '<b>Pag-uli</b> · adto kang Lola sa papag ilawom sa ilang-ilang · <i>go to Lola on the bamboo bench</i>'; return; }
   if (brownoutNow() && !st.lamp) { goal.innerHTML = '<b>Brownout</b> · kuhaa ang lamparilla sa balkon · <i>take the lamp from the balcony</i>'; return; }
   if (chId === 'fiesta') { goal.innerHTML = '<b>Fiesta</b> · adto kang Lola, basaha ang libro · <i>go to Lola and read her the book</i>'; return; }
+  if (!briefed()) { steps.innerHTML = ''; goal.innerHTML = '<b>' + esc(chapter().title) + '</b> · adto kang Lola sa papag · <i>go to Lola, she will tell you about today</i>'; return; }
   if (!id) { goal.innerHTML = '<b>' + esc(chapter().title) + '</b>'; return; }
   const pg = page(id), pk = st.picked[id];
-  const step = pk ? 'ihatod kang Lola (E) · <i>bring it to Lola</i>' : filled(id) ? 'pangitaa ug pupha ang bulak · <i>find the flower (hold O to smell for it)</i>' : si === 1 ? 'ablihi ang journal (J), pun-a ang pahina · <i>open the journal, fill the page</i>' : 'pangitaa ang mga timailhan · <i>follow the marker to the clues</i>';
+  const step = pk ? 'ihatod kang Lola (Enter) · <i>bring it to Lola</i>' : filled(id) ? 'pangitaa ug pupha ang bulak · <i>find the flower (hold O to smell for it)</i>' : si === 1 ? 'ablihi ang journal (J), pun-a ang pahina · <i>open the journal, fill the page</i>' : 'pangitaa ang mga timailhan · <i>follow the marker to the clues</i>';
   goal.innerHTML = '<b>Pahina ' + n + ' / 18</b>' + (pg.placeholder ? ' <span class="ph">placeholder</span>' : '') + ' · ' + step;
+  if (taleOpen() === 'hens') goal.innerHTML += '<br><span class="opt">Optional · Nang Iday has a story to tell</span>'; if (taleOpen() === 'pusong') goal.innerHTML += '<br><span class="opt">Optional · the radio on the balcony is on</span>';
 }
 const where = { well: G.L.well, kubo: G.L.kubo, shrine: G.L.shrine, arch: { x: G.L.arch.x, z: 0 }, house: G.L.house };
 const NAMES = { well: 'tubod', kubo: 'kubo', shrine: 'krus', arch: 'ganghaan', house: 'balay' };
@@ -108,12 +118,12 @@ function wayTarget() {                                        // where the marke
   const lp = G.lola.pos(), lola = new V3(lp.x, lp.y + 1.1, lp.z);
   if (!st.met) return { pos: lola, lbl: 'Lola' };
   if (brownoutNow() && !st.lamp) return { pos: HS.lampPos(), lbl: 'lamparilla' };
-  if (chapter().id === 'fiesta') return { pos: lola, lbl: 'Lola' };
+  if (chapter().id === 'fiesta' || !briefed()) return { pos: lola, lbl: 'Lola' };
   const id = pageId(); if (!id) return null;
   if (st.picked[id]) return { pos: lola, lbl: 'Lola' };
-  if (filled(id)) return null;
+  if (filled(id)) { let fb = null, fd = 1e9; for (const p of G.plants) { if (p.sp !== id) continue; const d = Math.hypot(p.x - G.avatar.x, p.z - G.avatar.z); if (d < fd) { fd = d; fb = p; } } return fb ? { pos: new V3(fb.x, fb.y + fb.H + .4, fb.z), lbl: 'bulak' } : null; }
   const pg = page(id), f = st.found[id] || [], px = G.avatar.x, pz = G.avatar.z; let best = null, bd = 1e9;
-  pg.clues.forEach((c, i) => { if (c.kind !== 'place' || f.includes(i) || !where[c.at]) return; const w = where[c.at], d = Math.hypot(w.x - px, w.z - pz); if (d < bd) { bd = d; best = { pos: new V3(w.x, G.hFn(w.x, w.z) + 1.6, w.z), lbl: NAMES[c.at] || c.at }; } });
+  pg.clues.forEach((c, i) => { if (c.kind !== 'place' || f.includes(i) || !where[c.at]) return; if (c.who === 'Nang Iday') { const q2 = PPL.iday, d = Math.hypot(q2.x - px, q2.z - pz); if (d < bd) { bd = d; best = { pos: q2.headPos().add(new V3(0, .5, 0)), lbl: 'Nang Iday' }; } return; } const w = where[c.at], d = Math.hypot(w.x - px, w.z - pz); if (d < bd) { bd = d; best = { pos: new V3(w.x, G.hFn(w.x, w.z) + 1.6, w.z), lbl: NAMES[c.at] || c.at }; } });
   return best;
 }
 G.systems.add('storyWay', () => {
@@ -122,7 +132,7 @@ G.systems.add('storyWay', () => {
   const s = cine.project(tg.pos), A = G.avatar, d = Math.hypot(tg.pos.x - A.x, tg.pos.z - A.z); if (d < 2.2) { way.classList.remove('on'); return; }
   let x = s.x, y = s.y, off = s.z < 0 || s.z > 1 || x < 0 || x > s.w || y < 0 || y > s.h, ang = 0;
   if (off) { const cx = s.w / 2, cy = s.h / 2; let dx = x - cx, dy = y - cy; if (s.z > 1 || s.z < 0) { dx = -dx; dy = -dy; } const l = Math.hypot(dx, dy) || 1; dx /= l; dy /= l; const m = Math.min(cx - 60, cy - 60) ; x = cx + dx * m; y = cy + dy * m; ang = Math.atan2(dy, dx); }
-  way.style.transform = `translate(${x}px,${y}px)`; way.querySelector('.arr').style.transform = off ? `rotate(${ang}rad)` : 'rotate(-90deg) scale(.8)'; way.classList.toggle('off', off);
+  way.style.transform = `translate(${x}px,${y}px)`; way.querySelector('.arr').style.transform = off ? `rotate(${ang}rad)` : 'rotate(90deg)'; way.classList.toggle('off', off);
   way.querySelector('.lbl').textContent = tg.lbl; way.querySelector('.dist').textContent = Math.round(d) + ' m'; way.classList.add('on');
 }, { order: 95, every: 2 });
 
@@ -147,7 +157,7 @@ function renderJournal() {
   L.innerHTML = `<h4>Pahina ${st.solved.length + 1}${pg.placeholder ? ' <span class="ph">placeholder</span>' : ''}</h4>
     <div class="press"></div><p class="lolahand">“${esc(pg.note[0])}”</p><p class="lolahand en">${esc(pg.note[1])}</p>
     ${pg.tigmo ? `<p class="clue"><span class="k">Tigmo</span><i>${esc(pg.tigmo[0])}</i><br><span class="dim">${esc(pg.tigmo[1])}</span></p>` : ''}
-    <p class="hd">Mga timailhan · clues</p>${found.length ? found.map(i => { const c = pg.clues[i]; return c.kind === 'lola' ? `<p class="clue"><span class="k">Pahina ni Lola</span><b>${esc(c.word)}</b> <span class="dim">· from her page</span></p>` : `<p class="clue"><span class="k">${c.kind === 'sense' ? 'Nakita' : 'Nadungog'}</span>${c.who ? esc(c.who) + ': ' : ''}<i>${esc(c.ceb || '')}</i><br><span class="dim">${esc(c.en || '')}</span></p>`; }).join('') : '<p class="dim">Wala pa. Follow the marker: the well, the cross, the kubo, the gate. Near the flower itself, press E.</p>'}`;
+    <p class="hd">Mga timailhan · clues</p>${found.length ? found.map(i => { const c = pg.clues[i]; return c.kind === 'lola' ? `<p class="clue"><span class="k">Pahina ni Lola</span><b>${esc(c.word)}</b> <span class="dim">· from her page</span></p>` : `<p class="clue"><span class="k">${c.kind === 'sense' ? 'Nakita' : 'Nadungog'}</span>${c.who ? esc(c.who) + ': ' : ''}<i>${esc(c.ceb || '')}</i><br><span class="dim">${esc(c.en || '')}</span></p>`; }).join('') : '<p class="dim">Wala pa. Follow the marker: the well, the cross, the kubo, the gate. Near the flower itself, press I.</p>'}`;
   const solvedNow = filled(id);
   R.innerHTML = `<span class="stamp ${solvedNow ? 'ok' : ''}">${st.picked[id] ? 'IHATOD KANG LOLA' : solvedNow ? 'PANGITAA' : 'KULANG PA'}</span><h4>&nbsp;</h4>` +
     pg.blanks.map(([k, a]) => `<p class="ln">${esc(k)}: <span class="slot ${F[k] === a ? 'ok' : ''}" data-k="${esc(k)}">${F[k] === a ? esc(a) : '?'}</span></p>`).join('') +
@@ -197,21 +207,33 @@ function solvePage() {
 }
 function advance() {
   if (pageId()) { openPage(); return; }
+  const out = chapter().outro || [];                           // the day closes with a short exchange, then the next day begins
+  act(out, () => setTimeout(nextDay, out.length ? 900 : 0));
+}
+function nextDay() {
   st.ch++; st.pg = 0; st.lamp = false; save();
   const ch = chapter(); if (!ch) return;
-  chapterCard(ch, () => HS.startDay(() => { if (ch.id === 'fiesta') { refreshGoal(); return; } if (st.ch === 3) setTimeout(() => tale('ilang'), 8000); if (ch.brownout) setTimeout(() => tale('alitaptap'), 14000); openPage(); }));
+  placePeople(); chapterCard(ch, () => HS.startDay(() => { refreshGoal(); toast('<b>' + esc(ch.title) + '</b> · adto kang Lola · go to Lola'); }));
+}
+const briefed = () => !!st.briefed[chapter().id];
+let briefing = false;
+function brief() {                                              // Lola tells you what today is about, then the first page of the day
+  if (briefed() || briefing) return; briefing = true; const ch = chapter();
+  const tl = ch.id === 'III' ? 'ilang' : ch.id === 'IV' ? 'alitaptap' : null, extra = tl && !st.tales.includes(tl) ? (st.tales.push(tl), [...S.tales[tl].lines, ['', '', '(' + S.tales[tl].type + ' · ' + S.tales[tl].title + ' · written at the back of the journal)']]) : [];
+  act([...(ch.intro || []), ...extra], () => { st.briefed[ch.id] = true; save(); briefing = false; if (ch.brownout) toast('Hold <b>O</b> · Mata ni Lola · smell the way'); openPage(); });
 }
 function openPage() {
   const id = pageId(); if (!id) return advance(); seedWords(id); const pg = page(id);
   (pg.clues.map((c, i) => c.kind === 'lola' ? i : -1).filter(i => i >= 0)).forEach(i => { foundClue(id, i, true); });
   refreshGoal(); toast('Bag-ong pahina · <b>Pahina ' + (st.solved.length + 1) + '</b> · press J');
   const lp = G.lola.pos(), nearLola = Math.hypot(lp.x - G.avatar.x, lp.z - G.avatar.z) < 9;
-  if (nearLola && !cine.busy() && P.mode === 'walk') { cine.lolaShot({ hold: Infinity }); say([['Lola Almira', pg.note[0], pg.note[1]]], () => cine.release()); }
-  else say([['Lola Almira', pg.note[0], pg.note[1]]]);
+  placePeople();
+  if (nearLola) act([['Lola Almira', pg.note[0], pg.note[1]]]);
+  else say([['Ikaw', '“' + pg.note[0] + '”', '(reading Lola\'s page) ' + pg.note[1]]]);
 }
 function foundClue(id, i, quiet) {
   const f = st.found[id] = st.found[id] || []; if (f.includes(i)) return; f.push(i); const c = page(id).clues[i];
-  if (c.word) addWord(id, c.word); if (!quiet && c.kind !== 'lola') say([[c.who || 'Ikaw', c.ceb, c.en]]); save(); if (jr.classList.contains('on')) renderJournal(); refreshGoal();
+  if (c.word) addWord(id, c.word); if (!quiet && c.kind !== 'lola') { const line = [c.who || 'Ikaw', c.ceb, c.en]; if (c.who && c.who !== 'Ikaw') act([line], placePeople); else say([line]); } save(); if (jr.classList.contains('on')) renderJournal(); refreshGoal();
 }
 function ending() {
   if (ended) return; ended = true; refreshGoal(); const pm = S.poemFor('sampaguita');
@@ -227,6 +249,7 @@ G.storyLabel = (hit, inf) => { if (!inf) return ''; if (hit.kind === 'plant' && 
 G.storyPick = hit => {
   if (hit.kind === 'lola') { talkToLola(); return true; }
   if (hit.kind === 'lamparilla') { takeLamp(); return true; }
+  if (hit.kind === 'iday' || hit.kind === 'bebe') { talkTo(hit.kind); return true; }
   if (hit.kind === 'radyo') { if (chapter().id === 'II' && tale('pusong')) return true; return false; }
   if (hit.kind !== 'plant' || !HERO.has(hit.sp) || st.solved.includes(hit.sp)) return false;
   const id = pageId();
@@ -239,6 +262,8 @@ function takeLamp() { if (!brownoutNow() || st.lamp) return; if (HS.takeLamp()) 
 function talkToLola() {
   if (!st.met) return meet();
   if (chapter().id === 'fiesta') return ending();
+  if (brownoutNow() && !st.lamp) { say([['Lola Almira', 'Ngitngit kaayo, day. Kuhaa una ang lamparilla sa balkon.', 'It is so dark, dear. Get the lamp from the balcony first.']]); return; }
+  if (!briefed()) return brief();
   const id = pageId(); if (!id) return;
   if (st.picked[id]) { if (telling) return; telling = true; G.lola.take(2.2); IK.look(G.lola.pos().add(new V3(0, 1.2, 0))); if (!cine.busy() && P.mode === 'walk') cine.lolaShot({ hold: Infinity }); setTimeout(() => { IK.carry(null); openTell(); telling = false; }, 1300); return; }
   const pg = page(id); say([['Lola Almira', filled(id) ? 'Nakit-an na nimo? Dad-a diri, day.' : pg.note[0], filled(id) ? 'Did you find it? Bring it here, dear.' : pg.note[1]]]);
@@ -247,7 +272,7 @@ let telling = false;
 function meet() {
   if (st.met || meeting) return; meeting = true;
   if (!cine.busy() && P.mode === 'walk') cine.lolaShot({ hold: Infinity, dur: 1.8 });
-  const L = S.prologue; say([L[0], L[1], () => G.lola.giveBook(() => IK.hasBook(true)), L[2], L[3]], () => { st.met = true; save(); cine.release(); toast('Imo na ang journal · <b>press J</b>'); openPage(); });
+  const L = S.prologue; say([L[0], L[1], () => G.lola.giveBook(() => IK.hasBook(true)), L[2], L[3], ...(chapter().intro || [])], () => { st.met = true; st.briefed[chapter().id] = true; save(); meeting = false; cine.release(); toast('Imo na ang journal · <b>J</b> to read it'); openPage(); });
 }
 let meeting = false;
 
@@ -257,16 +282,27 @@ function reach() {
   if (P.mode !== 'walk' || cine.active || jr.classList.contains('on') || tell.classList.contains('on') || poem.classList.contains('on')) return null;
   const lp = G.lola.pos(); if (near(lp.x, lp.z, 3.2)) return { kind: 'lola', lbl: st.met ? (pageId() && st.picked[pageId()] ? 'ihatag kang Lola · give it to Lola' : 'makig-estorya kang Lola · talk to Lola') : 'mano kang Lola · greet Lola' };
   if (brownoutNow() && !st.lamp) { const l = HS.lampPos(); if (near(l.x, l.z, 2.2)) return { kind: 'lamparilla', lbl: 'kuhaa ang lamparilla · take the lamp' }; }
+  for (const k of ['iday', 'bebe']) { const q2 = PPL[k]; if (near(q2.x, q2.z, 2.4)) return { kind: k, lbl: k === 'iday' ? (taleOpen() === 'hens' ? 'makig-estorya kang Nang Iday · she has a story (optional)' : 'makig-estorya kang Nang Iday · talk to Nang Iday') : 'makig-estorya kang Bebe · talk to Bebe' }; }
   const id = pageId(); if (st.met && id && !st.picked[id]) { let best = null, bd = 2.6; for (const p of G.plants) { if (p.sp !== id) continue; const d = Math.hypot(p.x - G.avatar.x, p.z - G.avatar.z); if (d < bd) { bd = d; best = p; } }
     if (best) return { kind: 'plant', sp: id, p: best, pos: new V3(best.x, best.y + best.H * .6, best.z), lbl: filled(id) ? 'pupha ang bulak · pick the flower' : 'tan-awa, simhota · look closer' }; }
   if (chapter().id === 'II' && !st.tales.includes('pusong')) { const r = G.houseLocalToWorld(3.1, 0, -5); if (near(r.x, r.z, 3)) return { kind: 'radyo', lbl: 'paminawa ang radyo · listen to the radio' }; }
   return null;
 }
 let inReach = null;
-G.systems.add('storyReach', () => { inReach = reach(); prompt.classList.toggle('on', !!inReach); if (inReach) prompt.querySelector('span').textContent = inReach.lbl; }, { order: 94, every: 4 });
+G.systems.add('storyReach', () => { inReach = reach(); prompt.classList.toggle('on', !!inReach); if (inReach) { prompt.querySelector('b').textContent = ['lola', 'iday', 'bebe'].includes(inReach.kind) ? 'Enter' : 'I'; prompt.querySelector('span').textContent = inReach.lbl; } }, { order: 94, every: 4 });
 
 /* ---------- triggers: clues near plants and landmarks, overheard tales, who Ikaw looks at ---------- */
-function tale(k) { if (st.tales.includes(k) || cur) return false; st.tales.push(k); save(); const t = S.tales[k]; say([...t.lines, ['', '', '(' + t.type + ' · ' + t.title + ' · written at the back of the journal)']]); return true; }
+function tale(k) { if (st.tales.includes(k) || cur) return false; st.tales.push(k); save(); const t = S.tales[k]; act([...t.lines, ['', '', '(' + t.type + ' · ' + t.title + ' · written at the back of the journal)']], refreshGoal); return true; }
+const TALE_OF = { I: 'hens', II: 'pusong' };                   // the optional story of each day (III and IV are told by Lola in the day's scene)
+const taleOpen = () => { const k = TALE_OF[chapter().id]; return k && !st.tales.includes(k) ? k : null; };
+const SMALL = { iday: [['Nang Iday', 'Kumusta si Lola nimo, day? Ayaw siya pasagdi.', 'How is your Lola, dear? Do not leave her alone.'], ['Nang Iday', 'Init kaayo karon. Inom og tubig, ha.', 'It is so hot today. Drink some water, okay.']], bebe: [['Bebe', 'Ate, dula ta human!', 'Ate, let us play later!'], ['Bebe', 'Unsa man na nga bulak, Ate?', 'What flower is that, Ate?']] };
+function talkTo(k) { const id = pageId(), pg = id && page(id), f = id ? (st.found[id] || []) : [];
+  const ci = pg ? pg.clues.findIndex((c, i) => c.who === 'Nang Iday' && !f.includes(i)) : -1; if (k === 'iday' && ci >= 0 && st.briefed[chapter().id]) { foundClue(id, ci); return; }
+  if (k === 'iday' && taleOpen() === 'hens') { tale('hens'); return; }
+  const l = SMALL[k]; act([l[Math.floor(Math.random() * l.length)]]); }
+function placePeople() {                                        // where Nang Iday works today (or where the page needs her), Bebe with Lola in the brownout
+  const ch = chapter(), id = pageId(), pg = id && page(id), f = id ? (st.found[id] || []) : [], need = pg && pg.clues.find((c, i) => c.who === 'Nang Iday' && !f.includes(i));
+  PPL.iday.goTo(need ? need.at : ({ prologue: 'shrine', I: 'well', II: 'well', III: 'kubo', IV: 'house', fiesta: 'house' })[ch.id] || 'well'); PPL.bebe.withLola(!!ch.brownout); }
 G.systems.add('storyTriggers', () => {
   if (P.mode !== 'walk') return; const lp = G.lola.pos();
   // where she looks: Lola when close, else the page's flower when close
@@ -277,17 +313,16 @@ G.systems.add('storyTriggers', () => {
   if (!st.met) { if (near(lp.x, lp.z, 3.6)) meet(); return; }
   const chId = chapter() && chapter().id;
   if (chId === 'fiesta') { if (near(lp.x, lp.z, 3.2)) ending(); return; }
+  if (!briefed()) { if (!cur && near(lp.x, lp.z, 3.2) && !(brownoutNow() && !st.lamp)) brief(); return; }
   if (id && !cur) {
     const pg = page(id);
     pg.clues.forEach((c, i) => {
       if ((st.found[id] || []).includes(i)) return;
+      if (c.who === 'Nang Iday') { const ip = PPL.iday; if (PPL.at() === c.at && near(ip.x, ip.z, 3.2)) foundClue(id, i); return; }
       if (c.kind === 'place' && where[c.at] && near(where[c.at].x, where[c.at].z, 4)) { foundClue(id, i); G.sparkBurst && G.sparkBurst(new V3(where[c.at].x, G.hFn(where[c.at].x, where[c.at].z) + 1.2, where[c.at].z)); }
       else if (c.kind === 'sense' && G.plants.some(p => p.sp === id && near(p.x, p.z, 2.4))) foundClue(id, i);
     });
   }
-  if (!cur && chId === 'I' && G.chicken && G.chicken.some(h => near(h.root.position.x, h.root.position.z, 4.5))) tale('hens');
-  if (!cur && chId === 'II' && near(G.L.hammock.x, (G.L.hammock.z1 + G.L.hammock.z2) / 2, 3)) tale('pusong');
-  if (!cur && chId === 'III' && near(lp.x, lp.z, 2.5)) tale('ilang');
   if (!cur && chId === 'IV' && !talesTabi && G.L.mango.some(([x, z]) => near(x, z, 4))) { talesTabi = true; say([['Ikaw', 'Tabi, tabi…', '(Ikaw whispers it without thinking, the way Lola does)']]); }
 }, { order: 93, every: 10 });
 let talesTabi = false;
@@ -307,17 +342,18 @@ G.systems.add('storyMata', () => {
 addEventListener('keydown', e => {
   if (e.target.tagName === 'INPUT') return;
   if (e.code === 'KeyJ') openJournal();
-  else if (e.code === 'KeyE') { if (inReach) G.storyPick(inReach); }
+  else if (e.code === 'Enter' || e.code === 'NumpadEnter') { if (inReach && ['lola', 'iday', 'bebe'].includes(inReach.kind)) G.storyPick(inReach); else if (sub.classList.contains('on')) next(); }
+  else if (e.code === 'KeyI') { if (inReach && !['lola', 'iday', 'bebe'].includes(inReach.kind)) G.storyPick(inReach); }
   else if (e.code === 'KeyO') setMata(true);
   else if (e.code === 'KeyN') next();
-  else if (e.code === 'Backquote') { const id = pageId(); if (!st.met) { st.met = true; save(); openPage(); return; } if (brownoutNow() && !st.lamp) takeLamp(); if (id) { page(id).blanks.forEach(([k, a]) => { (st.fill[id] = st.fill[id] || {})[k] = a; }); solvePage(); } }
+  else if (e.code === 'Backquote') { const id = pageId(); if (!st.met) { st.met = true; st.briefed[chapter().id] = true; save(); IK.hasBook(true); openPage(); return; } if (!briefed() && !(brownoutNow() && !st.lamp)) { st.briefed[chapter().id] = true; save(); openPage(); return; } if (brownoutNow() && !st.lamp) takeLamp(); if (id) { page(id).blanks.forEach(([k, a]) => { (st.fill[id] = st.fill[id] || {})[k] = a; }); solvePage(); } }
   else if (e.code === 'Escape') { openJournal(false); tell.classList.remove('on'); }
 });
 addEventListener('keyup', e => { if (e.code === 'KeyO') setMata(false); });
 
 /* ---------- start ---------- */
 function start() {
-  const ch = chapter();
+  const ch = chapter(); placePeople();
   if (params.has('lolacam')) {                                                              // dev: frame Lola from the front
     const lp = G.lola.pos(), f = new V3(Math.sin(G.lola.root.rotation.y), 0, Math.cos(G.lola.root.rotation.y)), d = parseFloat(params.get('lolacam')) || 1.6;
     P.mode = 'static'; scene.activeCamera.position.set(lp.x + f.x * d + .35, lp.y + .75, lp.z + f.z * d); scene.activeCamera.setTarget(new V3(lp.x, lp.y + .45, lp.z));
@@ -329,11 +365,11 @@ function start() {
   }
   const shot = params.get('storyshot');
   if (shot && shot !== 'card') { G.hud.setTime(ch.u); document.body.classList.toggle('brownout', !!ch.brownout); HS.brownout(!!ch.brownout); }
-  else chapterCard(ch, () => { if (st.ch > 0 && !params.has('walk') && !params.has('cam') && !params.has('at')) HS.startDay(() => { if (st.met && ch.id !== 'fiesta') openPage(); refreshGoal(); }); else { if (st.met && ch.id !== 'fiesta') openPage(); refreshGoal(); } });
+  else chapterCard(ch, () => { if (st.ch > 0 && !params.has('walk') && !params.has('cam') && !params.has('at')) HS.startDay(() => { if (st.met && ch.id !== 'fiesta' && briefed()) openPage(); refreshGoal(); }); else { if (st.met && ch.id !== 'fiesta' && briefed()) openPage(); refreshGoal(); } });
   refreshGoal();
-  if (shot === 'journal') { st.met = true; IK.hasBook(true); openPage(); const id = pageId(); page(id).clues.forEach((c, i) => foundClue(id, i, true)); cur = null; q.length = 0; sub.classList.remove('on'); openJournal(true); refreshGoal(); }
-  if (shot === 'tell') { st.met = true; openPage(); st.picked[pageId()] = true; cur = null; q.length = 0; sub.classList.remove('on'); openTell(); refreshGoal(); }
-  if (shot === 'poem') { st.met = true; openPage(); cur = null; q.length = 0; sub.classList.remove('on'); solvePage(); }
+  if (shot === 'journal') { st.met = true; st.briefed[chapter().id] = true; IK.hasBook(true); openPage(); const id = pageId(); page(id).clues.forEach((c, i) => foundClue(id, i, true)); cur = null; q.length = 0; sub.classList.remove('on'); openJournal(true); refreshGoal(); }
+  if (shot === 'tell') { st.met = true; st.briefed[chapter().id] = true; openPage(); st.picked[pageId()] = true; cur = null; q.length = 0; sub.classList.remove('on'); openTell(); refreshGoal(); }
+  if (shot === 'poem') { st.met = true; st.briefed[chapter().id] = true; openPage(); cur = null; q.length = 0; sub.classList.remove('on'); solvePage(); }
   if (shot === 'mata') setMata(true);
   if (shot === 'sub') { cur = null; q.length = 0; say([S.prologue[3]]); subT = 1e9; }
 }

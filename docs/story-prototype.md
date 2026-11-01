@@ -17,7 +17,7 @@ Run: `python3 server.py`, then open http://localhost:8765/?story=1&fresh=1
 - **Unsolved flowers** show "???" on hover until their page is done.
 
 ## Keys (story mode only)
-E talk / pick / take (the prompt says what) · J journal · hold O Mata ni Lola · N next line · ` (backquote) skip the current page · click a subtitle to skip it
+Enter talk (Lola, Nang Iday, Bebe) · I pick / take (flower, lamp, radio) · mouse click works for both · J journal · hold O Mata ni Lola · N next line · ` (backquote) skip the current page · click a subtitle to skip it
 
 ## Talking is acted out
 Every subtitle line sets a **talk beat** (`G.talkLine`: who, when it began, a seed, a gesture). The speaker starts the line with a gesture chosen for it (open hands for a question, pointing, a hand to the chest, an emphatic chop), bobs the head on the stresses of the words, sways a little; Lola's mouth moves and her brows lift. The listener turns to the speaker, leans in, nods now and then, tilts the head; Ikaw turns to face Lola while she speaks. The Cebuano line arrives word by word in time with it.
@@ -41,3 +41,13 @@ Every subtitle line sets a **talk beat** (`G.talkLine`: who, when it began, a se
 ## Files
 `public/js/story/story-data.js` (text), `story-poems.js` (placeholder verses), `cine.js` (camera), `lola.js` (Lola), `ikaw-story.js` (Ikaw's props and poses), `house-story.js` (the house), `story.js` (director + UI), `public/css/story.css`.
 Hooks: `boot.js` loads them only with `?story=1`; `game/interaction.js` asks `G.storyLabel` / `G.storyPick` when they exist; `game/avatar.js` exposes `A.nodes`; `game/avatar-glb.js` exposes `A.glbBone`, `A.interact()` and the `A.afterPose` hook.
+
+## Pacing: cutscene, play, cutscene (Nov 2026)
+Every day runs the same way, so the player always knows whether they are watching or playing:
+1. **Cutscene:** the chapter card while the light sweeps to the new hour, then the balcony shot, then Ikaw at the foot of the stairs.
+2. **Play:** walk to Lola (the arrow points at her; in the brownout, first the lamp).
+3. **Cutscene:** Lola tells you what today is about (the chapter's `intro` in story-data.js). In chapter III she also tells the ilang-ilang legend; in IV, Bebe is scared of the dark and Lola tells the alitaptap story.
+4. **Play:** the pages. The arrow points at the next clue place, at Nang Iday when she holds the clue, then at the flower itself, then back at Lola.
+5. **Cutscene:** each solved page, Lola's poem; the last page of the day, a short closing exchange (`outro`), then the next day.
+Anyone who speaks is on screen: the camera frames them over Ikaw's shoulder (Lola, Nang Iday, Bebe, the radio). Nang Iday and Bebe are now models (story/people.js): Nang Iday works at the tubod, the kubo, the krus or by the house and moves only while you are far away; Bebe stays with her, or with Lola in the brownout.
+**Side stories are optional:** chapter I Nang Iday has a story (press Enter by her), chapter II the radio on the balcony is on (press I). The goal line says when one is waiting.

@@ -18,7 +18,7 @@ const MIX = G.CONFIG.audio || { ambience: .45, animals: .7, effects: 1.6 };
 let ctx = null, master = null, bus = null, fxBus = null, started = false, muted = false, vol = .9, L = {}, lastBird = 0, lastFrog = 0, lastOwl = 0, lastBee = 0, stepT = 0, tickIv = null;
 try { muted = localStorage.getItem('almira.muted') === '1'; } catch (e) { }
 const rnd = (a, b) => a + Math.random() * (b - a), clamp = (x, a, b) => Math.min(b, Math.max(a, x));
-const label = () => { if (btn) btn.textContent = muted ? '🔇 Sound' : '🔊 Sound'; };
+const label = () => { if (btn) btn.textContent = muted ? 'Sound off' : 'Sound on'; };
 
 function impulse(sec, decay) { const sr = ctx.sampleRate, len = Math.floor(sr * sec), buf = ctx.createBuffer(2, len, sr); for (let c = 0; c < 2; c++) { const d = buf.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, decay); } return buf; }
 function noiseSrc(sec = 3, pink = true) { const sr = ctx.sampleRate, buf = ctx.createBuffer(1, sr * sec, sr), d = buf.getChannelData(0); let b0 = 0, b1 = 0, b2 = 0; for (let i = 0; i < d.length; i++) { const w = Math.random() * 2 - 1; if (pink) { b0 = .99765 * b0 + w * .099046; b1 = .963 * b1 + w * .2965164; b2 = .57 * b2 + w * 1.0526913; d[i] = (b0 + b1 + b2 + w * .1848) * .2; } else d[i] = w * .5; } const s = ctx.createBufferSource(); s.buffer = buf; s.loop = true; return s; }

@@ -50,8 +50,9 @@ G.systems.add('cine', (t, dt) => {
 
 /* ---------- named shots ---------- */
 const ikawHead = () => { const A = G.avatar; return A && A.active ? new V3(A.x, A.y + 1.5, A.z) : camera.position.clone(); };
-C.lolaShot = (o = {}) => {                                               // over Ikaw's shoulder, Lola's face in the frame
-  const L = G.lola; if (!L) return null; L.head.computeWorldMatrix(true); const lh = L.head.getAbsolutePosition().add(new V3(0, .08, 0)), ih = ikawHead();
+C.lolaShot = (o = {}) => { const L = G.lola; if (!L) return null; L.head.computeWorldMatrix(true); return C.personShot(L.head.getAbsolutePosition().add(new V3(0, .08, 0)), o); };
+C.personShot = (lh, o = {}) => {                                        // over Ikaw's shoulder, the speaker's face in the frame
+  const ih = ikawHead();
   const d = ih.subtract(lh); d.y = 0; const len = d.length() || 1; d.scaleInPlace(1 / len); const side = new V3(d.z, 0, -d.x);
   const pos = lh.add(d.scale(Math.min(1.9, Math.max(1.3, len - .3)))).add(side.scale(.5)); pos.y = lh.y + .22;
   return C.shot(pos, lh, { dur: o.dur ?? 1.5, hold: o.hold ?? 4, cb: o.cb });

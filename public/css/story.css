@@ -135,3 +135,35 @@ body.cine #st-keys, body.cine #st-goal, body.cine #st-steps, body.cine #st-promp
 #st-journal .stamp, #st-poem .stamp { font:600 11px system-ui,sans-serif; letter-spacing:.2em; text-transform:uppercase; border-width:1px; border-radius:0; }
 #st-journal .bank button { border-radius:0; } #st-tell .chips button { border-radius:0; } #st-tell .go, #st-poem .ok { border-radius:0; letter-spacing:.08em; text-transform:uppercase; }
 #st-sub .opts button { border-radius:0; }
+
+/* ---- story UI, final layer (Nov 2026): same margin and spacing scale as the garden UI, flat, plain words ---- */
+#st-chap { position:absolute; left:var(--edge,24px); top:56px; display:flex; align-items:baseline; gap:8px; color:var(--paper); text-shadow:0 1px 6px #000, 0 0 2px #000; font-size:15px; }
+#st-chap span { opacity:.7; font-style:italic; } #st-chap b { font-weight:600; font-size:18px; } #st-chap i { opacity:.7; }
+#st-chap:empty { display:none; }
+#st-goal { left:var(--edge,24px); top:84px; max-width:min(520px,60vw); padding:0 0 0 12px; border-left:2px solid var(--gold); font-size:17px; line-height:1.35; background:none; }
+#st-steps { left:calc(var(--edge,24px) + 14px); top:auto; margin-top:0; position:absolute; top:136px; font:italic 15px 'Cormorant Garamond', Georgia, serif; letter-spacing:0; text-transform:none; }
+#st-steps span { margin-right:16px; padding:0 0 2px; }
+#st-keys { right:var(--edge,24px); top:56px; font:14px 'Cormorant Garamond', Georgia, serif; font-style:italic; border-top:0; padding:0; opacity:.8; }
+#st-keys b { font:600 11px system-ui,sans-serif; font-style:normal; letter-spacing:.04em; color:var(--paper); border:1px solid rgba(244,233,208,.45); border-radius:2px; padding:1px 4px; margin:0 2px; }
+#st-toast { top:20%; padding:8px 16px; border:1px solid var(--line, rgba(232,176,74,.2)); border-radius:3px; background:rgba(24,17,10,.84); font-size:17px; }
+#st-sub { bottom:112px; } #st-sub .who { font:italic 15px 'Cormorant Garamond', Georgia, serif; letter-spacing:.02em; text-transform:none; margin-bottom:4px; }
+#st-prompt { bottom:196px; padding:8px 16px 8px 8px; border:1px solid var(--line, rgba(232,176,74,.2)); border-radius:3px; background:rgba(24,17,10,.84); font:17px 'Cormorant Garamond', Georgia, serif; }
+#st-prompt b { width:auto; min-width:24px; height:22px; padding:0 6px; margin-right:12px; border-radius:2px; font:600 11px system-ui,sans-serif; border:1px solid rgba(244,233,208,.55); color:var(--paper); background:none; }
+#st-way { margin:-16px 0 0 -16px; gap:4px; font:italic 15px 'Cormorant Garamond', Georgia, serif; }
+#st-way .arr, #st-way:not(.off) .arr { width:auto; height:auto; clip-path:none; border:0; border-radius:0; background:none; color:var(--gold); filter:drop-shadow(0 1px 3px rgba(0,0,0,.8)); display:block; line-height:0; }
+#st-way .dist { font-style:normal; font-size:12px; opacity:.7; }
+#st-journal .tabs { bottom:-40px; } #st-journal .tabs button, #st-journal .x { font-size:16px; margin-right:16px; padding:4px 0; }
+#st-journal .k { font:italic 13px 'Cormorant Garamond', Georgia, serif; letter-spacing:0; text-transform:none; color:#8b6a3e; margin-right:8px; }
+#st-journal .stamp, #st-poem .stamp { font:italic 600 14px 'Cormorant Garamond', Georgia, serif; letter-spacing:.02em; text-transform:none; padding:2px 8px; }
+#st-poem .note { font:italic 13px 'Cormorant Garamond', Georgia, serif; letter-spacing:0; text-transform:none; margin:0 0 16px; }
+#st-poem .two b { font:italic 600 14px 'Cormorant Garamond', Georgia, serif; letter-spacing:0; text-transform:none; }
+#st-tell .who { font:italic 15px 'Cormorant Garamond', Georgia, serif; letter-spacing:0; text-transform:none; }
+#st-tell .chips button { font:16px 'Cormorant Garamond', Georgia, serif; border-radius:2px; padding:4px 12px; }
+#st-tell .go, #st-poem .ok { font:600 16px 'Cormorant Garamond', Georgia, serif; letter-spacing:.02em; text-transform:none; padding:8px 24px; border-radius:2px; }
+#st-card .n { font:italic 18px 'Cormorant Garamond', Georgia, serif; letter-spacing:.06em; text-transform:none; }
+#st-card .f { font:italic 15px 'Cormorant Garamond', Georgia, serif; letter-spacing:0; }
+.ph { font:italic 12px 'Cormorant Garamond', Georgia, serif; letter-spacing:0; text-transform:none; padding:0 6px; border-radius:2px; }
+body.story #brand { opacity:.7; }
+#st-goal .opt { display:inline-block; margin-top:4px; font-size:15px; font-style:italic; color:rgba(244,233,208,.7); }
+#st-chap { top:68px; } #st-goal { top:96px; } #st-steps { top:150px; }
+#st-keys { top:44px; }

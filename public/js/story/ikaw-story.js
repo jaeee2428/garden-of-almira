@@ -17,20 +17,46 @@ if (!A) return;
 const part = (name, draw, mat) => { G.LODV = 0; const mb = new MB(); draw(mb); const m = mb.build('ik_' + name, mat || G.vc); m.isPickable = false; m.alwaysSelectAsActiveMesh = true; G.cast(m); m.setEnabled(false); return m; };
 const col = c => () => c;
 /* ---------- the props ---------- */
-const WEAVE = (u, v) => { const a = Math.floor(u * 22), b = Math.floor(v * 9), k = (a + b) % 2; return shade(k ? rgb('#d8bf86') : rgb('#b9975a'), .9 + .12 * ((a * 7 + b * 3) % 4) / 4); };
-const bayong = part('bayong', mb => {                                      // a buri basket, hung from the arm by two handles
-  mb.grid(22, 9, (u, v) => { const a = u * 6.283, r = .085 + .035 * v, y = -.36 + v * .25; return [Math.cos(a) * r * 1.15, y, Math.sin(a) * r * .8]; }, WEAVE);
-  mb.grid(22, 2, (u, v) => { const a = u * 6.283, r = .085 * (1 - v); return [Math.cos(a) * r * 1.15, -.36, Math.sin(a) * r * .8]; }, WEAVE);
-  mb.grid(22, 1, (u, v) => { const a = u * 6.283, r = .12 + .012 * v; return [Math.cos(a) * r * 1.15, -.11 + v * .02, Math.sin(a) * r * .8]; }, col(rgb('#8a6a38')));   // the rim
-  for (const sz of [-1, 1]) { const pts = []; for (let k = 0; k <= 10; k++) { const t = k / 10, a = Math.PI * t; pts.push(new V3(-.1 + .2 * t, -.11 + Math.sin(a) * .13, sz * .045)); } mb.tube(pts, .007, 5, col(rgb('#8a6a38')), null, true); }
-  for (let k = 0; k < 5; k++) { const a = k * 1.3 + .4; mb.ellipsoid(Math.cos(a) * .07, -.14, Math.sin(a) * .05, .022, .012, .022, 7, 5, col(rgb('#f4efe0'))); }       // sampaguita heads showing over the rim
+// a box from (x0,y0,z0) to (x1,y1,z1), six faces, coloured by cf(face, u, v)
+const box6 = (mb, x0, y0, z0, x1, y1, z1, cf, n = 1) => { const F = [[[x0, y0, z1], [x1, y0, z1], [x0, y1, z1]], [[x1, y0, z0], [x0, y0, z0], [x1, y1, z0]], [[x0, y0, z0], [x0, y0, z1], [x0, y1, z0]], [[x1, y0, z1], [x1, y0, z0], [x1, y1, z1]], [[x0, y1, z1], [x1, y1, z1], [x0, y1, z0]], [[x0, y0, z0], [x1, y0, z0], [x0, y0, z1]]];
+  F.forEach(([o, p, q], f) => mb.grid(n, n, (u, v) => [o[0] + (p[0] - o[0]) * u + (q[0] - o[0]) * v, o[1] + (p[1] - o[1]) * u + (q[1] - o[1]) * v, o[2] + (p[2] - o[2]) * u + (q[2] - o[2]) * v], (u, v) => cf(f, u, v))); };
+/* the bayong: a buri market bag the way they are sold in Cebu: a soft box, wider at the mouth than at the flat base, twill-woven
+   strips of natural buri with two dyed bands (magenta and green), a rattan-wrapped rim, two twisted abaca handles over her forearm.
+   Origin = where the handles rest on the arm; the bag hangs below it. */
+const BUR = rgb('#d9c08a'), BUR2 = rgb('#bf9f62'), MAG = rgb('#a8325e'), GRN = rgb('#3f7a4a'), RIM = rgb('#8a6234'), ABA = rgb('#c9ad74');
+const sqr = (c, n) => Math.sign(c) * Math.pow(Math.abs(c), 2 / n);                           // superellipse: a box with soft corners
+const twill = (u, v, W, H) => { const a = Math.floor(u * W), b = Math.floor(v * H), on = ((a + b) >> 1) % 2, band = v > .52 && v < .62 ? MAG : v > .66 && v < .71 ? GRN : null;
+  const base = band ? (on ? band : shade(band, .8)) : (on ? BUR : BUR2); return shade(base, .9 + .1 * (((a * 7 + b * 13) % 5) / 4)); };
+const BAG = { top: -.13, bot: -.43, hw0: .15, hw1: .19, hd0: .055, hd1: .07 };
+const bayong = part('bayong', mb => {
+  const sec = v => ({ y: BAG.bot + (BAG.top - BAG.bot) * v, hw: BAG.hw0 + (BAG.hw1 - BAG.hw0) * v, hd: BAG.hd0 + (BAG.hd1 - BAG.hd0) * v });
+  mb.grid(56, 20, (u, v) => { const S = sec(v), a = u * 6.283, bulge = 1 + .05 * Math.sin(Math.PI * v); return [sqr(Math.cos(a), 5) * S.hw * bulge, S.y + .004 * Math.sin(u * 56 * 3.14), sqr(Math.sin(a), 5) * S.hd * bulge]; }, (u, v) => twill(u, v, 64, 22));   // the walls
+  mb.grid(56, 3, (u, v) => { const S = sec(0), a = u * 6.283, k = 1 - v; return [sqr(Math.cos(a), 5) * S.hw * k, BAG.bot, sqr(Math.sin(a), 5) * S.hd * k]; }, (u, v) => shade(BUR2, .85));   // flat base
+  mb.grid(56, 3, (u, v) => { const S = sec(1), a = u * 6.283, k = 1 - v * .12; return [sqr(Math.cos(a), 5) * S.hw * k, BAG.top - v * .05, sqr(Math.sin(a), 5) * S.hd * k]; }, (u, v) => shade(BUR2, .62));   // inside of the mouth (shadowed)
+  const rim = []; for (let k = 0; k <= 48; k++) { const a = k / 48 * 6.283, S = sec(1); rim.push(new V3(sqr(Math.cos(a), 5) * S.hw * 1.01, BAG.top, sqr(Math.sin(a), 5) * S.hd * 1.01)); }
+  mb.tube(rim, .009, 6, (t, w) => shade(RIM, .85 + .2 * Math.max(0, Math.sin(t * 48 * 6.283))), null, false);    // rattan-wrapped rim
+  for (const sz of [-1, 1]) { const pts = []; for (let k = 0; k <= 14; k++) { const t = k / 14; pts.push(new V3(-.1 + .2 * t, BAG.top + Math.sin(Math.PI * t) * .13, sz * .045 * (1 - .7 * Math.sin(Math.PI * t)))); }
+    mb.tube(pts, .0075, 6, (t, w) => shade(ABA, .8 + .25 * Math.max(0, Math.sin(t * 60 + w * 6.283))), null, true); }                // twisted abaca handles meeting over the arm
+  for (let k = 0; k < 4; k++) { const x = -.09 + k * .06, z = .0 + (k % 2) * .02; G.geo.leaf(mb, .08, .02, G.basis(new V3(.15 * (k - 1.5), 1, .1).normalize(), V3.Up(), new V3(x, BAG.top - .02, z), 0), rgb('#2e5a22'), rgb('#5c9a3a'), { nu: 4, nv: 2, fold: .3, curl: .1, base: .5, sharp: .5 }); }   // leaves of what she has gathered, showing over the rim
+  for (let k = 0; k < 5; k++) { const a = k * 1.3 + .4; mb.ellipsoid(Math.cos(a) * .08, BAG.top + .015, Math.sin(a) * .035, .016, .012, .016, 7, 5, col(rgb('#f6f1e2'))); }   // sampaguita heads
 });
-bayong.scaling.setAll(1.35);                                                 // a real market bayong, not a purse
 const pencil = part('pencil', mb => { mb.tube([new V3(0, 0, -.06), new V3(0, 0, .06)], .0045, 6, col(rgb('#e8b83a'))); mb.tube([new V3(0, 0, .06), new V3(0, 0, .075)], [.0045, .001], 6, col(rgb('#d8c8a0'))); mb.tube([new V3(0, 0, -.06), new V3(0, 0, -.068)], .0045, 6, col(rgb('#e07a86'))); });
-const book = B.MeshBuilder.CreateBox('ik_journal', { width: .15, height: .022, depth: .2 }, scene);   // Lola's journal, once she has handed it over: worn brown cover, cream pages, a ribbon
-book.material = G.mat('ik_bookCoverM', { diffuse: new B.Color3(.42, .29, .18), specular: new B.Color3(.05, .05, .05) }); book.isPickable = false; G.cast(book); book.setEnabled(false);
-{ const pg = B.MeshBuilder.CreateBox('ik_journalPages', { width: .142, height: .017, depth: .196 }, scene); pg.material = G.mat('ik_bookPagesM', { diffuse: new B.Color3(.94, .89, .78), specular: new B.Color3(.02, .02, .02) }); pg.parent = book; pg.position.x = .006; pg.isPickable = false;
-  const rb = part('ribbon', mb => mb.tube([new V3(.02, .013, -.1), new V3(.03, .013, .1), new V3(.035, .0, .13)], .003, 4, col(rgb('#a8372f')))); rb.parent = book; rb.setEnabled(true); }
+/* Lola's journal, once she has handed it over: a hand-bound field notebook. Two brown leather boards a little larger than the page block,
+   a rounded spine with raised bands, cream pages whose edges show the lines of the sheets, a pressed gumamela pasted on the cover inside a
+   stitched border, a red ribbon marker hanging out. Local: x across (spine at -x), y thickness, z height. */
+const LEA = rgb('#5e3c22'), LEA2 = rgb('#7a5132'), PAGE = rgb('#efe4c8');
+const book = part('journal', mb => {
+  const W = .075, D = .105, T = .016, bt = .0035, lea = (f, u, v) => shade(mixA(LEA, LEA2, .5 + .5 * Math.sin(u * 23 + v * 31) * Math.sin(u * 7 - v * 5)), .92 + .1 * v);
+  box6(mb, -W, T - bt, -D, W + .004, T, D, lea); box6(mb, -W, -T, -D, W + .004, -T + bt, D, lea);                            // front and back boards
+  box6(mb, -W + .004, -T + bt, -D + .004, W, T - bt, D - .004, (f, u, v) => f === 3 || f === 0 || f === 1 ? shade(PAGE, (f === 3 ? (Math.floor(v * 40) % 2 ? .93 : 1) : (Math.floor(u * 40) % 2 ? .93 : 1))) : PAGE, 2);   // page block; its edges show the leaves
+  mb.grid(10, 8, (u, v) => { const a = Math.PI * (.5 + u), r = T; return [-W + Math.cos(a) * .008, Math.sin(a) * r * -1 + 0, -D + 2 * D * v]; }, (u, v) => shade(LEA, Math.floor(v * 5) % 2 && (v * 5) % 1 < .12 ? .7 : .95));   // rounded spine with raised bands
+  for (const s of [-1, 1]) { const ring = [[-W + .012, -D + .012], [W - .008, -D + .012], [W - .008, D - .012], [-W + .012, D - .012], [-W + .012, -D + .012]].map(([x, z]) => new V3(x, T + .0005, z)); if (s > 0) for (let k = 0; k < 4; k++) mb.tube([ring[k], ring[k + 1]], .0009, 3, col(rgb('#d8c49a'))); }   // stitched border on the cover
+  const fc = rgb('#c8343a'); for (let k = 0; k < 5; k++) { const a = k / 5 * 6.283; mb.grid(3, 3, (u, v) => { const r = .004 + .022 * v, w = (u - .5) * .9 * (1 - v * .3); return [Math.cos(a + w) * r + .01, T + .0012, Math.sin(a + w) * r + .02]; }, (u, v) => shade(fc, .82 + .25 * v)); }   // the pressed gumamela
+  mb.tube([new V3(.01, T + .0014, .02), new V3(.016, T + .0014, -.03), new V3(.02, T + .0014, -.06)], .0012, 3, col(rgb('#4f6e2e')));       // its stem
+  mb.ellipsoid(.01, T + .0016, .02, .004, .001, .004, 6, 4, col(rgb('#f0c84a')));
+  mb.tube([new V3(-.02, T - .006, -D + .01), new V3(-.022, 0, -D - .015), new V3(-.016, -.004, -D - .045)], .0022, 4, col(rgb('#a8372f')), null, false);   // the ribbon hanging out of the bottom
+});
+book.setEnabled(false);
 const lamp = part('lamparilla', mb => {                                    // a tin kerosene lamp: base, glass, a wire bail from the wrist
   mb.grid(14, 3, (u, v) => { const a = u * 6.283, r = .028 + .012 * v; return [Math.cos(a) * r, -.3 + v * .05, Math.sin(a) * r]; }, col(rgb('#8c8a80')));
   mb.grid(14, 2, (u, v) => { const a = u * 6.283, r = .04 * (1 - v); return [Math.cos(a) * r, -.3, Math.sin(a) * r]; }, col(rgb('#6c6a60')));
