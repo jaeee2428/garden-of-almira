@@ -133,7 +133,9 @@ G.systems.add('ikawStory', (t, dt) => {
   else if (lampOrb) lampOrb.base.set(0, -50, 0);
   // ---- poses on the hand-built body (the glTF body is posed in afterPose below)
   if (!A.glb && A.nodes) { const N = A.nodes, k = rd, wave = A.waveT > 0;
-    if (!wave) for (const [arm, sd] of [[N.armL, -1], [N.armR, 1]]) { arm.sh.rotation.x = arm.sh.rotation.x * (1 - k) - .55 * k; arm.sh.rotation.z = arm.sh.rotation.z * (1 - k) + sd * .12 * k; arm.el.rotation.x = arm.el.rotation.x * (1 - k) - 1.55 * k; arm.el.rotation.y = arm.el.rotation.y * (1 - k) + sd * .35 * k; }
+    // these are NOT reset by game/avatar.js each frame, so they are set here, never added to (else they wind up over time)
+    N.armL.el.rotation.y = 0; N.armR.el.rotation.y = 0; N.neck.rotation.y = 0; if (!wave) N.head.rotation.z = 0;
+    if (!wave) for (const [arm, sd] of [[N.armL, -1], [N.armR, 1]]) { arm.sh.rotation.x = arm.sh.rotation.x * (1 - k) - .55 * k; arm.sh.rotation.z = arm.sh.rotation.z * (1 - k) + sd * .12 * k; arm.el.rotation.x = arm.el.rotation.x * (1 - k) - 1.55 * k; arm.el.rotation.y = sd * .35 * k; }
     if (!wave) { N.armR.sh.rotation.x -= .35 * gest.x; N.armR.el.rotation.x -= .5 * gest.x; }
     const g = wave ? 0 : gestG.x, gi = K.gi;                                           // this line's gesture: 0 open hands, 1 pointing, 2 hand to chest, 3 a chop
     if (g > .001) for (const [arm, sd] of [[N.armL, -1], [N.armR, 1]]) { const R = sd > 0;
