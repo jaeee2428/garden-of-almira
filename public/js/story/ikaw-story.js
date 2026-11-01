@@ -142,7 +142,11 @@ G.systems.add('ikawStory', (t, dt) => {
   const L = hands.L, R = hands.R, up = new V3(0, 1, 0);
   // bayong: hangs from the crook of the left arm, swings against her acceleration and with her stride
   const bagA = V3.Lerp(L.e, L.w, .3); PH.stepPendulum(bagSw, 26, -alz * .9 + Math.sin(2 * A.phase) * m * 1.2, 4, dt); PH.stepPendulum(bagSwZ, 26, alx * .8, 4, dt);
-  place(bayong, bagA.add(new V3(rx * .02, 0, rz * .02)), yaw, clamp(bagSw.a, -.5, .5), clamp(bagSwZ.a, -.5, .5));
+  // a barrier: the bag hangs with its flat side against her, never closer to her middle than her hip and skirt allow,
+  // and it only swings outward or forward / back (never into her)
+  const lat = (bagA.x - A.x) * rx + (bagA.z - A.z) * rz, MIN = .3 * (A.root.scaling.x || 1);
+  if (lat > -MIN) { bagA.x -= rx * (MIN + lat); bagA.z -= rz * (MIN + lat); }
+  place(bayong, bagA, yaw + Math.PI / 2, .1 + clamp(-bagSwZ.a, 0, .45), clamp(bagSw.a, -.5, .5));
   // pencil behind the right ear (from the head's position and her facing)
   place(pencil, hands.head.add(new V3(rx * .085 + fx * .005, .02, rz * .085 + fz * .005)), yaw + .35, .15, 0);
   // the journal: in both hands while reading, else tucked under the left arm against her side
