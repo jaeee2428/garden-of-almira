@@ -11,7 +11,7 @@
    ===================================================================== */
 (() => {
 const { B, V3, scene, clamp } = G; const A = G.avatar;
-if (!A || G.params.has('procavatar') || !B.SceneLoader) return;
+if (!A || G.params.has('procavatar') || G.params.get('story') === '1' || !B.SceneLoader) return;   // the story (?story=1) keeps the hand-built body: same art style as Lola and the garden
 const C = G.CONFIG.avatar, HEIGHT = 1.58 * (C.scale || 1), sm = G.smooth, PH = G.physics;
 const holder = new B.TransformNode('ikawBody', scene); holder.parent = A.root;
 const lin = hex => B.Color3.FromHexString(hex);
@@ -31,10 +31,13 @@ B.SceneLoader.ImportMeshAsync(null, '/assets/avatar/', 'ikaw.gltf', scene).then(
   updateAll(); let lo = 1e9, hi = -1e9; res.meshes.forEach(m => { if (!m.getTotalVertices || !m.getTotalVertices()) return; m.refreshBoundingInfo(); const bb = m.getBoundingInfo().boundingBox; lo = Math.min(lo, bb.minimumWorld.y); hi = Math.max(hi, bb.maximumWorld.y); });
   const headMeshes = res.meshes.filter(m => m.getTotalVertices && m.getTotalVertices() && m.getBoundingInfo().boundingBox.minimumWorld.y > lo + .78 * (hi - lo));   // head + hair: hidden in first person
   const rs = A.root.scaling.y || 1, base = holder.getAbsolutePosition().y, s = HEIGHT / Math.max(.1, hi - lo); holder.scaling.setAll(s); holder.position.y = -(lo - base) / rs * s;
-  const bone = {}; ['Hips', 'UpperLeg.L', 'UpperLeg.R', 'LowerLeg.L', 'LowerLeg.R', 'Foot.L', 'Foot.R', 'Torso', 'Head'].forEach(n => bone[n] = nodesOf(n));
+  const bone = {}; ['Hips', 'UpperLeg.L', 'UpperLeg.R', 'LowerLeg.L', 'LowerLeg.R', 'Foot.L', 'Foot.R', 'Torso', 'Chest', 'Neck', 'Head', 'Shoulder.L', 'Shoulder.R', 'UpperArm.L', 'UpperArm.R', 'LowerArm.L', 'LowerArm.R', 'Wrist.L', 'Wrist.R'].forEach(n => bone[n] = nodesOf(n));
+  A.glbBone = bone; A.glbHolder = holder;                                                     // for props (a bayong, the journal, a lamp) and poses layered on by story/ikaw-story.js
   // clips
   const clip = n => res.animationGroups.find(g => g.name === n);
-  const G_ = { idle: clip('Idle_Neutral') || clip('Idle'), walk: clip('Walk'), run: clip('Run'), wave: clip('Wave') };
+  const G_ = { idle: clip('Idle_Neutral') || clip('Idle'), walk: clip('Walk'), run: clip('Run'), wave: clip('Wave'), interact: clip('Interact') };
+  A.glbClips = G_;
+  A.interact = () => { const g = G_.interact; if (!g) return 0; g.goToFrame(g.from); const fps = g.targetedAnimations[0].animation.framePerSecond || 30; return A.interactT = (g.to - g.from) / fps; };   // play the model's own "Interact" clip once (reaching down to a flower)
   // measure how fast each locomotion clip moves the ground under the planted foot (m/s at her size), so playback can match her real speed
   const measure = g => { if (!g || !bone['Foot.L']) return 0; g.start(true, 1); g.pause(); const f0 = g.from, f1 = g.to, fps = g.targetedAnimations[0].animation.framePerSecond, N = 48; let dist = 0, time = 0, last = null;
     for (let i = 0; i <= N; i++) { g.goToFrame(f0 + (f1 - f0) * i / N); updateAll(); const inv = B.Matrix.Invert(holder.getWorldMatrix()), pl = B.Vector3.TransformCoordinates(bone['Foot.L'].getAbsolutePosition(), inv), pr = B.Vector3.TransformCoordinates(bone['Foot.R'].getAbsolutePosition(), inv), low = pl.y < pr.y ? 0 : 1, p = low ? pr : pl;
@@ -47,13 +50,14 @@ B.SceneLoader.ImportMeshAsync(null, '/assets/avatar/', 'ikaw.gltf', scene).then(
   A.glb = true; (A.procMeshes || []).forEach(m => m.setEnabled(false));
   A.onView = v => headMeshes.forEach(m => m.setEnabled(v === 'third')); A.onView(A.view);
 
-  const W = { idle: 1, walk: 0, run: 0, wave: 0 }; let lastWave = 0;
+  const W = { idle: 1, walk: 0, run: 0, wave: 0, interact: 0 }; let lastWave = 0;
   G.systems.add('ikawBody', (t, dt) => {
     if (!A.active) return;
     const hv = A.speed || 0, m = clamp(Math.max(A.gm || 0, .45 * (A.turnK || 0)), 0, 1), runK = sm(C.walk + .3, C.run, hv), air = A.grounded ? 0 : 1, sit = A.seat ? clamp(A.sitK || 0, 0, 1) : 0;
     if ((A.waveT || 0) > lastWave + .5 && G_.wave) G_.wave.goToFrame(G_.wave.from);              // a new wave starts at the beginning
     lastWave = A.waveT || 0; const waving = lastWave > 0 ? 1 : 0;
-    const tgt = { walk: (1 - runK) * m * (1 - sit), run: runK * m * (1 - sit), wave: waving * (1 - m * .6) * (1 - sit), idle: 0 }; tgt.idle = Math.max(0, 1 - tgt.walk - tgt.run - tgt.wave);
+    A.interactT = Math.max(0, (A.interactT || 0) - dt); const inter = A.interactT > 0 && G_.interact ? 1 : 0;   // the one-shot Interact clip (story: examining a flower)
+    const tgt = { walk: (1 - runK) * m * (1 - sit) * (1 - inter), run: runK * m * (1 - sit) * (1 - inter), wave: waving * (1 - m * .6) * (1 - sit) * (1 - inter), interact: inter * (1 - sit), idle: 0 }; tgt.idle = Math.max(0, 1 - tgt.walk - tgt.run - tgt.wave - tgt.interact);
     for (const k in W) { W[k] = PH.damp(W[k], tgt[k], 10, dt); if (G_[k]) G_[k].weight = W[k]; }
     if (G_.walk) G_.walk.speedRatio = clamp(hv > .2 ? hv / vWalk : (A.turnK > .05 ? .7 : 1), .45, 2.7) * (air ? .3 : 1);
     if (G_.run) G_.run.speedRatio = clamp(hv > .2 ? hv / vRun : 1, .5, 2.4) * (air ? .3 : 1);
@@ -70,6 +74,7 @@ B.SceneLoader.ImportMeshAsync(null, '/assets/avatar/', 'ikaw.gltf', scene).then(
     const ck = G.ease.inOutSine(clamp(A.crouch || 0, 0, 1)), sk = A.seat ? G.ease.inOutSine(clamp(A.sitK || 0, 0, 1)) : 0;
     const th = (.95 * ck) * (1 - sk) + 1.5 * sk, kn = (1.7 * ck) * (1 - sk) + 1.5 * sk, ft = (.75 * ck) * (1 - sk);
     for (const sd of ['L', 'R']) { bend('UpperLeg.' + sd, K.thigh * th); bend('LowerLeg.' + sd, -K.thigh * kn); bend('Foot.' + sd, K.thigh * ft); }
+    if (A.afterPose) A.afterPose(bone, bend);                                                 // poses layered on top of the clips by other modules (reading the journal, looking at Lola)
     // lower the body: crouch ~26 cm; seated, the hips come down onto the seat
     let drop = .26 * ck * (1 - sk);
     if (sk > 0) { const st = A.seat, gy = G.hFn(A.x, A.z), hipH = .93 * (C.scale || 1); drop = Math.max(0, hipH - (st.y - gy) - .02) * sk; }

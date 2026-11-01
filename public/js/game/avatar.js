@@ -50,23 +50,30 @@ part('torso', spine, mb => {
 });
 const neck = node('neck', spine, 0, .365, .004);
 part('neck', neck, mb => tube(mb, [0, -.03, 0], [0, .095, .01], [.046, .039], SKIN));
-const head = node('head', neck, 0, .085, .01);
+const head = node('head', neck, 0, .085, .01); let A_eyes = null;
 const headParts = [
   part('head', head, mb => {
     ell(mb, 0, .1, 0, .073, .097, .087, 30, 22, skinC());                                   // cranium + face
     ell(mb, 0, .048, .022, .05, .046, .06, 20, 14, skinC());                                 // soft jaw and chin
     for (const sd of [-1, 1]) {
-      ell(mb, sd * .028, .111, .077, .0145, .0072, .0062, 14, 8, [.95, .93, .9]);           // eye whites (almond)
-      ell(mb, sd * .028, .111, .0815, .0062, .0062, .0035, 12, 8, rgb('#3a2418'));          // iris (dark brown)
-      ell(mb, sd * .028, .111, .0845, .0027, .0027, .0015, 8, 6, [.02, .015, .01]);         // pupil
-      ell(mb, sd * .0255, .1135, .0855, .0011, .0011, .0008, 5, 4, [1, 1, 1]);              // catch-light
-      ell(mb, sd * .029, .1172, .0805, .0165, .0026, .0045, 12, 4, HAIR);                   // upper lash line
       mb.tube([new V3(sd * .012, .128, .084), new V3(sd * .028, .1335, .083), new V3(sd * .044, .129, .074)], [.0028, .0016], 5, () => shade(HAIR, 1.2));   // arched brows
       ell(mb, sd * .07, .1, -.006, .009, .018, .012, 8, 6, skinC(.95));                    // ears
+      ell(mb, sd * .071, .0835, -.004, .0045, .0045, .0045, 8, 6, rgb('#e6c97a'));          // a small gold earring on each lobe
+      ell(mb, sd * .046, .084, .063, .015, .0095, .004, 10, 6, (u, v) => mixA(shade(SKIN, .96), rgb('#d98c86'), .35));   // a touch of blush on the cheeks
     }
     ell(mb, 0, .093, .082, .0085, .016, .012, 10, 8, skinC(1.03));                         // nose bridge
     ell(mb, 0, .083, .089, .0085, .0075, .0075, 10, 8, skinC(1.03));                        // nose tip
     ell(mb, 0, .0645, .083, .0155, .0042, .0058, 14, 6, LIP); ell(mb, 0, .0585, .0815, .0135, .0058, .0065, 14, 6, shade(LIP, 1.1));   // lips
+  }),
+  // the eyes on their own node, so she can blink (the node flattens for a few frames every few seconds; the lids are the skin around them)
+  part('eyes', (() => { const n = node('eyes', head, 0, .111, 0); A_eyes = n; return n; })(), mb => {
+    for (const sd of [-1, 1]) {
+      ell(mb, sd * .028, 0, .077, .0145, .0072, .0062, 14, 8, [.95, .93, .9]);              // eye whites (almond)
+      ell(mb, sd * .028, 0, .0815, .0062, .0062, .0035, 12, 8, rgb('#3a2418'));             // iris (dark brown)
+      ell(mb, sd * .028, 0, .0845, .0027, .0027, .0015, 8, 6, [.02, .015, .01]);            // pupil
+      ell(mb, sd * .0255, .0025, .0855, .0011, .0011, .0008, 5, 4, [1, 1, 1]);              // catch-light
+      ell(mb, sd * .029, .0062, .0805, .0165, .0026, .0045, 12, 4, HAIR);                   // upper lash line
+    }
   }),
   part('hair', head, mb => {
     mb.grid(28, 16, (u, v) => { const th = u * 6.283, ph = v * Math.PI * .62, front = Math.max(0, Math.cos(th - Math.PI / 2)), lift = front * front * .38;   // a cap that stops at the hairline
@@ -203,6 +210,7 @@ const A = G.avatar = {
   root, head,
 };
 const hot = { pos: new V3(), r: 0, kind: 'ikaw' }; G.hot.push(hot);
+A.nodes = { root, pelvis, spine, neck, head, armL: L.arm, armR: Rt.arm, legL: L.leg, legR: Rt.leg };   // the hand-built skeleton, for props and poses layered on by other modules (story/ikaw-story.js)
 
 /* ---------- splashes: one reusable burst of droplets ---------- */
 const dropTex = (() => { const t = new B.DynamicTexture('dropTex', { width: 32, height: 32 }, scene, true), g = t.getContext(), gr = g.createRadialGradient(16, 16, 0, 16, 16, 16); gr.addColorStop(0, 'rgba(255,255,255,.95)'); gr.addColorStop(.5, 'rgba(225,240,255,.45)'); gr.addColorStop(1, 'rgba(225,240,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 32, 32); t.update(); t.hasAlpha = true; return t; })();
@@ -241,7 +249,7 @@ let lastStepSin = [0, 0], rustleT = 0, frame = 0; const hairSw = G.physics.pendu
 const PH = G.physics, EZ = G.ease, sp = PH.spring;
 const hairTip = sp(), hairTipZ = sp(), knee = sp(), leanF = sp(), leanS = sp(), lookY = sp(), armS = [sp(), sp()], elbS = [sp(), sp()];   // follow-through springs
 const idle = { t: 0, side: 1, shift: 0, from: 0, to: 0, k: 1, glance: 0, gFrom: 0, gTo: 0, gk: 1 };          // eased idle weight shift and glances
-let windup = 0, wave = 0, prevYaw = null; const yawS = sp();                                                                  // wave: seconds left of a greeting wave (G)                                                                                            // jump anticipation timer
+let windup = 0, wave = 0, prevYaw = null; const yawS = sp(), blink = { t: 3, k: 0, twice: false };                                                                  // wave: seconds left of a greeting wave (G)                                                                                            // jump anticipation timer
 A.step = (dt, inp, t) => {
   frame++;
   // ---- sitting (L near a seat): walk keys or L again stand you up; while seated you don't move, you sit
@@ -344,6 +352,9 @@ A.step = (dt, inp, t) => {
     am.sh.rotation.z = am.sh.rotation.z * (1 - env) + (2.45 + .2 * wv) * env; am.sh.rotation.x = am.sh.rotation.x * (1 - env) - .25 * env; am.el.rotation.x = am.el.rotation.x * (1 - env) - (.35 + .12 * wv) * env;
     head.rotation.z = .06 * env; }
   head.rotation.x = -spine.rotation.x * .7 + (A.view === 'third' ? inp.pitch * .35 : 0);
+  // blinking: every few seconds the eyes close for ~a tenth of a second (quick shut, slower open), sometimes twice
+  blink.t -= dt; if (blink.t <= 0) { blink.t = blink.twice ? .25 : 2.4 + Math.random() * 3.6; blink.twice = !blink.twice && Math.random() < .2; blink.k = 1; }
+  blink.k = Math.max(0, blink.k - dt / .13); if (A_eyes) A_eyes.scaling.y = 1 - .92 * Math.sin(Math.PI * Math.min(1, blink.k)) ** .6;
   // anticipation: in third person the head turns toward where you are about to go before the body follows
   const lookT = A.view === 'third' ? clamp(dy * .8, -.6, .6) + idle.glance : 0;
   head.rotation.y = -spine.rotation.y * .8 + PH.stepSpring(lookY, lookT, 10, .9, dt);

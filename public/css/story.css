@@ -84,3 +84,54 @@ body.mata canvas#scene { filter:blur(6px) brightness(.55) saturate(.45); }
 #st-poem .ok { margin-top:18px; font:600 14px system-ui,sans-serif; background:#3b2d1c; color:#fbf6ec; border:0; border-radius:99px; padding:8px 20px; }
 body.noui #story { display:none; }
 body.st-jopen #st-goal, body.st-jopen #st-keys, body.st-jopen #st-sub { opacity:0; }
+/* ---- staging (story/cine.js): letterbox bars while a shot runs ---- */
+#st-bars i { position:absolute; left:0; right:0; height:9vh; background:#07050300; transition:transform .9s cubic-bezier(.2,.8,.2,1), background .6s; }
+#st-bars i:first-child { top:0; transform:translateY(-100%); } #st-bars i:last-child { bottom:0; transform:translateY(100%); }
+body.cine #st-bars i { transform:none; background:#070503; }
+body.cine #st-keys, body.cine #st-goal, body.cine #st-steps, body.cine #st-prompt, body.cine #mode, body.cine #hint { opacity:0; transition:opacity .5s; }
+#st-keys, #st-goal, #st-steps { transition:opacity .5s; }
+/* the four steps of every page */
+#st-steps { position:absolute; left:22px; top:122px; display:flex; gap:6px; font:600 11px system-ui,sans-serif; letter-spacing:.1em; text-transform:uppercase; }
+#st-steps span { color:rgba(244,233,208,.45); background:rgba(20,14,8,.5); border:1px solid rgba(232,176,74,.18); padding:4px 10px; border-radius:99px; transition:all .5s; }
+#st-steps span.done { color:#9fd58a; border-color:rgba(159,213,138,.45); } #st-steps span.now { color:#2a1d12; background:var(--gold); border-color:var(--gold); box-shadow:0 0 18px rgba(232,176,74,.45); }
+/* the waypoint: on the thing itself, or an arrow at the edge of the screen when it is behind you */
+#st-way { position:absolute; left:0; top:0; transform:translate(-200px,-200px); margin:-14px 0 0 -14px; display:flex; flex-direction:column; align-items:center; gap:2px; opacity:0; transition:opacity .4s; font:14px system-ui,sans-serif; color:#fff; text-shadow:0 1px 6px #000; }
+#st-way.on { opacity:.92; } #st-way .arr { display:block; color:var(--gold); font-size:26px; line-height:1; transition:transform .2s; filter:drop-shadow(0 0 6px rgba(232,176,74,.8)); animation:waybob 1.6s ease-in-out infinite; }
+#st-way.off .arr { animation:none; } @keyframes waybob { 50% { translate:0 -5px; } }
+#st-way .lbl { font-weight:600; letter-spacing:.04em; } #st-way .dist { font-size:12px; opacity:.75; }
+/* the E prompt: what you can do right here */
+#st-prompt { position:absolute; left:50%; bottom:200px; transform:translate(-50%,8px); font:16px system-ui,sans-serif; color:#fff; background:rgba(20,14,8,.7); border:1px solid rgba(232,176,74,.45); padding:6px 14px 6px 8px; border-radius:99px; opacity:0; transition:opacity .3s, transform .3s; }
+#st-prompt.on { opacity:1; transform:translate(-50%,0); }
+#st-prompt b { display:inline-grid; place-items:center; width:26px; height:26px; margin-right:8px; border-radius:6px; background:var(--gold); color:#2a1d12; font:700 14px system-ui,sans-serif; box-shadow:0 2px 0 #9a6b1c; }
+/* the poem page: Cebuano line by line, the English under each, a placeholder note */
+#st-poem .verse { text-align:left; padding:.6em .2em; }
+#st-poem .verse .ln { margin:.3em 0; opacity:0; transform:translateY(8px); animation:poemln .9s cubic-bezier(.2,.8,.2,1) forwards; }
+@keyframes poemln { to { opacity:1; transform:none; } }
+#st-poem .verse .c { display:block; font-style:italic; font-size:21px; color:#4e3a22; line-height:1.4; }
+#st-poem .verse .e { display:block; font-style:normal; font-size:14px; color:#8b6a3e; line-height:1.4; margin:.1em 0 .25em .9em; }
+#st-poem .note { font:11px system-ui,sans-serif; letter-spacing:.06em; text-transform:uppercase; color:#a0835a; margin:-.2em 0 .9em; }
+/* the spoken line arrives word by word, in time with the speaker's gesture */
+#st-sub .ceb span { display:inline-block; opacity:0; transform:translateY(6px); animation:subw .38s cubic-bezier(.2,.8,.2,1) forwards; }
+@keyframes subw { to { opacity:1; transform:none; } }
+#st-sub .who { animation:whoin .5s cubic-bezier(.2,.8,.2,1); } @keyframes whoin { from { opacity:0; letter-spacing:.5em; } }
+/* ---- quieter type: rules and small caps instead of pills and glow ---- */
+#st-goal { background:none; border:0; border-left:2px solid var(--gold); border-radius:0; padding:2px 0 2px 12px; font-size:18px; text-shadow:0 1px 8px #000, 0 0 2px #000; }
+#st-steps { top:118px; left:36px; gap:0; }
+#st-steps span { background:none; border:0; border-radius:0; padding:2px 0; margin-right:18px; position:relative; color:rgba(244,233,208,.5); text-shadow:0 1px 6px #000; }
+#st-steps span::after { content:''; position:absolute; left:0; right:0; bottom:-3px; height:1px; background:rgba(232,176,74,.2); }
+#st-steps span.done { color:rgba(244,233,208,.75); } #st-steps span.done::after { background:rgba(159,213,138,.7); }
+#st-steps span.now { color:var(--gold); background:none; box-shadow:none; } #st-steps span.now::after { height:2px; background:var(--gold); }
+#st-keys { background:none; border-top:1px solid rgba(232,176,74,.25); border-radius:0; padding:6px 0 0; text-shadow:0 1px 6px #000; }
+#st-toast { border-radius:0; border:0; border-bottom:1px solid var(--gold); background:rgba(20,14,8,.6); }
+#st-prompt { border-radius:0; border:0; border-bottom:1px solid rgba(232,176,74,.6); background:rgba(20,14,8,.55); padding:6px 12px 6px 6px; }
+#st-prompt b { border-radius:2px; box-shadow:none; background:none; border:1px solid var(--gold); color:var(--gold); }
+#st-way .arr { width:12px; height:12px; background:var(--gold); clip-path:polygon(0 0, 100% 50%, 0 100%, 25% 50%); filter:none; opacity:.9; }
+#st-way:not(.off) .arr { clip-path:none; width:10px; height:10px; border:2px solid var(--gold); background:none; border-radius:50%; }
+#st-journal .tabs button, #st-journal .x { border-radius:0; border:0; border-bottom:1px solid rgba(232,176,74,.45); background:none; padding:4px 2px; margin-right:14px; }
+#st-journal .tabs button.on { background:none; color:var(--gold); border-bottom:2px solid var(--gold); }
+#st-journal .k { display:inline-block; font:600 10px system-ui,sans-serif; letter-spacing:.14em; text-transform:uppercase; color:#8b6a3e; margin-right:.6em; vertical-align:1px; }
+#st-journal .dots span { width:14px; height:14px; border-radius:50%; background:none; border:1px solid #b89a66; }
+#st-journal .dots span.ok { background:#2f6b35; border-color:#2f6b35; } #st-journal .dots span.now { outline:0; border-color:#e8b04a; border-width:2px; }
+#st-journal .stamp, #st-poem .stamp { font:600 11px system-ui,sans-serif; letter-spacing:.2em; text-transform:uppercase; border-width:1px; border-radius:0; }
+#st-journal .bank button { border-radius:0; } #st-tell .chips button { border-radius:0; } #st-tell .go, #st-poem .ok { border-radius:0; letter-spacing:.08em; text-transform:uppercase; }
+#st-sub .opts button { border-radius:0; }

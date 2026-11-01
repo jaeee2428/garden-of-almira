@@ -24,13 +24,20 @@ const tube = (mb, a, b, r, cf, sides = 9) => mb.tube([new V3(...a), new V3(...b)
 // lap, legs, skirt (static, on the root)
 part('lolaLegs', root, mb => {
   mb.ellipsoid(0, .09, -.02, .19, .12, .16, 14, 10, plaid);                              // hips
-  mb.ellipsoid(0, .09, .19, .19, .085, .25, 14, 8, plaid);                               // lap (skirt over the thighs)
-  mb.grid(14, 8, (u, v) => { const a = (u - .5) * 2.4, r = .2 + v * .035; return [Math.sin(a) * r, .06 - v * .4, .4 + Math.cos(a) * r * .32 - .03 + Math.sin(u * 18) * .006 * v]; }, (u, v) => plaid(u, v * .5));   // skirt draping over the knees, folds toward the hem
+  // the legs themselves, so nothing floats: thighs forward from the hips to the knees, round knees, shins straight down to the ankles
   for (const sx of [-1, 1]) {
-    tube(mb, [sx * .1, -.33, .45], [sx * .1, -.5, .47], [.042, .036], col(SKIN));     // shins below the hem
+    mb.tube([new V3(sx * .1, .07, .02), new V3(sx * .1, .085, .22), new V3(sx * .1, .09, .42)], [.075, .06], 10, plaid);   // thigh (under the skirt)
+    mb.ellipsoid(sx * .1, .085, .43, .062, .058, .062, 10, 8, plaid);                     // knee
+    mb.tube([new V3(sx * .1, .07, .44), new V3(sx * .1, -.22, .455), new V3(sx * .1, -.5, .47)], [.05, .036], 10, col(SKIN));   // shin, knee to ankle (the hem covers the top)
+    mb.ellipsoid(sx * .1, -.5, .47, .036, .03, .036, 8, 6, col(SKIN));                    // ankle
     mb.ellipsoid(sx * .1, -.515, .52, .045, .022, .085, 10, 6, col(SOLE));              // tsinelas
-    mb.ellipsoid(sx * .1, -.5, .52, .038, .02, .07, 10, 6, col(SKIN));
+    mb.ellipsoid(sx * .1, -.5, .52, .038, .02, .07, 10, 6, col(SKIN));                  // foot
+    mb.tube([new V3(sx * .1 - .03, -.49, .56), new V3(sx * .1, -.478, .565), new V3(sx * .1 + .03, -.49, .56)], .004, 4, col(DARK));   // the thong strap
   }
+  mb.ellipsoid(0, .11, .2, .2, .08, .26, 14, 8, plaid);                                  // the skirt over the lap, pulled across both thighs
+  // the skirt falls from the knees to mid-shin all round (front, sides and between the legs), folds gathering toward the hem
+  mb.grid(26, 8, (u, v) => { const a = (u - .5) * 3.6, r = .21 + v * .04 + .008 * Math.sin(u * 22) * v; return [Math.sin(a) * r, .09 - v * .4, .4 + Math.cos(a) * r * .34 - .04]; }, (u, v) => plaid(u, v * .5));
+  mb.grid(10, 6, (u, v) => { const x = (u - .5) * .42, z = .36 - v * .3; return [x, .09 - v * .02 - Math.abs(x) * .05, z]; }, (u, v) => plaid(u * .5, v));   // the cloth across the lap, between the knees
 });
 // torso (breathes, leans when she talks)
 const torso = node('lolaTorso', root, 0, .15, -.03); torso.rotation.x = .14;
@@ -68,13 +75,25 @@ const arms = [-1, 1].map(sx => {
 part('lolaGarland', root, mb => {                                                         // sampaguita on a thread in her lap
   for (let k = 0; k < 18; k++) { const a = k / 18 * 6.283; mb.ellipsoid(Math.cos(a) * .085, .16 + Math.sin(a * 2) * .006, .27 + Math.sin(a) * .05, .014, .012, .014, 6, 5, col([.97, .96, .9])); }
 });
+// her journal, closed on the lap beside the garland until she hands it over (then it rides her right hand, and Ikaw's copy appears)
+const book = B.MeshBuilder.CreateBox('lolaBook', { width: .15, height: .022, depth: .2 }, scene); book.material = G.mat('bookCoverM', { diffuse: new B.Color3(.42, .29, .18), specular: new B.Color3(.05, .05, .05) }); book.parent = root; G.cast(book); book.isPickable = false;
+const pages = B.MeshBuilder.CreateBox('lolaBookPages', { width: .142, height: .017, depth: .196 }, scene); pages.material = G.mat('bookPagesM', { diffuse: new B.Color3(.94, .89, .78), specular: new B.Color3(.02, .02, .02) }); pages.parent = book; pages.position.x = .006; pages.isPickable = false;
+book.position.set(.13, .19, .34); book.rotation.y = -.35;
+// the inside of her mouth: opens a little while she speaks
+const mouthN = node('lolaMouth', head, 0, .053, .088); part('lolaMouthIn', mouthN, mb => mb.ellipsoid(0, 0, 0, .012, .006, .006, 8, 6, col([.3, .12, .12]))); mouthN.scaling.y = .01;
 
 // clickable: hover says "Lola Almira", clicking talks to her (handled by story.js)
 const hot = { pos: new V3(), r: .7, kind: 'lola' }; G.hot.push(hot);
 
 /* ---------- animation ---------- */
-const look = PH.spring(0), tilt = PH.spring(0), nod = PH.spring(0), lean = PH.spring(.14);
-const L = G.lola = { root, head, talking: 0, hot, pos: () => root.position, gesture: 0 };
+const look = PH.spring(0), tilt = PH.spring(0), nod = PH.spring(0), lean = PH.spring(.14), reach = PH.spring(0), smell = PH.spring(0), brow = PH.spring(0), gestS = PH.spring(0), sway = PH.spring(0);
+const L = G.lola = { root, head, talking: 0, hot, pos: () => root.position, gesture: 0, reachT: 0, smellT: 0, clapT: 0, giving: 0, listen: 0, nodT: 0 };
+// story actions (story.js): she reaches out for what Ikaw brings, lifts it to her face to smell it, claps when the page is right, hands her book over
+L.take = (dur = 1.6) => { L.reachT = dur; };
+L.smell = (dur = 2.4) => { L.smellT = dur; };
+L.clap = () => { L.clapT = 1.3; };
+L.giveBook = cb => { if (L.giving) return; L.giving = 1; book.parent = arms[1].el; book.position.set(-.075, -.03, .2); book.rotation.set(1.2, 0, 0); L.reachT = 2.6;
+  setTimeout(() => { book.setEnabled(false); L.giving = 2; if (cb) cb(); }, 1900); };
 const _hp = new V3();
 let thread = 0, pause = 0, glance = 0, glanceT = 3;
 G.systems.add('lola', (t, dt) => {
@@ -87,20 +106,44 @@ G.systems.add('lola', (t, dt) => {
   PH.stepSpring(look, want, 5.5, .78, dt);                                                // head leads, slight overshoot
   PH.stepSpring(tilt, dist < 8 ? .12 : 0, 3, 1, dt);                                       // tilts her ear toward you
   const talk = L.talking = PH.damp(L.talking, G.lolaTalk ? 1 : 0, 6, dt);
-  PH.stepSpring(nod, talk * Math.sin(t * 3.1) * .05 + talk * .03, 14, .55, dt);
-  PH.stepSpring(lean, .14 - talk * .06 + (dist < 3 ? -.03 : 0), 4, .9, dt);               // sits up a little when she talks to you
+  // acting the line out (story.js sets G.talkLine): a gesture at the start of each line, head emphasis in the rhythm of the words,
+  // a slow sway while she speaks; while Ikaw speaks she listens: leans in, nods now and then, brows up
+  const TL = G.talkLine, lineT = TL && TL.who === 'Lola Almira' ? t - TL.t0 : 99, gi = TL ? TL.gesture : 0, seed = TL ? TL.seed : 0;
+  PH.stepSpring(gestS, talk * (lineT < 1.7 ? 1 : 0), 6.5, .7, dt);
+  const listen = L.listen = PH.damp(L.listen, G.ikawTalk && dist < 6 ? 1 : 0, 5, dt);
+  L.nodT -= dt; if (listen > .5 && L.nodT < 0) { L.nodT = G.R(1.6, 3.0); nod.v += 1.1; brow.v += 1.6; }
+  const emph = talk * Math.max(0, Math.sin(t * 19.5 + seed) * Math.sin(t * 7.3 + seed * .3));                 // the stresses of her speech
+  PH.stepSpring(nod, talk * Math.sin(t * 3.1) * .05 + talk * .03 + emph * .045, 14, .55, dt);
+  PH.stepSpring(lean, .14 - talk * .06 - listen * .05 + (dist < 3 ? -.03 : 0), 4, .9, dt);   // sits up a little when she talks to you, leans in when she listens
+  PH.stepSpring(sway, talk * .03 * Math.sin(t * 1.15 + seed) + listen * .012 * Math.sin(t * .8), 3, .9, dt);
   const br = E.inOutSine((Math.sin(t * 1.6) + 1) / 2);                                     // ~4 s breath
-  torso.rotation.x = lean.x + br * .018; neck.rotation.x = -lean.x * .55 - br * .01 + nod.x;
-  neck.rotation.y = look.x * .35; head.rotation.y = look.x * .65; head.rotation.z = tilt.x * Math.sign(look.x || 1);
+  torso.rotation.x = lean.x + br * .018; torso.rotation.z = sway.x; neck.rotation.x = -lean.x * .55 - br * .01 + nod.x;
+  neck.rotation.y = look.x * .35; head.rotation.y = look.x * .65 + (gi === 1 ? .12 : 0) * gestS.x; head.rotation.z = tilt.x * Math.sign(look.x || 1) + listen * .08 * Math.sin(t * .6) - sway.x * .5;
   // threading by touch: hands work in turns, with small rests
   pause -= dt; if (pause < 0 && Math.random() < dt * .25) pause = G.R(1.2, 2.6);
-  const work = pause > 0 ? 0 : 1; thread += dt * 2.3 * work;
+  L.reachT = Math.max(0, L.reachT - dt); L.smellT = Math.max(0, L.smellT - dt); L.clapT = Math.max(0, L.clapT - dt);
+  PH.stepSpring(reach, L.reachT > 0 ? 1 : 0, 5, .75, dt); PH.stepSpring(smell, L.smellT > 0 ? 1 : 0, 4.5, .8, dt);     // reaching out / lifting to her face: eased, slight overshoot
+  const busy = Math.max(reach.x, smell.x, L.clapT > 0 ? 1 : 0), work = (pause > 0 ? 0 : 1) * (1 - Math.min(1, busy)); thread += dt * 2.3 * work;
+  const clap = L.clapT > 0 ? Math.max(0, Math.sin((1.3 - L.clapT) * 18)) : 0;                 // three quick claps
   for (const a of arms) {
     const ph = thread + (a.sx > 0 ? Math.PI : 0), pull = E.inOutQuad((Math.sin(ph) + 1) / 2) * work;
-    const gest = a.sx > 0 ? talk * (.5 + .5 * Math.sin(t * 1.3)) : 0;                       // her right hand lifts a little as she speaks
+    const gest = a.sx > 0 ? talk * (.5 + .5 * Math.sin(t * 1.3)) * (1 - busy) : 0;            // her right hand lifts a little as she speaks
     PH.stepSpring(a.lift, gest, 7, .7, dt);
     a.sh.rotation.x = -.05 - pull * .08 - a.lift.x * .35; a.el.rotation.x = -pull * .12 - a.lift.x * .5; a.el.rotation.y = a.sx * pull * .06;
+    const rk = a.sx > 0 ? reach.x : reach.x * .25;                                            // the right arm reaches out; the left comes along a little
+    a.sh.rotation.x -= 1.05 * rk; a.el.rotation.x -= .15 * rk; a.el.rotation.y -= a.sx * .2 * rk;
+    a.sh.rotation.x -= .5 * smell.x; a.el.rotation.x -= 1.55 * smell.x; a.el.rotation.y += a.sx * .3 * smell.x;   // both hands up to her face
+    if (clap > 0) { a.sh.rotation.x -= .45; a.el.rotation.x -= 1.2; a.el.rotation.y += a.sx * (.55 - .5 * clap); }
+    // the gesture of this line: 0 open hands (a question), 1 pointing (right hand), 2 hand to her chest, 3 an emphatic chop
+    const g = gestS.x * (1 - busy), R = a.sx > 0; a.sh.rotation.z = 0;
+    if (g > .001) { if (gi === 0) { a.sh.rotation.x -= .4 * g; a.sh.rotation.z = a.sx * .32 * g; a.el.rotation.x -= .9 * g; a.el.rotation.y += a.sx * .45 * g; }
+      else if (R && gi === 1) { a.sh.rotation.x -= 1.0 * g; a.el.rotation.x -= .25 * g; a.el.rotation.y -= a.sx * .15 * g; }
+      else if (R && gi === 2) { a.sh.rotation.x -= .35 * g; a.el.rotation.x -= 1.7 * g; a.el.rotation.y -= a.sx * .55 * g; }
+      else if (R && gi === 3) { a.sh.rotation.x -= .6 * g; a.el.rotation.x -= (1.05 + .3 * Math.sin(t * 9)) * g; } }
   }
+  neck.rotation.x += .22 * smell.x; PH.stepSpring(brow, smell.x * .5 + clap * .3 + emph * .6 + (gi === 0 ? .4 : 0) * gestS.x, 9, .7, dt);
+  mouthN.scaling.y = .01 + 1.1 * talk * Math.max(0, .35 + .65 * Math.sin(t * 11.3) * Math.sin(t * 4.7)) + .5 * smell.x * Math.max(0, Math.sin(t * 2.6));   // speech, and a breath in through the nose and mouth when she smells
+  head.position.y = brow.x * .006;
   head.computeWorldMatrix(true); _hp.copyFrom(head.getAbsolutePosition()); hot.pos.set(_hp.x, _hp.y - .25, _hp.z);
 }, { order: 61 });
 })();

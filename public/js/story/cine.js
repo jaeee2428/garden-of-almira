@@ -1,0 +1,73 @@
+/* =====================================================================
+   story/cine.js - the story's camera director (loaded only with ?story=1)
+   Short cinematic shots that ease the camera off Ikaw's shoulder and back again (never a cut, never linear),
+   letterbox bars while a shot runs, a time of day that SWEEPS between chapters instead of snapping, and a
+   world-to-screen helper for the waypoint. Walking is paused during a shot (P.mode 'static') and handed back
+   with an eased return to the third-person camera, so the player never notices the seam.
+     G.cine.shot(pos, look, { dur, hold, bars, cb })   ease to pos looking at look, hold (seconds, or Infinity), then return
+     G.cine.lolaShot({ hold })                          frame Lola from Ikaw's shoulder while she speaks
+     G.cine.flowerShot(pos, { hold })                   a push-in on a flower
+     G.cine.houseShot({ hold })                         from the balcony, down the stairs and over the garden
+     G.cine.release() / G.cine.busy()                   end the hold early / is a shot running
+     G.cine.timeTo(u, dur, cb)                          sweep the time of day forward to u over dur seconds
+     G.cine.project(v3) -> { x, y, z, w, h }            screen position (z < 0 or > 1 = off screen)
+   ===================================================================== */
+(() => {
+const { V3, scene, canvas, camera, hFn, clamp } = G, P = G.player, E = G.ease;
+const C = G.cine = { active: false, prevMode: 'walk' };
+let shot = null, tw = null;
+const fwdLook = () => camera.position.add(camera.getForwardRay().direction.scale(4));
+function thirdCam() {                                                  // where the follow camera would be right now (game/avatar.js:placeCamera)
+  const A = G.avatar, T = G.CONFIG.avatar.third, p = clamp(P.pitch, -.55, 1.0), yaw = P.yaw, tx = A.x, ty = A.y + 1.45, tz = A.z;
+  const x = tx - Math.sin(yaw) * Math.cos(p) * T.dist, z = tz - Math.cos(yaw) * Math.cos(p) * T.dist, y = Math.max(ty + Math.sin(p) * T.dist + T.height, hFn(x, z) + .35);
+  return { pos: new V3(x, y, z), look: new V3(tx, ty, tz) };
+}
+C.busy = () => !!shot;
+C.shot = (pos, look, o = {}) => {
+  if (!shot) { C.prevMode = P.mode === 'static' ? 'walk' : P.mode; C.active = true; }
+  shot = { from: camera.position.clone(), to: pos.clone(), look0: fwdLook(), look1: look.clone(), dur: o.dur ?? 1.6, hold: o.hold ?? 3, k: 0, phase: 'in', cb: o.cb || null, bars: o.bars !== false };
+  P.mode = 'static'; if (document.pointerLockElement) document.exitPointerLock(); document.body.classList.toggle('cine', shot.bars);
+  return shot;
+};
+C.release = () => {                                                      // ease back to the follow camera, then hand the controls back
+  if (!shot || shot.phase === 'out') return; const tc = thirdCam();
+  shot.phase = 'out'; shot.k = 0; shot.from = camera.position.clone(); shot.look0 = fwdLook(); shot.to = tc.pos; shot.look1 = tc.look; shot.dur = Math.max(.9, shot.dur * .8);
+};
+C.end = () => { const cb = shot && shot.cb; shot = null; C.active = false; P.mode = C.prevMode; document.body.classList.remove('cine'); camera.rotation.set(P.pitch, P.yaw, 0); if (cb) cb(); };
+const _p = new V3(), _l = new V3();
+G.systems.add('cine', (t, dt) => {
+  if (tw) {                                                              // the day moves on: a sweep, eased, always forward around the clock
+    tw.k += dt / tw.dur; const k = Math.min(1, tw.k), u = (tw.u0 + (tw.u1 - tw.u0) * E.inOutSine(k)) % 1;
+    G.hud.setTime(u); if (k >= 1) { const cb = tw.cb; tw = null; if (cb) cb(); }
+  }
+  if (!shot) return;
+  if (shot.phase === 'hold') { shot.k += dt; if (shot.k >= shot.hold) C.release(); camera.setTarget(shot.look1); return; }
+  shot.k += dt / shot.dur; const k = E.inOutSine(Math.min(1, shot.k));
+  V3.LerpToRef(shot.from, shot.to, k, _p); V3.LerpToRef(shot.look0, shot.look1, E.inOutQuad(Math.min(1, shot.k * 1.15)), _l);     // the look settles a touch before the dolly
+  _p.y = Math.max(_p.y, hFn(_p.x, _p.z) + .3); camera.position.copyFrom(_p); camera.setTarget(_l);
+  if (shot.k >= 1) { if (shot.phase === 'in') { shot.phase = 'hold'; shot.k = 0; } else C.end(); }
+}, { order: 91 });
+
+/* ---------- named shots ---------- */
+const ikawHead = () => { const A = G.avatar; return A && A.active ? new V3(A.x, A.y + 1.5, A.z) : camera.position.clone(); };
+C.lolaShot = (o = {}) => {                                               // over Ikaw's shoulder, Lola's face in the frame
+  const L = G.lola; if (!L) return null; L.head.computeWorldMatrix(true); const lh = L.head.getAbsolutePosition().add(new V3(0, .08, 0)), ih = ikawHead();
+  const d = ih.subtract(lh); d.y = 0; const len = d.length() || 1; d.scaleInPlace(1 / len); const side = new V3(d.z, 0, -d.x);
+  const pos = lh.add(d.scale(Math.min(1.9, Math.max(1.3, len - .3)))).add(side.scale(.5)); pos.y = lh.y + .22;
+  return C.shot(pos, lh, { dur: o.dur ?? 1.5, hold: o.hold ?? 4, cb: o.cb });
+};
+C.flowerShot = (pos, o = {}) => {                                        // a slow push-in on the flower, from the side you came from
+  const d = camera.position.subtract(pos); d.y = 0; const len = d.length() || 1; d.scaleInPlace(1 / len);
+  const side = new V3(d.z, 0, -d.x), p = pos.add(d.scale(1.25)).add(side.scale(.35)); p.y = pos.y + .45;
+  return C.shot(p, pos, { dur: o.dur ?? 1.3, hold: o.hold ?? 2.2, cb: o.cb });
+};
+C.houseShot = (o = {}) => {                                              // from the balcony rail, looking down the steps and over the garden
+  const H = G.houseLocalToWorld, p = H(-2.2, 4.4, -5.9), look = H(-2.2, 1.2, -13); look.y = hFn(look.x, look.z) + .6;
+  return C.shot(p, look, { dur: o.dur ?? .01, hold: o.hold ?? 3.2, cb: o.cb });
+};
+C.timeTo = (u, dur = 7, cb) => { tw = { u0: G.timeU, u1: u <= G.timeU + .01 ? u + 1 : u, dur, k: 0, cb }; };
+C.timeBusy = () => !!tw;
+C.project = v => { const w = canvas.clientWidth, h = canvas.clientHeight, s = V3.Project(v, G.M4.Identity(), scene.getTransformMatrix(), camera.viewport.toGlobal(w, h)); return { x: s.x, y: s.y, z: s.z, w, h }; };
+// while a shot runs, keys that would move the camera or re-enter walking are swallowed (capture phase: before game/controls.js sees them)
+addEventListener('keydown', e => { if (C.active && ['Tab', 'KeyF', 'KeyT', 'KeyR', 'KeyL', 'Space'].includes(e.code)) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+})();
