@@ -126,13 +126,13 @@ B.SceneLoader.ImportMeshAsync(null, '/assets/avatar/', 'ikaw.gltf', scene).then(
   scene.onAfterAnimationsObservable.add(() => {
     if (!A.glb || !A.active) return;
     const ck = G.ease.inOutSine(clamp(A.crouch || 0, 0, 1)), sk = A.seat ? G.ease.inOutSine(clamp(A.sitK || 0, 0, 1)) : 0;
-    const th = (.95 * ck) * (1 - sk) + 1.5 * sk, kn = (1.7 * ck) * (1 - sk) + 1.5 * sk, ft = (.75 * ck) * (1 - sk);
+    const lounge = A.seat && A.seat.lounge, th = (.95 * ck) * (1 - sk) + 1.5 * sk, kn = (1.7 * ck) * (1 - sk) + (lounge ? .22 : 1.5) * sk, ft = (.75 * ck) * (1 - sk);   // in the duyan the legs lie out along the cloth
     for (const sd of ['L', 'R']) { bend('UpperLeg.' + sd, K.thigh * th); bend('LowerLeg.' + sd, -K.thigh * kn); bend('Foot.' + sd, K.thigh * ft); }
     if (A.afterPose) A.afterPose(bone, bend);                                                 // poses layered on top of the clips by other modules (reading the journal, looking at Lola)
     armGuard();                                                                               // last: no hand or forearm inside her body, whatever the clips and poses did
     // lower the body: crouch ~26 cm; seated, the hips come down onto the seat
     let drop = .26 * ck * (1 - sk);
-    if (sk > 0) { const st = A.seat, gy = G.hFn(A.x, A.z), hipH = .93 * (C.scale || 1); drop = Math.max(0, hipH - (st.y - gy) - .02) * sk; }
+    if (sk > 0) { const st = A.seat, gy = A.y, hipH = .93 * HEIGHT / 1.58; drop = Math.max(0, hipH - (st.y - gy) - .02) * sk; }   // her real hip height (story size included), measured from the floor she stands on (indoors too)
     holder.position.y = holder.position.y * 0 + (holder._baseY ?? (holder._baseY = holder.position.y)) - drop / (A.root.scaling.y || 1);
   });
 }).catch(e => console.warn('[ikaw] glTF body not loaded, keeping the hand-built one:', e && e.message));

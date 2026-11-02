@@ -256,7 +256,7 @@ let windup = 0, wave = 0, prevYaw = null; const yawS = sp(), blink = { t: 3, k: 
 A.step = (dt, inp, t) => {
   frame++;
   // ---- sitting (L near a seat): walk keys or L again stand you up; while seated you don't move, you sit
-  const standUp = st => { st.leaving = true; const out = st.kind === 'hammock' ? .9 : 1.25; A.sitFrom = { x: st.x + Math.sin(st.yaw) * out, z: st.z + Math.cos(st.yaw) * out }; };   // step off clear of the seat
+  const standUp = st => { st.leaving = true; const out = st.kind === 'hammock' ? .9 : 1.25, oy = st.outYaw ?? st.yaw; A.sitFrom = { x: st.x + Math.sin(oy) * out, z: st.z + Math.cos(oy) * out }; };   // the duyan: step off to the side   // step off clear of the seat
   if (inp.sit) { if (A.seat) { if (!A.seat.leaving) standUp(A.seat); } else { let best = null, bd = 1e9; for (const st of G.seats || []) { const d = Math.hypot(st.x - A.x, st.z - A.z); if (d < st.r && d < bd) { bd = d; best = st; } }
       if (best) { A.seat = best; A.sitFrom = { x: A.x, z: A.z }; best.leaving = false; } } }
   if (A.seat && !A.seat.leaving && (inp.fwd || inp.strafe || inp.jump) && A.sitK > .95) standUp(A.seat);
@@ -341,8 +341,8 @@ A.step = (dt, inp, t) => {
       A.hamSway = st.kind === 'hammock' ? { a: sway, h: Math.max(0, (st.axisY || st.y) - st.y) } : null;   // the whole body swings with the cloth (placed below)
       const gy = gH(A.x, A.z), seatLocal = (st.y - gy) / SCALE + .09;                            // hips rest on the seat (pelvis local units)
       pelvis.position.y = pelvis.position.y * (1 - k) + seatLocal * k; pelvis.position.x *= 1 - k; pelvis.rotation.y *= 1 - k; pelvis.rotation.z *= 1 - k;   // the hammock's swing moves the whole body (root), not just the pelvis
-      const lift = st.kind === 'hammock' ? .25 : 0;                                              // in a hammock the knees ride a little higher
-      [L.leg, Rt.leg].forEach((lg, i) => { lg.hip.rotation.x = lg.hip.rotation.x * (1 - k) + (-1.5 - lift) * k; lg.knee.rotation.x = lg.knee.rotation.x * (1 - k) + (1.45 + lift * .6) * k; lg.ankle.rotation.x = lg.ankle.rotation.x * (1 - k) + (.05 - lift * .3) * k; lg.hip.rotation.z = (i ? 1 : -1) * .05 * k; });
+      const lift = st.kind === 'hammock' && !st.lounge ? .25 : 0, kneeK = st.lounge ? .22 : 1.45 + lift * .6;                                              // in a hammock the knees ride a little higher
+      [L.leg, Rt.leg].forEach((lg, i) => { lg.hip.rotation.x = lg.hip.rotation.x * (1 - k) + (-1.5 - lift) * k; lg.knee.rotation.x = lg.knee.rotation.x * (1 - k) + kneeK * k; lg.ankle.rotation.x = lg.ankle.rotation.x * (1 - k) + (.05 - lift * .3) * k; lg.hip.rotation.z = (i ? 1 : -1) * .05 * k; });
       [L.arm, Rt.arm].forEach((am, i) => { am.sh.rotation.x = am.sh.rotation.x * (1 - k) - .45 * k; am.sh.rotation.z = am.sh.rotation.z * (1 - k) + (i ? 1 : -1) * .1 * k; am.el.rotation.x = am.el.rotation.x * (1 - k) - .95 * k; });
       spine.rotation.x = spine.rotation.x * (1 - k) + (-.06 + .02 * Math.sin(t * 1.7)) * k; spine.rotation.y *= 1 - k; spine.rotation.z *= 1 - k; } }
   const ck = EZ.inOutSine(A.crouch);
@@ -386,8 +386,10 @@ A.step = (dt, inp, t) => {
   // balance: the whole body leans into its acceleration (forward when starting, back when braking, into turns); springs give follow-through
   const g = C.gravity, bankT = A.grounded ? clamp(-.55 * Math.atan(clamp(alx, -12, 12) / g), -.16, .16) : 0, pitchT = A.grounded ? clamp(.35 * Math.atan(clamp(alz, -12, 12) / g), -.1, .12) : 0;
   root.position.set(A.x, A.y, A.z); root.rotation.set(PH.stepSpring(leanF, pitchT, 9, .75, dt), A.yaw, PH.stepSpring(leanS, bankT, 9, .75, dt));
-  if (A.seat && A.hamSway) { const { a: sw, h } = A.hamSway;                                       // the duyan swings about the line between the palms (world z): carry her with it
-    root.position.x += h * Math.sin(sw); root.position.y += h * (1 - Math.cos(sw)); root.rotation.x += sw * -Math.sin(A.yaw); }
+  if (A.seat && A.hamSway) { const { a: sw, h } = A.hamSway, st = A.seat, cy = Math.cos(A.yaw), sy = Math.sin(A.yaw);   // the duyan swings about the line between the palms (world z): carry her with it
+    if (st.lounge) { const r = .5 * EZ.inOutSine(clamp(A.sitK || 0, 0, 1)), hp = Math.max(.2, st.y - A.y);           // lying back in it: recline about her hips (the root is at her feet, so shift it to keep the hips on the cloth)
+      root.rotation.x -= r; root.position.x += sy * hp * Math.sin(r); root.position.z += cy * hp * Math.sin(r); root.position.y += hp * (1 - Math.cos(r)); }
+    root.position.x += h * Math.sin(sw); root.position.y += h * (1 - Math.cos(sw)); root.rotation.z += sw * cy; root.rotation.x += sw * -sy; }
   else A.hamSway = null;
   hot.pos.set(A.x, A.y + 1.1, A.z);
   const W = G.windState; W.px = A.x; W.py = A.y + .5; W.pz = A.z; W.playerR = .9 + .5 * m;              // plants bend away from your body, not the camera

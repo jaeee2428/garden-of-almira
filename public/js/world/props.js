@@ -140,8 +140,8 @@ function rockMesh(seed, name) {
   // you can no longer walk through it: a solid box along the cloth; and you can sit in it (L): it swings with you
   const mid = V3.Lerp(A, Bp, .5), lowY = A.y - sag - .12;
   G.obstacles.push({ box: true, x: mid.x, z: mid.z, yaw: Math.atan2(dir.x, dir.z), hw: .42, hd: len / 2 - .1 });
-  // the seat is on the edge of the cloth: her knees clear it and her legs hang outside
-  G.seats.push({ x: mid.x + side.x * .24, z: mid.z + side.z * .24, y: lowY + .1, yaw: Math.atan2(side.x, side.z), r: 1.7, kind: 'hammock', mesh: m, axisY: A.y });
+  // lying in the duyan: lengthwise in the middle of the cloth, facing along it; she steps off to the side
+  G.seats.push({ x: mid.x, z: mid.z, y: lowY + .12, yaw: Math.atan2(dir.x, dir.z), outYaw: Math.atan2(side.x, side.z), lounge: true, r: 1.7, kind: 'hammock', mesh: m, axisY: A.y });
   addHot((A.x + Bp.x) / 2, A.y - .5, (A.z + Bp.z) / 2, 1.5, 'duyan');
 })();
 
