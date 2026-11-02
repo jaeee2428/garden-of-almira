@@ -256,7 +256,7 @@ let windup = 0, wave = 0, prevYaw = null; const yawS = sp(), blink = { t: 3, k: 
 A.step = (dt, inp, t) => {
   frame++;
   // ---- sitting (L near a seat): walk keys or L again stand you up; while seated you don't move, you sit
-  const standUp = st => { st.leaving = true; const out = st.kind === 'hammock' ? .9 : 1.25, oy = st.outYaw ?? st.yaw; A.sitFrom = { x: st.x + Math.sin(oy) * out, z: st.z + Math.cos(oy) * out }; };   // the duyan: step off to the side   // step off clear of the seat
+  const standUp = st => { st.leaving = true; const out = st.out ?? (st.kind === 'hammock' ? .9 : 1.25), oy = st.outYaw ?? st.yaw; A.sitFrom = { x: st.x + Math.sin(oy) * out, z: st.z + Math.cos(oy) * out }; };   // the duyan: step off to the side   // step off clear of the seat
   if (inp.sit) { if (A.seat) { if (!A.seat.leaving) standUp(A.seat); } else { let best = null, bd = 1e9; for (const st of G.seats || []) { const d = Math.hypot(st.x - A.x, st.z - A.z); if (d < st.r && d < bd) { bd = d; best = st; } }
       if (best) { A.seat = best; A.sitFrom = { x: A.x, z: A.z }; best.leaving = false; } } }
   if (A.seat && !A.seat.leaving && (inp.fwd || inp.strafe || inp.jump) && A.sitK > .95) standUp(A.seat);
@@ -334,7 +334,7 @@ A.step = (dt, inp, t) => {
   { const st = A.seat; A.sitK = st ? Math.min(1, (A.sitK || 0) + dt / (st.leaving ? -.6 : .7)) : 0;
     if (st && st.leaving && A.sitK <= 0) { A.seat = null; A.sitK = 0; if (st.mesh) st.mesh.rotation.z = 0; }
     else if (st) { const k = EZ.inOutSine(clamp(A.sitK, 0, 1)), kp = EZ.inOutSine(clamp(A.sitK * 1.6, 0, 1));
-      const fx = st.x - Math.sin(st.yaw) * .02, fz = st.z - Math.cos(st.yaw) * .02;
+      const fo = st.lounge ? 0 : .04, fx = st.x + Math.sin(st.yaw) * fo, fz = st.z + Math.cos(st.yaw) * fo;   // a little forward of the seat's middle: clear of the backrest
       A.x = A.sitFrom.x + (fx - A.sitFrom.x) * kp; A.z = A.sitFrom.z + (fz - A.sitFrom.z) * kp;
       let dyw = Math.atan2(Math.sin(st.yaw - A.yaw), Math.cos(st.yaw - A.yaw)); A.yaw += dyw * (1 - Math.exp(-dt * 8));
       let sway = 0; if (st.kind === 'hammock') { st.ph = (st.ph || 0) + dt * 1.9; st.amp = PH.damp(st.amp ?? .14, .07, .25, dt); sway = Math.sin(st.ph) * st.amp * k; if (st.mesh) st.mesh.rotation.z = sway; }

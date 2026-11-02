@@ -134,6 +134,14 @@ B.SceneLoader.ImportMeshAsync(null, '/assets/avatar/', 'ikaw.gltf', scene).then(
     let drop = .26 * ck * (1 - sk);
     if (sk > 0) { const st = A.seat, gy = A.y, hipH = .93 * HEIGHT / 1.58; drop = (hipH - (st.y - gy) - .02) * sk; }   // a low bench lowers her, a high seat (the duyan) lifts her: the hips always land on the seat   // her real hip height (story size included), measured from the floor she stands on (indoors too)
     holder.position.y = holder.position.y * 0 + (holder._baseY ?? (holder._baseY = holder.position.y)) - drop / (A.root.scaling.y || 1);
+    // seated: measure where her hips really are and slide the body so they sit in the middle of the seat, a little forward of the back
+    // (the model's hips are not over its root, so without this she sits into the backrest or off the edge)
+    const hb = holder._baseXZ || (holder._baseXZ = { x: holder.position.x, z: holder.position.z }); holder._off = holder._off || { x: 0, z: 0 };
+    if (A.seat && sk > .3 && bone['Hips']) { const st = A.seat, fw = st.lounge ? 0 : .05, tx = st.x + Math.sin(st.yaw) * fw, tz = st.z + Math.cos(st.yaw) * fw;
+      holder.computeWorldMatrix(true); bone['Hips'].computeWorldMatrix(true); const hp = bone['Hips'].getAbsolutePosition(), dx = tx - hp.x, dz = tz - hp.z, cy = Math.cos(A.yaw), sy = Math.sin(A.yaw), rs = A.root.scaling.x || 1;
+      holder._off.x += (dx * cy - dz * sy) / rs * .5; holder._off.z += (dx * sy + dz * cy) / rs * .5; }
+    else { holder._off.x *= .8; holder._off.z *= .8; }
+    holder.position.x = hb.x + holder._off.x; holder.position.z = hb.z + holder._off.z;
   });
 }).catch(e => console.warn('[ikaw] glTF body not loaded, keeping the hand-built one:', e && e.message));
 })();

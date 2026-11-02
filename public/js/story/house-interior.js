@@ -333,7 +333,7 @@ build('sala', mb => {                                                           
   mb.grid(20, 12, (u, v) => [-4.2 + u * 1.5, FLOOR + .008, -2.4 + v * 1.9], (u, v) => (Math.floor(u * 20) + Math.floor(v * 12)) % 7 === 0 ? rgb('#a83248') : shade(rgb('#c9ad74'), .9 + .1 * Math.sin(u * 40)));   // the rug, clear of the floor
 });
 // sit on the sofa (two places) and in the armchair (L)
-[[-4.4 + .26, -1.6, Math.PI / 2], [-4.4 + .26, -1.0, Math.PI / 2], [-2.95, -2.3 + .05, 0]].forEach(([x, z, a]) => { const p = Hw(x, 0, z); G.seats.push({ x: p.x, z: p.z, y: HY + FLOOR + .46, yaw: H.yaw + a, r: .9, kind: 'bench' }); });
+[[-4.4 + .26, -1.6, Math.PI / 2], [-4.4 + .26, -1.0, Math.PI / 2], [-2.95, -2.3 + .05, 0]].forEach(([x, z, a]) => { const p = Hw(x, 0, z); G.seats.push({ x: p.x, z: p.z, y: HY + FLOOR + .46, yaw: H.yaw + a, r: .9, kind: 'bench', out: .75 }); });   // up and a step forward, clear of the coffee table
 wall(-4.55, -2.1, -3.85, -.5); wall(-3.95, -1.55, -3.15, -1.05); wall(-3.3, -2.62, -2.6, -2.0);
 // tsinelas left by the door, and a rosary hanging from the altar shelf
 build('slippers', mb => { for (const [x, z, a] of [[.35, -3.15, .3], [.5, -3.1, .1], [-.45, -3.2, -.2], [-.3, -3.12, -.4]]) { mb.ellipsoid(x, FLOOR + .008, z, .045 * Math.cos(a) + .1 * Math.abs(Math.sin(a)) * .3, .008, .1, 10, 4, () => rgb(x > 0 ? '#3a7ab8' : '#b8443c'));
@@ -396,8 +396,18 @@ const RK = { x: 1.1, z: -2.5 };
 ITEMS.forEach(it => { G.INFO_OTHER['in_' + it.id] = { ceb: it.lbl.split(' · ')[1] || it.lbl, sci: '', fact: '', color: '#c9a464' }; const h = { pos: new V3(), local: new V3(...it.at), r: 0, r2: .45, kind: 'in_' + it.id, it }; G.hot.push(h); if (it.id === 'cat') { catItem = it; catHot = h; } });
 G.INFO_OTHER.in_cat.ceb = 'Mingming';
 // sit in the rocking chair (L, like the papag) and at the table
-{ const p = Hw(RK.x, 0, RK.z); G.seats.push({ x: p.x, z: p.z, y: HY + FLOOR + .44, yaw: H.yaw - .5, r: 1.1, kind: 'bench', rocker: true }); }
-const chairSeats = CH.filter(ch => !ch.lola).map(ch => { const p = Hw(ch.x + Math.sin(ch.a) * .07, 0, ch.z + Math.cos(ch.a) * .07), st = { x: p.x, z: p.z, y: HY + FLOOR + .47, yaw: H.yaw + ch.a, r: .8, kind: 'bench' }; G.seats.push(st); return st; });
+{ const p = Hw(RK.x, 0, RK.z); G.seats.push({ x: p.x, z: p.z, y: HY + FLOOR + .44, yaw: H.yaw - .5, r: 1.1, kind: 'bench', rocker: true, out: .8 }); }
+const chairSeats = CH.filter(ch => !ch.lola).map(ch => { const p = Hw(ch.x + Math.sin(ch.a) * .07, 0, ch.z + Math.cos(ch.a) * .07), st = { x: p.x, z: p.z, y: HY + FLOOR + .47, yaw: H.yaw + ch.a, outYaw: H.yaw + ch.a + Math.PI - .9, out: .72, r: .8, kind: 'bench' }; G.seats.push(st); return st; });   // stand up behind and to the side of the chair, never into the table
+// where to stand up: each seat in the house tries directions (behind-to-the-side first, then sideways, forward last) and keeps the first
+// spot that is clear of every upper-floor obstacle with room for her body (the same test tools/validate.sh runs)
+const clearAt = (x, z) => !G.obstacles.some(o => (o.yMin === undefined || UP + .5 >= o.yMin) && (o.yMax === undefined || UP + .5 <= o.yMax) && (o.box
+  ? (() => { const c2 = Math.cos(o.yaw), s2 = Math.sin(o.yaw), dx = x - o.x, dz = z - o.z; return Math.abs(dx * c2 - dz * s2) < o.hw + .22 && Math.abs(dx * s2 + dz * c2) < o.hd + .22; })()
+  : Math.hypot(x - o.x, z - o.z) < o.r + .22));
+G.seats.filter(st => { const [lx, lz] = toLocal(st.x, st.z); return st.y > UP && inRoom(lx, lz); }).forEach(st => {
+  const tries = []; for (const out of [.72, .85, 1.0, 1.15, 1.3]) for (const da of [Math.PI - .9, Math.PI + .9, Math.PI / 2, -Math.PI / 2, Math.PI, .9, -.9, .6, -.6, .35, -.35, 0]) tries.push([da, out]);
+  for (const [da, out] of tries) {
+    const oy = st.yaw + da, x = st.x + Math.sin(oy) * out, z = st.z + Math.cos(oy) * out, [lx, lz] = toLocal(x, z);
+    if (inRoom(lx, lz) && clearAt(x, z)) { st.outYaw = oy; st.out = out; break; } } });
 G.interior.near = () => { if (where() !== 'inside') return null; const A = G.avatar, [lx, lz] = toLocal(A.x, A.z); let best = null, bd = 1e9;
   for (const it of ITEMS) { const d = Math.hypot(lx - it.at[0], lz - it.at[2]); if (d < it.r && d < bd) { bd = d; best = it; } } return best; };
 G.interior.pick = id => { const it = ITEMS.find(i => i.id === id); if (it) it.act(); };
