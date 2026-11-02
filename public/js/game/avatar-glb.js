@@ -132,7 +132,7 @@ B.SceneLoader.ImportMeshAsync(null, '/assets/avatar/', 'ikaw.gltf', scene).then(
     armGuard();                                                                               // last: no hand or forearm inside her body, whatever the clips and poses did
     // lower the body: crouch ~26 cm; seated, the hips come down onto the seat
     let drop = .26 * ck * (1 - sk);
-    if (sk > 0) { const st = A.seat, gy = A.y, hipH = .93 * HEIGHT / 1.58; drop = Math.max(0, hipH - (st.y - gy) - .02) * sk; }   // her real hip height (story size included), measured from the floor she stands on (indoors too)
+    if (sk > 0) { const st = A.seat, gy = A.y, hipH = .93 * HEIGHT / 1.58; drop = (hipH - (st.y - gy) - .02) * sk; }   // a low bench lowers her, a high seat (the duyan) lifts her: the hips always land on the seat   // her real hip height (story size included), measured from the floor she stands on (indoors too)
     holder.position.y = holder.position.y * 0 + (holder._baseY ?? (holder._baseY = holder.position.y)) - drop / (A.root.scaling.y || 1);
   });
 }).catch(e => console.warn('[ikaw] glTF body not loaded, keeping the hand-built one:', e && e.message));

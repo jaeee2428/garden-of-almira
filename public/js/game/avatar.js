@@ -194,7 +194,7 @@ function stepSkirt(dt, t, ax, az, speed) {
       return [k.x, at]; });
     // both legs forward (sitting, crouching): the ring slides forward and widens, so the cloth covers the lap and hangs from the knees
     // instead of staying centred on the hips with the thighs sticking out of it. Walking: one leg is always back, so nothing changes.
-    const fr = Math.max(0, Math.min(legAt[0][1], legAt[1][1])), czo = fr * .5, rbb = rb;
+    const fr = Math.min(A.seat && A.seat.lounge ? .22 : 9, Math.max(0, Math.min(legAt[0][1], legAt[1][1]))), czo = fr * .5, rbb = rb;   // lying with the legs out straight: the skirt covers the lap, it does not follow the legs to the feet
     for (let i = 0; i <= SK.seg; i++) { const a = i / SK.seg * 6.283, dx = Math.sin(a), dz = Math.cos(a) * .88; let r = rbb;
       for (const [lx, lz0] of legAt) { const lz = lz0 - czo, along = lx * dx + lz * Math.cos(a), dl = Math.hypot(lx, lz) || 1, cosA = along / dl; if (cosA > .5) r = Math.max(r, (along + .09) * ((cosA - .5) / .5) + rbb * (1 - (cosA - .5) / .5)); }   // knees push the cloth out
       const pleat = Math.sin(a * 11 + v * 1.5) * .006 * vv * (1 + .35 * speed) + Math.sin(a * 4 - A.phase * 2) * .007 * vv * vv * Math.min(1, speed), flut = Math.sin(t * 5.3 + a * 3 + v * 2) * .008 * W.gain * vv + Math.sin(t * 3.1 - a * 5) * .004 * speed * vv + pleat;

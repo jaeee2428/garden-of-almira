@@ -406,6 +406,8 @@ function start() {
   if (shot === 'tell') { st.met = true; st.briefed[chapter().id] = true; openPage(); st.picked[pageId()] = true; cur = null; q.length = 0; sub.classList.remove('on'); openTell(); refreshGoal(); }
   if (shot === 'poem') { st.met = true; st.briefed[chapter().id] = true; openPage(); cur = null; q.length = 0; sub.classList.remove('on'); solvePage(); }
   if (shot === 'breakfast') { st.met = true; IK.hasBook(true); G.interior.breakfast(() => refreshGoal()); }
+  if (params.has('sitdev')) { const want = params.get('sitdev'), stt = (G.seats || []).find(q => want === 'duyan' ? q.kind === 'hammock' : q.kind === 'bench');   // dev: start seated (duyan | bench) for renders
+    if (stt) { G.controls.setMode('walk'); G.avatar.enter(stt.x + Math.sin(stt.outYaw ?? stt.yaw) * .4, stt.z + Math.cos(stt.outYaw ?? stt.yaw) * .4, stt.yaw); G.avatar.setView('third'); const A = G.avatar; A.seat = stt; stt.leaving = false; A.sitFrom = { x: A.x, z: A.z }; A.sitK = 1; } }
   if (shot === 'mata') setMata(true);
   if (shot === 'sub') { cur = null; q.length = 0; say([S.prologue[3]]); subT = 1e9; }
 }
