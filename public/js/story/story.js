@@ -15,6 +15,7 @@ const { V3, scene, canvas } = G, S = G.STORY, params = G.params, P = G.player, c
 const $ = id => document.getElementById(id), el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 document.body.classList.add('story');
+if (G.seats) for (let i = G.seats.length - 1; i >= 0; i--) if (G.seats[i].kind === 'hammock') G.seats.splice(i, 1);   // in the story the duyan is for looking at: L near it does nothing (it is still there, still solid)
 
 /* ---------- progress ---------- */
 const KEY = 'almira.story';
@@ -245,15 +246,15 @@ function advance() {
   const end = () => setTimeout(() => { cine.release(); nextDay(); }, 1400);
   if (cine.busy()) setTimeout(() => say(out, end), out.length ? 900 : 0); else act(out, end);
 }
-const black = on => $('st-black').classList.toggle('on', on);
+const black = on => { $('st-black').classList.toggle('on', on); cine.dark = on; };   // while it is dark, cuts need no dip of their own
 function nextDay() {                                            // the day changes: fade to black, the chapter card on the dark while the light moves to the new hour,
   st.ch++; st.pg = 0; st.lamp = false; save();                 // the new place set up unseen, then a slow fade up on the opening shot (no words for a few seconds)
   const ch = chapter(); if (!ch) return;
   black(true);
   setTimeout(() => { placePeople(); chapterCard(ch, () => {
-    const up = ch.id === 'I' ? 1000 : 250;                       // breakfast: give her a moment to settle on the chair before the picture comes up
+    const up = ch.id === 'I' ? 2200 : 400;                       // breakfast: stay dark long enough that her move to the chair is never seen
     dayStart(ch, () => { refreshGoal(); if (ch.id === 'I') { if (!briefed()) brief(); } else toast('<b>' + esc(ch.title) + '</b> · adto kang Lola · go to Lola'); });
-    setTimeout(() => black(false), up); }); }, 1100);
+    setTimeout(() => { $('st-black').classList.add('slow'); black(false); setTimeout(() => $('st-black').classList.remove('slow'), 2000); }, up); }); }, 1100);
 }
 function dayStart(ch, cb) { if (ch.id === 'I' && G.interior && G.interior.breakfast) { G.interior.breakfast(cb); return; } if (G.interior && G.interior.setTable) G.interior.setTable('plain'); if (G.lola.atTable) G.lola.home(); HS.startDay(cb); }   // chapter I begins at breakfast inside the house
 const briefed = () => !!st.briefed[chapter().id];
@@ -415,7 +416,7 @@ function start() {
   }
   const shot = params.get('storyshot');
   if (shot && shot !== 'card') { G.hud.setTime(ch.u); document.body.classList.toggle('brownout', !!ch.brownout); HS.brownout(!!ch.brownout); }
-  else chapterCard(ch, () => { if (ch.id === 'I') { black(true); setTimeout(() => black(false), 1000); } if (st.ch > 0 && !params.has('walk') && !params.has('cam') && !params.has('at')) dayStart(ch, () => { if (st.met && ch.id !== 'fiesta' && briefed()) openPage(); refreshGoal(); }); else { if (st.met && ch.id !== 'fiesta' && briefed()) openPage(); refreshGoal(); } });
+  else chapterCard(ch, () => { if (ch.id === 'I') { black(true); setTimeout(() => black(false), 2200); } if (st.ch > 0 && !params.has('walk') && !params.has('cam') && !params.has('at')) dayStart(ch, () => { if (st.met && ch.id !== 'fiesta' && briefed()) openPage(); refreshGoal(); }); else { if (st.met && ch.id !== 'fiesta' && briefed()) openPage(); refreshGoal(); } });
   refreshGoal();
   if (shot === 'journal') { st.met = true; st.briefed[chapter().id] = true; IK.hasBook(true); openPage(); const id = pageId(); page(id).clues.forEach((c, i) => foundClue(id, i, true)); cur = null; q.length = 0; sub.classList.remove('on'); openJournal(true); refreshGoal(); }
   if (shot === 'tell') { st.met = true; st.briefed[chapter().id] = true; openPage(); st.picked[pageId()] = true; cur = null; q.length = 0; sub.classList.remove('on'); openTell(); refreshGoal(); }

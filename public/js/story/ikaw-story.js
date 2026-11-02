@@ -156,6 +156,7 @@ G.systems.add('ikawStory', (t, dt) => {
   PH.stepSpring(nod, talk * (.04 + .035 * Math.sin(t * 2.7)) + emph * .04, 12, .6, dt); PH.stepSpring(gest, talk * .35 * (1 - K.read) * (1 - gestG.x), 4, 1, dt);   // a small, steady lift while she talks (no bobbing)
   PH.stepSpring(sway, talk * .035 * Math.sin(t * 1.3 + seed) + listen * .012 * Math.sin(t * .75), 3, .9, dt);
   if (talk > .5 && K.lookAt && A.speed < .3) { K.face = Math.atan2(K.lookAt.x - A.x, K.lookAt.z - A.z); K.faceT = Math.max(K.faceT, .2); }
+  if (K.watchLola && G.lola) { G.lola.head.computeWorldMatrix(true); K.look(G.lola.head.getAbsolutePosition()); }   // at breakfast: her eyes stay on Lola
   K.exam = Math.max(0, K.exam - dt);
   K.showT = Math.max(0, (K.showT || 0) - dt); PH.stepSpring(showS, K.showT > 0 ? 1 : 0, 5, .9, dt);
   // ---- the props ride the hands

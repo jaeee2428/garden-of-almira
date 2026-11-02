@@ -199,3 +199,5 @@ body.cine #st-hud, body.st-jopen #st-hud { opacity:0; }
 /* between days: the screen goes dark under the chapter card, then fades up slowly on the new morning */
 #st-black { position:absolute; inset:0; background:#0a0705; opacity:0; transition:opacity 1.1s ease; pointer-events:none; }
 #st-black.on { opacity:1; transition:opacity .9s ease; }
+
+#st-black.slow { transition:opacity 1.8s ease; }

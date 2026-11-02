@@ -234,7 +234,7 @@ G.interior.breakfast = cb => {                                                  
   if (L && L.moveTo) { L.moveTo(Hw(lolaChair.x - .05, FLOOR + .45 - .02, lolaChair.z), H.yaw + lolaChair.a); L.breakfast(true); }   // seated at the head of the table, her tasa in hand
   const seat = chairSeats[0];                                                                  // Ikaw at Lola's right hand
   A.y = HY + FLOOR; A.enter(seat.x, seat.z, seat.yaw); A.setView('third'); A.seat = seat; seat.leaving = false; A.sitFrom = { x: seat.x, z: seat.z }; A.sitK = 1; P.yaw = seat.yaw; P.pitch = .15;
-  if (G.ikaw) G.ikaw.eating = true;
+  if (G.ikaw) { G.ikaw.eating = true; G.ikaw.watchLola = true; }                                // she looks at Lola the whole time they talk
   // from the front corner of the room: the two of them at the table (the picture fades up on this, wordless)
   if (G.cine) { const cpos = Hw(TX + 1.6, FLOOR + 1.45, TZ - 1.9), look = Hw(TX - .55, T + .15, TZ - .2); G.cine.shot(cpos, look, { dur: .01, hold: 5.2, cb }); } else if (cb) cb();
 };
