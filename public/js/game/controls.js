@@ -74,7 +74,7 @@ addEventListener('keyup', e => { keys[e.code] = false; });
 /* ---------- mouse: look, click, hover, wheel zoom ---------- */
 canvas.addEventListener('wheel', e => { e.preventDefault(); P.zoomK = clamp(P.zoomK * Math.exp(e.deltaY * .0012), .2, 1); if (P.zoomK > .97) P.zoomK = 1; }, { passive: false });
 document.addEventListener('pointerlockchange', () => { P.locked = document.pointerLockElement === canvas; $('reticle').style.display = P.locked ? 'block' : 'none'; if (!P.locked) $('tip').style.opacity = 0; });
-addEventListener('mousemove', e => { if (P.mode === 'walk' && (P.locked || P.dragging)) { P.yaw += (e.movementX || 0) * .0022; P.pitch = clamp(P.pitch + (e.movementY || 0) * .0022, -1.3, 1.3); } });
+addEventListener('mousemove', e => { if (P.mode === 'walk' && (P.locked || P.dragging)) { P.yaw += (e.movementX || 0) * .0022; P.pitch = clamp(P.pitch + (e.movementY || 0) * .0022, -1.3, 1.3); if (e.movementX || e.movementY) P.lastLook = performance.now(); } });
 let downX = 0, downY = 0;
 canvas.addEventListener('pointerdown', e => { P.dragging = true; downX = e.clientX; downY = e.clientY; });
 addEventListener('pointerup', e => { if (!P.dragging) return; P.dragging = false; if (Math.hypot(e.clientX - downX, e.clientY - downY) < 6) G.interact.onClick(e); });
@@ -91,12 +91,27 @@ function collide(nx, nz) {                                                      
   const sx0 = G.shoreX(nz) + 2.2; if (nx < sx0) nx = sx0; const rr = Math.hypot(nx, nz); if (rr > 90) { nx *= 90 / rr; nz *= 90 / rr; }
   return [nx, nz];
 }
+/* ---------- a gamepad (any standard controller): left stick walks (push it all the way to run), right stick looks,
+   A jump · X pick / take (I) · B talk (Enter) · Y journal (J) · LB your eyes / behind you (Tab) · LT hold Mata ni Lola (O) · Start keys (K) ---------- */
+const DZ = .18, dz = v => Math.abs(v) < DZ ? 0 : (v - Math.sign(v) * DZ) / (1 - DZ), padWas = {};
+const send = (code, type = 'keydown') => dispatchEvent(new KeyboardEvent(type, { code, bubbles: true }));
+function pad() {
+  const gp = navigator.getGamepads ? [...navigator.getGamepads()].find(g => g && g.connected) : null; if (!gp) return null;
+  const b = i => !!(gp.buttons[i] && gp.buttons[i].pressed), edge = (i, fn) => { const on = b(i); if (on && !padWas[i]) fn(); if (!on && padWas[i] && i === 6) send('KeyO', 'keyup'); padWas[i] = on; };
+  edge(0, () => { P.jump = true; }); edge(2, () => send('KeyI')); edge(1, () => send('Enter')); edge(3, () => send('KeyJ')); edge(4, () => send('Tab')); edge(9, () => send('KeyK')); edge(6, () => send('KeyO'));
+  return { mx: dz(gp.axes[0] || 0), my: -dz(gp.axes[1] || 0), lx: dz(gp.axes[2] || 0), ly: dz(gp.axes[3] || 0) };
+}
 function walkStep(dt) {
   if (G.avatar && !P.fly) {                                               // you walk: human physics in game/avatar.js
     if (keys.ArrowLeft || keys.KeyQ) P.yaw -= 1.7 * dt; if (keys.ArrowRight || keys.KeyE) P.yaw += 1.7 * dt;
     if (keys.PageUp) P.pitch = clamp(P.pitch - 1.2 * dt, -1.3, 1.3); if (keys.PageDown) P.pitch = clamp(P.pitch + 1.2 * dt, -1.3, 1.3);
-    const fwd = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0), strafe = (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0);
-    G.avatar.step(dt, { fwd, strafe, run: !!(keys.ShiftLeft || keys.ShiftRight), jump: !!P.jump, sit: !!P.sit, crouch: !!keys.KeyC, wave: !!keys.KeyG, yaw: P.yaw, pitch: P.pitch }, G.clock); P.jump = false; P.sit = false;
+    const g = pad(); if (g && (g.lx || g.ly)) { P.yaw += g.lx * 2.6 * dt; P.pitch = clamp(P.pitch + g.ly * 1.8 * dt, -1.3, 1.3); P.lastLook = performance.now(); }
+    let fwd = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0), strafe = (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0);
+    if (g && (g.mx || g.my)) { fwd = g.my; strafe = g.mx; }                                  // analog: a gentle push walks slowly
+    const runPad = g ? Math.hypot(g.mx, g.my) > .92 : false;
+    // the camera swings in behind her while she walks forward and you are not looking around yourself (easy steering with WASD alone)
+    if (G.avatar.view === 'third' && fwd > .1 && G.avatar.speed > .4 && performance.now() - (P.lastLook || 0) > 1200) { let d = G.avatar.yaw - P.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); P.yaw += d * (1 - Math.exp(-dt * 1.1)); }
+    G.avatar.step(dt, { fwd, strafe, run: !!(keys.ShiftLeft || keys.ShiftRight) || runPad, jump: !!P.jump, sit: !!P.sit, crouch: !!keys.KeyC || !!(G.ikaw && G.ikaw.crouchHold), wave: !!keys.KeyG, yaw: P.yaw, pitch: P.pitch }, G.clock); P.jump = false; P.sit = false;
     G.walkSpeed = G.avatar.speed; G.avatar.placeCamera(dt, P.yaw, P.pitch); return;
   }
   const sp = (keys.ShiftLeft || keys.ShiftRight ? 6 : 3.2) * dt * (P.fly ? 1.6 : 1); let fx = 0, fz = 0;

@@ -275,7 +275,8 @@ A.step = (dt, inp, t) => {
   // ---- move, then resolve contacts: solid things stop you (inelastic), deep water turns you back
   let nx = A.x + A.vx * dt, nz = A.z + A.vz * dt;
   const wNext = waterAt(nx, nz, t); if (wNext - gH(nx, nz) > C.maxWade * 1.25) { nx = A.x; nz = A.z; A.vx *= .3; A.vz *= .3; }      // too deep to wade
-  const c = A.seat ? { x: nx, z: nz, n: null } : collide(nx, nz, C.radius);          // seated: you are on the seat, not pushed off it
+  let c = A.seat ? { x: nx, z: nz, n: null } : collide(nx, nz, C.radius);
+  if (c.n) { const c2 = collide(c.x, c.z, C.radius); if (c2.n) { c = { x: c2.x, z: c2.z, n: [(c.n[0] + c2.n[0]) / 2, (c.n[1] + c2.n[1]) / 2] }; } }   // a second pass: pushed out of one thing into another, settle between them instead of shaking          // seated: you are on the seat, not pushed off it
   if (c.n) { const vn = A.vx * c.n[0] + A.vz * c.n[1]; if (vn < 0) { A.vx -= vn * c.n[0]; A.vz -= vn * c.n[1]; if (-vn > 1.1 && A.bump <= 0) { sfx().thud(clamp(-vn / 4, .3, 1)); A.bump = .45; } } }
   A.x = c.x; A.z = c.z; A.bump = Math.max(0, A.bump - dt);
   // ---- gravity, jumping, landing

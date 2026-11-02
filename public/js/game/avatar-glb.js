@@ -74,7 +74,7 @@ B.SceneLoader.ImportMeshAsync(null, '/assets/avatar/', 'ikaw.gltf', scene).then(
     lastWave = A.waveT || 0; const waving = lastWave > 0 ? 1 : 0;
     A.interactT = Math.max(0, (A.interactT || 0) - dt); const inter = A.interactT > 0 && G_.interact ? 1 : 0;   // the one-shot Interact clip (story: examining a flower)
     const tgt = { walk: (1 - runK) * m * (1 - sit) * (1 - inter), run: runK * m * (1 - sit) * (1 - inter), wave: waving * (1 - m * .6) * (1 - sit) * (1 - inter), interact: inter * (1 - sit), idle: 0 }; tgt.idle = Math.max(0, 1 - tgt.walk - tgt.run - tgt.wave - tgt.interact);
-    for (const k in W) { W[k] = PH.damp(W[k], tgt[k], 10, dt); if (G_[k]) G_[k].weight = W[k]; }
+    for (const k in W) { W[k] = PH.damp(W[k], tgt[k], k === 'interact' || W.interact > .02 ? 4 : 10, dt); if (G_[k]) G_[k].weight = W[k]; }   // the reach blends in and out slowly
     if (G_.walk) G_.walk.speedRatio = clamp(hv > .2 ? hv / vWalk : (A.turnK > .05 ? .7 : 1), .45, 2.7) * (air ? .3 : 1);
     if (G_.run) G_.run.speedRatio = clamp(hv > .2 ? hv / vRun : 1, .5, 2.4) * (air ? .3 : 1);
     // keep walk and run in step so the blend between them never scissors the legs

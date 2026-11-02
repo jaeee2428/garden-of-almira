@@ -123,9 +123,10 @@ K.hasBook = on => { K.book = !!on; };
 K.reading = on => { K.readT = on ? 1 : 0; };
 K.faceTo = pos => { if (!pos) return; K.face = Math.atan2(pos.x - A.x, pos.z - A.z); K.faceT = 1.4; K.look(pos); setTimeout(() => { if (K.lookAt && Math.hypot(K.lookAt.x - pos.x, K.lookAt.z - pos.z) < .01) K.look(null); }, 2500); };   // turn to something you use (the cat, the altar)
 K.look = v => { K.lookAt = v ? (K.lookAt || new V3()).copyFrom(v) : null; };
-K.examine = pos => {                                                       // anticipation: she turns to it, then reaches down (clip) or crouches (hand-built body)
+K.examine = pos => {                                                       // she turns to it, then reaches down (clip) or crouches (hand-built body); pressing again while she is at it does nothing
+  if (K.exam > 0 || (A.interactT || 0) > 0) return;
   if (pos) { K.face = Math.atan2(pos.x - A.x, pos.z - A.z); K.faceT = 1.2; }
-  K.exam = A.glb && A.interact ? A.interact() || 1.2 : 1.3; if (!A.glb) { P.keys.KeyC = true; setTimeout(() => { P.keys.KeyC = false; }, 1000); }
+  K.exam = A.glb && A.interact ? A.interact() || 1.2 : 1.3; if (!A.glb) { K.crouchHold = true; setTimeout(() => { K.crouchHold = false; }, 1000); }
 };
 let pvx = 0, pvz = 0;
 const q = new B.Quaternion(), yawOf = () => A.yaw;

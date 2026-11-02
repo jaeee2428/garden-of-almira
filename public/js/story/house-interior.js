@@ -34,7 +34,7 @@ G.walkH = (x, z, y) => {
   const [lx, lz] = toLocal(x, z), g = prevWalk ? prevWalk(x, z, y) : hFn(x, z);
   if (onStairs(lx, lz)) {                                                                      // the real treads: step k (0 = top) spans z in [-BZ-(k+1)RUN, -BZ-k*RUN], its top at F1 - k*RISE;
     const RISE = (F1 + .1) / STEPS, d = (-BZ - lz) / RUN, k = clamp(Math.floor(d), 0, STEPS - 1), f = d - Math.floor(d);   // across each riser the height eases over a few cm,
-    const top = j => j < 0 ? FLOOR : F1 - j * RISE, e = .22, sm = x => x * x * (3 - 2 * x);                                // so she steps up and down one tread at a time
+    const top = j => j < 0 ? FLOOR : F1 - j * RISE, e = .36, sm = x => x * x * (3 - 2 * x);                                // so she steps up and down one tread at a time
     let h = top(k); if (f < e && d >= 1) h = top(k - 1) + (top(k) - top(k - 1)) * sm(.5 + .5 * f / e); else if (f > 1 - e && k < STEPS - 1) h = top(k) + (top(k + 1) - top(k)) * sm(.5 * (f - (1 - e)) / e);
     if (d < 0) h = FLOOR; return Math.max(g, HY + h); }
   if (y > UP && (onBalcony(lx, lz) || inRoom(lx, lz))) return HY + FLOOR;
