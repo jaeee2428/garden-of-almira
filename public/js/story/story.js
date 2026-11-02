@@ -52,6 +52,7 @@ ui.innerHTML = `
 <div id="st-way"><span class="arr"><svg viewBox="0 0 24 24" width="28" height="28"><path d="M4 12h13M12 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="lbl"></span><span class="dist"></span></div>
 <div id="st-prompt"><b></b> <span></span></div>
 <div id="st-sub"><div class="who"></div><div class="ceb"></div><div class="en"></div><div class="opts"></div></div>
+<div id="st-black"></div>
 <div id="st-card"><div class="n"></div><div class="t"></div><div class="l"></div><div class="e"></div><div class="f"></div></div>
 <div id="st-brown"></div><div id="st-scent"></div>
 <div id="st-journal"><div class="book"><div class="pg left"></div><div class="pg right"></div></div><div class="tabs"></div><button class="x">Sirado · J</button></div>
@@ -204,8 +205,8 @@ function solvePage() {
   if (!cine.busy() && P.mode === 'walk') cine.lolaShot({ hold: Infinity });
   poem.querySelector('.ok').onclick = () => {
     poem.classList.remove('on'); G.lolaTalk = false; st.solved.push(id); st.pg++; save(); IK.carry(null);
-    const after = pg.after || [];
-    say(after, () => { cine.release(); advance(); });
+    const after = pg.after || [];                                                              // a breath after the poem, then what Lola adds (the camera stays on her)
+    setTimeout(() => say(after, () => advance()), after.length ? 900 : 300);
   };
 }
 function restartChapter(i) {                                    // start chapter i again: everything from that day on is undone, earlier days stay solved
@@ -232,14 +233,19 @@ function doneCard(id) {
   credit(id).then(c => { const el = box.querySelector('.cr'); if (el && c) el.textContent = 'Photo: ' + c.author + ' · ' + c.license + ' · Wikimedia Commons (edited)'; });
 }
 function advance() {
-  if (pageId()) { openPage(); return; }
-  const out = chapter().outro || [];                           // the day closes with a short exchange, then the next day begins
-  act(out, () => setTimeout(nextDay, out.length ? 900 : 0));
+  if (pageId()) { cine.release(); setTimeout(openPage, 600); return; }
+  const out = chapter().outro || [];                           // the day closes: a pause, Lola's last line of the day (still on her), a longer pause, then night falls
+  const end = () => setTimeout(() => { cine.release(); nextDay(); }, 1400);
+  if (cine.busy()) setTimeout(() => say(out, end), out.length ? 900 : 0); else act(out, end);
 }
-function nextDay() {
-  st.ch++; st.pg = 0; st.lamp = false; save();
+const black = on => $('st-black').classList.toggle('on', on);
+function nextDay() {                                            // the day changes: fade to black, the chapter card on the dark while the light moves to the new hour,
+  st.ch++; st.pg = 0; st.lamp = false; save();                 // the new place set up unseen, then a slow fade up on the opening shot (no words for a few seconds)
   const ch = chapter(); if (!ch) return;
-  placePeople(); chapterCard(ch, () => dayStart(ch, () => { refreshGoal(); toast('<b>' + esc(ch.title) + '</b> · adto kang Lola · go to Lola'); }));
+  black(true);
+  setTimeout(() => { placePeople(); chapterCard(ch, () => {
+    dayStart(ch, () => { refreshGoal(); if (ch.id === 'I') setTimeout(() => { if (!briefed()) brief(); }, 1400); else toast('<b>' + esc(ch.title) + '</b> · adto kang Lola · go to Lola'); });
+    setTimeout(() => black(false), 250); }); }, 1100);
 }
 function dayStart(ch, cb) { if (ch.id === 'I' && G.interior && G.interior.breakfast) { G.interior.breakfast(cb); return; } if (G.interior && G.interior.setTable) G.interior.setTable('plain'); if (G.lola.atTable) G.lola.home(); HS.startDay(cb); }   // chapter I begins at breakfast inside the house
 const briefed = () => !!st.briefed[chapter().id];

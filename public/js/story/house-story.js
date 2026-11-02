@@ -56,7 +56,7 @@ K.takeLamp = () => { if (K.lampTaken) return false; K.lampTaken = true; if (lamp
 K.brownout = on => { if (!!on === !!K.boOn) return; K.boOn = !!on; K.boT = on ? 3.2 : 0; if (!on) { K.lampTaken = false; if (G.ikaw) G.ikaw.lamp(false); if (lampMesh) lampMesh.setEnabled(false); } };
 K.startDay = cb => {                                                       // Ikaw at the foot of the stairs, looking out over the garden; a shot from the balcony rail
   const A = G.avatar, p = K.stairsPos(), yaw = -Math.PI / 2; if (A) { A.enter(p.x, p.z, yaw); A.setView('third'); G.player.yaw = yaw; G.player.pitch = .12; }
-  if (G.cine) G.cine.houseShot({ hold: 3.4, cb }); else if (cb) cb();
+  if (G.cine) G.cine.houseShot({ hold: 4.4, cb }); else if (cb) cb();
 };
 /* ---------- per frame ---------- */
 const capMat = scene.getMaterialByName('capiz'), capDay = new C3(.05, .045, .03), bulbMat = scene.getMaterialByName('porchLampMat'), bulbDay = new C3(.35, .28, .18);

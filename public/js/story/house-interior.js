@@ -231,7 +231,7 @@ G.interior.breakfast = cb => {
   if (G.people) { G.people.hold('iday', { x: ip.x, y: HY + FLOOR, z: ip.z, yaw: H.yaw + Math.PI, chore: 'stir', release: far }); G.people.hold('bebe', { x: bp.x, y: HY + FLOOR, z: bp.z, yaw: H.yaw - Math.PI / 2, chore: 'eat', release: far }); }
   const p = Hw(.6, 0, -1.6); A.y = HY + FLOOR; A.enter(p.x, p.z, H.yaw - Math.PI * .6); A.setView('third'); P.yaw = A.yaw; P.pitch = .15;   // Ikaw just came in, by the door
   // from the front corner: Lola at the head, Nang Iday across the table, Bebe at the end
-  if (G.cine) { const cpos = Hw(TX + 1.9, FLOOR + 1.55, TZ - 2.1), look = Hw(TX - .3, T + .12, TZ + .1); G.cine.shot(cpos, look, { dur: .01, hold: 3.6, cb }); } else if (cb) cb();
+  if (G.cine) { const cpos = Hw(TX + 1.9, FLOOR + 1.55, TZ - 2.1), look = Hw(TX - .3, T + .12, TZ + .1); G.cine.shot(cpos, look, { dur: .01, hold: 5.2, cb }); } else if (cb) cb();
 };
 
 /* ---------- life in the house: curtains, a clock, the cat, light through the windows, and things you can use (I or click) ---------- */
