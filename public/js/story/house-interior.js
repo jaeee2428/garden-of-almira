@@ -178,13 +178,13 @@ const rockN = new B.TransformNode('in_rockN', scene); rockN.parent = root; rockN
 { const p = Hw(1.1, 0, -2.5); G.obstacles.push({ x: p.x, z: p.z, r: .38, yMin: UP, tag: 'rocking chair' }); }
 
 /* ---------- the door: a dip to black, then you are on the other side ---------- */
-const fade = document.createElement('div'); fade.id = 'st-fade'; fade.style.cssText = 'position:fixed;inset:0;background:#0a0705;opacity:0;pointer-events:none;transition:opacity .35s ease;z-index:30'; document.body.appendChild(fade);
+const fade = document.createElement('div'); fade.id = 'st-fade'; fade.style.cssText = 'position:fixed;inset:0;background:#0a0705;opacity:0;pointer-events:none;transition:opacity .6s ease;z-index:30'; document.body.appendChild(fade);
 let busy = false, cool = 0;
 function through(toInside) {
   if (busy) return; busy = true; fade.style.opacity = 1; const A = G.avatar, P = G.player;
   setTimeout(() => { const lz = toInside ? -2.6 : -4.3, p = Hw(0, 0, lz), yaw = H.yaw + (toInside ? 0 : Math.PI);
     A.y = HY + FLOOR; A.enter(p.x, p.z, yaw); A.setView('third'); P.yaw = yaw; P.pitch = .12; cool = 1.2;
-    setTimeout(() => { fade.style.opacity = 0; busy = false; }, 120); }, 380);
+    setTimeout(() => { fade.style.opacity = 0; busy = false; }, 250); }, 650);
 }
 const yawLocal = () => { const A = G.avatar, wx = A.vx, wz = A.vz; return [wx * c - wz * s, wx * s + wz * c]; };   // her velocity in house-local axes
 
@@ -241,10 +241,10 @@ G.interior.breakfast = cb => {                                                  
 G.interior.talkShot = () => {                                                                 // the conversation: one steady shot from the far end of the table, both faces three-quarter on, a slow ease in
   if (!G.cine) return; const cpos = Hw(TX + .55, FLOOR + 1.28, TZ - .15), look = Hw(TX - .85, T + .3, TZ - .42); G.cine.shot(cpos, look, { dur: G.params.has('memnow') ? .01 : 2.6, hold: Infinity });
 };
-G.interior.toDoor = cb => {                                                                  // after breakfast: a dip to black, and Ikaw is up and standing by the door, free to go
-  fade.style.opacity = 1; const A = G.avatar, P = G.player;
+G.interior.toDoor = cb => {                                                                  // after breakfast: a slow fade to black, and Ikaw is up and standing by the door, free to go
+  fade.style.transition = 'opacity 1.1s ease'; fade.style.opacity = 1; const A = G.avatar, P = G.player;
   setTimeout(() => { if (G.cine && G.cine.busy()) G.cine.end(); if (G.ikaw) G.ikaw.eating = false; A.seat = null; A.sitK = 0; const p = Hw(.15, 0, -2.55), yaw = H.yaw + Math.PI; A.y = HY + FLOOR; A.enter(p.x, p.z, yaw); A.setView('third'); P.yaw = yaw; P.pitch = .12;
-    setTimeout(() => { fade.style.opacity = 0; if (cb) cb(); }, 600); }, 800); };
+    setTimeout(() => { fade.style.transition = 'opacity 1.6s ease'; fade.style.opacity = 0; setTimeout(() => { fade.style.transition = 'opacity .6s ease'; }, 1700); if (cb) cb(); }, 700); }, 1300); };
 
 /* ---------- life in the house: curtains, a clock, the cat, light through the windows, and things you can use (I or click) ---------- */
 const life = [];                                                                               // per-frame updaters

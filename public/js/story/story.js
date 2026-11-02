@@ -243,7 +243,7 @@ function doneCard(id) {
 function advance() {
   if (pageId()) { cine.release(); setTimeout(openPage, 600); return; }
   const out = chapter().outro || [];                           // the day closes: a pause, Lola's last line of the day (still on her), a longer pause, then night falls
-  const end = () => setTimeout(() => { cine.release(); nextDay(); }, 1400);
+  const end = () => setTimeout(nextDay, 1400);                    // the camera stays on Lola; the dark comes first and the camera is reset unseen (no frame snaps back before the black)
   if (cine.busy()) setTimeout(() => say(out, end), out.length ? 900 : 0); else act(out, end);
 }
 const black = on => { $('st-black').classList.toggle('on', on); cine.dark = on; };   // while it is dark, cuts need no dip of their own
@@ -251,10 +251,10 @@ function nextDay() {                                            // the day chang
   st.ch++; st.pg = 0; st.lamp = false; save();                 // the new place set up unseen, then a slow fade up on the opening shot (no words for a few seconds)
   const ch = chapter(); if (!ch) return;
   black(true);
-  setTimeout(() => { placePeople(); chapterCard(ch, () => {
+  setTimeout(() => { if (cine.busy()) cine.end(); placePeople(); chapterCard(ch, () => {
     const up = ch.id === 'I' ? 2200 : 400;                       // breakfast: stay dark long enough that her move to the chair is never seen
     dayStart(ch, () => { refreshGoal(); if (ch.id === 'I') { if (!briefed()) brief(); } else toast('<b>' + esc(ch.title) + '</b> · adto kang Lola · go to Lola'); });
-    setTimeout(() => { $('st-black').classList.add('slow'); black(false); setTimeout(() => $('st-black').classList.remove('slow'), 2000); }, up); }); }, 1100);
+    setTimeout(() => { $('st-black').classList.add('slow'); black(false); setTimeout(() => $('st-black').classList.remove('slow'), 2000); }, up); }); }, 1550);   // only once the black fully covers the screen (1.3 s fade) does anything move
 }
 function dayStart(ch, cb) { if (ch.id === 'I' && G.interior && G.interior.breakfast) { G.interior.breakfast(cb); return; } if (G.interior && G.interior.setTable) G.interior.setTable('plain'); if (G.lola.atTable) G.lola.home(); HS.startDay(cb); }   // chapter I begins at breakfast inside the house
 const briefed = () => !!st.briefed[chapter().id];

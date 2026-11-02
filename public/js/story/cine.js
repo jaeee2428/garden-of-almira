@@ -25,7 +25,7 @@ function thirdCam() {                                                  // where 
 C.busy = () => !!shot;
 // a cut (a shot with no travel) is never a jump: the screen dips to dark, the camera moves unseen, then the picture fades back
 const dip = document.createElement('div'); dip.style.cssText = 'position:fixed;inset:0;background:#0a0705;opacity:0;pointer-events:none;z-index:29;transition:opacity .38s ease'; document.body.appendChild(dip);
-C.dip = (mid, inMs = 600) => { dip.style.transition = 'opacity .38s ease'; dip.style.opacity = 1; setTimeout(() => { mid(); dip.style.transition = 'opacity ' + inMs / 1000 + 's ease'; setTimeout(() => { dip.style.opacity = 0; }, 60); }, 400); };
+C.dip = (mid, inMs = 1100) => { dip.style.transition = 'opacity .7s ease'; dip.style.opacity = 1; setTimeout(() => { mid(); dip.style.transition = 'opacity ' + inMs / 1000 + 's ease'; setTimeout(() => { dip.style.opacity = 0; }, 200); }, 750); };   // slow: out .7 s, a beat of dark, back in 1.1 s
 C._shot = (pos, look, o = {}) => {
   if (!shot) { C.prevMode = P.mode === 'static' ? 'walk' : P.mode; C.active = true; const A = G.avatar; C.prevView = A && A.active ? A.view : null; if (C.prevView === 'first') A.setView('third'); }   // in a shot the camera is outside her: show her head
   shot = { from: camera.position.clone(), to: pos.clone(), look0: fwdLook(), look1: look.clone(), dur: o.dur ?? 1.6, hold: o.hold ?? 3, k: 0, phase: 'in', cb: o.cb || null, bars: o.bars !== false };
