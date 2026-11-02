@@ -121,6 +121,7 @@ const fliesFor = () => { if (lampFlies || !G.fireflies) return lampFlies; const 
 K.lamp = on => { K.lampOn = !!on; lamp.setEnabled(K.lampOn); if (K.lampOn) { lightLamp().setEnabled(true); const f = fliesFor(); if (f) f.emitRate = 9; } else { if (lampLight) lampLight.setEnabled(false); if (lampFlies) lampFlies.emitRate = 0; } };
 K.hasBook = on => { K.book = !!on; };
 K.reading = on => { K.readT = on ? 1 : 0; };
+K.faceTo = pos => { if (!pos) return; K.face = Math.atan2(pos.x - A.x, pos.z - A.z); K.faceT = 1.4; K.look(pos); setTimeout(() => { if (K.lookAt && Math.hypot(K.lookAt.x - pos.x, K.lookAt.z - pos.z) < .01) K.look(null); }, 2500); };   // turn to something you use (the cat, the altar)
 K.look = v => { K.lookAt = v ? (K.lookAt || new V3()).copyFrom(v) : null; };
 K.examine = pos => {                                                       // anticipation: she turns to it, then reaches down (clip) or crouches (hand-built body)
   if (pos) { K.face = Math.atan2(pos.x - A.x, pos.z - A.z); K.faceT = 1.2; }
@@ -191,6 +192,7 @@ G.systems.add('ikawStory', (t, dt) => {
     if (!wave) for (const [arm, sd] of [[N.armL, -1], [N.armR, 1]]) { arm.sh.rotation.x = arm.sh.rotation.x * (1 - k) - .55 * k; arm.sh.rotation.z = arm.sh.rotation.z * (1 - k) + sd * .12 * k; arm.el.rotation.x = arm.el.rotation.x * (1 - k) - 1.55 * k; arm.el.rotation.y = sd * .35 * k; }
     if (!wave) { N.armR.sh.rotation.x -= .35 * gest.x; N.armR.el.rotation.x -= .5 * gest.x; }
     if (!wave) { const shw = clamp(showS.x, 0, 1); N.armR.sh.rotation.x -= .8 * shw; N.armR.el.rotation.x -= 1.25 * shw; }
+    if (K.eating) { const eat = Math.max(0, Math.sin(t * 1.1)) ** 2; N.armR.sh.rotation.x -= .55 * eat; N.armR.el.rotation.x -= 1.75 * eat; }
     const g = wave ? 0 : gestG.x, gi = K.gi;                                           // this line's gesture: 0 open hands, 1 pointing, 2 hand to chest, 3 a chop
     if (g > .001) for (const [arm, sd] of [[N.armL, -1], [N.armR, 1]]) { const R = sd > 0;
       if (gi === 0) { arm.sh.rotation.x -= .4 * g; arm.sh.rotation.z += sd * .3 * g; arm.el.rotation.x -= .9 * g; arm.el.rotation.y += sd * .4 * g; }
@@ -208,7 +210,8 @@ A.afterPose = bone => {                                                         
   const k = K.read, sit = A.seat ? clamp(A.sitK || 0, 0, 1) : 0, kk = k * (1 - sit), sw = A.swing || (() => {}), wave = A.waveT > 0;
   if (kk > .001 && !wave) for (const s of ['L', 'R']) { sw('UpperArm.' + s, 'fwd', .7 * kk); sw('UpperArm.' + s, 'out', -.12 * kk); sw('LowerArm.' + s, 'fwd', 1.2 * kk); }   // the journal held up in front
   if (gest.x > .001 && !wave) { sw('UpperArm.R', 'fwd', .25 * gest.x); sw('LowerArm.R', 'fwd', .45 * gest.x); }
-  const shw = clamp(showS.x, 0, 1) * (1 - sit); if (shw > .001 && !wave) { sw('UpperArm.R', 'fwd', .8 * shw); sw('UpperArm.R', 'out', .1 * shw); sw('LowerArm.R', 'fwd', 1.25 * shw); }   // holding the flower up to look at it
+  const eat = K.eating ? Math.max(0, Math.sin(G.clock * 1.1)) ** 2 : 0; if (eat > .001) { sw('UpperArm.R', 'fwd', .55 * eat); sw('UpperArm.R', 'out', -.15 * eat); sw('LowerArm.R', 'fwd', 1.75 * eat); }   // a bite of puto maya, a sip
+  const shw = clamp(showS.x, 0, 1) * (1 - (K.eating ? 0 : sit)); if (shw > .001 && !wave) { sw('UpperArm.R', 'fwd', .8 * shw); sw('UpperArm.R', 'out', .1 * shw); sw('LowerArm.R', 'fwd', 1.25 * shw); }   // holding the flower up to look at it
   const g = wave ? 0 : gestG.x * (1 - sit), gi = K.gi;                                         // this line's gesture
   if (g > .001) for (const s of ['L', 'R']) { const R = s === 'R';
     if (gi === 0) { sw('UpperArm.' + s, 'fwd', .35 * g); sw('UpperArm.' + s, 'out', .3 * g); sw('LowerArm.' + s, 'fwd', .8 * g); }      // open hands

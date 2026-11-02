@@ -35,7 +35,9 @@ C.release = () => {                                                      // ease
 };
 C.end = () => { const cb = shot && shot.cb; shot = null; C.active = false; P.mode = C.prevMode; if (C.prevView === 'first' && G.avatar && G.avatar.active) G.avatar.setView('first'); C.prevView = null; document.body.classList.remove('cine'); camera.rotation.set(P.pitch, P.yaw, 0); if (cb) cb(); };
 const _p = new V3(), _l = new V3();
+const STILL = { fwd: 0, strafe: 0, run: false, jump: false, sit: false, crouch: false, wave: false, yaw: 0, pitch: 0 };
 G.systems.add('cine', (t, dt) => {
+  { const A = G.avatar; if (shot && A && A.active && P.mode === 'static') { STILL.yaw = P.yaw; STILL.pitch = P.pitch; A.step(dt, STILL, t); } }   // during a shot she still lives: placed, seated, breathing (the walk code does not run in a shot)
   if (tw) {                                                              // the day moves on: a sweep, eased, always forward around the clock
     tw.k += dt / tw.dur; const k = Math.min(1, tw.k), u = (tw.u0 + (tw.u1 - tw.u0) * E.inOutSine(k)) % 1;
     G.hud.setTime(u); if (k >= 1) { const cb = tw.cb; tw = null; if (cb) cb(); }

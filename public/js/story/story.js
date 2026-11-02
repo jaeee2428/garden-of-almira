@@ -244,7 +244,7 @@ function nextDay() {                                            // the day chang
   const ch = chapter(); if (!ch) return;
   black(true);
   setTimeout(() => { placePeople(); chapterCard(ch, () => {
-    dayStart(ch, () => { refreshGoal(); if (ch.id === 'I') setTimeout(() => { if (!briefed()) brief(); }, 1400); else toast('<b>' + esc(ch.title) + '</b> · adto kang Lola · go to Lola'); });
+    dayStart(ch, () => { refreshGoal(); if (ch.id === 'I') { if (!briefed()) brief(); } else toast('<b>' + esc(ch.title) + '</b> · adto kang Lola · go to Lola'); });
     setTimeout(() => black(false), 250); }); }, 1100);
 }
 function dayStart(ch, cb) { if (ch.id === 'I' && G.interior && G.interior.breakfast) { G.interior.breakfast(cb); return; } if (G.interior && G.interior.setTable) G.interior.setTable('plain'); if (G.lola.atTable) G.lola.home(); HS.startDay(cb); }   // chapter I begins at breakfast inside the house
@@ -253,16 +253,17 @@ let briefing = false;
 function brief() {                                              // Lola tells you what today is about, then the first page of the day
   if (briefed() || briefing) return; briefing = true; const ch = chapter();
   const tl = ch.id === 'III' ? 'ilang' : ch.id === 'IV' ? 'alitaptap' : null, extra = tl && !st.tales.includes(tl) ? (st.tales.push(tl), [...S.tales[tl].lines, ['', '', '(' + S.tales[tl].type + ' · ' + S.tales[tl].title + ' · written at the back of the journal)']]) : [];
-  act([...(ch.intro || []), ...extra], () => { st.briefed[ch.id] = true; save(); briefing = false; if (ch.brownout) toast('Hold <b>O</b> · Mata ni Lola · smell the way'); openPage(); });
+  act([...(ch.intro || []), ...extra], () => { st.briefed[ch.id] = true; save(); briefing = false; if (ch.brownout) toast('Hold <b>O</b> · Mata ni Lola · smell the way');
+    if (ch.id === 'I' && G.interior && G.interior.toDoor) openPage(() => setTimeout(() => G.interior.toDoor(() => toast('Pangitaa ang mga timailhan · <b>go and find the clues</b>')), 900)); else openPage(); });
 }
-function openPage() {
+function openPage(cb) {
   const id = pageId(); if (!id) return advance(); seedWords(id); const pg = page(id);
   (pg.clues.map((c, i) => c.kind === 'lola' ? i : -1).filter(i => i >= 0)).forEach(i => { foundClue(id, i, true); });
   refreshGoal(); toast('Bag-ong pahina · <b>Pahina ' + (st.solved.length + 1) + '</b> · press J');
   const lp = G.lola.pos(), nearLola = Math.hypot(lp.x - G.avatar.x, lp.z - G.avatar.z) < 9;
   placePeople();
-  if (nearLola) act([['Lola Almira', pg.note[0], pg.note[1]]]);
-  else say([['Ikaw', '“' + pg.note[0] + '”', '(reading Lola\'s page) ' + pg.note[1]]]);
+  if (nearLola) act([['Lola Almira', pg.note[0], pg.note[1]]], cb);
+  else say([['Ikaw', '“' + pg.note[0] + '”', '(reading Lola\'s page) ' + pg.note[1]]], cb);
 }
 function foundClue(id, i, quiet) {
   const f = st.found[id] = st.found[id] || []; if (f.includes(i)) return; f.push(i); const c = page(id).clues[i];
@@ -283,7 +284,7 @@ G.storyPick = hit => {
   if (hit.kind === 'lola') { talkToLola(); return true; }
   if (hit.kind === 'lamparilla') { takeLamp(); return true; }
   if (hit.kind === 'iday' || hit.kind === 'bebe') { talkTo(hit.kind); return true; }
-  if (hit.kind && hit.kind.startsWith('in_')) { if (hit.it) hit.it.act(); else G.interior.pick(hit.kind.slice(3)); return true; }   // things in the house
+  if (hit.kind && hit.kind.startsWith('in_')) { const it2 = hit.it; if (it2 && it2.at) IK.faceTo(G.houseLocalToWorld(it2.at[0], it2.at[1], it2.at[2])); if (it2) it2.act(); else G.interior.pick(hit.kind.slice(3)); return true; }   // things in the house
   if (hit.kind === 'radyo') { if (chapter().id === 'II' && tale('pusong')) return true; return false; }
   if (hit.kind !== 'plant' || !HERO.has(hit.sp) || st.solved.includes(hit.sp)) return false;
   const id = pageId();

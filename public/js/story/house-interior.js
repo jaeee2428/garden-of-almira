@@ -225,16 +225,19 @@ G.interior.route = tg => { if (!tg) return tg; const w = where(), tin = targetIn
 
 /* ---------- chapter I: breakfast inside ---------- */
 const lolaChair = CH.find(ch => ch.lola);
-G.interior.breakfast = cb => {
+G.interior.breakfast = cb => {                                                               // chapter I opens on breakfast: just Lola and Ikaw at the table, Ikaw eating (a cutscene: no walking)
   const A = G.avatar, P = G.player, L = G.lola; G.interior.setTable('breakfast');
   if (L && L.moveTo) { L.moveTo(Hw(lolaChair.x - .05, FLOOR + .45 - .02, lolaChair.z), H.yaw + lolaChair.a); L.breakfast(true); }   // seated at the head of the table, her tasa in hand
-  const far = () => where() !== 'inside';                                                       // Nang Iday and Bebe go back to their day once you have left the house
-  const ip = Hw(TX + .25, FLOOR, TZ + 1.1), bp = Hw(TX + 1.2, FLOOR, TZ - .35);                 // Nang Iday behind the table facing the door side, Bebe at its far end
-  if (G.people) { G.people.hold('iday', { x: ip.x, y: HY + FLOOR, z: ip.z, yaw: H.yaw + Math.PI, chore: 'stir', release: far }); G.people.hold('bebe', { x: bp.x, y: HY + FLOOR, z: bp.z, yaw: H.yaw - Math.PI / 2, chore: 'eat', release: far }); }
-  const p = Hw(.6, 0, -1.6); A.y = HY + FLOOR; A.enter(p.x, p.z, H.yaw - Math.PI * .6); A.setView('third'); P.yaw = A.yaw; P.pitch = .15;   // Ikaw just came in, by the door
-  // from the front corner: Lola at the head, Nang Iday across the table, Bebe at the end
-  if (G.cine) { const cpos = Hw(TX + 1.9, FLOOR + 1.55, TZ - 2.1), look = Hw(TX - .3, T + .12, TZ + .1); G.cine.shot(cpos, look, { dur: .01, hold: 5.2, cb }); } else if (cb) cb();
+  const seat = chairSeats[0];                                                                  // Ikaw at Lola's right hand
+  A.y = HY + FLOOR; A.enter(seat.x, seat.z, seat.yaw); A.setView('third'); A.seat = seat; seat.leaving = false; A.sitFrom = { x: seat.x, z: seat.z }; A.sitK = 1; P.yaw = seat.yaw; P.pitch = .15;
+  if (G.ikaw) G.ikaw.eating = true;
+  // from the front corner of the room: the two of them at the table
+  if (G.cine) { const cpos = Hw(TX + 1.6, FLOOR + 1.45, TZ - 1.9), look = Hw(TX - .55, T + .15, TZ - .2); G.cine.shot(cpos, look, { dur: .01, hold: 5.2, cb }); } else if (cb) cb();
 };
+G.interior.toDoor = cb => {                                                                  // after breakfast: a dip to black, and Ikaw is up and standing by the door, free to go
+  fade.style.opacity = 1; const A = G.avatar, P = G.player;
+  setTimeout(() => { if (G.ikaw) G.ikaw.eating = false; A.seat = null; A.sitK = 0; const p = Hw(.15, 0, -2.55), yaw = H.yaw + Math.PI; A.y = HY + FLOOR; A.enter(p.x, p.z, yaw); A.setView('third'); P.yaw = yaw; P.pitch = .12;
+    setTimeout(() => { fade.style.opacity = 0; if (cb) cb(); }, 350); }, 700); };
 
 /* ---------- life in the house: curtains, a clock, the cat, light through the windows, and things you can use (I or click) ---------- */
 const life = [];                                                                               // per-frame updaters
@@ -386,7 +389,7 @@ ITEMS.forEach(it => { G.INFO_OTHER['in_' + it.id] = { ceb: it.lbl.split(' · ')[
 G.INFO_OTHER.in_cat.ceb = 'Mingming';
 // sit in the rocking chair (L, like the papag) and at the table
 { const p = Hw(RK.x, 0, RK.z); G.seats.push({ x: p.x, z: p.z, y: HY + FLOOR + .44, yaw: H.yaw - .5, r: 1.1, kind: 'bench', rocker: true }); }
-CH.filter(ch => !ch.lola).forEach(ch => { const p = Hw(ch.x, 0, ch.z); G.seats.push({ x: p.x, z: p.z, y: HY + FLOOR + .47, yaw: H.yaw + ch.a, r: .8, kind: 'bench' }); });
+const chairSeats = CH.filter(ch => !ch.lola).map(ch => { const p = Hw(ch.x, 0, ch.z), st = { x: p.x, z: p.z, y: HY + FLOOR + .47, yaw: H.yaw + ch.a, r: .8, kind: 'bench' }; G.seats.push(st); return st; });
 G.interior.near = () => { if (where() !== 'inside') return null; const A = G.avatar, [lx, lz] = toLocal(A.x, A.z); let best = null, bd = 1e9;
   for (const it of ITEMS) { const d = Math.hypot(lx - it.at[0], lz - it.at[2]); if (d < it.r && d < bd) { bd = d; best = it; } } return best; };
 G.interior.pick = id => { const it = ITEMS.find(i => i.id === id); if (it) it.act(); };
