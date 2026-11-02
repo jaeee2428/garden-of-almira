@@ -74,13 +74,13 @@ build('baseboard', mb => { for (const z of [-HD + .03, HD - .03]) box6(mb, -HW, 
 // the capiz windows from inside (sun through the shells) and the door
 const WIN = [-3.75, -1.9, 1.9, 3.75], wy0 = F1 + .78, wh = 1.55, ww = 1.45;
 build('capizIn', mb => { for (const cx of WIN) for (let i = 0; i < 5; i++) for (let j = 0; j < 6; j++) { const pw = ww / 5, ph = wh / 6, g = .02; mb.grid(1, 1, (u, v) => [cx - ww / 2 + i * pw + g + u * (pw - 2 * g), wy0 + j * ph + g + v * (ph - 2 * g), -HD + .07], () => shade(rgb('#fff4dc'), .9 + .1 * Math.sin(i * 3 + j * 5 + cx))); } }, capIn, false);
-build('winFrames', mb => { for (const cx of WIN) { for (let i = 0; i <= 5; i++) box6(mb, cx - ww / 2 + i * ww / 5 - .012, wy0, -HD + .06, cx - ww / 2 + i * ww / 5 + .012, wy0 + wh, -HD + .1, DARKW); for (let j = 0; j <= 6; j++) box6(mb, cx - ww / 2, wy0 + j * wh / 6 - .012, -HD + .06, cx + ww / 2, wy0 + j * wh / 6 + .012, -HD + .1, DARKW);
-  box6(mb, cx - ww / 2 - .08, wy0 - .1, -HD + .06, cx + ww / 2 + .08, wy0, -HD + .2, wood(1)); }                                          // the sill
+build('winFrames', mb => { for (const cx of WIN) { for (let i = 0; i <= 5; i++) box6(mb, cx - ww / 2 + i * ww / 5 - .012, wy0, -HD + .06, cx - ww / 2 + i * ww / 5 + .012, wy0 + wh, -HD + .1, DARKW); for (let j = 0; j <= 6; j++) box6(mb, cx - ww / 2 + .001, wy0 + j * wh / 6 - .011, -HD + .064, cx + ww / 2 - .001, wy0 + j * wh / 6 + .011, -HD + .096, DARKW);   // bars at two depths: no shared faces where they cross
+  box6(mb, cx - ww / 2 - .08, wy0 - .1, -HD + .055, cx + ww / 2 + .08, wy0 - .002, -HD + .2, wood(1)); }                                          // the sill
   for (const sd of [-1, 1]) { box6(mb, sd * .02, FLOOR, -HD + .05, sd * .76, FLOOR + 2.3, -HD + .1, wood(.85)); for (const yy of [.6, 1.5]) box6(mb, sd * .1, FLOOR + yy, -HD + .1, sd * .66, FLOOR + yy + .55, -HD + .12, wood(.7)); } });   // the double door, panelled
 // the partition to the bedrooms, with a doorway and a floral curtain
 const PX = 2.0;
 build('partition', mb => { box6(mb, PX - .05, FLOOR, -HD, PX + .05, F2 - .08, -.6, wood(.95)); box6(mb, PX - .05, FLOOR, .6, PX + .05, F2 - .08, HD, wood(.95)); box6(mb, PX - .05, FLOOR + 2.15, -.6, PX + .05, F2 - .08, .6, wood(.9));
-  for (let z = -HD + .3; z < HD; z += .5) if (Math.abs(z) > .7) box6(mb, PX - .07, FLOOR + 2.4, z - .2, PX - .05, FLOOR + 2.75, z + .2, (f, u, v) => shade(rgb('#d9c8a0'), .9 + .1 * Math.sin(u * 20))); });   // calado vents above the doors
+  for (let z = -HD + .3; z < HD; z += .5) if (Math.abs(z) > .7) box6(mb, PX - .075, FLOOR + 2.4, z - .2, PX - .056, FLOOR + 2.75, z + .2, (f, u, v) => shade(rgb('#d9c8a0'), .9 + .1 * Math.sin(u * 20))); });   // calado vents above the doors
 build('curtain', mb => mb.grid(20, 10, (u, v) => [PX - .1 + .03 * Math.sin(u * 22), FLOOR + 2.12 - v * 2.0, -.58 + u * 1.16], (u, v) => (Math.sin(u * 40) * Math.sin(v * 30) > .6 ? rgb('#d65a6a') : shade(rgb('#f2e6cc'), .92 + .08 * Math.sin(u * 22)))), IN, false);
 wall(PX - .1, -HD, PX + .1, HD);                                                               // the curtain closes the bedrooms (not part of the story)
 // a banig under the table
@@ -96,9 +96,12 @@ wall(TX - .85, TZ - .48, TX + .85, TZ + .48);
 const CH = [{ x: TX - 1.24, z: TZ, a: Math.PI / 2, lola: true }, { x: TX - .4, z: TZ - .86, a: 0 }, { x: TX + .4, z: TZ - .86, a: 0 }, { x: TX - .4, z: TZ + .86, a: Math.PI }, { x: TX + .4, z: TZ + .86, a: Math.PI }];
 build('chairs', mb => CH.forEach(ch => { const ca = Math.cos(ch.a), sa = Math.sin(ch.a), P = (x, z) => [ch.x + x * ca + z * sa, ch.z - x * sa + z * ca];
   const bx = (x0, y0, z0, x1, y1, z1, cf) => { const [ax, az] = P(x0, z0), [bx2, bz] = P(x1, z1); box6(mb, Math.min(ax, bx2), y0, Math.min(az, bz), Math.max(ax, bx2), y1, Math.max(az, bz), cf); };
-  for (const [x, z] of [[-.2, -.2], [.2, -.2], [-.2, .2], [.2, .2]]) bx(x - .02, FLOOR, z - .02, x + .02, FLOOR + .45, z + .02, wood(.85));
+  // no two parts share a face (that flickered): legs sit inside the seat's outline, the seat sits on a frame just below it, the back slats sit between the posts
+  for (const [x, z] of [[-.185, -.185], [.185, -.185], [-.185, .185], [.185, .185]]) bx(x - .018, FLOOR, z - .018, x + .018, FLOOR + .425, z + .018, wood(.85));
+  bx(-.215, FLOOR + .405, -.215, .215, FLOOR + .428, .215, wood(.75));                                                                            // seat frame
   bx(-.22, FLOOR + .43, -.22, .22, FLOOR + .47, .22, (f, u, v) => shade(mixA(rgb('#c8a464'), rgb('#a8844a'), (Math.floor(u * 14) + Math.floor(v * 14)) % 2), .95));   // rattan weave
-  for (const x of [-.2, .2]) bx(x - .02, FLOOR + .45, -.22, x + .02, FLOOR + 1.0, -.18, wood(.85)); bx(-.2, FLOOR + .8, -.22, .2, FLOOR + .96, -.19, wood(.9)); }));
+  for (const x of [-.2, .2]) bx(x - .02, FLOOR + .47, -.225, x + .02, FLOOR + 1.0, -.185, wood(.85));
+  bx(-.178, FLOOR + .8, -.215, .178, FLOOR + .96, -.195, wood(.9)); }));
 CH.forEach(ch => wall(ch.x - .18, ch.z - .18, ch.x + .18, ch.z + .18));
 // breakfast: puto maya on banana leaves on a bilao, ripe mango, the chocolatera and batirol, tasa cups of sikwate
 const steamAt = [];
@@ -209,6 +212,7 @@ G.systems.add('interior', (t, dt) => {
   if (steam) { steamK = (steamK + dt * 1.7) % steamAt.length; const sp = steamAt[Math.floor(steamK)]; steam.emitter = Hw(sp[0], sp[1], sp[2]); steam.emitRate = near && w === 'inside' ? 6 : 0; }
 }, { order: 63 });
 G.interior = { where, route: null, through, rock: () => { rockA.v += 3; } };
+if (G.sunLight) setTimeout(() => meshes.forEach(m => { if (!G.sunLight.excludedMeshes.includes(m)) G.sunLight.excludedMeshes.push(m); m.receiveShadows = false; }), 0);   // under the roof: no sun, no shadow shimmer on the furniture
 
 /* ---------- the camera stays inside the room and under the ceiling; on the balcony it stays out in front of the wall ---------- */
 G.camLimit = (cp, tg) => { const w = where(); if (w !== 'inside' && w !== 'balcony') return; let [lx, lz] = toLocal(cp.x, cp.z);
@@ -242,15 +246,15 @@ G.interior.toDoor = cb => {                                                     
 /* ---------- life in the house: curtains, a clock, the cat, light through the windows, and things you can use (I or click) ---------- */
 const life = [];                                                                               // per-frame updaters
 // lace curtains at each front window, gathered to the sides; they breathe with the breeze from the garden
-build('curtainRods', mb => { for (const cx of WIN) mb.tube([new V3(cx - ww / 2 - .25, wy0 + wh + .12, -HD + .16), new V3(cx + ww / 2 + .25, wy0 + wh + .12, -HD + .16)], .012, 6, () => rgb('#c9a64a')); });
+build('curtainRods', mb => { for (const cx of WIN) mb.tube([new V3(cx - ww / 2 - .25, wy0 + wh + .12, -HD + .25), new V3(cx + ww / 2 + .25, wy0 + wh + .12, -HD + .25)], .012, 6, () => rgb('#c9a64a')); });
 const lace = (u, v) => shade(rgb('#fbf7ee'), .9 + .1 * Math.max(0, Math.sin(u * 60) * Math.sin(v * 50)) + (Math.sin(u * 23 + v * 31) > .85 ? -.08 : 0));
 const curtains = [];
 for (const cx of WIN) for (const sd of [-1, 1]) {
-  const n = new B.TransformNode('in_curtainN', scene); n.parent = root; n.position.set(cx + sd * (ww / 2 + .02), wy0 + wh + .12, -HD + .17);
-  const mb = new MB(); mb.grid(10, 12, (u, v) => { const gather = .55 - .4 * Math.sin(Math.PI * v * .8); return [sd * u * .38 * gather + sd * .02 * Math.sin(u * 18), -v * (wh + .45), .025 * Math.sin(u * 16 + v)]; }, lace);
+  const n = new B.TransformNode('in_curtainN', scene); n.parent = root; n.position.set(cx + sd * (ww / 2 + .02), wy0 + wh + .12, -HD + .25);   // in front of the sill
+  const mb = new MB(); mb.grid(10, 12, (u, v) => { const gather = .55 - .4 * Math.sin(Math.PI * v * .8); return [sd * u * .38 * gather + sd * .02 * Math.sin(u * 18), -v * (wh + .1), .02 * Math.sin(u * 16 + v)]; }, lace);   // ends just above the sill
   const m = mb.build('in_curtain', IN); m.parent = n; m.isPickable = false; meshes.push(m); curtains.push({ n, sd, ph: Math.random() * 6, sw: PH.pendulum() });
 }
-life.push((t, dt) => { const W = G.windState || { gain: .3 }; curtains.forEach(c => { PH.stepPendulum(c.sw, 6, .25 * W.gain * PH.gusty(t, c.ph) * Math.sin(t * .7 + c.ph), 1.4, dt); c.n.rotation.x = -Math.abs(c.sw.a) * .6 - .02; c.n.rotation.z = c.sd * c.sw.a * .2; }); });
+life.push((t, dt) => { const W = G.windState || { gain: .3 }; curtains.forEach(c => { PH.stepPendulum(c.sw, 6, .25 * W.gain * PH.gusty(t, c.ph) * Math.sin(t * .7 + c.ph), 1.4, dt); c.n.rotation.x = -Math.abs(c.sw.a) * .4; c.n.rotation.z = c.sd * c.sw.a * .2; }); });
 // a pendulum wall clock (orasan) on the back wall; it ticks
 const clk = { x: 1.75, y: FLOOR + 1.75, z: HD - .08 };
 build('clock', mb => { box6(mb, clk.x - .16, clk.y - .55, clk.z - .1, clk.x + .16, clk.y + .22, clk.z, wood(.75)); lathe(mb, clk.x, clk.y, clk.z - .1, [[0, 0], [.13, 0], [.13, .01], [0, .012]], 20, rgb('#f2ead8'));

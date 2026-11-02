@@ -132,8 +132,14 @@ B.SceneLoader.ImportMeshAsync(null, '/assets/avatar/', 'ikaw.gltf', scene).then(
     armGuard();                                                                               // last: no hand or forearm inside her body, whatever the clips and poses did
     // lower the body: crouch ~26 cm; seated, the hips come down onto the seat
     let drop = .26 * ck * (1 - sk);
-    if (sk > 0) { const st = A.seat, gy = A.y, hipH = .93 * HEIGHT / 1.58; drop = (hipH - (st.y - gy) - .02) * sk; }   // a low bench lowers her, a high seat (the duyan) lifts her: the hips always land on the seat   // her real hip height (story size included), measured from the floor she stands on (indoors too)
-    holder.position.y = holder.position.y * 0 + (holder._baseY ?? (holder._baseY = holder.position.y)) - drop / (A.root.scaling.y || 1);
+    if (sk > 0) { const st = A.seat, gy = A.y, hipH = .93 * HEIGHT / 1.58; drop = (hipH - (st.y - gy) - .02) * sk; }   // first guess from the standing hip height
+    holder._offY = holder._offY || 0;
+    holder.position.y = (holder._baseY ?? (holder._baseY = holder.position.y)) - drop / (A.root.scaling.y || 1) + holder._offY;
+    // a barrier under her: seated, the hip JOINT must stay a hand's width above the seat (what she sits on is below the joint),
+    // so measure it and lift or lower the body until it does: she sits on the chair, never in it
+    if (A.seat && sk > .3 && bone['Hips']) { holder.computeWorldMatrix(true); bone['Hips'].computeWorldMatrix(true); const want = A.seat.y + .1 * HEIGHT / 1.58, hy = bone['Hips'].getAbsolutePosition().y;
+      holder._offY += (want - hy) / (A.root.scaling.y || 1) * .5 * sk; }
+    else holder._offY *= .8;
     // seated: measure where her hips really are and slide the body so they sit in the middle of the seat, a little forward of the back
     // (the model's hips are not over its root, so without this she sits into the backrest or off the edge)
     const hb = holder._baseXZ || (holder._baseXZ = { x: holder.position.x, z: holder.position.z }); holder._off = holder._off || { x: 0, z: 0 };

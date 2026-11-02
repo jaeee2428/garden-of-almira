@@ -13,9 +13,10 @@
 const { B, V3, C3, MB, rgb, shade, mixA, scene } = G, PH = G.physics;
 const SEP = c => { const g = c[0] * .3 + c[1] * .59 + c[2] * .11; return mixA(c, [g * 1.08 + .06, g * .92 + .04, g * .7], .55); };   // faded toward sepia, colours still there
 const col = hex => () => SEP(rgb(hex));
-const glass = G.mat('memGlass', { diffuse: new C3(1, .95, .85), emissive: new C3(.25, .2, .14), specular: new C3(.6, .55, .5), power: 64, alpha: .14 });
-{ const f = new B.FresnelParameters(); f.bias = .1; f.power = 2.2; f.leftColor = new C3(1, .9, .7); f.rightColor = C3.Black(); glass.emissiveFresnelParameters = f; const o = new B.FresnelParameters(); o.bias = .25; o.power = 2; o.leftColor = C3.White(); o.rightColor = new C3(.15, .15, .15); glass.opacityFresnelParameters = o; }
-const inner = G.mat('memInner', { emissive: new C3(.22, .18, .13), specular: C3.Black() });   // the diorama glows a little, like something remembered
+const glass = G.mat('memGlass', { diffuse: new C3(1, .95, .85), emissive: new C3(.18, .14, .1), specular: new C3(.5, .45, .4), power: 80, alpha: .08 });   // clear glass: the scene inside reads
+{ const f = new B.FresnelParameters(); f.bias = .1; f.power = 2.2; f.leftColor = new C3(1, .9, .7); f.rightColor = C3.Black(); glass.emissiveFresnelParameters = f; const o = new B.FresnelParameters(); o.bias = .1; o.power = 3; o.leftColor = C3.White(); o.rightColor = new C3(.04, .04, .04); glass.opacityFresnelParameters = o; }
+const inner = G.mat('memInner', { emissive: new C3(.26, .21, .15), specular: C3.Black() });
+const vign = document.createElement('div'); vign.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:11;opacity:0;background:radial-gradient(ellipse 45% 70% at 22% 42%, rgba(255,214,150,.16), rgba(120,80,40,.0) 60%), linear-gradient(90deg, rgba(60,40,20,.35), rgba(60,40,20,0) 45%)'; document.body.appendChild(vign);   // a warm, faded glow on the left while remembering   // the diorama glows a little, like something remembered
 const person = (mb, x, z, h, dress, hair, basket) => {                                       // a tiny figure: dress cone, head, hair
   mb.grid(10, 3, (u, v) => { const a = u * 6.283, r = (.05 + .03 * v) * h; return [x + Math.cos(a) * r, (.32 - v * .3) * h, z + Math.sin(a) * r]; }, col(dress));
   mb.ellipsoid(x, .4 * h, z, .045 * h, .05 * h, .045 * h, 8, 6, col('#b07a56')); mb.ellipsoid(x, .43 * h, z - .01 * h, .05 * h, .045 * h, .05 * h, 8, 6, col(hair));
@@ -57,32 +58,32 @@ function bubble(id) {
   root.setEnabled(false); return built[id] = { root, d, k: PH.spring(0), on: false, rise: 0 };
 }
 let cur = null; const _p = new V3();
-function anchor() {                                                                            // centred in the view, a little above the middle (clear of the subtitles), in front of the camera
+function anchor() {                                                                            // on the left of the view, a little above the middle, in front of the camera (the speaker stays clear in the centre)
   const cam = scene.activeCamera, f = cam.getForwardRay().direction, up = V3.Up(), right = V3.Cross(up, f).normalize(), u2 = V3.Cross(f, right).normalize();
-  return cam.position.add(f.scale(1.25)).add(u2.scale(.18));
+  return cam.position.add(f.scale(1.3)).add(u2.scale(.14)).add(right.scale(-.46));
 }
 G.memories = {
   show(id) { if (cur && cur.on) G.memories.hide(); const b = bubble(id); b.root.position.copyFrom(anchor()); b.base = b.root.position.clone(); b.on = true; b.rise = 0; b.k.x = G.params.has('memnow') ? 1 : 0; b.k.v = 0; b.snap = 3; b.root.setEnabled(true); cur = b; },
   hide() { if (cur) cur.on = false; },
   // the remembering, cued between the lines (functions in a say() queue run when they are reached)
-  breakfast() { const show = id => () => G.memories.show(id);
-    return [show('herbarium'),
+  breakfast() { const show = id => () => G.memories.show(id), hush = ['', '', ''];   // a blank beat: the memory comes before the words
+    return [show('herbarium'), hush,
       ['Lola Almira', 'Kaniadto, sa unibersidad, botanista ko. Ang akong lamesa puno sa mga dahon nga gipitpit.', 'Long ago, at the university, I was a botanist. My desk was covered in pressed leaves.'],
       ['Ikaw', 'Ang herbarium, La? Ang mga papel nga adunay ngalan sa ubos?', 'The herbarium, La? The sheets with a name written at the bottom?'],
-      show('bukid'),
+      show('bukid'), hush,
       ['Lola Almira', 'Oo. Matag tanom, usa ka papel, usa ka ngalan, usa ka petsa. Gisaka nako ang mga bukid sa Sugbo para niana.', 'Yes. Every plant, one sheet, one name, one date. I climbed the mountains of Cebu for them.'],
-      show('lente'),
+      show('lente'), hush,
       ['Lola Almira', 'Ug ikaw, gamay pa, gipahulam tika sa akong lente. Imong gitan-aw ang ugat sa usa ka dahon hangtod nakatulog ka.', 'And you, when you were small, I lent you my hand lens. You looked at the veins of one leaf until you fell asleep.'],
       ['Ikaw', 'Nahinumdom pa ko. Morag mga dalan ang mga ugat.', 'I remember. The veins looked like roads.'],
       () => G.memories.hide()]; },
 };
 G.systems.add('memories', (t, dt) => {
   for (const id in built) { const b = built[id]; if (!b.root.isEnabled()) continue;
-    PH.stepSpring(b.k, b.on ? 1 : 0, b.on ? 7 : 4, b.on ? .55 : 1, dt);                       // swells in with a little overshoot, shrinks away softly
-    if (!b.on) b.rise += dt * .25; const s = Math.max(0, b.k.x);
+    PH.stepSpring(b.k, b.on ? 1 : 0, b.on ? 2.6 : 1.6, b.on ? .85 : 1, dt);                    // swells in slowly, the way a memory comes; goes even more slowly
+    if (!b.on) b.rise += dt * .08; const s = Math.max(0, b.k.x);
     if (b.on) { const tgt = anchor(); if (b.snap) { b.base.copyFrom(tgt); b.snap--; } else V3.LerpToRef(b.base, tgt, 1 - Math.exp(-dt * 4), b.base); }   // snaps to the view for its first frames (a cut may have just moved the camera), then follows softly   // follows the camera softly as the shots change
-    b.root.scaling.setAll(s * .62); b.root.position.set(b.base.x, b.base.y + .015 * Math.sin(t * 1.3) + b.rise, b.base.z); b.d.rotation.y = t * .25;
-    glass.alpha = .14 * Math.min(1, s);
+    b.root.scaling.setAll(s * .62); b.root.position.set(b.base.x, b.base.y + .015 * Math.sin(t * 1.3) + b.rise, b.base.z); b.d.rotation.y = .6 + .35 * Math.sin(t * .18);   // a slow turn back and forth, so the scene stays readable
+    glass.alpha = .08 * Math.min(1, s); vign.style.opacity = Math.min(1, s) * .9;
     if (!b.on && s < .02) b.root.setEnabled(false); }
 }, { order: 66 });
 })();
