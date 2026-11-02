@@ -62,6 +62,10 @@ C.flowerShot = (pos, o = {}) => {                                        // a sl
   const side = new V3(d.z, 0, -d.x), p = pos.add(d.scale(1.25)).add(side.scale(.35)); p.y = pos.y + .45;
   return C.shot(p, pos, { dur: o.dur ?? 1.3, hold: o.hold ?? 2.2, cb: o.cb });
 };
+C.handShot = (o = {}) => {                                               // close on the flower in her right hand, from in front of her
+  const A = G.avatar, IK = G.ikaw; if (!A || !IK || !IK.handPos) return null; const h = IK.handPos().add(new V3(0, .1, 0)), f = new V3(Math.sin(A.yaw), 0, Math.cos(A.yaw)), r = new V3(Math.cos(A.yaw), 0, -Math.sin(A.yaw));
+  const pos = h.add(f.scale(.6)).add(r.scale(.18)).add(new V3(0, .06, 0)); return C.shot(pos, h, { dur: o.dur ?? 1.0, hold: o.hold ?? 2.4, cb: o.cb });
+};
 C.houseShot = (o = {}) => {                                              // from the balcony rail, looking down the steps and over the garden
   const H = G.houseLocalToWorld, p = H(-2.2, 4.4, -5.9), look = H(-2.2, 1.2, -13); look.y = hFn(look.x, look.z) + .6;
   return C.shot(p, look, { dur: o.dur ?? .01, hold: o.hold ?? 3.2, cb: o.cb });

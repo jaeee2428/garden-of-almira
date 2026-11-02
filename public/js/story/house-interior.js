@@ -273,35 +273,29 @@ catPart('catHeadM', catHead, mb => { mb.ellipsoid(0, 0, 0, .065, .055, .06, 12, 
 catPart('catTail1M', tail1, mb => mb.tube([new V3(0, 0, 0), new V3(-.14, 0, 0)], [.022, .018], 8, furO));
 catPart('catTail2M', tail2, mb => mb.tube([new V3(0, 0, 0), new V3(-.13, 0, 0)], [.018, .01], 8, (t) => t > .7 ? rgb('#f2e6d0') : rgb('#c98a4a')));
 legs.forEach((l, i) => catPart('catLegM' + i, l.n, mb => { mb.tube([new V3(0, 0, 0), new V3(0, -.1, 0)], [.022, .016], 6, fur); mb.ellipsoid(.008, -.1, 0, .018, .01, .016, 6, 4, () => rgb('#f2e6d0')); }));
-const SPOTS = [[.55, -1.85], [-1.2, .1], [-3.3, -1.0], [.9, 1.6], [-2.9, 2.4], [-.3, -2.6], [-1.1, 1.9]];
-const C2 = { x: .55, z: -1.85, yaw: .8, state: 'sleep', t: 6, tx: 0, tz: 0, sleepK: PH.spring(1), sitK: PH.spring(0), ph: 0, rub: 0, speed: 0, petT: 0 };
-const catLook = PH.spring(0), tailS = PH.spring(0);
+// she stays in her spot by the rocking chair: sits, looks around and at you, licks a paw now and then, meows, and purrs when petted
+const C2 = { x: .7, z: -1.75, yaw: Math.atan2(TZ + 1.75, TX - .7), state: 'sit', t: 3, petT: 0, meowT: 0 };
+const catLook = PH.spring(0), tailS = PH.spring(0), groomS = PH.spring(0), meowS = PH.spring(0);
 const ikawLocal = () => { const A = G.avatar; if (!A || where() !== 'inside') return null; return toLocal(A.x, A.z); };
-const goTo = (x, z) => { C2.tx = x; C2.tz = z; C2.state = 'walk'; };
+const miyaw = document.createElement('div'); miyaw.textContent = 'miyaw'; miyaw.style.cssText = "position:fixed;left:0;top:0;font:italic 16px 'Cormorant Garamond',Georgia,serif;color:#f4e9d0;text-shadow:0 1px 6px #000;opacity:0;transition:opacity .4s;pointer-events:none;z-index:13"; document.body.appendChild(miyaw);
+cat.position.set(C2.x, FLOOR + .005, C2.z); cat.rotation.y = -C2.yaw;
 life.push((t, dt) => {
-  const ik = ikawLocal(), dIk = ik ? Math.hypot(ik[0] - C2.x, ik[1] - C2.z) : 99, atTable = G.lola && G.lola.atTable;
-  C2.t -= dt; C2.petT = Math.max(0, C2.petT - dt);
-  // decide
-  if (C2.state === 'sleep' && dIk < 1.3) { C2.state = 'stretch'; C2.t = 1.4; }
-  else if (C2.state === 'sleep' && C2.t < 0 && Math.random() < .3) { C2.state = 'stretch'; C2.t = 1.4; }
-  else if (C2.state === 'stretch' && C2.t < 0) { if (ik && dIk < 3) goTo(ik[0] + .25, ik[1] + .2); else if (atTable) goTo(TX - 1.05, TZ - .45); else { const sp = SPOTS[Math.floor(Math.random() * SPOTS.length)]; goTo(sp[0], sp[1]); } }
-  else if (C2.state === 'walk') { const dx = C2.tx - C2.x, dz = C2.tz - C2.z, d = Math.hypot(dx, dz); if (ik && dIk < 3.5 && C2.rub < 1) { C2.tx = ik[0] + .22; C2.tz = ik[1] + .18; }
-    if (d < .08) { if (ik && dIk < .5) { C2.state = 'rub'; C2.t = 2.4; C2.rub++; } else { C2.state = 'sit'; C2.t = 4 + Math.random() * 6; } } else { const want = Math.atan2(dz, dx); let dy = want - C2.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); C2.yaw += dy * Math.min(1, dt * 5); C2.speed = PH.damp(C2.speed, .42, 4, dt); } }
-  else if (C2.state === 'rub' && C2.t < 0) { C2.state = 'sit'; C2.t = 5; }
-  else if (C2.state === 'sit' && C2.t < 0) { if (Math.random() < .35) { C2.state = 'sleep'; C2.t = 14 + Math.random() * 12; C2.rub = 0; } else { const sp = SPOTS[Math.floor(Math.random() * SPOTS.length)]; goTo(sp[0], sp[1]); } }
-  if (C2.state !== 'walk') C2.speed = PH.damp(C2.speed, 0, 6, dt);
-  C2.x += Math.cos(C2.yaw) * C2.speed * dt; C2.z += Math.sin(C2.yaw) * C2.speed * dt; C2.x = clamp(C2.x, -4.4, PX - .25); C2.z = clamp(C2.z, -HD + .25, HD - .25);
-  // pose: sleeping curls (legs folded, body low, head down, tail round), sitting is upright at the front, walking moves the legs
-  const sl = PH.stepSpring(C2.sleepK, C2.state === 'sleep' ? 1 : 0, 3, 1, dt), si = PH.stepSpring(C2.sitK, C2.state === 'sit' || C2.state === 'rub' ? 1 : 0, 4, .9, dt);
-  const st = C2.state === 'stretch' ? Math.sin(Math.PI * clamp(1 - C2.t / 1.4, 0, 1)) : 0; C2.ph += C2.speed * dt * 18;
-  cat.position.set(C2.x, FLOOR + .005, C2.z); cat.rotation.y = -C2.yaw;
-  catBody.position.y = .12 * (1 - sl) + .06 * sl + .04 * si + .008 * Math.abs(Math.sin(C2.ph)) * (C2.speed > .05 ? 1 : 0) - .03 * st; catBody.rotation.z = .5 * si - .18 * st; catBody.scaling.y = 1 + .04 * Math.sin(t * 2.2) * sl;
-  legs.forEach((l, i) => { const front = i < 2, swing = Math.sin(C2.ph + l.ph) * .55 * Math.min(1, C2.speed / .3); l.n.rotation.z = swing - (front ? .35 * st : 0) + (front ? 0 : -1.1 * si); l.n.scaling.y = 1 - .8 * sl; });
-  PH.stepSpring(catLook, ik && dIk < 2.2 && C2.state !== 'sleep' ? 1 : 0, 3, .9, dt); catHead.rotation.z = -.4 * sl + .25 * catLook.x - .45 * si + .3 * st + (C2.petT > 0 ? .15 * Math.sin(t * 9) : 0);
-  catHead.rotation.y = (C2.state === 'rub' ? .35 * Math.sin(t * 3) : 0) + .2 * Math.sin(t * .4) * (1 - sl);
-  PH.stepSpring(tailS, Math.sin(t * (C2.state === 'rub' || C2.petT > 0 ? 4 : 1.2)) * (1 - sl), 6, .7, dt);
-  tail1.rotation.y = 1.6 * sl + .3 * tailS.x; tail1.rotation.z = .7 * (1 - sl) * (C2.speed > .05 || C2.state === 'rub' ? 1 : .3); tail2.rotation.y = 1.2 * sl + .4 * tailS.x; tail2.rotation.z = .3 * (1 - sl);
-  catItem.at[0] = C2.x; catItem.at[2] = C2.z; catHot.local.set(C2.x, FLOOR + .15, C2.z);
+  const ik = ikawLocal(), dIk = ik ? Math.hypot(ik[0] - C2.x, ik[1] - C2.z) : 99;
+  C2.t -= dt; C2.petT = Math.max(0, C2.petT - dt); C2.meowT = Math.max(0, C2.meowT - dt);
+  if (C2.t < 0) { const roll = Math.random(); if (C2.state !== 'sit') { C2.state = 'sit'; C2.t = 3 + Math.random() * 4; } else if (roll < .45) { C2.state = 'groom'; C2.t = 3.5; } else if (roll < .75 || dIk < 2.5) { C2.state = 'meow'; C2.t = 1.2; C2.meowT = 1.2; } else C2.t = 2 + Math.random() * 3; }
+  // pose: an upright sit; grooming lifts a front paw to the mouth and the head bobs to it; a meow lifts the chin
+  const gr = PH.stepSpring(groomS, C2.state === 'groom' ? 1 : 0, 6, .9, dt), mw = PH.stepSpring(meowS, C2.meowT > 0 ? 1 : 0, 9, .8, dt);
+  catBody.position.y = .16; catBody.rotation.z = .5; catBody.scaling.y = 1 + .02 * Math.sin(t * 2.4);
+  legs.forEach((l, i) => { const front = i < 2; l.n.scaling.y = 1; l.n.rotation.z = front ? -.5 + (i === 0 ? -1.5 * gr : 0) : -1.6; l.n.rotation.x = 0; });
+  PH.stepSpring(catLook, ik && dIk < 3 && C2.state === 'sit' ? 1 : 0, 3, .9, dt);
+  let look = 0; if (ik && catLook.x > .01) { const a = Math.atan2(ik[1] - C2.z, ik[0] - C2.x) - C2.yaw; look = Math.atan2(Math.sin(a), Math.cos(a)); }
+  const scan = .5 * Math.sin(t * .35) * (1 - catLook.x) * (C2.state === 'sit' ? 1 : 0);
+  catHead.position.set(.2, .1, 0); catHead.rotation.y = -clamp(look, -1.2, 1.2) * catLook.x - scan + .25 * gr;
+  catHead.rotation.z = -.45 - .55 * gr + .08 * Math.sin(t * 9) * gr + .45 * mw + (C2.petT > 0 ? .12 * Math.sin(t * 6) : 0);
+  PH.stepSpring(tailS, Math.sin(t * (C2.petT > 0 ? 4 : 1.1)), 6, .7, dt); tail1.rotation.y = .9 + .25 * tailS.x; tail1.rotation.z = -.2; tail2.rotation.y = .6 + .35 * tailS.x; tail2.rotation.z = .1;
+  // the meow, written above her
+  if (C2.meowT > 0 && ik && dIk < 6) { catHead.computeWorldMatrix(true); const sp = G.cine.project(catHead.getAbsolutePosition().add(new V3(0, .18, 0))); if (sp.z > 0 && sp.z < 1) { miyaw.style.transform = `translate(${sp.x - 18}px,${sp.y - 10}px)`; miyaw.style.opacity = .9; } else miyaw.style.opacity = 0; } else miyaw.style.opacity = 0;
+  catItem.at[0] = C2.x; catItem.at[2] = C2.z; catHot.local.set(C2.x, FLOOR + .2, C2.z);
 });
 let catItem = null, catHot = null;
 // light through the windows: slow dust in the shafts by day
@@ -352,7 +346,8 @@ const fanBlades = new B.TransformNode('in_fanBlades', scene); fanBlades.parent =
   mb = new MB(); for (let k = 0; k < 3; k++) { const a = k / 3 * 6.283; mb.grid(4, 3, (u, v) => { const r = .03 + v * .15, w = (u - .5) * .9 * (.3 + v * .7); return [0, Math.cos(a + w) * r, Math.sin(a + w) * r]; }, () => rgb('#7aa6c8')); }
   m = mb.build('in_fanBladesM', IN); m.parent = fanBlades; m.isPickable = false; meshes.push(m); })();
 { const p = Hw(fanX, 0, fanZ); G.obstacles.push({ x: p.x, z: p.z, r: .2, yMin: UP, tag: 'stand fan' }); }
-life.push(t => { fanHead.rotation.y = Math.PI + .7 * Math.sin(t * .45); fanBlades.rotation.x = t * 18; });
+const fanAim = Math.atan2(TZ - fanZ, -(TX - fanX));                                      // the blades face local -x: aim them at the dining table
+life.push(t => { fanHead.rotation.y = fanAim + .45 * Math.sin(t * .45); fanBlades.rotation.x = t * 18; });
 
 /* the table changes with the day: breakfast in chapter I, otherwise a crocheted doily with a vase of sampaguita and a bowl of fruit */
 build('tableset', mb => { lathe(mb, TX, T + .003, TZ, [[0, 0], [.22, 0], [.24, .002], [0, .003]], 28, (u, v) => shade(rgb('#fbf8ef'), .95 + .05 * Math.sin(u * 90)));
@@ -381,7 +376,7 @@ const ITEMS = [
   { id: 'sewing', at: [-3.4, FLOOR + .9, -3.05], r: 1.1, lbl: 'ang makina · the sewing machine', act: () => { wheel = 3; card('Makina sa tahi', 'a treadle sewing machine', 'Lola sewed every school uniform in the family on this, pedalling with both feet. The wheel still turns.', '#2a2a2a'); } },
   { id: 'photos', at: [-HW + .3, FLOOR + 1.9, -.3], r: 1.4, lbl: 'tan-awa ang mga litrato · look at the photos', act: () => card('Mga litrato', 'family photographs', 'Lola young in the garden with a basket of flowers; Lolo in his barong on their wedding day; a little girl on Lola’s lap, which must be you.', '#7a6a5a') },
   { id: 'clock', at: [clk.x, clk.y - .2, clk.z - .2], r: 1.1, lbl: 'ang orasan · the clock', act: () => card('Orasan', 'the pendulum clock', 'It runs a little fast. Lola sets it by the church bells on Sunday.', '#4a2e1a') },
-  { id: 'cat', at: [.55, FLOOR + .15, -1.85], r: 1.0, lbl: 'hikapa si Mingming · pet the cat', act: () => { C2.petT = 3; if (C2.state === 'sleep') { C2.state = 'stretch'; C2.t = 1.4; } else { C2.state = 'sit'; C2.t = 5; } G.story && G.story.say([['Ikaw', C2.state === 'stretch' ? 'Mingming, nakatulog ra gyud ka.' : 'Mingming, gimingaw ka nako?', C2.state === 'stretch' ? 'Mingming, always asleep.' : 'Mingming, did you miss me?']]); } },
+  { id: 'cat', at: [.55, FLOOR + .15, -1.85], r: 1.0, lbl: 'hikapa si Mingming · pet the cat', act: () => { C2.petT = 3; C2.state = 'sit'; C2.t = 4; C2.meowT = .9; G.story && G.story.say([['Ikaw', 'Mingming, gimingaw ka nako?', 'Mingming, did you miss me?']]); } },
   { id: 'calendar', at: [-.2, FLOOR + 1.7, HD - .2], r: 1.0, lbl: 'ang kalendaryo · the calendar', act: () => card('Kalendaryo', 'from the sari-sari store', 'Free with every sack of rice. The fiesta is circled in red.', '#c43a2e') },
 ];
 const RK = { x: 1.1, z: -2.5 };

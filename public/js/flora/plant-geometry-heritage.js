@@ -108,5 +108,5 @@ function rosal(seed) {
   return [mb];
 }
 
-Object.assign(G.geo, { adelfa, pukingan, tsampaka, rosal });
+Object.assign(G.geo, { adelfa, pukingan, tsampaka, rosal, adelfaFlower, pukinganFlower, tsampakaFlower, rosalFlower });   // the single heads too (story: the flower in Ikaw's hand)
 })();

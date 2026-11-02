@@ -105,5 +105,5 @@ function lotus(seed) {
   return [mb];
 }
 
-Object.assign(G.geo, { rosas, canna, heliconia, kamia, orchid, lilyPad, lotus });
+Object.assign(G.geo, { rosas, canna, heliconia, kamia, orchid, lilyPad, lotus, roseFlower });
 })();

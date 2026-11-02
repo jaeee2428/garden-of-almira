@@ -157,7 +157,7 @@ function renderJournal() {
   if (!st.met || !id) { L.innerHTML = '<h4>Ang libro ni Lola</h4><p class="dim">Lola has not given you her journal yet.</p>'; R.innerHTML = ''; return; }
   const pg = page(id), F = st.fill[id] = st.fill[id] || {}, found = st.found[id] || [];
   L.innerHTML = `<h4>Pahina ${st.solved.length + 1}${pg.placeholder ? ' <span class="ph">placeholder</span>' : ''}</h4>
-    <div class="press"></div><p class="lolahand">“${esc(pg.note[0])}”</p><p class="lolahand en">${esc(pg.note[1])}</p>
+    <div class="press${st.picked[id] ? ' got' : ''}"${st.picked[id] ? ` style="background-image:url(/flowers/${id}/photo.jpg)"` : ''}></div><p class="lolahand">“${esc(pg.note[0])}”</p><p class="lolahand en">${esc(pg.note[1])}</p>
     ${pg.tigmo ? `<p class="clue"><span class="k">Tigmo</span><i>${esc(pg.tigmo[0])}</i><br><span class="dim">${esc(pg.tigmo[1])}</span></p>` : ''}
     <p class="hd">Mga timailhan · clues</p>${found.length ? found.map(i => { const c = pg.clues[i]; return c.kind === 'lola' ? `<p class="clue"><span class="k">Pahina ni Lola</span><b>${esc(c.word)}</b> <span class="dim">· from her page</span></p>` : `<p class="clue"><span class="k">${c.kind === 'sense' ? 'Nakita' : 'Nadungog'}</span>${c.who ? esc(c.who) + ': ' : ''}<i>${esc(c.ceb || '')}</i><br><span class="dim">${esc(c.en || '')}</span></p>`; }).join('') : '<p class="dim">Wala pa. Follow the marker: the well, the cross, the kubo, the gate. Near the flower itself, press I.</p>'}`;
   const solvedNow = filled(id);
@@ -283,7 +283,7 @@ G.storyPick = hit => {
   const id = pageId();
   if (!st.met || hit.sp !== id) { say([['Ikaw', 'Unsa kaha ni nga bulak? Wala pa ni sa journal.', "I wonder what this flower is. It's not in the journal yet."]]); return true; }
   if (!filled(id)) { IK.examine(hit.pos); const si = page(id).clues.findIndex(c => c.kind === 'sense'); if (si >= 0 && !(st.found[id] || []).includes(si)) { if (!cine.busy() && P.mode === 'walk') cine.flowerShot(hit.pos, { hold: 2.4 }); foundClue(id, si); } else say([['Ikaw', 'Mao kaha ni?', 'Could this be it?']]); return true; }
-  if (!st.picked[id]) { st.picked[id] = true; save(); if (hit.p) hit.p.pulse = 1; IK.examine(hit.pos); if (!cine.busy() && P.mode === 'walk') cine.flowerShot(hit.pos, { hold: 2.0 }); setTimeout(() => { G.petalBurst && G.petalBurst(hit.pos, 30); IK.carry(id); }, 700); say([['Ikaw', 'Ihatod ni nako kang Lola.', "I'll bring this to Lola."]]); refreshGoal(); }
+  if (!st.picked[id]) { st.picked[id] = true; save(); if (hit.p) hit.p.pulse = 1; IK.examine(hit.pos); if (!cine.busy() && P.mode === 'walk') cine.flowerShot(hit.pos, { hold: .9, cb: () => { if (P.mode === 'walk' && !cine.busy()) cine.handShot({ hold: 2.6 }); } }); setTimeout(() => { G.petalBurst && G.petalBurst(hit.pos, 30); IK.carry(id); }, 700); say([['Ikaw', 'Ihatod ni nako kang Lola.', "I'll bring this to Lola."]]); refreshGoal(); }
   return true;
 };
 function takeLamp() { if (!brownoutNow() || st.lamp) return; if (HS.takeLamp()) { st.lamp = true; save(); toast('Lamparilla · <b>dala na nimo</b> · you carry the light now'); say([['Ikaw', 'Hala, naa ra diay ang lamparilla sa balkon.', 'Oh, the lamp was right here on the balcony.']]); refreshGoal(); } }

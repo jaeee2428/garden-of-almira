@@ -68,17 +68,34 @@ const flame = B.MeshBuilder.CreateSphere('ik_flame', { diameter: 1, segments: 6 
 let lampLight = null, lampOrb = null;                                      // made only when the lamp is first lit: a new light makes every material recompile (slow), so not at boot
 const lightLamp = () => { if (lampLight) return lampLight; lampLight = new B.PointLight('ik_lampLight', new V3(0, -.18, 0), scene); lampLight.parent = lamp; lampLight.diffuse = new B.Color3(1, .68, .32); lampLight.specular = B.Color3.Black(); lampLight.range = 10; lampLight.intensity = 0;
   if (G.addOrb) { G.addOrb(new V3(0, -1, 0), 1.3, 0, 0, true); lampOrb = G.orbs[G.orbs.length - 1]; } return lampLight; };
-const flowers = {};                                                        // the sprig she carries, one per species (built on first use)
+const flowers = {};                                                        // the flower she carries: that species' own flower head(s) from the garden models, on a short stem with leaves
+const g = G.geo, HEADS = {
+  sampaguita: (mb, M, r) => g.sampaguitaFlower(mb, M, r),
+  gumamela: (mb, M, r) => g.gumamelaFlower(mb, M, { eye: '#6a0a18', body: '#d4202c', edge: '#ef4a3c' }, r),
+  kalachuchi: (mb, M, r) => g.kalachuchiFlower(mb, M, { throat: '#f2c94a', body: '#fbf3e6', edge: '#f6d6dc' }, r),
+  santan: (mb, M, r) => g.santanHead(mb, M, '#e8452c', r, 22),
+  dama: (mb, M, r) => g.damaFlower(mb, M, r),
+  bogambilya: (mb, M, r) => g.bougainBract(mb, M, { base: '#e9c2d4', body: '#c2246e', edge: '#d93a86' }, r),
+  rosas: (mb, M, r) => g.roseFlower && g.roseFlower(mb, M, { base: '#7a0c18', body: '#c41a2a', edge: '#e23a44' }, r),
+  adelfa: (mb, M, r) => g.adelfaFlower && g.adelfaFlower(mb, M, ['#f6d0de', '#e87aa6', '#f4b6cc'], r),
+  pukingan: (mb, M, r) => g.pukinganFlower && g.pukinganFlower(mb, M, r),
+  tsampaka: (mb, M, r) => g.tsampakaFlower && g.tsampakaFlower(mb, M, r, .4),
+  rosal: (mb, M, r) => g.rosalFlower && g.rosalFlower(mb, M, r, .15),
+};
+const CLUSTER = { sampaguita: 3, kalachuchi: 3, dama: 6, bogambilya: 3, adelfa: 3, tsampaka: 2 };
 function sprig(id) {
-  if (flowers[id]) return flowers[id]; const I = G.INFO[id] || {}, c = rgb(I.color || '#ffffff'), r = G.rng(id.length * 7);
+  if (flowers[id]) return flowers[id]; const I = G.INFO[id] || {}, c = rgb(I.color || '#ffffff'), r = G.rng(id.length * 7 + 3), head = HEADS[id];
   return flowers[id] = part('sprig_' + id, mb => {
-    mb.tube([new V3(0, 0, 0), new V3(.01, .11, .01), new V3(0, .2, 0)], [.004, .003], 5, col(rgb('#4f7a2e')));
-    for (const [a, h] of [[0, .07], [2.6, .11]]) G.geo.leaf(mb, .06, .028, G.basis(new V3(Math.cos(a), .35, Math.sin(a)).normalize(), V3.Up(), new V3(0, h, 0), 0), rgb('#2e5a22'), rgb('#5c9a3a'), { nu: 4, nv: 2, fold: .2, curl: .1, base: .5, sharp: .5 });
-    for (let k = 0; k < 6; k++) { const a = k / 6 * 6.283 + r(), d = new V3(Math.cos(a) * .6, .75, Math.sin(a) * .6).normalize(); G.geo.petal(mb, .035, .022, G.basis(d, V3.Up(), new V3(0, .2, 0).add(d.scale(.004)), 0), [shade(c, .9), c, shade(c, 1.1)], { nu: 4, nv: 4, cup: .4, curl: .15, pw: .5, sh: .5, throat: .2, veins: 0 }); }
-    mb.ellipsoid(0, .205, 0, .009, .008, .009, 6, 5, col(rgb('#f2d060')));
+    mb.tube([new V3(0, 0, 0), new V3(.008, .1, .004), new V3(0, .2, 0)], [.0045, .003], 6, col(rgb('#4f7a2e')));
+    for (const [a, h] of [[0, .07], [2.6, .11], [4.4, .15]]) G.geo.leaf(mb, .07, .03, G.basis(new V3(Math.cos(a), .4, Math.sin(a)).normalize(), V3.Up(), new V3(0, h, 0), 0), rgb('#2e5a22'), rgb('#5c9a3a'), { nu: 5, nv: 2, fold: .25, curl: .1, base: .5, sharp: .5, rib: rgb('#7ab04a') });
+    const n = head ? (CLUSTER[id] || 1) : 1;
+    for (let k = 0; k < n; k++) { const a = k / n * 6.283 + .4, off = n > 1 ? .022 : 0, dir = new V3(Math.cos(a) * (n > 1 ? .35 : .05), 1, Math.sin(a) * (n > 1 ? .35 : .05)).normalize(), pos = new V3(Math.cos(a) * off, .2 + (n > 1 ? .01 * (k % 2) : 0), Math.sin(a) * off);
+      if (head) head(mb, G.geo.pm(dir, V3.Up(), pos, r() * 6, 1.25), r);
+      else for (let q = 0; q < 2; q++) for (let p2 = 0; p2 < 6; p2++) { const aa = p2 / 6 * 6.283 + q * .5, d = new V3(Math.cos(aa) * (.6 - q * .25), .75 + q * .2, Math.sin(aa) * (.6 - q * .25)).normalize(); G.geo.petal(mb, .04 - q * .01, .024, G.basis(d, V3.Up(), pos.add(d.scale(.004)), 0), [shade(c, .8), c, shade(c, 1.15)], { nu: 5, nv: 4, cup: .45, curl: .15, pw: .5, sh: .5, throat: .25, veins: .4 }); }
+    }
+    if (!head) mb.ellipsoid(0, .205, 0, .009, .008, .009, 6, 5, col(rgb('#f2d060')));
   });
 }
-
 /* ---------- where her hands are (works for both bodies) ---------- */
 const _e = new V3(), _w = new V3(), hands = { L: { e: new V3(), w: new V3() }, R: { e: new V3(), w: new V3() }, head: new V3(), neck: new V3(), ok: false };
 function locate() {
@@ -94,8 +111,9 @@ function locate() {
 
 /* ---------- state ---------- */
 const K = G.ikaw = { carryId: null, lampOn: false, book: false, read: 0, readT: 0, lookAt: null, talk: 0, exam: 0, face: 0, faceT: 0, listen: 0, nodT: 0, gi: 0 };
-const readS = PH.spring(0), lookY = PH.spring(0), lookP = PH.spring(0), nod = PH.spring(0), gest = PH.spring(0), gestG = PH.spring(0), sway = PH.spring(0), bagSw = PH.pendulum(), bagSwZ = PH.pendulum(), lampSw = PH.pendulum(), lampSwZ = PH.pendulum();
-K.carry = id => { if (K.carryId && flowers[K.carryId]) flowers[K.carryId].setEnabled(false); K.carryId = id || null; if (id) sprig(id).setEnabled(true); };
+const showS = PH.spring(0), readS = PH.spring(0), lookY = PH.spring(0), lookP = PH.spring(0), nod = PH.spring(0), gest = PH.spring(0), gestG = PH.spring(0), sway = PH.spring(0), bagSw = PH.pendulum(), bagSwZ = PH.pendulum(), lampSw = PH.pendulum(), lampSwZ = PH.pendulum();
+K.carry = id => { if (K.carryId && flowers[K.carryId]) flowers[K.carryId].setEnabled(false); K.carryId = id || null; if (id) { sprig(id).setEnabled(true); K.showT = 3.2; } };   // she lifts it to look at it
+K.handPos = () => hands.R.w.clone();
 let lampFlies = null;                                                      // alitaptap drawn to the lamp in the dark (made with the light, never at boot)
 const fliesFor = () => { if (lampFlies || !G.fireflies) return lampFlies; const ps = new B.ParticleSystem('lampFlies', 60, scene); ps.particleTexture = G.fireflies.particleTexture; ps.emitter = lamp; ps.minEmitBox = new V3(-.9, -.6, -.9); ps.maxEmitBox = new V3(.9, .5, .9);
   ps.direction1 = new V3(-.3, -.15, -.3); ps.direction2 = new V3(.3, .25, .3); ps.minEmitPower = .08; ps.maxEmitPower = .3; ps.minLifeTime = 3; ps.maxLifeTime = 6; ps.emitRate = 0; ps.minSize = .04; ps.maxSize = .09; ps.blendMode = B.ParticleSystem.BLENDMODE_ADD;
@@ -138,6 +156,7 @@ G.systems.add('ikawStory', (t, dt) => {
   PH.stepSpring(sway, talk * .035 * Math.sin(t * 1.3 + seed) + listen * .012 * Math.sin(t * .75), 3, .9, dt);
   if (talk > .5 && K.lookAt && A.speed < .3) { K.face = Math.atan2(K.lookAt.x - A.x, K.lookAt.z - A.z); K.faceT = Math.max(K.faceT, .2); }
   K.exam = Math.max(0, K.exam - dt);
+  K.showT = Math.max(0, (K.showT || 0) - dt); PH.stepSpring(showS, K.showT > 0 ? 1 : 0, 5, .9, dt);
   // ---- the props ride the hands
   const L = hands.L, R = hands.R, up = new V3(0, 1, 0);
   // bayong: hangs from the crook of the left arm, swings against her acceleration and with her stride
@@ -158,7 +177,7 @@ G.systems.add('ikawStory', (t, dt) => {
     else { const p = V3.Lerp(L.e, L.w, .4), lat = (p.x - A.x) * rx + (p.z - A.z) * rz, out = Math.min(lat, -.2 * (A.root.scaling.x || 1)) - .055; p.x += rx * (out - lat); p.z += rz * (out - lat);
       place(book, p, yaw, 1.45, 1.57); } }
   // the picked flower, upright in her right hand
-  if (K.carryId) { const f = sprig(K.carryId); f.setEnabled(rd < .6); place(f, R.w.add(new V3(fx * .03, .02, fz * .03)), yaw + .3, .35 + .2 * Math.sin(t * 1.3) * (1 - m), .25); }
+  if (K.carryId) { const f = sprig(K.carryId), sh = clamp(showS.x, 0, 1); f.setEnabled(rd < .6); place(f, R.w.add(new V3(fx * (.03 + .02 * sh), .02 - .06 * sh, fz * (.03 + .02 * sh))), yaw + .3 * (1 - sh), (.35 + .2 * Math.sin(t * 1.3) * (1 - m)) * (1 - sh) - .25 * sh, .25 * (1 - sh)); }   // showing it: upright, held up in front
   // the lamparilla: hangs from the left wrist on its bail, swinging as she walks; its light breathes and flickers
   if (K.lampOn) { PH.stepPendulum(lampSw, 30, -alz * 1.1 + Math.sin(2 * A.phase) * m * 1.6, 3.6, dt); PH.stepPendulum(lampSwZ, 30, alx * 1.0, 3.6, dt);
     place(lamp, L.w.add(new V3(rx * .05 - fx * .02, -.01, rz * .05 - fz * .02)), yaw, clamp(lampSw.a, -.55, .55), clamp(lampSwZ.a, -.55, .55));
@@ -171,6 +190,7 @@ G.systems.add('ikawStory', (t, dt) => {
     N.armL.el.rotation.y = 0; N.armR.el.rotation.y = 0; N.neck.rotation.y = 0; if (!wave) N.head.rotation.z = 0;
     if (!wave) for (const [arm, sd] of [[N.armL, -1], [N.armR, 1]]) { arm.sh.rotation.x = arm.sh.rotation.x * (1 - k) - .55 * k; arm.sh.rotation.z = arm.sh.rotation.z * (1 - k) + sd * .12 * k; arm.el.rotation.x = arm.el.rotation.x * (1 - k) - 1.55 * k; arm.el.rotation.y = sd * .35 * k; }
     if (!wave) { N.armR.sh.rotation.x -= .35 * gest.x; N.armR.el.rotation.x -= .5 * gest.x; }
+    if (!wave) { const shw = clamp(showS.x, 0, 1); N.armR.sh.rotation.x -= .8 * shw; N.armR.el.rotation.x -= 1.25 * shw; }
     const g = wave ? 0 : gestG.x, gi = K.gi;                                           // this line's gesture: 0 open hands, 1 pointing, 2 hand to chest, 3 a chop
     if (g > .001) for (const [arm, sd] of [[N.armL, -1], [N.armR, 1]]) { const R = sd > 0;
       if (gi === 0) { arm.sh.rotation.x -= .4 * g; arm.sh.rotation.z += sd * .3 * g; arm.el.rotation.x -= .9 * g; arm.el.rotation.y += sd * .4 * g; }
@@ -188,6 +208,7 @@ A.afterPose = bone => {                                                         
   const k = K.read, sit = A.seat ? clamp(A.sitK || 0, 0, 1) : 0, kk = k * (1 - sit), sw = A.swing || (() => {}), wave = A.waveT > 0;
   if (kk > .001 && !wave) for (const s of ['L', 'R']) { sw('UpperArm.' + s, 'fwd', .7 * kk); sw('UpperArm.' + s, 'out', -.12 * kk); sw('LowerArm.' + s, 'fwd', 1.2 * kk); }   // the journal held up in front
   if (gest.x > .001 && !wave) { sw('UpperArm.R', 'fwd', .25 * gest.x); sw('LowerArm.R', 'fwd', .45 * gest.x); }
+  const shw = clamp(showS.x, 0, 1) * (1 - sit); if (shw > .001 && !wave) { sw('UpperArm.R', 'fwd', .8 * shw); sw('UpperArm.R', 'out', .1 * shw); sw('LowerArm.R', 'fwd', 1.25 * shw); }   // holding the flower up to look at it
   const g = wave ? 0 : gestG.x * (1 - sit), gi = K.gi;                                         // this line's gesture
   if (g > .001) for (const s of ['L', 'R']) { const R = s === 'R';
     if (gi === 0) { sw('UpperArm.' + s, 'fwd', .35 * g); sw('UpperArm.' + s, 'out', .3 * g); sw('LowerArm.' + s, 'fwd', .8 * g); }      // open hands
