@@ -338,8 +338,9 @@ A.step = (dt, inp, t) => {
       A.x = A.sitFrom.x + (fx - A.sitFrom.x) * kp; A.z = A.sitFrom.z + (fz - A.sitFrom.z) * kp;
       let dyw = Math.atan2(Math.sin(st.yaw - A.yaw), Math.cos(st.yaw - A.yaw)); A.yaw += dyw * (1 - Math.exp(-dt * 8));
       let sway = 0; if (st.kind === 'hammock') { st.ph = (st.ph || 0) + dt * 1.9; st.amp = PH.damp(st.amp ?? .14, .07, .25, dt); sway = Math.sin(st.ph) * st.amp * k; if (st.mesh) st.mesh.rotation.z = sway; }
+      A.hamSway = st.kind === 'hammock' ? { a: sway, h: Math.max(0, (st.axisY || st.y) - st.y) } : null;   // the whole body swings with the cloth (placed below)
       const gy = gH(A.x, A.z), seatLocal = (st.y - gy) / SCALE + .09;                            // hips rest on the seat (pelvis local units)
-      pelvis.position.y = pelvis.position.y * (1 - k) + seatLocal * k; pelvis.position.x = pelvis.position.x * (1 - k) + sway * (st.y - (st.axisY || st.y)) / SCALE * k; pelvis.rotation.y *= 1 - k; pelvis.rotation.z = pelvis.rotation.z * (1 - k) + sway * .6 * k;
+      pelvis.position.y = pelvis.position.y * (1 - k) + seatLocal * k; pelvis.position.x *= 1 - k; pelvis.rotation.y *= 1 - k; pelvis.rotation.z *= 1 - k;   // the hammock's swing moves the whole body (root), not just the pelvis
       const lift = st.kind === 'hammock' ? .25 : 0;                                              // in a hammock the knees ride a little higher
       [L.leg, Rt.leg].forEach((lg, i) => { lg.hip.rotation.x = lg.hip.rotation.x * (1 - k) + (-1.5 - lift) * k; lg.knee.rotation.x = lg.knee.rotation.x * (1 - k) + (1.45 + lift * .6) * k; lg.ankle.rotation.x = lg.ankle.rotation.x * (1 - k) + (.05 - lift * .3) * k; lg.hip.rotation.z = (i ? 1 : -1) * .05 * k; });
       [L.arm, Rt.arm].forEach((am, i) => { am.sh.rotation.x = am.sh.rotation.x * (1 - k) - .45 * k; am.sh.rotation.z = am.sh.rotation.z * (1 - k) + (i ? 1 : -1) * .1 * k; am.el.rotation.x = am.el.rotation.x * (1 - k) - .95 * k; });
@@ -385,6 +386,9 @@ A.step = (dt, inp, t) => {
   // balance: the whole body leans into its acceleration (forward when starting, back when braking, into turns); springs give follow-through
   const g = C.gravity, bankT = A.grounded ? clamp(-.55 * Math.atan(clamp(alx, -12, 12) / g), -.16, .16) : 0, pitchT = A.grounded ? clamp(.35 * Math.atan(clamp(alz, -12, 12) / g), -.1, .12) : 0;
   root.position.set(A.x, A.y, A.z); root.rotation.set(PH.stepSpring(leanF, pitchT, 9, .75, dt), A.yaw, PH.stepSpring(leanS, bankT, 9, .75, dt));
+  if (A.seat && A.hamSway) { const { a: sw, h } = A.hamSway;                                       // the duyan swings about the line between the palms (world z): carry her with it
+    root.position.x += h * Math.sin(sw); root.position.y += h * (1 - Math.cos(sw)); root.rotation.x += sw * -Math.sin(A.yaw); }
+  else A.hamSway = null;
   hot.pos.set(A.x, A.y + 1.1, A.z);
   const W = G.windState; W.px = A.x; W.py = A.y + .5; W.pz = A.z; W.playerR = .9 + .5 * m;              // plants bend away from your body, not the camera
   trail.push([t, A.x, A.z]); while (trail.length > 2 && t - trail[1][0] > .85) trail.shift();                   // where you were: plants spring back behind you

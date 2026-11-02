@@ -32,7 +32,11 @@ const inRoom = (lx, lz) => Math.abs(lx) < HW - .05 && Math.abs(lz) < HD - .05;
 const prevWalk = G.walkH;
 G.walkH = (x, z, y) => {
   const [lx, lz] = toLocal(x, z), g = prevWalk ? prevWalk(x, z, y) : hFn(x, z);
-  if (onStairs(lx, lz)) { const t = clamp((lz - SZ0) / (-BZ - SZ0), 0, 1); return Math.max(g, HY - .1 + t * (FLOOR + .1)); }   // a ramp along the steps
+  if (onStairs(lx, lz)) {                                                                      // the real treads: step k (0 = top) spans z in [-BZ-(k+1)RUN, -BZ-k*RUN], its top at F1 - k*RISE;
+    const RISE = (F1 + .1) / STEPS, d = (-BZ - lz) / RUN, k = clamp(Math.floor(d), 0, STEPS - 1), f = d - Math.floor(d);   // across each riser the height eases over a few cm,
+    const top = j => j < 0 ? FLOOR : F1 - j * RISE, e = .22, sm = x => x * x * (3 - 2 * x);                                // so she steps up and down one tread at a time
+    let h = top(k); if (f < e && d >= 1) h = top(k - 1) + (top(k) - top(k - 1)) * sm(.5 + .5 * f / e); else if (f > 1 - e && k < STEPS - 1) h = top(k) + (top(k + 1) - top(k)) * sm(.5 * (f - (1 - e)) / e);
+    if (d < 0) h = FLOOR; return Math.max(g, HY + h); }
   if (y > UP && (onBalcony(lx, lz) || inRoom(lx, lz))) return HY + FLOOR;
   return g;
 };
@@ -58,7 +62,7 @@ const box6 = (mb, x0, y0, z0, x1, y1, z1, cf) => { const f = typeof cf === 'func
   F.forEach(([o, p, q], k) => mb.grid(1, 1, (u, v) => [o[0] + (p[0] - o[0]) * u + (q[0] - o[0]) * v, o[1] + (p[1] - o[1]) * u + (q[1] - o[1]) * v, o[2] + (p[2] - o[2]) * u + (q[2] - o[2]) * v], (u, v) => f(k, u, v))); };
 // lathe: a turned shape (legs, cups, pots), wound so its faces point outward
 const lathe = (mb, x, y, z, prof, n, cf) => { const m = prof.length - 1; mb.grid(n, m * 2, (u, v) => { const t = v * m, i = Math.min(m - 1, Math.floor(t)), f = t - i, r = prof[i][0] + (prof[i + 1][0] - prof[i][0]) * f, h = prof[i][1] + (prof[i + 1][1] - prof[i][1]) * f, a = -u * 6.283; return [x + Math.cos(a) * r, y + h, z + Math.sin(a) * r]; }, typeof cf === 'function' ? cf : () => cf); };
-const NARRA = rgb('#7a4a2a'), NARRA2 = rgb('#93603a'), DARKW = rgb('#4a2e1a'), wood = (k = 1) => (f, u, v) => shade(mixA(NARRA, NARRA2, .5 + .5 * Math.sin(u * 31 + v * 7)), k * (f === 4 ? 1.06 : .94));
+const NARRA = rgb('#7a4a2a'), NARRA2 = rgb('#93603a'), DARKW = rgb('#4a2e1a'), wood = (k = 1) => (f, u = 0, v = 0) => shade(mixA(NARRA, NARRA2, .5 + .5 * Math.sin(u * 31 + v * 7)), k * (f === 4 ? 1.06 : .94));
 const T = FLOOR + .76;                                                                         // the table top
 
 /* ---------- the room ---------- */
@@ -252,23 +256,103 @@ const pend = new B.TransformNode('in_pendN', scene); pend.parent = root; pend.po
 const hands = new B.TransformNode('in_handsN', scene); hands.parent = root; hands.position.set(clk.x, clk.y, clk.z - .116);
 (() => { const mb = new MB(); box6(mb, -.003, 0, -.001, .003, .07, .001, rgb('#1a1410')); box6(mb, -.002, 0, -.002, .002, .095, 0, rgb('#1a1410')); const m = mb.build('in_clockHands', IN); m.parent = hands; m.isPickable = false; meshes.push(m); })();
 life.push(t => { pend.rotation.z = .22 * Math.sin(t * Math.PI); hands.rotation.z = -((G.timeU || 0) * 24 % 12) / 12 * 6.283; });
-// Muning the cat, asleep on the banig by the rocking chair; she breathes, flicks an ear, and lifts her head when you are close
-const cat = new B.TransformNode('in_catN', scene); cat.parent = root; cat.position.set(.55, FLOOR + .005, -1.85); cat.rotation.y = .8;
-const catHead = new B.TransformNode('in_catHead', scene); catHead.parent = cat; catHead.position.set(.17, .07, 0);
-(() => { const fur = (u, v) => shade(Math.sin(u * 30 + v * 9) > .4 ? rgb('#c98a4a') : rgb('#f2e6d0'), .9 + .1 * v);
-  let mb = new MB(); mb.ellipsoid(0, .07, 0, .2, .075, .11, 16, 10, fur); mb.tube([new V3(-.18, .03, .02), new V3(-.12, .02, .12), new V3(.02, .02, .14), new V3(.12, .03, .1)], [.022, .014], 8, () => rgb('#c98a4a'));   // body curled, tail wrapped round
-  let m = mb.build('in_cat', IN); m.parent = cat; m.isPickable = false; meshes.push(m);
-  mb = new MB(); mb.ellipsoid(0, 0, 0, .065, .055, .06, 12, 8, fur); for (const sz of [-1, 1]) mb.tube([new V3(-.01, .04, sz * .03), new V3(.0, .085, sz * .04)], [.018, .002], 4, () => rgb('#c98a4a'));
-  for (const sz of [-1, 1]) mb.ellipsoid(.055, .008, sz * .022, .004, .002, .008, 5, 4, () => rgb('#2a2018')); mb.ellipsoid(.064, -.008, 0, .006, .005, .006, 5, 4, () => rgb('#d9868a'));
-  m = mb.build('in_catHead', IN); m.parent = catHead; m.isPickable = false; meshes.push(m); })();
-const catLook = PH.spring(0);
-life.push((t, dt) => { const A = G.avatar, near2 = A && where() === 'inside' && (() => { const [lx, lz] = toLocal(A.x, A.z); return Math.hypot(lx - .55, lz + 1.85) < 1.6; })();
-  cat.scaling.y = 1 + .04 * Math.sin(t * 2.2); PH.stepSpring(catLook, near2 ? 1 : 0, 3, .9, dt); catHead.rotation.z = .5 * catLook.x - .25; catHead.position.y = .07 + .05 * catLook.x; catHead.rotation.y = .15 * Math.sin(t * .3) * catLook.x; });
+// Mingming the cat: sleeps curled up, wakes when you come close, stretches, comes to you and rubs your legs, wanders the room, sits by Lola
+// at breakfast; pet her with I. A small rig: body, head, two-joint tail, four legs that walk in a diagonal gait.
+const fur = (u, v) => shade(Math.sin(u * 30 + v * 9) > .4 ? rgb('#c98a4a') : rgb('#f2e6d0'), .9 + .1 * v), furO = () => rgb('#c98a4a');
+const cat = new B.TransformNode('in_catN', scene); cat.parent = root;
+const catBody = new B.TransformNode('in_catBody', scene); catBody.parent = cat;
+const catHead = new B.TransformNode('in_catHead', scene); catHead.parent = catBody; catHead.position.set(.2, .06, 0);
+const tail1 = new B.TransformNode('in_catTail1', scene); tail1.parent = catBody; tail1.position.set(-.19, .03, 0);
+const tail2 = new B.TransformNode('in_catTail2', scene); tail2.parent = tail1; tail2.position.set(-.14, 0, 0);
+const legs = [[.12, .05], [.12, -.05], [-.12, .05], [-.12, -.05]].map(([x, z], i) => { const n = new B.TransformNode('in_catLeg', scene); n.parent = catBody; n.position.set(x, -.02, z); return { n, ph: i === 0 || i === 3 ? 0 : Math.PI }; });
+const catPart = (name, parent, fill) => { const mb = new MB(); fill(mb); const m = mb.build('in_' + name, IN); m.parent = parent; m.isPickable = false; G.cast(m); meshes.push(m); return m; };
+catPart('catBodyM', catBody, mb => { mb.ellipsoid(0, 0, 0, .2, .075, .085, 16, 10, fur); mb.ellipsoid(.13, .02, 0, .08, .07, .075, 12, 8, fur); });
+catPart('catHeadM', catHead, mb => { mb.ellipsoid(0, 0, 0, .065, .055, .06, 12, 8, fur); for (const sz of [-1, 1]) mb.tube([new V3(-.01, .04, sz * .03), new V3(.0, .085, sz * .04)], [.018, .002], 4, furO);
+  for (const sz of [-1, 1]) mb.ellipsoid(.052, .012, sz * .022, .006, .007, .009, 6, 4, () => rgb('#5a7a2a')); mb.ellipsoid(.064, -.008, 0, .006, .005, .006, 5, 4, () => rgb('#d9868a'));
+  for (const sz of [-1, 1]) for (const dy of [-.004, .004]) mb.tube([new V3(.06, -.01 + dy, sz * .015), new V3(.07, -.012 + dy * 3, sz * .06)], .0008, 3, () => rgb('#f6f0e4')); });   // eyes, nose, whiskers
+catPart('catTail1M', tail1, mb => mb.tube([new V3(0, 0, 0), new V3(-.14, 0, 0)], [.022, .018], 8, furO));
+catPart('catTail2M', tail2, mb => mb.tube([new V3(0, 0, 0), new V3(-.13, 0, 0)], [.018, .01], 8, (t) => t > .7 ? rgb('#f2e6d0') : rgb('#c98a4a')));
+legs.forEach((l, i) => catPart('catLegM' + i, l.n, mb => { mb.tube([new V3(0, 0, 0), new V3(0, -.1, 0)], [.022, .016], 6, fur); mb.ellipsoid(.008, -.1, 0, .018, .01, .016, 6, 4, () => rgb('#f2e6d0')); }));
+const SPOTS = [[.55, -1.85], [-1.2, .1], [-3.3, -1.0], [.9, 1.6], [-2.9, 2.4], [-.3, -2.6], [-1.1, 1.9]];
+const C2 = { x: .55, z: -1.85, yaw: .8, state: 'sleep', t: 6, tx: 0, tz: 0, sleepK: PH.spring(1), sitK: PH.spring(0), ph: 0, rub: 0, speed: 0, petT: 0 };
+const catLook = PH.spring(0), tailS = PH.spring(0);
+const ikawLocal = () => { const A = G.avatar; if (!A || where() !== 'inside') return null; return toLocal(A.x, A.z); };
+const goTo = (x, z) => { C2.tx = x; C2.tz = z; C2.state = 'walk'; };
+life.push((t, dt) => {
+  const ik = ikawLocal(), dIk = ik ? Math.hypot(ik[0] - C2.x, ik[1] - C2.z) : 99, atTable = G.lola && G.lola.atTable;
+  C2.t -= dt; C2.petT = Math.max(0, C2.petT - dt);
+  // decide
+  if (C2.state === 'sleep' && dIk < 1.3) { C2.state = 'stretch'; C2.t = 1.4; }
+  else if (C2.state === 'sleep' && C2.t < 0 && Math.random() < .3) { C2.state = 'stretch'; C2.t = 1.4; }
+  else if (C2.state === 'stretch' && C2.t < 0) { if (ik && dIk < 3) goTo(ik[0] + .25, ik[1] + .2); else if (atTable) goTo(TX - 1.05, TZ - .45); else { const sp = SPOTS[Math.floor(Math.random() * SPOTS.length)]; goTo(sp[0], sp[1]); } }
+  else if (C2.state === 'walk') { const dx = C2.tx - C2.x, dz = C2.tz - C2.z, d = Math.hypot(dx, dz); if (ik && dIk < 3.5 && C2.rub < 1) { C2.tx = ik[0] + .22; C2.tz = ik[1] + .18; }
+    if (d < .08) { if (ik && dIk < .5) { C2.state = 'rub'; C2.t = 2.4; C2.rub++; } else { C2.state = 'sit'; C2.t = 4 + Math.random() * 6; } } else { const want = Math.atan2(dz, dx); let dy = want - C2.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); C2.yaw += dy * Math.min(1, dt * 5); C2.speed = PH.damp(C2.speed, .42, 4, dt); } }
+  else if (C2.state === 'rub' && C2.t < 0) { C2.state = 'sit'; C2.t = 5; }
+  else if (C2.state === 'sit' && C2.t < 0) { if (Math.random() < .35) { C2.state = 'sleep'; C2.t = 14 + Math.random() * 12; C2.rub = 0; } else { const sp = SPOTS[Math.floor(Math.random() * SPOTS.length)]; goTo(sp[0], sp[1]); } }
+  if (C2.state !== 'walk') C2.speed = PH.damp(C2.speed, 0, 6, dt);
+  C2.x += Math.cos(C2.yaw) * C2.speed * dt; C2.z += Math.sin(C2.yaw) * C2.speed * dt; C2.x = clamp(C2.x, -4.4, PX - .25); C2.z = clamp(C2.z, -HD + .25, HD - .25);
+  // pose: sleeping curls (legs folded, body low, head down, tail round), sitting is upright at the front, walking moves the legs
+  const sl = PH.stepSpring(C2.sleepK, C2.state === 'sleep' ? 1 : 0, 3, 1, dt), si = PH.stepSpring(C2.sitK, C2.state === 'sit' || C2.state === 'rub' ? 1 : 0, 4, .9, dt);
+  const st = C2.state === 'stretch' ? Math.sin(Math.PI * clamp(1 - C2.t / 1.4, 0, 1)) : 0; C2.ph += C2.speed * dt * 18;
+  cat.position.set(C2.x, FLOOR + .005, C2.z); cat.rotation.y = -C2.yaw;
+  catBody.position.y = .12 * (1 - sl) + .06 * sl + .04 * si + .008 * Math.abs(Math.sin(C2.ph)) * (C2.speed > .05 ? 1 : 0) - .03 * st; catBody.rotation.z = .5 * si - .18 * st; catBody.scaling.y = 1 + .04 * Math.sin(t * 2.2) * sl;
+  legs.forEach((l, i) => { const front = i < 2, swing = Math.sin(C2.ph + l.ph) * .55 * Math.min(1, C2.speed / .3); l.n.rotation.z = swing - (front ? .35 * st : 0) + (front ? 0 : -1.1 * si); l.n.scaling.y = 1 - .8 * sl; });
+  PH.stepSpring(catLook, ik && dIk < 2.2 && C2.state !== 'sleep' ? 1 : 0, 3, .9, dt); catHead.rotation.z = -.4 * sl + .25 * catLook.x - .45 * si + .3 * st + (C2.petT > 0 ? .15 * Math.sin(t * 9) : 0);
+  catHead.rotation.y = (C2.state === 'rub' ? .35 * Math.sin(t * 3) : 0) + .2 * Math.sin(t * .4) * (1 - sl);
+  PH.stepSpring(tailS, Math.sin(t * (C2.state === 'rub' || C2.petT > 0 ? 4 : 1.2)) * (1 - sl), 6, .7, dt);
+  tail1.rotation.y = 1.6 * sl + .3 * tailS.x; tail1.rotation.z = .7 * (1 - sl) * (C2.speed > .05 || C2.state === 'rub' ? 1 : .3); tail2.rotation.y = 1.2 * sl + .4 * tailS.x; tail2.rotation.z = .3 * (1 - sl);
+  catItem.at[0] = C2.x; catItem.at[2] = C2.z; catHot.local.set(C2.x, FLOOR + .15, C2.z);
+});
+let catItem = null, catHot = null;
 // light through the windows: slow dust in the shafts by day
 const dust = (() => { const tex = scene.textures.find(tx => tx.name === 'smokeTex'); if (!tex) return null; const ps = new B.ParticleSystem('in_dust', 80, scene); ps.particleTexture = tex; ps.emitter = Hw(0, FLOOR + 1.3, -HD + 1.2);
   ps.minEmitBox = new V3(-4, -1, -.8); ps.maxEmitBox = new V3(4, 1, .8); ps.direction1 = new V3(-.02, .01, -.02); ps.direction2 = new V3(.02, .03, .02); ps.minEmitPower = .02; ps.maxEmitPower = .05; ps.minLifeTime = 6; ps.maxLifeTime = 10; ps.minSize = .01; ps.maxSize = .022;
   ps.addColorGradient(0, new B.Color4(1, .95, .8, 0)); ps.addColorGradient(.5, new B.Color4(1, .95, .8, .5)); ps.addColorGradient(1, new B.Color4(1, .95, .8, 0)); ps.blendMode = B.ParticleSystem.BLENDMODE_ADD; ps.emitRate = 0; ps.start(); return ps; })();
 life.push(() => { if (dust) dust.emitRate = where() === 'inside' ? 6 * (1 - ((G.state && G.state.night) || 0)) : 0; });
+
+/* the sala by the front windows: a narra and rattan sofa, an armchair, a coffee table with a doily and a candy jar; a stand fan that turns
+   side to side; potted plants on the sills and a big pothos on a stand; tsinelas by the door; a rosary hanging from the altar */
+const rattan = (f, u, v) => shade(mixA(rgb('#c8a464'), rgb('#a8844a'), (Math.floor(u * 16) + Math.floor(v * 16)) % 2), .95);
+build('sala', mb => {
+  const sx = -4.4, sz0 = -2.05, sz1 = -.55;                                                    // sofa against the side wall, facing into the room
+  box6(mb, sx - .05, FLOOR + .38, sz0, sx + .5, FLOOR + .44, sz1, rattan); box6(mb, sx - .1, FLOOR + .44, sz0, sx - .04, FLOOR + .95, sz1, rattan);
+  for (const z of [sz0, sz1]) { box6(mb, sx - .1, FLOOR, z - .04, sx + .5, FLOOR + .65, z + .04, wood(.85)); }
+  for (const [x, z] of [[sx - .08, sz0 + .05], [sx + .45, sz0 + .05], [sx - .08, sz1 - .05], [sx + .45, sz1 - .05]]) box6(mb, x - .025, FLOOR, z - .025, x + .025, FLOOR + .38, z + .025, wood(.8));
+  for (const z of [-1.7, -1.3, -.9]) mb.ellipsoid(sx + .12, FLOOR + .6, z, .06, .14, .16, 10, 6, (u, v) => shade(rgb(z < -1.5 ? '#b8443c' : z < -1 ? '#e8dcc4' : '#4a6a8a'), .9 + .1 * v));   // throw pillows
+  const tx = -3.55, tz = -1.3; box6(mb, tx - .4, FLOOR + .4, tz - .25, tx + .4, FLOOR + .44, tz + .25, wood(1.05)); for (const [dx, dz] of [[-.35, -.2], [.35, -.2], [-.35, .2], [.35, .2]]) box6(mb, tx + dx - .02, FLOOR, tz + dz - .02, tx + dx + .02, FLOOR + .4, tz + dz + .02, wood(.85));
+  lathe(mb, tx, FLOOR + .442, tz, [[0, 0], [.18, 0], [.19, .002], [0, .003]], 24, (u, v) => shade(rgb('#fbf8ef'), .95 + .05 * Math.sin(u * 80)));
+  lathe(mb, tx + .05, FLOOR + .445, tz, [[0, 0], [.05, 0], [.06, .05], [.045, .1], [.05, .11]], 14, (u, v) => shade(rgb('#cfe0e4'), .9 + .1 * v));   // a glass jar of candies
+  for (let k = 0; k < 8; k++) mb.ellipsoid(tx + .05 + Math.cos(k * 2.3) * .03, FLOOR + .47 + (k % 3) * .015, tz + Math.sin(k * 2.3) * .03, .012, .008, .012, 6, 4, () => rgb(['#e0405a', '#f7b52a', '#3a8a5a', '#f2ecdc'][k % 4]));
+  const ax = -2.95, az = -2.3; box6(mb, ax - .32, FLOOR + .38, az - .3, ax + .32, FLOOR + .44, az + .3, rattan); box6(mb, ax - .32, FLOOR + .44, az - .32, ax + .32, FLOOR + .92, az - .26, rattan);   // armchair, its back to the window
+  for (const x of [ax - .34, ax + .34]) box6(mb, x - .03, FLOOR, az - .32, x + .03, FLOOR + .62, az + .3, wood(.85));
+  mb.grid(20, 12, (u, v) => [-4.2 + u * 1.5, FLOOR + .004, -2.4 + v * 1.9], (u, v) => (Math.floor(u * 20) + Math.floor(v * 12)) % 7 === 0 ? rgb('#a83248') : shade(rgb('#c9ad74'), .9 + .1 * Math.sin(u * 40)));   // a sala rug
+});
+wall(-4.55, -2.1, -3.85, -.5); wall(-3.95, -1.55, -3.15, -1.05); wall(-3.3, -2.62, -2.6, -2.0);
+// tsinelas left by the door, and a rosary hanging from the altar shelf
+build('slippers', mb => { for (const [x, z, a] of [[.35, -3.15, .3], [.5, -3.1, .1], [-.45, -3.2, -.2], [-.3, -3.12, -.4]]) { mb.ellipsoid(x, FLOOR + .008, z, .045 * Math.cos(a) + .1 * Math.abs(Math.sin(a)) * .3, .008, .1, 10, 4, () => rgb(x > 0 ? '#3a7ab8' : '#b8443c'));
+  mb.tube([new V3(x - .035, FLOOR + .012, z + .03), new V3(x, FLOOR + .03, z + .05), new V3(x + .035, FLOOR + .012, z + .03)], .005, 4, () => rgb('#f2ecdc')); } });
+build('rosary', mb => { for (let k = 0; k <= 30; k++) { const t2 = k / 30, x = AX + .3 + .1 * Math.sin(t2 * 6.283), y = AY - .05 - .22 * Math.sin(Math.PI * t2); mb.ellipsoid(x, y, AZ - .27, .006, .006, .006, 5, 4, () => rgb('#5a3a22')); }
+  box6(mb, AX + .295, AY - .33, AZ - .275, AX + .305, AY - .26, AZ - .265, rgb('#c9a64a')); box6(mb, AX + .28, AY - .3, AZ - .275, AX + .32, AY - .29, AZ - .265, rgb('#c9a64a')); });
+// potted plants: small ones on the two sills, a big pothos on a stand by the dish rack
+build('plants', mb => { for (const cx of [-3.75, -1.9]) for (const dx of [-.45, .45]) { const x = cx + dx, y = wy0, z = -HD + .14; lathe(mb, x, y, z, [[0, 0], [.05, 0], [.065, .1], [.07, .11]], 12, rgb('#b0643a'));
+    for (let k = 0; k < 7; k++) G.geo.leaf(mb, .07, .035, G.basis(new V3(Math.cos(k * .9), 1.2, Math.sin(k * .9)).normalize(), V3.Up(), new V3(x, y + .1, z), 0), rgb('#2e6a2a'), rgb('#6aa24a'), { nu: 3, nv: 2, fold: .2, curl: .2, base: .5, sharp: .5 }); }
+  const px = -1.45, pz = 3.05; for (const [dx, dz] of [[-.12, -.12], [.12, -.12], [-.12, .12], [.12, .12]]) box6(mb, px + dx - .015, FLOOR, pz + dz - .015, px + dx + .015, FLOOR + .55, pz + dz + .015, wood(.8));
+  box6(mb, px - .16, FLOOR + .55, pz - .16, px + .16, FLOOR + .58, pz + .16, wood(.9)); lathe(mb, px, FLOOR + .58, pz, [[0, 0], [.1, 0], [.13, .16], [.14, .18]], 14, rgb('#9a5430'));
+  for (let k = 0; k < 16; k++) { const a = k * 2.4, len = .25 + (k % 4) * .1, pts = []; for (let q = 0; q <= 4; q++) { const t2 = q / 4; pts.push(new V3(px + Math.cos(a) * (.08 + len * t2), FLOOR + .74 + .1 * t2 - .55 * t2 * t2 * (k % 2), pz + Math.sin(a) * (.08 + len * t2))); }
+    mb.tube(pts, .004, 3, () => rgb('#3f7a2e')); for (let q = 1; q <= 4; q++) G.geo.leaf(mb, .07, .05, G.basis(new V3(Math.cos(a + q), .5, Math.sin(a + q)).normalize(), V3.Up(), pts[q], 0), rgb('#2e6a2a'), rgb('#9ac24a'), { nu: 3, nv: 2, fold: .2, curl: .1, base: .6, sharp: .6 }); } });   // pothos trailing down
+wall(-1.65, 2.85, -1.25, 3.25);
+// the stand fan: base, pole, a head with a cage that turns side to side (and its blades spin)
+const fanX = 1.55, fanZ = .2;
+build('fanBase', mb => { lathe(mb, fanX, FLOOR, fanZ, [[0, 0], [.16, 0], [.16, .03], [.03, .05], [.018, .06]], 18, rgb('#e8e2d4')); mb.tube([new V3(fanX, FLOOR + .05, fanZ), new V3(fanX, FLOOR + 1.1, fanZ)], .014, 8, () => rgb('#d8d2c4')); });
+const fanHead = new B.TransformNode('in_fanHead', scene); fanHead.parent = root; fanHead.position.set(fanX, FLOOR + 1.12, fanZ);
+const fanBlades = new B.TransformNode('in_fanBlades', scene); fanBlades.parent = fanHead; fanBlades.position.set(-.07, 0, 0);
+(() => { let mb = new MB(); mb.ellipsoid(.04, 0, 0, .07, .055, .055, 12, 8, () => rgb('#e8e2d4')); for (let k = 0; k < 12; k++) { const a = k / 12 * 6.283; mb.tube([new V3(-.04, Math.cos(a) * .2, Math.sin(a) * .2), new V3(-.1, Math.cos(a) * .2, Math.sin(a) * .2)], .003, 3, () => rgb('#c8c2b4')); }
+  mb.tube(Array.from({ length: 25 }, (_, k) => new V3(-.1, Math.cos(k / 24 * 6.283) * .2, Math.sin(k / 24 * 6.283) * .2)), .004, 3, () => rgb('#c8c2b4'));
+  let m = mb.build('in_fanHeadM', IN); m.parent = fanHead; m.isPickable = false; meshes.push(m);
+  mb = new MB(); for (let k = 0; k < 3; k++) { const a = k / 3 * 6.283; mb.grid(4, 3, (u, v) => { const r = .03 + v * .15, w = (u - .5) * .9 * (.3 + v * .7); return [0, Math.cos(a + w) * r, Math.sin(a + w) * r]; }, () => rgb('#7aa6c8')); }
+  m = mb.build('in_fanBladesM', IN); m.parent = fanBlades; m.isPickable = false; meshes.push(m); })();
+{ const p = Hw(fanX, 0, fanZ); G.obstacles.push({ x: p.x, z: p.z, r: .2, yMin: UP, tag: 'stand fan' }); }
+life.push(t => { fanHead.rotation.y = Math.PI + .7 * Math.sin(t * .45); fanBlades.rotation.x = t * 18; });
 
 /* the table changes with the day: breakfast in chapter I, otherwise a crocheted doily with a vase of sampaguita and a bowl of fruit */
 build('tableset', mb => { lathe(mb, TX, T + .003, TZ, [[0, 0], [.22, 0], [.24, .002], [0, .003]], 28, (u, v) => shade(rgb('#fbf8ef'), .95 + .05 * Math.sin(u * 90)));
@@ -297,11 +381,12 @@ const ITEMS = [
   { id: 'sewing', at: [-3.4, FLOOR + .9, -3.05], r: 1.1, lbl: 'ang makina · the sewing machine', act: () => { wheel = 3; card('Makina sa tahi', 'a treadle sewing machine', 'Lola sewed every school uniform in the family on this, pedalling with both feet. The wheel still turns.', '#2a2a2a'); } },
   { id: 'photos', at: [-HW + .3, FLOOR + 1.9, -.3], r: 1.4, lbl: 'tan-awa ang mga litrato · look at the photos', act: () => card('Mga litrato', 'family photographs', 'Lola young in the garden with a basket of flowers; Lolo in his barong on their wedding day; a little girl on Lola’s lap, which must be you.', '#7a6a5a') },
   { id: 'clock', at: [clk.x, clk.y - .2, clk.z - .2], r: 1.1, lbl: 'ang orasan · the clock', act: () => card('Orasan', 'the pendulum clock', 'It runs a little fast. Lola sets it by the church bells on Sunday.', '#4a2e1a') },
-  { id: 'cat', at: [.55, FLOOR + .15, -1.85], r: 1.0, lbl: 'hikapa si Muning · pet the cat', act: () => { G.story && G.story.say([['Ikaw', 'Muning, nakatulog ra gyud ka diri.', 'Muning, you are always asleep here.']]); } },
+  { id: 'cat', at: [.55, FLOOR + .15, -1.85], r: 1.0, lbl: 'hikapa si Mingming · pet the cat', act: () => { C2.petT = 3; if (C2.state === 'sleep') { C2.state = 'stretch'; C2.t = 1.4; } else { C2.state = 'sit'; C2.t = 5; } G.story && G.story.say([['Ikaw', C2.state === 'stretch' ? 'Mingming, nakatulog ra gyud ka.' : 'Mingming, gimingaw ka nako?', C2.state === 'stretch' ? 'Mingming, always asleep.' : 'Mingming, did you miss me?']]); } },
   { id: 'calendar', at: [-.2, FLOOR + 1.7, HD - .2], r: 1.0, lbl: 'ang kalendaryo · the calendar', act: () => card('Kalendaryo', 'from the sari-sari store', 'Free with every sack of rice. The fiesta is circled in red.', '#c43a2e') },
 ];
 const RK = { x: 1.1, z: -2.5 };
-ITEMS.forEach(it => { G.INFO_OTHER['in_' + it.id] = { ceb: it.lbl.split(' · ')[1] || it.lbl, sci: '', fact: '', color: '#c9a464' }; G.hot.push({ pos: new V3(), local: new V3(...it.at), r: 0, r2: .45, kind: 'in_' + it.id, it }); });
+ITEMS.forEach(it => { G.INFO_OTHER['in_' + it.id] = { ceb: it.lbl.split(' · ')[1] || it.lbl, sci: '', fact: '', color: '#c9a464' }; const h = { pos: new V3(), local: new V3(...it.at), r: 0, r2: .45, kind: 'in_' + it.id, it }; G.hot.push(h); if (it.id === 'cat') { catItem = it; catHot = h; } });
+G.INFO_OTHER.in_cat.ceb = 'Mingming';
 // sit in the rocking chair (L, like the papag) and at the table
 { const p = Hw(RK.x, 0, RK.z); G.seats.push({ x: p.x, z: p.z, y: HY + FLOOR + .44, yaw: H.yaw - .5, r: 1.1, kind: 'bench', rocker: true }); }
 CH.filter(ch => !ch.lola).forEach(ch => { const p = Hw(ch.x, 0, ch.z); G.seats.push({ x: p.x, z: p.z, y: HY + FLOOR + .47, yaw: H.yaw + ch.a, r: .8, kind: 'bench' }); });
