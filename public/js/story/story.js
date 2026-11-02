@@ -416,7 +416,10 @@ function start() {
   }
   const shot = params.get('storyshot');
   if (shot && shot !== 'card') { G.hud.setTime(ch.u); document.body.classList.toggle('brownout', !!ch.brownout); HS.brownout(!!ch.brownout); }
-  else chapterCard(ch, () => { if (ch.id === 'I') { black(true); setTimeout(() => black(false), 2200); } if (st.ch > 0 && !params.has('walk') && !params.has('cam') && !params.has('at')) dayStart(ch, () => { if (st.met && ch.id !== 'fiesta' && briefed()) openPage(); refreshGoal(); }); else { if (st.met && ch.id !== 'fiesta' && briefed()) openPage(); refreshGoal(); } });
+  else { const later = st.ch > 0 && !params.has('walk') && !params.has('cam') && !params.has('at');
+    if (later) { const bk = $('st-black'); bk.style.transition = 'none'; black(true); void bk.offsetWidth; bk.style.transition = ''; }   // a later day starts dark at once: the title card on black, nothing of the old scene in between
+    const lift = () => setTimeout(() => { $('st-black').classList.add('slow'); black(false); setTimeout(() => $('st-black').classList.remove('slow'), 2000); }, ch.id === 'I' ? 2200 : 600);
+    chapterCard(ch, () => { if (later) lift(); if (st.ch > 0 && !params.has('walk') && !params.has('cam') && !params.has('at')) dayStart(ch, () => { if (st.met && ch.id !== 'fiesta' && briefed()) openPage(); refreshGoal(); }); else { if (st.met && ch.id !== 'fiesta' && briefed()) openPage(); refreshGoal(); } }); }
   refreshGoal();
   if (shot === 'journal') { st.met = true; st.briefed[chapter().id] = true; IK.hasBook(true); openPage(); const id = pageId(); page(id).clues.forEach((c, i) => foundClue(id, i, true)); cur = null; q.length = 0; sub.classList.remove('on'); openJournal(true); refreshGoal(); }
   if (shot === 'tell') { st.met = true; st.briefed[chapter().id] = true; openPage(); st.picked[pageId()] = true; cur = null; q.length = 0; sub.classList.remove('on'); openTell(); refreshGoal(); }
