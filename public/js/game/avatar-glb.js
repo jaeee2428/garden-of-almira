@@ -47,7 +47,7 @@ B.SceneLoader.ImportMeshAsync(null, '/assets/avatar/', 'ikaw.gltf', scene).then(
   updateAll(); let lo = 1e9, hi = -1e9; res.meshes.forEach(m => { if (!m.getTotalVertices || !m.getTotalVertices()) return; m.refreshBoundingInfo(); const bb = m.getBoundingInfo().boundingBox; lo = Math.min(lo, bb.minimumWorld.y); hi = Math.max(hi, bb.maximumWorld.y); });
   const headMeshes = res.meshes.filter(m => m.getTotalVertices && m.getTotalVertices() && m.getBoundingInfo().boundingBox.minimumWorld.y > lo + .78 * (hi - lo));   // head + hair: hidden in first person
   const rs = A.root.scaling.y || 1, base = holder.getAbsolutePosition().y, s = HEIGHT / Math.max(.1, hi - lo); holder.scaling.setAll(s); holder.position.y = -(lo - base) / rs * s;
-  const bone = {}; ['Hips', 'UpperLeg.L', 'UpperLeg.R', 'LowerLeg.L', 'LowerLeg.R', 'Foot.L', 'Foot.R', 'Torso', 'Chest', 'Neck', 'Head', 'Shoulder.L', 'Shoulder.R', 'UpperArm.L', 'UpperArm.R', 'LowerArm.L', 'LowerArm.R', 'Wrist.L', 'Wrist.R'].forEach(n => bone[n] = nodesOf(n));
+  const bone = {}; ['Hips', 'Abdomen', 'UpperLeg.L', 'UpperLeg.R', 'LowerLeg.L', 'LowerLeg.R', 'Foot.L', 'Foot.R', 'Torso', 'Chest', 'Neck', 'Head', 'Shoulder.L', 'Shoulder.R', 'UpperArm.L', 'UpperArm.R', 'LowerArm.L', 'LowerArm.R', 'Wrist.L', 'Wrist.R'].forEach(n => bone[n] = nodesOf(n));
   A.glbBone = bone; A.glbHolder = holder;                                                     // for props (a bayong, the journal, a lamp) and poses layered on by story/ikaw-story.js
   // clips
   const clip = n => res.animationGroups.find(g => g.name === n);
@@ -81,6 +81,26 @@ B.SceneLoader.ImportMeshAsync(null, '/assets/avatar/', 'ikaw.gltf', scene).then(
     if (G_.walk && G_.run && W.walk > .02 && W.run > .02) { const wa = G_.walk.animatables[0], ra = G_.run.animatables[0]; if (wa && ra) { const fw = (wa.masterFrame - G_.walk.from) / (G_.walk.to - G_.walk.from); ra.goToFrame(G_.run.from + fw * (G_.run.to - G_.run.from)); } }
   }, { order: 7 });
 
+  // arm guard: her body is an ellipse in her own frame (wider than deep) from the hips to the chest; if an elbow, the middle of a forearm or a
+  // wrist ends up inside it (the clips, the walk swing or a story pose), the upper arm is turned out from the shoulder a step at a time until it clears
+  const Zx = new V3(0, 0, 1), qg = new B.Quaternion(), CHAIN = ['Hips', 'Abdomen', 'Torso', 'Chest'], guardSign = {}, _p = new V3();
+  const upd = names => names.forEach(n => bone[n] && bone[n].computeWorldMatrix(true));
+  const turnOut = (b, ang) => { B.Quaternion.RotationAxisToRef(Zx, ang, qg); b.rotationQuaternion.multiplyInPlace(qg); };
+  A.armInside = s => {                                                                       // how deep the arm is inside the body ellipse (0 = clear)
+    const sc = A.root.scaling.x || 1, hip = bone['Hips'].getAbsolutePosition(), ch = bone['Chest'].getAbsolutePosition(), cy = Math.cos(A.yaw), sy = Math.sin(A.yaw), ax = .19 * sc, az = .13 * sc, r = .035 * sc;
+    let worst = 0; const el = bone['LowerArm.' + s].getAbsolutePosition(), wr = bone['Wrist.' + s].getAbsolutePosition();
+    for (const p of [el, V3.LerpToRef(el, wr, .5, _p).clone(), wr]) { if (p.y < hip.y - .3 * sc || p.y > ch.y + .12 * sc) continue;
+      const dx = p.x - hip.x, dz = p.z - hip.z, lx = dx * cy - dz * sy, lz = dx * sy + dz * cy, e = Math.hypot(lx / (ax + r), lz / (az + r)); if (e < 1) worst = Math.max(worst, 1 - e); }
+    return worst; };
+  function armGuard() {
+    if (!A.glb || !A.active || !bone['Hips'] || !bone['Chest']) return; upd(CHAIN);
+    for (const s of ['L', 'R']) { const ua = bone['UpperArm.' + s]; if (!ua || !ua.rotationQuaternion || !bone['Wrist.' + s]) continue;
+      const arm = ['Shoulder.' + s, 'UpperArm.' + s, 'LowerArm.' + s, 'Wrist.' + s]; upd(arm);
+      let d = A.armInside(s); if (d <= 0) continue;
+      if (!guardSign[s]) { turnOut(ua, .15); upd(arm); const d2 = A.armInside(s); turnOut(ua, -.15); upd(arm); guardSign[s] = d2 <= d ? 1 : -1; }   // which way is "out" for this bone, found once
+      for (let k = 0; k < 7 && d > 0; k++) { turnOut(ua, guardSign[s] * .08); upd(arm); d = A.armInside(s); }
+    }
+  }
   // crouch and sit: bend the model's own leg bones after the clips have posed it (eased by avatar.js: A.crouch, A.sitK)
   const qx = new B.Quaternion(), X = new V3(1, 0, 0);
   const bend = (n, ang) => { const b = bone[n]; if (!b || !b.rotationQuaternion || Math.abs(ang) < 1e-4) return; B.Quaternion.RotationAxisToRef(X, ang, qx); b.rotationQuaternion.multiplyInPlace(qx); };
@@ -91,6 +111,7 @@ B.SceneLoader.ImportMeshAsync(null, '/assets/avatar/', 'ikaw.gltf', scene).then(
     const th = (.95 * ck) * (1 - sk) + 1.5 * sk, kn = (1.7 * ck) * (1 - sk) + 1.5 * sk, ft = (.75 * ck) * (1 - sk);
     for (const sd of ['L', 'R']) { bend('UpperLeg.' + sd, K.thigh * th); bend('LowerLeg.' + sd, -K.thigh * kn); bend('Foot.' + sd, K.thigh * ft); }
     if (A.afterPose) A.afterPose(bone, bend);                                                 // poses layered on top of the clips by other modules (reading the journal, looking at Lola)
+    armGuard();                                                                               // last: no hand or forearm inside her body, whatever the clips and poses did
     // lower the body: crouch ~26 cm; seated, the hips come down onto the seat
     let drop = .26 * ck * (1 - sk);
     if (sk > 0) { const st = A.seat, gy = G.hFn(A.x, A.z), hipH = .93 * (C.scale || 1); drop = Math.max(0, hipH - (st.y - gy) - .02) * sk; }

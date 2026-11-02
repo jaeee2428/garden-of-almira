@@ -167,3 +167,14 @@ body.story #brand { opacity:.7; }
 #st-goal .opt { display:inline-block; margin-top:4px; font-size:15px; font-style:italic; color:rgba(244,233,208,.7); }
 #st-chap { top:68px; } #st-goal { top:96px; } #st-steps { top:150px; }
 #st-keys { top:44px; }
+/* the top-left story text is one column: chapter, goal, steps stack and never run into each other however long the goal gets */
+#st-hud { position:absolute; left:var(--edge,24px); top:68px; display:flex; flex-direction:column; align-items:flex-start; gap:8px; max-width:min(560px,calc(100vw - 48px)); transition:opacity .5s; }
+#st-hud > * { position:static !important; top:auto !important; left:auto !important; max-width:100%; }
+#st-steps { margin-left:14px; flex-wrap:wrap; }
+body.cine #st-hud, body.st-jopen #st-hud { opacity:0; }
+#st-journal .redo { margin-left:8px; background:none; border:0; border-bottom:1px solid #b89a66; color:#8b6a3e; font:italic 14px 'Cormorant Garamond', Georgia, serif; padding:0; cursor:pointer; }
+#st-journal .redo:hover { color:#3b2d1c; border-color:#3b2d1c; }
+#st-sub { left:50%; right:auto; transform:translateX(-50%); width:min(900px,calc(100vw - 48px)); padding:0; }
+#st-sub.on { transform:translateX(-50%); } #st-sub:not(.on) { transform:translate(-50%,10px); }
+#st-toast { max-width:calc(100vw - 48px); text-align:center; }
+@media (max-width:900px) { #st-keys { display:none; } #st-hud { max-width:calc(100vw - 48px); } }

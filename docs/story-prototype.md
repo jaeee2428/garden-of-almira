@@ -51,3 +51,9 @@ Every day runs the same way, so the player always knows whether they are watchin
 5. **Cutscene:** each solved page, Lola's poem; the last page of the day, a short closing exchange (`outro`), then the next day.
 Anyone who speaks is on screen: the camera frames them over Ikaw's shoulder (Lola, Nang Iday, Bebe, the radio). Nang Iday and Bebe are now models (story/people.js): Nang Iday works at the tubod, the kubo, the krus or by the house and moves only while you are far away; Bebe stays with her, or with Lola in the brownout.
 **Side stories are optional:** chapter I Nang Iday has a story (press Enter by her), chapter II the radio on the balcony is on (press I). The goal line says when one is waiting.
+
+## Restart a chapter
+Journal (J) → **Tanang pahina**: every day you have reached has *Sugdi pag-usab · restart*. It undoes that day and every later day (pages, clues, picked flowers, the day's side story) and reloads at the start of that day; earlier days stay solved. Restarting the prologue starts the whole story over.
+
+## Checks
+`tools/validate.sh` (and `tools/validate.sh "chapter=5"`) runs `public/js/dev/validate.js` in the real scene: HUD overlap / off-screen / overflow, NaN transforms, Nang Iday and Bebe on the ground and not inside anything, Ikaw's hands outside her body, the bayong clear of her, story meshes above the ground. Run it after every model or UI change (skill `model-validator`). In a browser: `&validate=1&log=1&showlog=1`.

@@ -47,9 +47,7 @@ const brownoutNow = () => !!(chapter() && chapter().brownout);
 const ui = el('div', null); ui.id = 'story'; document.body.appendChild(ui);
 ui.innerHTML = `
 <div id="st-bars"><i></i><i></i></div>
-<div id="st-chap"></div>
-<div id="st-goal"></div>
-<div id="st-steps"></div>
+<div id="st-hud"><div id="st-chap"></div><div id="st-goal"></div><div id="st-steps"></div></div>
 <div id="st-toast"></div>
 <div id="st-way"><span class="arr"><svg viewBox="0 0 24 24" width="28" height="28"><path d="M4 12h13M12 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="lbl"></span><span class="dist"></span></div>
 <div id="st-prompt"><b></b> <span></span></div>
@@ -131,7 +129,9 @@ G.systems.add('storyWay', () => {
   if (!tg) { way.classList.remove('on'); return; }
   const s = cine.project(tg.pos), A = G.avatar, d = Math.hypot(tg.pos.x - A.x, tg.pos.z - A.z); if (d < 2.2) { way.classList.remove('on'); return; }
   let x = s.x, y = s.y, off = s.z < 0 || s.z > 1 || x < 0 || x > s.w || y < 0 || y > s.h, ang = 0;
-  if (off) { const cx = s.w / 2, cy = s.h / 2; let dx = x - cx, dy = y - cy; if (s.z > 1 || s.z < 0) { dx = -dx; dy = -dy; } const l = Math.hypot(dx, dy) || 1; dx /= l; dy /= l; const m = Math.min(cx - 60, cy - 60) ; x = cx + dx * m; y = cy + dy * m; ang = Math.atan2(dy, dx); }
+  if (off) { const cx = s.w / 2, cy = s.h / 2; let dx = x - cx, dy = y - cy; if (s.z > 1 || s.z < 0) { dx = -dx; dy = -dy; } const l = Math.hypot(dx, dy) || 1; dx /= l; dy /= l;
+    const X0 = 60, X1 = s.w - 60, Y0 = 210, Y1 = s.h - 170, m = Math.min(dx > 0 ? (X1 - cx) / dx : dx < 0 ? (X0 - cx) / dx : 1e9, dy > 0 ? (Y1 - cy) / dy : dy < 0 ? (Y0 - cy) / dy : 1e9);   // a safe frame: never over the text at the top or the bar at the bottom
+    x = cx + dx * m; y = cy + dy * m; ang = Math.atan2(dy, dx); }
   way.style.transform = `translate(${x}px,${y}px)`; way.querySelector('.arr').style.transform = off ? `rotate(${ang}rad)` : 'rotate(90deg)'; way.classList.toggle('off', off);
   way.querySelector('.lbl').textContent = tg.lbl; way.querySelector('.dist').textContent = Math.round(d) + ' m'; way.classList.add('on');
 }, { order: 95, every: 2 });
@@ -150,7 +150,8 @@ function renderJournal() {
   if (jTab === 'all') {
     L.innerHTML = '<h4>Ang libro ni Lola</h4><p class="dim">18 pages · one per flower</p><div class="dots">' + G.FLOWER_ORDER.map(f => `<span class="${st.solved.includes(f) ? 'ok' : f === id ? 'now' : ''}" title="${st.solved.includes(f) ? esc(info(f).ceb) : '???'}">${st.solved.includes(f) ? '' : ''}</span>`).join('') + '</div>' +
       (st.solved.length ? '<p class="hd">Mga balak · poems</p>' + st.solved.map(f => { const pm = S.poemFor(f); return `<p class="lolahand"><b>${esc(info(f).ceb)}</b> · ${esc(pm.ceb[0])}</p>`; }).join('') : '');
-    R.innerHTML = S.chapters.map((c, i) => `<p class="${i === st.ch ? 'now' : ''}"><b>${esc(c.n)}</b> · ${esc(c.title)}<br><span class="dim">${c.pages.map(p => st.solved.includes(p) ? esc(info(p).ceb) : '???').join(' · ') || '·'}</span></p>`).join(''); return;
+    R.innerHTML = S.chapters.map((c, i) => `<p class="${i === st.ch ? 'now' : ''}"><b>${esc(c.n)}</b> · ${esc(c.title)}${i <= st.ch ? ` <button class="redo" data-ch="${i}">Sugdi pag-usab · restart</button>` : ''}<br><span class="dim">${c.pages.map(p => st.solved.includes(p) ? esc(info(p).ceb) : '???').join(' · ') || '·'}</span></p>`).join('');
+    R.querySelectorAll('.redo').forEach(b => b.onclick = () => restartChapter(+b.dataset.ch)); return;
   }
   if (!st.met || !id) { L.innerHTML = '<h4>Ang libro ni Lola</h4><p class="dim">Lola has not given you her journal yet.</p>'; R.innerHTML = ''; return; }
   const pg = page(id), F = st.fill[id] = st.fill[id] || {}, found = st.found[id] || [];
@@ -204,6 +205,14 @@ function solvePage() {
     const after = pg.after || [];
     say(after, () => { cine.release(); advance(); });
   };
+}
+function restartChapter(i) {                                    // start chapter i again: everything from that day on is undone, earlier days stay solved
+  const later = S.chapters.slice(i).flatMap(c => c.pages);
+  st.ch = i; st.pg = 0; st.lamp = false; st.solved = st.solved.filter(p => !later.includes(p));
+  later.forEach(p => { delete st.fill[p]; delete st.picked[p]; delete st.found[p]; delete st.words[p]; });
+  S.chapters.slice(i).forEach(c => { delete st.briefed[c.id]; }); const tl = { I: 'hens', II: 'pusong', III: 'ilang', IV: 'alitaptap' };
+  st.tales = st.tales.filter(k => !S.chapters.slice(i).some(c => tl[c.id] === k)); if (i === 0) { st.met = false; st.tales = []; }
+  save(); const u = new URL(location.href); u.searchParams.delete('chapter'); u.searchParams.delete('fresh'); location.href = u.toString();
 }
 function advance() {
   if (pageId()) { openPage(); return; }
@@ -289,7 +298,7 @@ function reach() {
   return null;
 }
 let inReach = null;
-G.systems.add('storyReach', () => { inReach = reach(); prompt.classList.toggle('on', !!inReach); if (inReach) { prompt.querySelector('b').textContent = ['lola', 'iday', 'bebe'].includes(inReach.kind) ? 'Enter' : 'I'; prompt.querySelector('span').textContent = inReach.lbl; } }, { order: 94, every: 4 });
+G.systems.add('storyReach', () => { inReach = reach(); prompt.classList.toggle('on', !!inReach && !sub.classList.contains('on')); if (inReach) { prompt.querySelector('b').textContent = ['lola', 'iday', 'bebe'].includes(inReach.kind) ? 'Enter' : 'I'; prompt.querySelector('span').textContent = inReach.lbl; } }, { order: 94, every: 4 });
 
 /* ---------- triggers: clues near plants and landmarks, overheard tales, who Ikaw looks at ---------- */
 function tale(k) { if (st.tales.includes(k) || cur) return false; st.tales.push(k); save(); const t = S.tales[k]; act([...t.lines, ['', '', '(' + t.type + ' · ' + t.title + ' · written at the back of the journal)']], refreshGoal); return true; }

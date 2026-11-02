@@ -32,6 +32,7 @@ const MODULES = [
 // ?story=1 : the story prototype (Lola Almira, journal, chapters). Off by default, so the garden itself is unchanged.
 if (/[?&]story=1/.test(location.search)) { const only = /[?&]storymods=([^&]*)/.exec(location.search); let sm = ['story/story-data', 'story/story-poems', 'story/cine', 'story/lola', 'story/people', 'story/ikaw-story', 'story/house-story', 'story/story'];   // &storymods=a,b (dev): load only these story modules
   if (only) sm = sm.filter(m => only[1].split(',').includes(m.split('/')[1])); MODULES.push(...sm); const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/css/story.css'; document.head.appendChild(l); }
+if (/[?&]validate=/.test(location.search)) MODULES.push('dev/validate');                  // ?validate=1 : model + UI checks (dev/validate.js, tools/validate.sh)
 const t = window.__t = window.__t || [];
 for (const m of MODULES) {
   const s = document.createElement('script'); s.src = m.startsWith('flowers/') ? `/${m}.js` : `/js/${m}.js`; s.async = false;

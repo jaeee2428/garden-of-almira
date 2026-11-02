@@ -82,7 +82,7 @@ let idayAt = 'well', want = 'well', bebeMode = 'mother';
 function put(P, sp, off = 0) { const a = Math.atan2(sp.face.x - sp.x, sp.face.z - sp.z), ox = Math.cos(a) * off, oz = -Math.sin(a) * off; P.place(sp.x + ox, sp.z + oz, a); P.chore = sp.chore; }
 put(iday, SPOT.well); put(bebe, SPOT.well, 1.1); bebe.chore = 'play';
 iday.goTo = k => { if (SPOT[k]) want = k; };
-const lolaSeat = () => { const lp = G.lola.pos(), y = G.lola.root.rotation.y, x = lp.x + Math.sin(y) * .8 + Math.cos(y) * .55, z = lp.z + Math.cos(y) * .8 - Math.sin(y) * .55; return { x, z, yaw: Math.atan2(lp.x - x, lp.z - z) }; };   // standing close in front of her, holding on
+const lolaSeat = () => { const lp = G.lola.pos(), y = G.lola.root.rotation.y, [x, z] = G.findFree(lp.x + Math.sin(y) * .9 + Math.cos(y) * .5, lp.z + Math.cos(y) * .9 - Math.sin(y) * .5, .3, () => true, 2.5); return { x, z, yaw: Math.atan2(lp.x - x, lp.z - z) }; };   // close in front of her, on the nearest free ground (never inside the papag)   // standing close in front of her, holding on
 bebe.withLola = on => { bebeMode = on ? 'lola' : 'mother'; };
 G.people = { iday, bebe, spot: k => SPOT[k], at: () => idayAt };
 

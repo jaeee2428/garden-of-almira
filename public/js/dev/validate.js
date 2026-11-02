@@ -1,0 +1,45 @@
+/* =====================================================================
+   dev/validate.js - model and UI checks, run inside the real scene (only with ?validate=1)
+   Prints one line per check: "VALIDATE PASS <what>" or "VALIDATE WARN <what>: <details>", then a summary line.
+   tools/validate.sh runs it headless (add &showlog=1 to see it on screen in a normal browser).
+     UI   : visible HUD pieces never overlap each other, never leave the screen, text never overflows its box
+     3D   : no NaN transforms; people stand on the ground and not inside solid things; Ikaw's hands and forearms
+            are outside her body; the bayong hangs clear of her; story props are not sunk under the ground
+   ===================================================================== */
+(() => {
+const { scene, hFn, V3 } = G, out = [], log = (ok, what, why) => { out.push(ok); console.log('VALIDATE ' + (ok ? 'PASS ' : 'WARN ') + what + (ok || !why ? '' : ': ' + why)); };
+const shown = el => { if (!el) return null; const cs = getComputedStyle(el); if (cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity < .05) return null; let p = el.parentElement; while (p && p !== document.body) { const c = getComputedStyle(p); if (c.display === 'none' || +c.opacity < .05) return null; p = p.parentElement; } const r = el.getBoundingClientRect(); return r.width * r.height > 4 ? r : null; };
+const HUD = ['brand', 'hint', 'bar', 'bag', 'card', 'st-chap', 'st-goal', 'st-steps', 'st-keys', 'st-prompt', 'st-sub', 'st-toast'];
+const MODAL = ['st-journal', 'st-tell', 'st-poem', 'st-card', 'keys'];         // full overlays: nothing else is checked while one is open
+function ui() {
+  const W = innerWidth, H = innerHeight, modal = MODAL.some(id => shown(document.getElementById(id)));
+  if (modal) { log(true, 'UI: a full overlay is open, HUD overlap not checked'); return; }
+  const items = HUD.map(id => [id, shown(document.getElementById(id))]).filter(([, r]) => r);
+  const bad = [];
+  for (let i = 0; i < items.length; i++) for (let j = i + 1; j < items.length; j++) { const [a, A] = items[i], [b, B] = items[j], ox = Math.min(A.right, B.right) - Math.max(A.left, B.left), oy = Math.min(A.bottom, B.bottom) - Math.max(A.top, B.top); if (ox > 4 && oy > 4) bad.push(a + ' / ' + b); }
+  log(!bad.length, 'UI: HUD pieces do not overlap (' + items.length + ' visible)', bad.join(', '));
+  const outside = items.filter(([, r]) => r.left < -1 || r.top < -1 || r.right > W + 1 || r.bottom > H + 1).map(([id]) => id);
+  log(!outside.length, 'UI: everything inside the screen', outside.join(', '));
+  const over = ['bar', 'st-goal', 'st-prompt', 'st-chap'].map(id => document.getElementById(id)).filter(e => shown(e) && (e.scrollWidth > e.clientWidth + 2 || e.scrollHeight > e.clientHeight + 2) && getComputedStyle(e).overflow !== 'visible').map(e => e.id);
+  log(!over.length, 'UI: no text overflows its box', over.join(', '));
+}
+function models() {
+  const nan = scene.meshes.concat(scene.transformNodes).filter(n => { const p = n.position; return !isFinite(p.x) || !isFinite(p.y) || !isFinite(p.z); }).map(n => n.name);
+  log(!nan.length, 'Models: no NaN positions', nan.slice(0, 8).join(', '));
+  const P = G.people; if (P) for (const k of ['iday', 'bebe']) { const q = P[k], gy = hFn(q.x, q.z), dy = q.root.position.y - gy; log(Math.abs(dy) < .12, 'Models: ' + k + ' stands on the ground', 'off by ' + dy.toFixed(2) + ' m');
+    const inside = (G.obstacles || []).filter(o => o.box ? false : Math.hypot(q.x - o.x, q.z - o.z) < o.r - .05).length; log(!inside, 'Models: ' + k + ' is not inside a solid thing', inside + ' obstacle(s)'); }
+  const A = G.avatar; if (A && A.active) {
+    if (A.glb && A.armInside) { const d = Math.max(A.armInside('L'), A.armInside('R')); log(d <= 0, "Models: Ikaw's hands and forearms are outside her body", 'depth ' + d.toFixed(2)); }
+    else if (A.nodes) { const N = A.nodes, bad = []; for (const [arm, s] of [[N.armL, 'L'], [N.armR, 'R']]) { arm.el.computeWorldMatrix(true); const p = V3.TransformCoordinatesFromFloatsToRef(0, -.25, 0, arm.el.getWorldMatrix(), new V3()), dx = p.x - A.x, dz = p.z - A.z, cy = Math.cos(A.yaw), sy = Math.sin(A.yaw), lx = dx * cy - dz * sy, lz = dx * sy + dz * cy, sc = A.root.scaling.x || 1; if (Math.hypot(lx / (.19 * sc), lz / (.13 * sc)) < 1 && p.y > A.y + .6 * sc && p.y < A.y + 1.4 * sc) bad.push(s + ' x=' + lx.toFixed(2) + ' z=' + lz.toFixed(2) + ' y=' + (p.y - A.y).toFixed(2)); }
+      log(!bad.length, "Models: Ikaw's hands are outside her body (hand-built)", bad.join(', ')); }
+    const bag = scene.getMeshByName('ik_bayong'); if (bag && bag.isEnabled()) { bag.computeWorldMatrix(true); const c = bag.getBoundingInfo().boundingSphere.centerWorld, d = Math.hypot(c.x - A.x, c.z - A.z); log(d > .22 * (A.root.scaling.x || 1), 'Models: the bayong hangs clear of her body', 'centre ' + d.toFixed(2) + ' m from her axis'); }
+  }
+  const sunk = scene.meshes.filter(m => /^(ik_|lola|iday|bebe)/.test(m.name) && m.isEnabled() && m.getTotalVertices && m.getTotalVertices()).filter(m => { m.computeWorldMatrix(true); const b = m.getBoundingInfo().boundingBox, c = b.centerWorld; return b.maximumWorld.y < hFn(c.x, c.z) - .05; }).map(m => m.name);
+  log(!sunk.length, 'Models: story meshes are above the ground', sunk.join(', '));
+}
+function run() { out.length = 0; try { ui(); } catch (e) { log(false, 'UI checks crashed', e.message); } try { models(); } catch (e) { log(false, 'Model checks crashed', e.message); }
+  const warn = out.filter(o => !o).length; console.log('VALIDATE SUMMARY ' + (warn ? warn + ' warning(s)' : 'all ' + out.length + ' checks pass')); }
+G.validate = run;
+// once the moment the scene is ready (headless dumps the page right then), then again a few seconds later for a normal browser
+scene.executeWhenReady(() => { G.systems.add('validateOnce', () => { G.systems.remove('validateOnce'); run(); }, { order: 99 }); setTimeout(run, (parseFloat(G.params.get('validate')) > 1 ? parseFloat(G.params.get('validate')) : 4) * 1000); });
+})();

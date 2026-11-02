@@ -309,7 +309,7 @@ A.step = (dt, inp, t) => {
     lg.hip.rotation.z = sd * .03;
     const ai = sd < 0 ? 0 : 1;                                                         // arms follow the gait through springs: they swing on and settle when you stop
     am.sh.rotation.x = PH.stepSpring(armS[ai], (.75 * A.amp + .25 * runK) * sw * m * (1 - air) - .35 * air + .015 * Math.sin(t * 1.6) * (1 - m) - .3 * Math.max(0, A.land) * (1 - air), 11, .75, dt);   // in step with the legs; damped so it never wobbles
-    am.sh.rotation.z = sd * (.16 + .35 * air + .05 * runK + .08 * Math.max(0, A.land) + .06 * A.crouch);   // + = away from the body (clears the hips and skirt)
+    am.sh.rotation.z = -sd * (.16 + .35 * air + .05 * runK + .08 * Math.max(0, A.land) + .06 * A.crouch);   // away from the body (clears the hips and skirt); -sd: the arm is on the side opposite its leg
     am.el.rotation.x = Math.min(0, PH.stepSpring(elbS[ai], -(.28 + .9 * runK) * (.6 + .4 * m) - .25 * air, 10, .8, dt) + .006 * armS[ai].v);   // forearm lags the upper arm
   };
   pose(L.leg, Rt.arm, A.phase, -1); pose(Rt.leg, L.arm, A.phase + Math.PI, 1);          // left leg swings with the right arm
