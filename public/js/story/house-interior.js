@@ -312,20 +312,28 @@ life.push(() => { if (dust) dust.emitRate = where() === 'inside' ? 6 * (1 - ((G.
 /* the sala by the front windows: a narra and rattan sofa, an armchair, a coffee table with a doily and a candy jar; a stand fan that turns
    side to side; potted plants on the sills and a big pothos on a stand; tsinelas by the door; a rosary hanging from the altar */
 const rattan = (f, u, v) => shade(mixA(rgb('#c8a464'), rgb('#a8844a'), (Math.floor(u * 16) + Math.floor(v * 16)) % 2), .95);
-build('sala', mb => {
-  const sx = -4.4, sz0 = -2.05, sz1 = -.55;                                                    // sofa against the side wall, facing into the room
-  box6(mb, sx - .05, FLOOR + .38, sz0, sx + .5, FLOOR + .44, sz1, rattan); box6(mb, sx - .1, FLOOR + .44, sz0, sx - .04, FLOOR + .95, sz1, rattan);
-  for (const z of [sz0, sz1]) { box6(mb, sx - .1, FLOOR, z - .04, sx + .5, FLOOR + .65, z + .04, wood(.85)); }
-  for (const [x, z] of [[sx - .08, sz0 + .05], [sx + .45, sz0 + .05], [sx - .08, sz1 - .05], [sx + .45, sz1 - .05]]) box6(mb, x - .025, FLOOR, z - .025, x + .025, FLOOR + .38, z + .025, wood(.8));
-  for (const z of [-1.7, -1.3, -.9]) mb.ellipsoid(sx + .12, FLOOR + .6, z, .06, .14, .16, 10, 6, (u, v) => shade(rgb(z < -1.5 ? '#b8443c' : z < -1 ? '#e8dcc4' : '#4a6a8a'), .9 + .1 * v));   // throw pillows
-  const tx = -3.55, tz = -1.3; box6(mb, tx - .4, FLOOR + .4, tz - .25, tx + .4, FLOOR + .44, tz + .25, wood(1.05)); for (const [dx, dz] of [[-.35, -.2], [.35, -.2], [-.35, .2], [.35, .2]]) box6(mb, tx + dx - .02, FLOOR, tz + dz - .02, tx + dx + .02, FLOOR + .4, tz + dz + .02, wood(.85));
-  lathe(mb, tx, FLOOR + .442, tz, [[0, 0], [.18, 0], [.19, .002], [0, .003]], 24, (u, v) => shade(rgb('#fbf8ef'), .95 + .05 * Math.sin(u * 80)));
-  lathe(mb, tx + .05, FLOOR + .445, tz, [[0, 0], [.05, 0], [.06, .05], [.045, .1], [.05, .11]], 14, (u, v) => shade(rgb('#cfe0e4'), .9 + .1 * v));   // a glass jar of candies
-  for (let k = 0; k < 8; k++) mb.ellipsoid(tx + .05 + Math.cos(k * 2.3) * .03, FLOOR + .47 + (k % 3) * .015, tz + Math.sin(k * 2.3) * .03, .012, .008, .012, 6, 4, () => rgb(['#e0405a', '#f7b52a', '#3a8a5a', '#f2ecdc'][k % 4]));
-  const ax = -2.95, az = -2.3; box6(mb, ax - .32, FLOOR + .38, az - .3, ax + .32, FLOOR + .44, az + .3, rattan); box6(mb, ax - .32, FLOOR + .44, az - .32, ax + .32, FLOOR + .92, az - .26, rattan);   // armchair, its back to the window
-  for (const x of [ax - .34, ax + .34]) box6(mb, x - .03, FLOOR, az - .32, x + .03, FLOOR + .62, az + .3, wood(.85));
-  mb.grid(20, 12, (u, v) => [-4.2 + u * 1.5, FLOOR + .004, -2.4 + v * 1.9], (u, v) => (Math.floor(u * 20) + Math.floor(v * 12)) % 7 === 0 ? rgb('#a83248') : shade(rgb('#c9ad74'), .9 + .1 * Math.sin(u * 40)));   // a sala rug
+build('sala', mb => {                                                                        // every part its own volume with a small gap: no two faces share a plane (that flickered)
+  const sx = -4.4, sz0 = -2.05, sz1 = -.55;                                                    // the sofa against the side wall, facing into the room
+  box6(mb, sx - .05, FLOOR + .33, sz0 + .05, sx + .52, FLOOR + .395, sz1 - .05, wood(.8));                 // seat frame
+  box6(mb, sx - .02, FLOOR + .40, sz0 + .05, sx + .5, FLOOR + .46, sz1 - .05, rattan);                    // rattan seat
+  box6(mb, sx - .1, FLOOR + .40, sz0 + .05, sx - .04, FLOOR + .94, sz1 - .05, rattan);                    // rattan back
+  box6(mb, sx - .12, FLOOR + .945, sz0, sx - .02, FLOOR + 1.0, sz1, wood(.9));                             // top rail
+  for (const [z0, z1] of [[sz0, sz0 + .045], [sz1 - .045, sz1]]) box6(mb, sx - .12, FLOOR, z0, sx + .52, FLOOR + .64, z1, wood(.85));   // the two arms, down to the floor as legs
+  for (const z of [-1.7, -1.3, -.9]) mb.ellipsoid(sx + .1, FLOOR + .63, z, .055, .14, .16, 10, 6, (u, v) => shade(rgb(z < -1.5 ? '#b8443c' : z < -1 ? '#e8dcc4' : '#4a6a8a'), .9 + .1 * v));   // pillows, resting on the seat, against the back
+  const tx = -3.55, tz = -1.3;                                                                 // coffee table with a doily and a jar of candies
+  box6(mb, tx - .4, FLOOR + .4, tz - .25, tx + .4, FLOOR + .44, tz + .25, wood(1.05));
+  for (const [dx, dz] of [[-.35, -.2], [.35, -.2], [-.35, .2], [.35, .2]]) box6(mb, tx + dx - .02, FLOOR, tz + dz - .02, tx + dx + .02, FLOOR + .398, tz + dz + .02, wood(.85));
+  lathe(mb, tx, FLOOR + .446, tz, [[0, 0], [.18, 0], [.19, .002], [0, .003]], 24, (u, v) => shade(rgb('#fbf8ef'), .95 + .05 * Math.sin(u * 80)));
+  lathe(mb, tx + .05, FLOOR + .451, tz, [[0, 0], [.05, 0], [.06, .05], [.045, .1], [.05, .11]], 14, (u, v) => shade(rgb('#cfe0e4'), .9 + .1 * v));
+  for (let k = 0; k < 8; k++) mb.ellipsoid(tx + .05 + Math.cos(k * 2.3) * .03, FLOOR + .475 + (k % 3) * .015, tz + Math.sin(k * 2.3) * .03, .012, .008, .012, 6, 4, () => rgb(['#e0405a', '#f7b52a', '#3a8a5a', '#f2ecdc'][k % 4]));
+  const ax = -2.95, az = -2.3;                                                                 // the armchair, its back to the window
+  box6(mb, ax - .27, FLOOR + .40, az - .24, ax + .27, FLOOR + .46, az + .28, rattan); box6(mb, ax - .27, FLOOR + .33, az - .24, ax + .27, FLOOR + .395, az + .28, wood(.8));
+  box6(mb, ax - .27, FLOOR + .44, az - .31, ax + .27, FLOOR + .92, az - .26, rattan);
+  for (const [x0, x1] of [[ax - .33, ax - .285], [ax + .285, ax + .33]]) box6(mb, x0, FLOOR, az - .32, x1, FLOOR + .62, az + .3, wood(.85));
+  mb.grid(20, 12, (u, v) => [-4.2 + u * 1.5, FLOOR + .008, -2.4 + v * 1.9], (u, v) => (Math.floor(u * 20) + Math.floor(v * 12)) % 7 === 0 ? rgb('#a83248') : shade(rgb('#c9ad74'), .9 + .1 * Math.sin(u * 40)));   // the rug, clear of the floor
 });
+// sit on the sofa (two places) and in the armchair (L)
+[[-4.4 + .26, -1.6, Math.PI / 2], [-4.4 + .26, -1.0, Math.PI / 2], [-2.95, -2.3 + .05, 0]].forEach(([x, z, a]) => { const p = Hw(x, 0, z); G.seats.push({ x: p.x, z: p.z, y: HY + FLOOR + .46, yaw: H.yaw + a, r: .9, kind: 'bench' }); });
 wall(-4.55, -2.1, -3.85, -.5); wall(-3.95, -1.55, -3.15, -1.05); wall(-3.3, -2.62, -2.6, -2.0);
 // tsinelas left by the door, and a rosary hanging from the altar shelf
 build('slippers', mb => { for (const [x, z, a] of [[.35, -3.15, .3], [.5, -3.1, .1], [-.45, -3.2, -.2], [-.3, -3.12, -.4]]) { mb.ellipsoid(x, FLOOR + .008, z, .045 * Math.cos(a) + .1 * Math.abs(Math.sin(a)) * .3, .008, .1, 10, 4, () => rgb(x > 0 ? '#3a7ab8' : '#b8443c'));

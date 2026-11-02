@@ -253,7 +253,8 @@ let briefing = false;
 function brief() {                                              // Lola tells you what today is about, then the first page of the day
   if (briefed() || briefing) return; briefing = true; const ch = chapter();
   const tl = ch.id === 'III' ? 'ilang' : ch.id === 'IV' ? 'alitaptap' : null, extra = tl && !st.tales.includes(tl) ? (st.tales.push(tl), [...S.tales[tl].lines, ['', '', '(' + S.tales[tl].type + ' · ' + S.tales[tl].title + ' · written at the back of the journal)']]) : [];
-  act([...(ch.intro || []), ...extra], () => { st.briefed[ch.id] = true; save(); briefing = false; if (ch.brownout) toast('Hold <b>O</b> · Mata ni Lola · smell the way');
+  const intro = ch.intro || [], mem = ch.id === 'I' && G.memories ? G.memories.breakfast() : [];   // at breakfast they remember, after the first two lines
+  act([...intro.slice(0, 2), ...mem, ...intro.slice(2), ...extra], () => { st.briefed[ch.id] = true; save(); briefing = false; if (ch.brownout) toast('Hold <b>O</b> · Mata ni Lola · smell the way');
     if (ch.id === 'I' && G.interior && G.interior.toDoor) openPage(() => setTimeout(() => G.interior.toDoor(() => toast('Pangitaa ang mga timailhan · <b>go and find the clues</b>')), 900)); else openPage(); });
 }
 function openPage(cb) {
@@ -409,6 +410,7 @@ function start() {
   if (shot === 'journal') { st.met = true; st.briefed[chapter().id] = true; IK.hasBook(true); openPage(); const id = pageId(); page(id).clues.forEach((c, i) => foundClue(id, i, true)); cur = null; q.length = 0; sub.classList.remove('on'); openJournal(true); refreshGoal(); }
   if (shot === 'tell') { st.met = true; st.briefed[chapter().id] = true; openPage(); st.picked[pageId()] = true; cur = null; q.length = 0; sub.classList.remove('on'); openTell(); refreshGoal(); }
   if (shot === 'poem') { st.met = true; st.briefed[chapter().id] = true; openPage(); cur = null; q.length = 0; sub.classList.remove('on'); solvePage(); }
+  if (shot === 'memory') { st.met = true; IK.hasBook(true); G.interior.breakfast(() => {}); G.memories.show(params.get('mem') || 'sampaguita'); }
   if (shot === 'breakfast') { st.met = true; IK.hasBook(true); G.interior.breakfast(() => refreshGoal()); }
   if (params.has('sitdev')) { const want = params.get('sitdev'), stt = (G.seats || []).find(q => want === 'duyan' ? q.kind === 'hammock' : q.kind === 'bench');   // dev: start seated (duyan | bench) for renders
     if (stt) { G.controls.setMode('walk'); G.avatar.enter(stt.x + Math.sin(stt.outYaw ?? stt.yaw) * .4, stt.z + Math.cos(stt.outYaw ?? stt.yaw) * .4, stt.yaw); G.avatar.setView('third'); const A = G.avatar; A.seat = stt; stt.leaving = false; A.sitFrom = { x: A.x, z: A.z }; A.sitK = 1; } }
