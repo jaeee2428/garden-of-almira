@@ -386,6 +386,9 @@ addEventListener('keydown', e => {
   else if (e.code === 'Escape') { openJournal(false); tell.classList.remove('on'); }
 });
 addEventListener('keyup', e => { if (e.code === 'KeyO') setMata(false); });
+// the R key (back to the start of the camera tour) has no place in the story: swallowed before game/controls.js sees it, and its line leaves the keys panel
+addEventListener('keydown', e => { if (e.code === 'KeyR' && e.target.tagName !== 'INPUT') { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+[...document.querySelectorAll('#keys .kg b')].filter(b => /^R$/.test(b.textContent.trim())).forEach(b => { const n = b.nextElementSibling; b.remove(); if (n) n.remove(); });
 
 /* ---------- start ---------- */
 function start() {

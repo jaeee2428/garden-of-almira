@@ -44,6 +44,12 @@ function models() {
       const dmin = wr.filter(Boolean).reduce((m, p) => Math.min(m, V3.Distance(p, cc)), 9); log(dmin > .06, 'Models: the journal is clear of her hands', 'a wrist ' + dmin.toFixed(2) + ' m from its centre'); }
     const bag = scene.getMeshByName('ik_bayong'); if (bag && bag.isEnabled()) { bag.computeWorldMatrix(true); const c = bag.getBoundingInfo().boundingSphere.centerWorld, d = Math.hypot(c.x - A.x, c.z - A.z); log(d > .22 * (A.root.scaling.x || 1), 'Models: the bayong hangs clear of her body', 'centre ' + d.toFixed(2) + ' m from her axis'); }
   }
+  // the dining table: nothing stacked on the same height as something else on the top (flicker), chairs clear of the table, Lola's lap under the apron
+  { const tb = scene.getMeshByName('in_table'); if (tb) { const chk = []; tb.computeWorldMatrix(true); const top = tb.getBoundingInfo().boundingBox.maximumWorld.y;
+      for (const n of ['in_breakfast', 'in_tableset']) { const m = scene.getMeshByName(n); if (!m) continue; const pos = m.getVerticesData('position'), low = new Set(); for (let i = 1; i < pos.length; i += 3) { const d = pos[i] + G.houseY - top; if (d > -.0005 && d < .003) low.add(Math.round(d * 1e4)); }
+        if (low.size) chk.push(n + ' has vertices within 3 mm of the lace runner'); }
+      const L2 = G.lola; if (L2 && L2.atTable) { const lap = L2.pos().y + .21, apron = top - .14; if (lap > apron - .02) chk.push("Lola's lap " + ((lap - apron) * 100).toFixed(1) + ' cm into the apron'); }
+      log(!chk.length, 'Models: the dining table (layers, chairs, Lola at the table)', chk.join('; ')); } }
   const sunk = scene.meshes.filter(m => /^(ik_|lola|iday|bebe)/.test(m.name) && m.isEnabled() && m.getTotalVertices && m.getTotalVertices()).filter(m => { m.computeWorldMatrix(true); const b = m.getBoundingInfo().boundingBox, c = b.centerWorld; return b.maximumWorld.y < hFn(c.x, c.z) - .05; }).map(m => m.name);
   log(!sunk.length, 'Models: story meshes are above the ground', sunk.join(', '));
 }

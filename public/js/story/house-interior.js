@@ -90,10 +90,10 @@ build('banig', mb => mb.grid(24, 16, (u, v) => [TX - 1.4 + u * 2.8, FLOOR + .006
 build('table', mb => { box6(mb, TX - .85, T - .05, TZ - .48, TX + .85, T, TZ + .48, wood(1.05)); box6(mb, TX - .8, T - .14, TZ - .43, TX + .8, T - .05, TZ + .43, wood(.8));
   for (const [dx, dz] of [[-.75, -.38], [.75, -.38], [-.75, .38], [.75, .38]]) lathe(mb, TX + dx, FLOOR, TZ + dz, [[.035, 0], [.03, .08], [.045, .14], [.028, .3], [.04, .45], [.026, .62], [.04, .7]], 10, wood(.9));
   mb.grid(16, 1, (u, v) => [TX - .7 + u * 1.4, T + .002, TZ - .2 + v * .4], (u, v) => shade(rgb('#f7f2e4'), .95 + .05 * Math.sin(u * 60)));
-  for (const sd of [-1, 1]) mb.grid(32, 1, (u, v) => [TX - .7 + u * 1.4, T + .003, TZ + sd * (.2 + .03 * v + .012 * Math.max(0, Math.sin(u * 32 * 3.14)))], () => rgb('#fbf8ef')); });   // scalloped lace edges
+  for (const sd of [-1, 1]) mb.grid(32, 1, (u, v) => [TX - .7 + u * 1.4, T + .004, TZ + sd * (.2 + .03 * v + .012 * Math.max(0, Math.sin(u * 32 * 3.14)))], () => rgb('#fbf8ef')); });   // scalloped lace edges
 wall(TX - .85, TZ - .48, TX + .85, TZ + .48);
 // chairs: narra frames with rattan seats; Lola's at the head of the table
-const CH = [{ x: TX - 1.12, z: TZ, a: Math.PI / 2, lola: true }, { x: TX - .4, z: TZ - .78, a: 0 }, { x: TX + .4, z: TZ - .78, a: 0 }, { x: TX - .4, z: TZ + .78, a: Math.PI }, { x: TX + .4, z: TZ + .78, a: Math.PI }];
+const CH = [{ x: TX - 1.24, z: TZ, a: Math.PI / 2, lola: true }, { x: TX - .4, z: TZ - .86, a: 0 }, { x: TX + .4, z: TZ - .86, a: 0 }, { x: TX - .4, z: TZ + .86, a: Math.PI }, { x: TX + .4, z: TZ + .86, a: Math.PI }];
 build('chairs', mb => CH.forEach(ch => { const ca = Math.cos(ch.a), sa = Math.sin(ch.a), P = (x, z) => [ch.x + x * ca + z * sa, ch.z - x * sa + z * ca];
   const bx = (x0, y0, z0, x1, y1, z1, cf) => { const [ax, az] = P(x0, z0), [bx2, bz] = P(x1, z1); box6(mb, Math.min(ax, bx2), y0, Math.min(az, bz), Math.max(ax, bx2), y1, Math.max(az, bz), cf); };
   for (const [x, z] of [[-.2, -.2], [.2, -.2], [-.2, .2], [.2, .2]]) bx(x - .02, FLOOR, z - .02, x + .02, FLOOR + .45, z + .02, wood(.85));
@@ -109,15 +109,15 @@ build('breakfast', mb => {
   const puto = [[-.08, -.05, 1], [.06, -.08, 0], [.1, .05, 1], [-.04, .09, 0], [-.12, .05, 0], [.0, .0, 1]];
   for (const [x, z, ube] of puto) mb.ellipsoid(bx + x, T + .04, bz + z, .045, .032, .045, 12, 8, (u, v) => ube ? shade(rgb('#7a3d76'), .85 + .2 * v) : shade(rgb('#f2ecdc'), .88 + .15 * v));   // puto maya: white and ube
   for (let k = 0; k < 4; k++) { const a = k * .5 - .8, mx = TX + .55 + Math.cos(a) * .05, mz = TZ + .22 + Math.sin(a) * .05; mb.grid(8, 3, (u, v) => { const t2 = (u - .5) * 1.4; return [mx + Math.cos(a) * .06 * t2, T + .012 + .022 * Math.sin(v * 3.14) * Math.cos(t2), mz + Math.sin(a) * .06 * t2 + (v - .5) * .045 * Math.cos(t2)]; }, (u, v) => shade(rgb('#f7b52a'), .9 + .15 * v)); }   // mango cheeks
-  lathe(mb, TX + .58, T + .006, TZ + .22, [[.0, 0], [.1, 0], [.1, .012], [.0, .014]], 18, rgb('#f4f0e6'));                                                    // their plate
+  lathe(mb, TX + .58, T + .01, TZ + .22, [[.0, 0], [.1, 0], [.1, .012], [.0, .014]], 18, rgb('#f4f0e6'));                                                    // their plate
   const cx = TX + .55, cz = TZ - .2; lathe(mb, cx, T, cz, [[.0, 0], [.065, 0], [.075, .03], [.08, .12], [.07, .17], [.062, .19], [.066, .2]], 18, (u, v) => shade(rgb('#a8a49a'), .8 + .3 * Math.max(0, Math.sin(u * 6.283 * 2 + .5))));   // the chocolatera (aluminum)
   mb.tube([new V3(cx - .07, T + .16, cz), new V3(cx - .2, T + .17, cz), new V3(cx - .24, T + .17, cz)], .011, 6, () => rgb('#3a2a1c'));                   // its long handle
   mb.tube([new V3(cx + .015, T + .05, cz), new V3(cx + .02, T + .34, cz + .01)], .008, 6, () => rgb('#8a5a32')); mb.ellipsoid(cx + .015, T + .07, cz, .03, .03, .03, 10, 8, () => rgb('#8a5a32'));   // the batirol in the pot
   steamAt.push([cx, T + .21, cz]);
-  for (const [x, z] of [[TX - .65, TZ], [TX - .3, TZ - .3], [TX + .3, TZ - .3], [TX - .3, TZ + .3], [TX + .3, TZ + .3]]) { lathe(mb, x, T + .002, z, [[0, 0], [.065, 0], [.068, .008], [0, .01]], 14, rgb('#f4f0e6'));   // saucer
-    lathe(mb, x, T + .008, z, [[0, 0], [.024, 0], [.03, .02], [.034, .05], [.035, .052]], 14, (u, v) => v > .85 ? rgb('#3a5f9a') : rgb('#f6f3ec'));   // tasa, blue rim
-    mb.grid(12, 1, (u, v) => { const a = u * 6.283, r = .032 * (1 - v); return [x + Math.cos(a) * r, T + .053, z + Math.sin(a) * r]; }, () => rgb('#3a1e10')); steamAt.push([x, T + .07, z]); }
-  for (let k = 0; k < 5; k++) mb.ellipsoid(TX + .28 + k * .035, T + .007, TZ - .05, .016, .006, .016, 8, 4, () => rgb('#4a2614'));   // a few tablea discs
+  for (const [x, z] of [[TX - .65, TZ], [TX - .3, TZ - .3], [TX + .3, TZ - .3], [TX - .3, TZ + .3], [TX + .3, TZ + .3]]) { lathe(mb, x, T + .01, z, [[0, 0], [.065, 0], [.068, .008], [0, .01]], 14, rgb('#f4f0e6'));   // saucer
+    lathe(mb, x, T + .02, z, [[0, 0], [.024, 0], [.03, .02], [.034, .05], [.035, .052]], 14, (u, v) => v > .85 ? rgb('#3a5f9a') : rgb('#f6f3ec'));   // tasa, blue rim
+    mb.grid(12, 1, (u, v) => { const a = u * 6.283, r = .032 * (1 - v); return [x + Math.cos(a) * r, T + .065, z + Math.sin(a) * r]; }, () => rgb('#3a1e10')); steamAt.push([x, T + .082, z]); }
+  for (let k = 0; k < 5; k++) mb.ellipsoid(TX + .52 + k * .035, T + .016, TZ + .02, .016, .006, .016, 8, 4, () => rgb('#4a2614'));   // a few tablea discs
 });
 // the capiz lamp over the table (on its chain)
 build('lampChain', mb => { mb.tube([new V3(TX, F2 - .08, TZ), new V3(TX, F2 - .75, TZ)], .006, 4, () => rgb('#3a3a36')); }, IN, false);
@@ -355,10 +355,10 @@ const fanAim = Math.atan2(TZ - fanZ, -(TX - fanX));                             
 life.push(t => { fanHead.rotation.y = fanAim + .45 * Math.sin(t * .45); fanBlades.rotation.x = t * 18; });
 
 /* the table changes with the day: breakfast in chapter I, otherwise a crocheted doily with a vase of sampaguita and a bowl of fruit */
-build('tableset', mb => { lathe(mb, TX, T + .003, TZ, [[0, 0], [.22, 0], [.24, .002], [0, .003]], 28, (u, v) => shade(rgb('#fbf8ef'), .95 + .05 * Math.sin(u * 90)));
-  lathe(mb, TX - .1, T + .004, TZ, [[0, 0], [.05, 0], [.06, .06], [.035, .16], [.045, .2]], 14, rgb('#4a7a9a'));
+build('tableset', mb => { lathe(mb, TX, T + .008, TZ, [[0, 0], [.22, 0], [.24, .002], [0, .003]], 28, (u, v) => shade(rgb('#fbf8ef'), .95 + .05 * Math.sin(u * 90)));
+  lathe(mb, TX - .1, T + .012, TZ, [[0, 0], [.05, 0], [.06, .06], [.035, .16], [.045, .2]], 14, rgb('#4a7a9a'));
   for (let k = 0; k < 7; k++) { const a = k * .9; mb.tube([new V3(TX - .1, T + .18, TZ), new V3(TX - .1 + Math.cos(a) * .06, T + .32, TZ + Math.sin(a) * .06)], .003, 3, () => rgb('#3f7a2e')); for (let q = 0; q < 3; q++) mb.ellipsoid(TX - .1 + Math.cos(a) * (.06 - q * .012), T + .32 - q * .03, TZ + Math.sin(a) * (.06 - q * .012), .013, .011, .013, 6, 4, () => rgb('#fbf8ef')); }
-  lathe(mb, TX + .2, T + .004, TZ, [[0, 0], [.08, 0], [.13, .05], [.14, .06]], 18, rgb('#c9a464'));
+  lathe(mb, TX + .2, T + .012, TZ, [[0, 0], [.08, 0], [.13, .05], [.14, .06]], 18, rgb('#c9a464'));
   [[.0, .0, '#f7b52a'], [.05, .03, '#7ab030'], [-.04, .04, '#e0602a'], [.03, -.05, '#f7b52a']].forEach(([x, z, cl]) => mb.ellipsoid(TX + .2 + x, T + .07, TZ + z, .04, .035, .055, 10, 8, () => rgb(cl))); });
 const breakfastM = scene.getMeshByName('in_breakfast'), tablesetM = scene.getMeshByName('in_tableset');
 G.interior.setTable = kind => { if (breakfastM) breakfastM.metadata = { on: kind === 'breakfast' }; if (tablesetM) tablesetM.metadata = { on: kind !== 'breakfast' }; };
@@ -389,7 +389,7 @@ ITEMS.forEach(it => { G.INFO_OTHER['in_' + it.id] = { ceb: it.lbl.split(' · ')[
 G.INFO_OTHER.in_cat.ceb = 'Mingming';
 // sit in the rocking chair (L, like the papag) and at the table
 { const p = Hw(RK.x, 0, RK.z); G.seats.push({ x: p.x, z: p.z, y: HY + FLOOR + .44, yaw: H.yaw - .5, r: 1.1, kind: 'bench', rocker: true }); }
-const chairSeats = CH.filter(ch => !ch.lola).map(ch => { const p = Hw(ch.x, 0, ch.z), st = { x: p.x, z: p.z, y: HY + FLOOR + .47, yaw: H.yaw + ch.a, r: .8, kind: 'bench' }; G.seats.push(st); return st; });
+const chairSeats = CH.filter(ch => !ch.lola).map(ch => { const p = Hw(ch.x + Math.sin(ch.a) * .07, 0, ch.z + Math.cos(ch.a) * .07), st = { x: p.x, z: p.z, y: HY + FLOOR + .47, yaw: H.yaw + ch.a, r: .8, kind: 'bench' }; G.seats.push(st); return st; });
 G.interior.near = () => { if (where() !== 'inside') return null; const A = G.avatar, [lx, lz] = toLocal(A.x, A.z); let best = null, bd = 1e9;
   for (const it of ITEMS) { const d = Math.hypot(lx - it.at[0], lz - it.at[2]); if (d < it.r && d < bd) { bd = d; best = it; } } return best; };
 G.interior.pick = id => { const it = ITEMS.find(i => i.id === id); if (it) it.act(); };
