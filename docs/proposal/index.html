@@ -37,6 +37,8 @@ em.ceb{font-family:var(--serifi);font-size:1.06em;font-style:italic;color:var(--
 .card{background:var(--glass2);border:1px solid var(--line);border-radius:16px;padding:2.2vh 1.4vw;transition:transform .35s cubic-bezier(.2,.8,.2,1),background .3s,border-color .3s}
 .card:hover{transform:translateY(-4px);background:rgba(255,255,255,.12);border-color:rgba(243,196,107,.45)}
 .card .ico{font-size:1.6rem;margin-bottom:.8vh;display:block}
+.card .num{display:block;font:600 1.5rem var(--serif);color:var(--gold);margin-bottom:.6vh}
+.lbl{font:600 .68rem var(--sans);letter-spacing:.16em;text-transform:uppercase;color:#8b6a3e;margin-right:.4em}
 .card p{font-size:clamp(.86rem,1.08vw,1.02rem)}
 .take{margin-top:2.6vh;padding:1.6vh 1.4vw;border-left:3px solid var(--gold);background:rgba(243,196,107,.08);border-radius:0 12px 12px 0}
 .take p{color:var(--ink)}
@@ -167,6 +169,16 @@ ul.built li.todo::before{content:"○";color:var(--gold)}
 
 <main id="deck">
 
+<!-- 0 COVER -->
+<section class="slide" data-notes="Good day. This is our thesis proposal, Hardin ni Almira: a 3D garden game about Cebuano flowers that heal. I will start with why it matters, then the game, then how we will test it.">
+  <div class="title">
+    <div class="kicker">Thesis proposal</div>
+    <h1>Hardin ni Almira</h1>
+    <p class="tag">Mga bulak nga tambal · flowers that heal</p>
+    <p class="by">by<strong>Princess Jaena Marie O. De La Peña</strong>BS Computer Science · University of the Philippines Cebu</p>
+  </div>
+</section>
+
 <!-- 1 BACKGROUND -->
 <section class="slide" data-notes="Our grandmothers know these plants by name, by use and by story. Most of it was never written down. It is passed on by talking and by doing. If the young do not learn it, it is gone. That is the problem this thesis works on.">
   <div class="panel">
@@ -178,9 +190,9 @@ ul.built li.todo::before{content:"○";color:var(--gold)}
         <p style="margin-top:2vh">Young Cebuanos see these flowers every day. Many do not know their names or what they were used for. Knowledge that is not passed on is lost.</p>
       </div>
       <div class="grid" style="gap:1.2vh">
-        <div class="card"><span class="ico">♨︎</span><h3><em class="ceb">Tuob</em> · healing steam</h3><p>Boil the leaves, breathe in the steam.</p></div>
-        <div class="card"><span class="ico">🌿</span><h3><em class="ceb">Palina</em> · cleansing smoke</h3><p>Burn dried herbs to cleanse a person or a house.</p></div>
-        <div class="card"><span class="ico">🫙</span><h3><em class="ceb">Hilot</em> with <em class="ceb">lana</em></h3><p>Massage with herbal oil, often with an <em class="ceb">orasyon</em> said over it.</p></div>
+        <div class="card"><h3><em class="ceb">Tuob</em> · healing steam</h3><p>Boil the leaves, breathe in the steam.</p></div>
+        <div class="card"><h3><em class="ceb">Palina</em> · cleansing smoke</h3><p>Burn dried herbs to cleanse a person or a house.</p></div>
+        <div class="card"><h3><em class="ceb">Hilot</em> with <em class="ceb">lana</em></h3><p>Massage with herbal oil, often with an <em class="ceb">orasyon</em> said over it.</p></div>
       </div>
     </div>
   </div>
@@ -198,9 +210,9 @@ ul.built li.todo::before{content:"○";color:var(--gold)}
         <p style="margin-top:2vh">Everything in this thesis grows from it: the garden, the journal, Lola Almira, and her poems, used with Ma'am Alburo's permission.</p>
       </div>
       <div class="grid" style="gap:1.2vh">
-        <div class="card"><h3>🌺 The garden</h3><p>A Cebuano garden as the whole world of the game.</p></div>
-        <div class="card"><h3>📖 The journal</h3><p>One page per flower: a poem and her knowledge.</p></div>
-        <div class="card"><h3>👁️ The fading sight</h3><p>Knowledge held by one person, at risk of being lost.</p></div>
+        <div class="card"><h3>The garden</h3><p>A Cebuano garden as the whole world of the game.</p></div>
+        <div class="card"><h3>The journal</h3><p>One page per flower: a poem and her knowledge.</p></div>
+        <div class="card"><h3>The fading sight</h3><p>Knowledge held by one person, at risk of being lost.</p></div>
       </div>
     </div>
   </div>
@@ -258,10 +270,10 @@ ul.built li.todo::before{content:"○";color:var(--gold)}
     <div class="kicker">Review of related literature · 4</div>
     <h2>Closest existing works</h2>
     <div class="grid g4">
-      <div class="card"><span class="ico">📚</span><h3>StuartXchange · PTKDL</h3><p>Philippine medicinal plants and traditional health knowledge, kept as text <span class="cite">(Stuart, n.d.; UP Manila IHM, n.d.)</span>.</p></div>
-      <div class="card"><span class="ico">🔍</span><h3>Botany Manor</h3><p>Identify plants by collecting clues and deducing what they need <span class="cite">(Balloon Studios, 2024)</span>.</p></div>
-      <div class="card"><span class="ico">🌆</span><h3>Until Then</h3><p>A Filipino story game where the culture lives in everyday scenes, never explained <span class="cite">(Polychroma Games, 2024)</span>.</p></div>
-      <div class="card"><span class="ico">❄️</span><h3>Never Alone · Mulaka</h3><p>Games built on Iñupiaq and Rarámuri stories <span class="cite">(Upper One Games, 2014; Lienzo, 2018)</span>.</p></div>
+      <div class="card"><h3>StuartXchange · PTKDL</h3><p>Philippine medicinal plants and traditional health knowledge, kept as text <span class="cite">(Stuart, n.d.; UP Manila IHM, n.d.)</span>.</p></div>
+      <div class="card"><h3>Botany Manor</h3><p>Identify plants by collecting clues and deducing what they need <span class="cite">(Balloon Studios, 2024)</span>.</p></div>
+      <div class="card"><h3>Until Then</h3><p>A Filipino story game where the culture lives in everyday scenes, never explained <span class="cite">(Polychroma Games, 2024)</span>.</p></div>
+      <div class="card"><h3>Never Alone · Mulaka</h3><p>Games built on Iñupiaq and Rarámuri stories <span class="cite">(Upper One Games, 2014; Lienzo, 2018)</span>.</p></div>
     </div>
     <div class="take"><p>The facts exist as <b>text</b>. Games can carry <b>oral tradition</b>. No one has joined the two for Cebuano plants.</p></div>
   </div>
@@ -327,7 +339,7 @@ ul.built li.todo::before{content:"○";color:var(--gold)}
         </ul>
       </div>
       <div class="page" style="padding:4vh 2.4vw">
-        <span class="stamp ok">NAHUMAN ✓</span>
+        <span class="stamp ok">NAHUMAN</span>
         <p style="font-weight:600;font-size:1.1em">Pahina 1 · Sampaguita</p>
         <p style="margin-top:2vh;font-style:italic;color:#7a6346;line-height:2">[ Balak ni Erlinda K. Alburo ]<br>· · · · · · · · · · · · · · ·<br>· · · · · · · · · · · · ·<br>· · · · · · · · · · · · · · · ·</p>
         <p class="note" style="color:#7a6346">The poem text goes here exactly as she wrote it.</p>
@@ -350,7 +362,7 @@ ul.built li.todo::before{content:"○";color:var(--gold)}
         <div class="step"><i>5</i>Describe it to Lola</div>
         <div class="step"><i>6</i>Lola recites its poem</div>
         <div class="step"><i>7</i>Page stamped, next page</div>
-        <div style="margin-top:1.2vh"><button class="btn" id="playflow">▶ Play example</button></div>
+        <div style="margin-top:1.2vh"><button class="btn" id="playflow">Play example</button></div>
       </div>
       <div class="page" id="ex">
         <span class="stamp" id="exstamp">KULANG PA</span>
@@ -360,10 +372,10 @@ ul.built li.todo::before{content:"○";color:var(--gold)}
         <p>Gamit: <span class="blank" id="b2">?</span></p>
         <p style="margin:1.6vh 0 .6vh;font-weight:600">Mga timailhan · clues</p>
         <ul style="list-style:none;display:grid;gap:.7vh">
-          <li>📖 <i>“I always know when it opens. Its perfume is for the ones who walk at night.”</i></li>
-          <li>❓ <i>A lady who dresses up only when the sun goes down.</i></li>
-          <li>👃 Near the gate the air turns sweet after 7 pm.</li>
-          <li>🗣️ Nang Iday: <i>“Smell it, day, don’t drink it.”</i></li>
+          <li><span class="lbl">Pahina ni Lola</span> <i>“I always know when it opens. Its perfume is for the ones who walk at night.”</i></li>
+          <li><span class="lbl">Tigmo</span> <i>A lady who dresses up only when the sun goes down.</i></li>
+          <li><span class="lbl">Nasimhot</span> Near the gate the air turns sweet after 7 pm.</li>
+          <li><span class="lbl">Nadungog</span> Nang Iday: <i>“Smell it, day, don’t drink it.”</i></li>
         </ul>
       </div>
     </div>
@@ -393,12 +405,12 @@ ul.built li.todo::before{content:"○";color:var(--gold)}
     <div class="kicker">Who can benefit?</div>
     <h2>From the classroom to the community</h2>
     <div class="grid g3">
-      <div class="card"><span class="ico">🎒</span><h3>Cebuano students</h3><p>Learn the names, uses and cautions of flowers they see every day.</p></div>
-      <div class="card"><span class="ico">🧑‍🏫</span><h3>Teachers</h3><p>A free tool for lessons on local culture, language and science.</p></div>
-      <div class="card"><span class="ico">👵</span><h3>Elders and healers</h3><p>Their knowledge is recorded, checked and credited to them.</p></div>
-      <div class="card"><span class="ico">💻</span><h3>Developers</h3><p>A reference for fast 3D web games: GPU wind, levels of detail, plants made from code.</p></div>
-      <div class="card"><span class="ico">🏛️</span><h3>Cultural workers</h3><p>An example of telling oral tradition with respect in a game.</p></div>
-      <div class="card"><span class="ico">🔭</span><h3>Future researchers</h3><p>Can add more plants, towns, languages and stories.</p></div>
+      <div class="card"><h3>Cebuano students</h3><p>Learn the names, uses and cautions of flowers they see every day.</p></div>
+      <div class="card"><h3>Teachers</h3><p>A free tool for lessons on local culture, language and science.</p></div>
+      <div class="card"><h3>Elders and healers</h3><p>Their knowledge is recorded, checked and credited to them.</p></div>
+      <div class="card"><h3>Developers</h3><p>A reference for fast 3D web games: GPU wind, levels of detail, plants made from code.</p></div>
+      <div class="card"><h3>Cultural workers</h3><p>An example of telling oral tradition with respect in a game.</p></div>
+      <div class="card"><h3>Future researchers</h3><p>Can add more plants, towns, languages and stories.</p></div>
     </div>
   </div>
 </section>
@@ -439,12 +451,12 @@ ul.built li.todo::before{content:"○";color:var(--gold)}
     <h2>Research and development design</h2>
     <p style="margin-bottom:2.4vh">We build in rounds. Every round ends with a check by cultural reviewers.</p>
     <div class="grid g3" id="cycle">
-      <div class="card"><span class="ico">1 · 🔎</span><h3>Research</h3><p>Published studies, talks with elders and healers, stories with named sources.</p></div>
-      <div class="card"><span class="ico">2 · ✏️</span><h3>Design</h3><p>Story, journal pages, clue types, chapters.</p></div>
-      <div class="card"><span class="ico">3 · 🛠️</span><h3>Build</h3><p>Garden, flowers, Lola Almira, journal and loop in Babylon.js.</p></div>
-      <div class="card"><span class="ico">4 · 🧓</span><h3>Review</h3><p>Names, Cebuano lines and uses checked by reviewers.</p></div>
-      <div class="card"><span class="ico">5 · 🧪</span><h3>Test</h3><p>Learning, ease of play, enjoyment and speed.</p></div>
-      <div class="card"><span class="ico">6 · 🔁</span><h3>Improve</h3><p>Fix what testers and reviewers found. Repeat.</p></div>
+      <div class="card"><span class="num">1</span><h3>Research</h3><p>Published studies, talks with elders and healers, stories with named sources.</p></div>
+      <div class="card"><span class="num">2</span><h3>Design</h3><p>Story, journal pages, clue types, chapters.</p></div>
+      <div class="card"><span class="num">3</span><h3>Build</h3><p>Garden, flowers, Lola Almira, journal and loop in Babylon.js.</p></div>
+      <div class="card"><span class="num">4</span><h3>Review</h3><p>Names, Cebuano lines and uses checked by reviewers.</p></div>
+      <div class="card"><span class="num">5</span><h3>Test</h3><p>Learning, ease of play, enjoyment and speed.</p></div>
+      <div class="card"><span class="num">6</span><h3>Improve</h3><p>Fix what testers and reviewers found. Repeat.</p></div>
     </div>
   </div>
 </section>
@@ -480,9 +492,9 @@ ul.built li.todo::before{content:"○";color:var(--gold)}
       <div class="card"><h3>No losing</h3><p>Fewer than 3 true details? Lola asks about one she is missing. That is the hint.</p></div>
     </div>
     <div class="grid g3" style="margin-top:1.6vw">
-      <div class="card"><h3>📖 Lola's page · ❓ Tigmo</h3><p>What she wrote, and a Cebuano riddle.</p></div>
-      <div class="card"><h3>👃 In the garden</h3><p>Scent at night, colour, leaf, bees, place.</p></div>
-      <div class="card"><h3>🗣️ Neighbours · 🌙 Sugilanon</h3><p>How people use it, and stories at dusk.</p></div>
+      <div class="card"><h3>Lola's page · Tigmo</h3><p>What she wrote, and a Cebuano riddle.</p></div>
+      <div class="card"><h3>In the garden</h3><p>Scent at night, colour, leaf, bees, place.</p></div>
+      <div class="card"><h3>Neighbours · Sugilanon</h3><p>How people use it, and stories at dusk.</p></div>
     </div>
   </div>
 </section>
@@ -493,12 +505,12 @@ ul.built li.todo::before{content:"○";color:var(--gold)}
     <div class="kicker">Game flow</div>
     <h2>One summer, eighteen pages</h2>
     <div class="chap">
-      <div class="card"><div class="t">Prologue</div><h3>Pag-uli</h3><p>Coming home. Sampaguita. Learn the loop.</p></div>
+      <div class="card"><div class="t">Prologue · Hapon</div><h3>Pag-uli</h3><p>Coming home in the afternoon. Sampaguita. Learn the loop.</p></div>
       <div class="card"><div class="t">I · Buntag</div><h3>Ang nataran</h3><p>Yard and house. 5 pages. Riddles.</p></div>
       <div class="card"><div class="t">II · Udto</div><h3>Lim-aw ug baybayon</h3><p>Pond and shore. 5 pages. Neighbours.</p></div>
       <div class="card"><div class="t">III · Hapon</div><h3>Tambal</h3><p>Remedies. 4 pages. Adelfa teaches caution.</p></div>
       <div class="card"><div class="t">IV · Gabii</div><h3>Brownout</h3><p>Candles and stories. 3 pages. Find by scent.</p></div>
-      <div class="card"><div class="t">✿ Fiesta</div><h3>Pagmata</h3><p>The journal is read to Lola.</p></div>
+      <div class="card"><div class="t">Fiesta</div><h3>Pagmata</h3><p>The journal is read to Lola.</p></div>
     </div>
     <div class="sense"><span style="background:#f6d77a"></span><span style="background:#f3c46b"></span><span style="background:#e9a06b"></span><span style="background:#c4707a"></span><span style="background:#6c5a9a"></span><span style="background:#2d3566"></span></div>
     <div class="senselab"><span>Clues by sight</span><span>scent and touch</span><span>scent, sound and memory</span></div>
@@ -529,8 +541,9 @@ ul.built li.todo::before{content:"○";color:var(--gold)}
           <li>Buntag to Gabii, wind on every plant, a living sea</li>
           <li>Hens, egret, butterflies, fireflies, live sound</li>
           <li>Bayong collection and the final awakening</li>
-          <li class="todo">Lola Almira, journal, clues and word bank</li>
-          <li class="todo">Describing to Lola, her poems, the chapters</li>
+          <li>Lola Almira, the journal, clues and word bank (story prototype)</li>
+          <li>Describing to Lola and the chapters (story prototype)</li>
+          <li class="todo">Ma'am Alburo's poems (placeholders for now, marked not final)</li>
         </ul>
         <div class="flowers">
           <figure><img src="assets/f-sampaguita.jpg" alt=""><figcaption>Sampaguita</figcaption></figure>
@@ -538,9 +551,55 @@ ul.built li.todo::before{content:"○";color:var(--gold)}
           <figure><img src="assets/f-dama.jpg" alt=""><figcaption>Dama de noche</figcaption></figure>
           <figure><img src="assets/f-adelfa.jpg" alt=""><figcaption>Adelfa</figcaption></figure>
         </div>
-        <div style="margin-top:1.4vh"><button class="btn" id="opendemo">▶ Open the live garden</button></div>
+        <div style="margin-top:1.4vh"><button class="btn" id="opendemo">Open the live garden</button></div>
       </div>
     </div>
+  </div>
+</section>
+
+<!-- 18b STORY PROTOTYPE: ONE DAY PLAYED -->
+<section class="slide" data-notes="The story prototype plays the loop as a story. The prologue is in the afternoon: Lola gives the first page, the sampaguita. The player walks the garden, talks to people, looks closely, and fills the page from the word bank. When the flower is picked the camera closes in on it in Ikaw's hand: Mao diay ni ang sampaguita, so this is the sampaguita. Its photo goes into the journal, she brings it to Lola and describes it, Lola recites the poem, and the Nahuman card closes the page. The night passes, and chapter one opens at breakfast with Lola, who remembers her years as a botanist. The poems shown are placeholders marked not final until Ma'am Alburo's are added. Click a thumbnail to switch pictures.">
+  <div class="panel">
+    <div class="kicker">Story prototype</div>
+    <h2>One day, played as a story</h2>
+    <div class="shots">
+      <div>
+        <div class="main"><img id="sshot" src="assets/s-breakfast.jpg" alt="Story prototype screenshot"><div class="cap">Buntag · breakfast with Lola, puto maya and sikwate</div></div>
+        <div class="thumbs">
+          <img class="sel" src="assets/s-breakfast.jpg" data-cap="Buntag · breakfast with Lola, puto maya and sikwate" alt="">
+          <img src="assets/s-house.jpg" data-cap="Inside the house: the dining room and the sala" alt="">
+          <img src="assets/s-journal.jpg" data-cap="The journal: clues and the word bank" alt="">
+          <img src="assets/s-nahuman.jpg" data-cap="Nahuman: the poem and the flower's photo" alt="">
+        </div>
+      </div>
+      <div class="flow">
+        <div class="step"><i>1</i>Prologue · Hapon: Lola gives the first page</div>
+        <div class="step"><i>2</i>Walk, talk, look closely</div>
+        <div class="step"><i>3</i>Fill the page from the word bank</div>
+        <div class="step"><i>4</i>Pick it: “Mao diay ni ang …”</div>
+        <div class="step"><i>5</i>Bring it to Lola and describe it</div>
+        <div class="step"><i>6</i>Poem and the Nahuman card</div>
+        <div class="step"><i>7</i>Night passes · breakfast with Lola</div>
+        <p class="note">Poems shown are placeholders marked <i>not final</i> until Ma'am Alburo's are added.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 18c STORY PROTOTYPE: PEOPLE AND THE HOUSE -->
+<section class="slide" data-notes="The people and the house. Ikaw is the apo, just home from the city. Lola Almira is a botanist losing her sight; at breakfast her memories of fieldwork float up, without giving away any flower. Nang Iday at the well and her daughter Bebe give clues and tell old tales. Mingming the cat stays by the house. The house can be walked: up the stairs, through the door, into the sala and the dining room. It plays with keyboard and mouse or a game controller.">
+  <div class="panel">
+    <div class="kicker">Story prototype</div>
+    <h2>The people and the house</h2>
+    <div class="grid g3">
+      <div class="card"><h3><em class="ceb">Ikaw</em></h3><p>The <em class="ceb">apo</em>, just home from the city. Carries the bayong and Lola's journal.</p></div>
+      <div class="card"><h3>Lola Almira</h3><p>A botanist losing her sight. At breakfast she remembers her fieldwork, the herbarium and her hand lens.</p></div>
+      <div class="card"><h3>Nang Iday · Bebe</h3><p>The neighbour at the well and her daughter. They give clues and tell old tales.</p></div>
+      <div class="card"><h3>The house</h3><p>Walk up the stairs and through the door into the sala and the dining room.</p></div>
+      <div class="card"><h3>Mingming</h3><p>Lola's cat by the rocking chair. Licks a paw, looks at you, meows and purrs when petted.</p></div>
+      <div class="card"><h3>Controls</h3><p>W A S D walk · Enter talk · I look and pick · J journal · or a game controller.</p></div>
+    </div>
+    <div class="take"><p>The culture lives in <b>ordinary moments</b>: puto maya and sikwate, the radio, a brownout lamparilla. Never explained, only lived.</p></div>
   </div>
 </section>
 
@@ -550,10 +609,10 @@ ul.built li.todo::before{content:"○";color:var(--gold)}
     <div class="kicker">Evaluation</div>
     <h2>How we will know it works</h2>
     <div class="grid g2">
-      <div class="card"><h3>🎓 Learning</h3><p class="q">Do players remember names, uses and cautions?</p><p>Quiz on 6 to 8 flowers before and after playing. Score: <i>g = (post − pre) / (max − pre)</i> <span class="cite">(Hake, 1998)</span>.</p></div>
-      <div class="card"><h3>🙂 Ease and enjoyment</h3><p class="q">Is it easy and pleasant to play?</p><p>System Usability Scale <span class="cite">(Brooke, 1996)</span> and Game Experience Questionnaire <span class="cite">(IJsselsteijn et al., 2013)</span>, plus open questions.</p></div>
-      <div class="card"><h3>🧓 Accuracy and respect</h3><p class="q">Is the knowledge right, and told with care?</p><p>Elders, healers and cultural experts review names, Cebuano lines, uses and stories.</p></div>
-      <div class="card"><h3>⚡ Speed and function</h3><p class="q">Does every feature work and run smoothly?</p><p>Each feature tested. Frame rate, load time and draw calls measured on a school laptop.</p></div>
+      <div class="card"><h3>Learning</h3><p class="q">Do players remember names, uses and cautions?</p><p>Quiz on 6 to 8 flowers before and after playing. Score: <i>g = (post − pre) / (max − pre)</i> <span class="cite">(Hake, 1998)</span>.</p></div>
+      <div class="card"><h3>Ease and enjoyment</h3><p class="q">Is it easy and pleasant to play?</p><p>System Usability Scale <span class="cite">(Brooke, 1996)</span> and Game Experience Questionnaire <span class="cite">(IJsselsteijn et al., 2013)</span>, plus open questions.</p></div>
+      <div class="card"><h3>Accuracy and respect</h3><p class="q">Is the knowledge right, and told with care?</p><p>Elders, healers and cultural experts review names, Cebuano lines, uses and stories.</p></div>
+      <div class="card"><h3>Speed and function</h3><p class="q">Does every feature work and run smoothly?</p><p>Each feature tested. Frame rate, load time and draw calls measured on a school laptop.</p></div>
     </div>
   </div>
 </section>
@@ -617,7 +676,7 @@ ul.built li.todo::before{content:"○";color:var(--gold)}
 
 </main>
 
-<div id="demo"><button class="btn x" id="closedemo">✕ Close</button></div>
+<div id="demo"><button class="btn x" id="closedemo">Close</button></div>
 <div id="notes"><b>Speaker notes</b><span id="notetext"></span></div>
 
 <div id="hud">
@@ -675,14 +734,15 @@ document.getElementById('playflow').onclick=()=>{
     st.forEach(y=>y.classList.remove('hot'));x.classList.add('hot');
     if(k===2){b1.textContent='dama de noche';b2.textContent='alimyon ra · do not drink';b1.classList.add('solved');b2.classList.add('solved')}
     if(k===5){t.textContent='Dama de noche'}
-    if(k===6){s.textContent='NAHUMAN ✓';s.classList.add('ok');burst(innerWidth*.72,innerHeight*.35,26)}
+    if(k===6){s.textContent='NAHUMAN';s.classList.add('ok');burst(innerWidth*.72,innerHeight*.35,26)}
   },k*900));
 };
 /* gallery */
-document.querySelectorAll('#thumbs img').forEach(im=>im.onclick=()=>{
-  document.querySelectorAll('#thumbs img').forEach(x=>x.classList.remove('sel'));im.classList.add('sel');
-  const s=document.getElementById('shot');s.style.opacity=0;setTimeout(()=>{s.src=im.src;s.style.opacity=1},250);
-  document.getElementById('shotcap').textContent=im.dataset.cap;
+document.querySelectorAll('.thumbs img').forEach(im=>im.onclick=()=>{
+  const box=im.closest('.shots');
+  box.querySelectorAll('.thumbs img').forEach(x=>x.classList.remove('sel'));im.classList.add('sel');
+  const s=box.querySelector('.main img');s.style.opacity=0;setTimeout(()=>{s.src=im.src;s.style.opacity=1},250);
+  box.querySelector('.main .cap').textContent=im.dataset.cap;
 });
 /* live garden: local server first, deployed site as fallback */
 const demo=document.getElementById('demo');

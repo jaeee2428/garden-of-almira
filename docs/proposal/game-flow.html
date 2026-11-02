@@ -633,7 +633,7 @@ footer{padding:48px 0;color:var(--mute);font-size:.85rem}
      setTimeout(()=>document.getElementById('poemmock').scrollIntoView({behavior:'smooth',block:'center'}),1400)}
    else{const miss=['humot sa gabii','puti','duol sa ganghaan'].find(t=>!on.some(x=>x.textContent===t));
      const qs={'humot sa gabii':['“Humot ba kini sa gabii o sa buntag?”','Is it fragrant at night or in the morning?'],'puti':['“Unsa may kolor, day? Puti ba?”','What colour is it, dear? White?'],'duol sa ganghaan':['“Asa man kini nimo nakita?”','Where did you find it?']};
-     say.textContent=qs[miss][0];en.textContent=qs[miss][1]+'  (a hint, not a loss)';chips.forEach(x=>x.classList.remove('on'));cc.textContent='Pick 3 details'}}})();
+     say.textContent=qs[miss][0];en.textContent=qs[miss][1];chips.forEach(x=>x.classList.remove('on'));cc.textContent='Pick 3 details'}}})();
 /* F · hold O or the button */
 (()=>{const m=document.getElementById('mata'),b=document.getElementById('holdO');const on=()=>m.classList.add('on'),off=()=>m.classList.remove('on');
  b.addEventListener('pointerdown',on);addEventListener('pointerup',off);
