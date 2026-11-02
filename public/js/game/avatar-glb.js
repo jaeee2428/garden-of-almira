@@ -92,19 +92,32 @@ B.SceneLoader.ImportMeshAsync(null, '/assets/avatar/', 'ikaw.gltf', scene).then(
     for (const p of [el, V3.LerpToRef(el, wr, .5, _p).clone(), wr]) { if (p.y < hip.y - .3 * sc || p.y > ch.y + .12 * sc) continue;
       const dx = p.x - hip.x, dz = p.z - hip.z, lx = dx * cy - dz * sy, lz = dx * sy + dz * cy, e = Math.hypot(lx / (ax + r), lz / (az + r)); if (e < 1) worst = Math.max(worst, 1 - e); }
     return worst; };
-  // smooth: the correction is a spring per arm that rises quickly when the arm is inside and lets go slowly once it is clear,
-  // so the arm eases out and back instead of stepping in and out every frame
+  // A.swing(name, 'fwd' | 'out', ang): turn a bone in HER frame, whatever its own axes are. 'fwd' brings the hand forward / up in front
+  // of her (about her right axis), 'out' moves it away from her side (about her forward axis). Which sign does that is measured once on
+  // the real model by trying a small turn and watching where the wrist goes, so an arm can never be bent backward by mistake.
+  const qs = new B.Quaternion(), _ax = new V3(), _inv = new B.Matrix(), swingSign = {};
+  const armOf = n => n.endsWith('.L') ? 'L' : 'R', chainFrom = n => { const s2 = armOf(n), all = ['Shoulder.' + s2, 'UpperArm.' + s2, 'LowerArm.' + s2, 'Wrist.' + s2]; return all.slice(all.indexOf(n)); };
+  const herFrame = p => { const hip = bone['Hips'].getAbsolutePosition(), cy = Math.cos(A.yaw), sy = Math.sin(A.yaw), dx = p.x - hip.x, dz = p.z - hip.z; return { lx: dx * cy - dz * sy, lz: dx * sy + dz * cy }; };
+  function rawSwing(n, kind, ang) { const b = bone[n]; if (!b || !b.rotationQuaternion || !b.parent) return;
+    const cy = Math.cos(A.yaw), sy = Math.sin(A.yaw); if (kind === 'fwd') _ax.set(cy, 0, -sy); else _ax.set(sy, 0, cy);   // her right axis / her forward axis (world)
+    b.parent.getWorldMatrix().invertToRef(_inv); V3.TransformNormalToRef(_ax, _inv, _ax); _ax.normalize();
+    B.Quaternion.RotationAxisToRef(_ax, ang, qs); qs.multiplyToRef(b.rotationQuaternion, b.rotationQuaternion); }   // rotate in the parent's space
+  A.swing = (n, kind, ang) => { if (!bone[n] || Math.abs(ang) < 1e-4) return; const key = n + kind, s2 = armOf(n), w = bone['Wrist.' + s2];
+    if (!swingSign[key]) { upd(CHAIN); upd(chainFrom(n)); const f0 = herFrame(w.getAbsolutePosition()); rawSwing(n, kind, .2); upd(chainFrom(n)); const f1 = herFrame(w.getAbsolutePosition()); rawSwing(n, kind, -.2);
+      swingSign[key] = kind === 'fwd' ? (f1.lz >= f0.lz ? 1 : -1) : ((Math.abs(f1.lx) >= Math.abs(f0.lx)) ? 1 : -1); }
+    rawSwing(n, kind, swingSign[key] * ang); };
+  // arm guard: the correction is a spring per arm, applied as an OUTWARD swing only (never backward); it rises quickly when the arm is
+  // inside her body and lets go slowly once it is clear, so the arm eases out and back instead of stepping every frame
   const corr = { L: G.physics.spring(0), R: G.physics.spring(0) }; let lastT = performance.now();
   function armGuard() {
     if (!A.glb || !A.active || !bone['Hips'] || !bone['Chest']) return; upd(CHAIN);
     const now = performance.now(), dt = Math.min(.1, (now - lastT) / 1000); lastT = now;
-    for (const s of ['L', 'R']) { const ua = bone['UpperArm.' + s]; if (!ua || !ua.rotationQuaternion || !bone['Wrist.' + s]) continue;
-      const arm = ['Shoulder.' + s, 'UpperArm.' + s, 'LowerArm.' + s, 'Wrist.' + s]; upd(arm);
-      if (!guardSign[s]) { const d0 = A.armInside(s); turnOut(ua, .15); upd(arm); const d2 = A.armInside(s); turnOut(ua, -.15); upd(arm); guardSign[s] = d2 <= d0 ? 1 : -1; }   // which way is "out" for this bone, found once
-      const c = corr[s]; turnOut(ua, guardSign[s] * c.x); upd(arm);                                   // last frame's correction first
-      const d = A.armInside(s), want = d > 0 ? Math.min(.6, c.x + d * 1.6 + .03) : Math.max(0, c.x - .25 * dt);   // inside: open more; clear: relax slowly
-      const before = c.x; G.physics.stepSpring(c, want, d > 0 ? 18 : 4, 1, dt); c.x = Math.max(0, Math.min(.6, c.x));
-      turnOut(ua, guardSign[s] * (c.x - before)); }
+    for (const s of ['L', 'R']) { if (!bone['UpperArm.' + s] || !bone['Wrist.' + s]) continue;
+      const arm = ['Shoulder.' + s, 'UpperArm.' + s, 'LowerArm.' + s, 'Wrist.' + s], c = corr[s];
+      upd(arm); A.swing('UpperArm.' + s, 'out', c.x); upd(arm);                                   // last frame's correction first
+      const d = A.armInside(s), want = d > 0 ? Math.min(.5, c.x + d * 1.6 + .03) : Math.max(0, c.x - .25 * dt);
+      const before = c.x; G.physics.stepSpring(c, want, d > 0 ? 18 : 4, 1, dt); c.x = Math.max(0, Math.min(.5, c.x));
+      A.swing('UpperArm.' + s, 'out', c.x - before); }
   }
   // crouch and sit: bend the model's own leg bones after the clips have posed it (eased by avatar.js: A.crouch, A.sitK)
   const qx = new B.Quaternion(), X = new V3(1, 0, 0);

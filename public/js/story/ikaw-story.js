@@ -141,10 +141,9 @@ G.systems.add('ikawStory', (t, dt) => {
   // ---- the props ride the hands
   const L = hands.L, R = hands.R, up = new V3(0, 1, 0);
   // bayong: hangs from the crook of the left arm, swings against her acceleration and with her stride
-  const bagA = V3.Lerp(L.e, L.w, .3); PH.stepPendulum(bagSw, 26, -alz * .9 + Math.sin(2 * A.phase) * m * 1.2, 4, dt); PH.stepPendulum(bagSwZ, 26, alx * .8, 4, dt);
-  // a barrier: the bag hangs with its flat side against her, never closer to her middle than her hip and skirt allow,
-  // and it only swings outward or forward / back (never into her)
-  const lat = (bagA.x - A.x) * rx + (bagA.z - A.z) * rz, MIN = .3 * (A.root.scaling.x || 1);
+  const bagA = L.w.add(new V3(0, -.02, 0)); PH.stepPendulum(bagSw, 26, -alz * .9 + Math.sin(2 * A.phase) * m * 1.2, 4, dt); PH.stepPendulum(bagSwZ, 26, alx * .8, 4, dt);   // held by its handles in her left hand
+  // a barrier: never closer to her middle than her hip and skirt allow; it only swings outward or forward / back (never into her)
+  const lat = (bagA.x - A.x) * rx + (bagA.z - A.z) * rz, MIN = .27 * (A.root.scaling.x || 1);
   if (lat > -MIN) { bagA.x -= rx * (MIN + lat); bagA.z -= rz * (MIN + lat); }
   place(bayong, bagA, yaw + Math.PI / 2, .1 + clamp(-bagSwZ.a, 0, .45), clamp(bagSw.a, -.5, .5));
   // pencil behind the right ear (from the head's position and her facing)
@@ -180,16 +179,16 @@ G.systems.add('ikawStory', (t, dt) => {
 // the glTF body: bend its bones after the clips have posed it (same hook the crouch uses in game/avatar-glb.js)
 const qa = new B.Quaternion(), X = new V3(1, 0, 0), Y = new V3(0, 1, 0);
 const bendAx = (b, axis, ang) => { if (!b || !b.rotationQuaternion || Math.abs(ang) < 1e-4) return; B.Quaternion.RotationAxisToRef(axis, ang, qa); b.rotationQuaternion.multiplyInPlace(qa); };
-A.afterPose = bone => {
-  const k = K.read, sit = A.seat ? clamp(A.sitK || 0, 0, 1) : 0, kk = k * (1 - sit);
-  if (kk > .001 && !(A.waveT > 0)) for (const s of ['L', 'R']) { bendAx(bone['UpperArm.' + s], X, -.75 * kk); bendAx(bone['LowerArm.' + s], X, -1.35 * kk); bendAx(bone['UpperArm.' + s], Y, (s === 'L' ? 1 : -1) * .35 * kk); }
-  if (gest.x > .001 && !(A.waveT > 0)) { bendAx(bone['UpperArm.R'], X, -.3 * gest.x); bendAx(bone['LowerArm.R'], X, -.55 * gest.x); }
-  const g = A.waveT > 0 ? 0 : gestG.x * (1 - sit), gi = K.gi;                             // this line's gesture (same four as the hand-built body)
-  if (g > .001) for (const s of ['L', 'R']) { const R = s === 'R', sd = R ? -1 : 1;
-    if (gi === 0) { bendAx(bone['UpperArm.' + s], X, -.4 * g); bendAx(bone['UpperArm.' + s], Y, sd * .35 * g); bendAx(bone['LowerArm.' + s], X, -.9 * g); }
-    else if (R && gi === 1) { bendAx(bone['UpperArm.R'], X, -1.05 * g); bendAx(bone['LowerArm.R'], X, -.2 * g); }
-    else if (R && gi === 2) { bendAx(bone['UpperArm.R'], X, -.35 * g); bendAx(bone['UpperArm.R'], Y, -.5 * g); bendAx(bone['LowerArm.R'], X, -1.7 * g); }
-    else if (R && gi === 3) { bendAx(bone['UpperArm.R'], X, -.6 * g); bendAx(bone['LowerArm.R'], X, -1.05 * g); } }
+A.afterPose = bone => {                                                                      // all arm poses in HER frame (A.swing), so nothing bends backward
+  const k = K.read, sit = A.seat ? clamp(A.sitK || 0, 0, 1) : 0, kk = k * (1 - sit), sw = A.swing || (() => {}), wave = A.waveT > 0;
+  if (kk > .001 && !wave) for (const s of ['L', 'R']) { sw('UpperArm.' + s, 'fwd', .7 * kk); sw('UpperArm.' + s, 'out', -.12 * kk); sw('LowerArm.' + s, 'fwd', 1.2 * kk); }   // the journal held up in front
+  if (gest.x > .001 && !wave) { sw('UpperArm.R', 'fwd', .25 * gest.x); sw('LowerArm.R', 'fwd', .45 * gest.x); }
+  const g = wave ? 0 : gestG.x * (1 - sit), gi = K.gi;                                         // this line's gesture
+  if (g > .001) for (const s of ['L', 'R']) { const R = s === 'R';
+    if (gi === 0) { sw('UpperArm.' + s, 'fwd', .35 * g); sw('UpperArm.' + s, 'out', .3 * g); sw('LowerArm.' + s, 'fwd', .8 * g); }      // open hands
+    else if (R && gi === 1) { sw('UpperArm.R', 'fwd', .95 * g); sw('LowerArm.R', 'fwd', .15 * g); }                                       // pointing
+    else if (R && gi === 2) { sw('UpperArm.R', 'fwd', .35 * g); sw('UpperArm.R', 'out', -.15 * g); sw('LowerArm.R', 'fwd', 1.5 * g); }    // hand to her chest
+    else if (R && gi === 3) { sw('UpperArm.R', 'fwd', .55 * g); sw('LowerArm.R', 'fwd', .95 * g); } }                                     // a firm chop
   const Z = new V3(0, 0, 1); bendAx(bone['Torso'], Z, sway.x); bendAx(bone['Chest'], X, K.listen * .05);
   bendAx(bone['Head'], Y, lookY.x * .7); bendAx(bone['Neck'], Y, lookY.x * .3); bendAx(bone['Head'], X, lookP.x * .8 + nod.x); bendAx(bone['Head'], Z, K.listen * .07 * Math.sin(G.clock * .6) - sway.x * .4);
 };
