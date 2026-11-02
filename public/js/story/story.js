@@ -56,7 +56,7 @@ ui.innerHTML = `
 <div id="st-brown"></div><div id="st-scent"></div>
 <div id="st-journal"><div class="book"><div class="pg left"></div><div class="pg right"></div></div><div class="tabs"></div><button class="x">Sirado · J</button></div>
 <div id="st-tell"><div class="box"><div class="who">Lola Almira</div><div class="ceb"></div><div class="en"></div><div class="chips"></div><div class="bar"><span class="cnt"></span><button class="go">Isulti</button></div></div></div>
-<div id="st-poem"><div class="sheet"><span class="stamp">Nahuman</span><h3></h3><div class="sci"></div><div class="verse"></div><div class="note"></div><div class="two"><div><b>Sa naandan</b><span class="tr"></span></div><div><b>Nakat-unan</b><span class="kp"></span></div></div><button class="ok">Sunod · next</button></div></div>
+<div id="st-poem"><div class="sheet"><span class="stamp">Nahuman</span><h3></h3><div class="sci"></div><div class="verse"></div><div class="note"></div><div class="two"><div><b>Sa naandan</b><span class="tr"></span></div><div><b>Nakat-unan</b><span class="kp"></span></div></div><button class="ok">Sunod · next</button></div><aside class="done"></aside></div>
 <div id="st-keys"><b>Enter</b> talk to Lola · <b>I</b> pick, take · <b>J</b> journal · hold <b>O</b> Mata ni Lola · <b>N</b> next line · <b>\`</b> skip page</div>`;
 const sub = $('st-sub'), goal = $('st-goal'), card = $('st-card'), jr = $('st-journal'), tell = $('st-tell'), poem = $('st-poem'), steps = $('st-steps'), way = $('st-way'), prompt = $('st-prompt');
 
@@ -199,6 +199,7 @@ function solvePage() {
   poem.querySelector('.verse').innerHTML = pm.ceb.map((l, i) => `<p class="ln" style="animation-delay:${.6 + i * 1.1}s"><span class="c">${esc(l)}</span><span class="e">${esc(pm.en[i] || '')}</span></p>`).join('');
   poem.querySelector('.note').textContent = S.POEM_NOTE[0] + ' · ' + S.POEM_NOTE[1];
   poem.querySelector('.tr').textContent = I.tradition || I.fact; poem.querySelector('.kp').textContent = I.keep || '';
+  doneCard(id);
   poem.classList.add('on'); G.lolaTalk = true; G.petalBurst && G.petalBurst(G.lola.pos().add(new V3(0, 1, 0)), 60);
   if (!cine.busy() && P.mode === 'walk') cine.lolaShot({ hold: Infinity });
   poem.querySelector('.ok').onclick = () => {
@@ -214,6 +215,21 @@ function restartChapter(i) {                                    // start chapter
   S.chapters.slice(i).forEach(c => { delete st.briefed[c.id]; }); const tl = { I: 'hens', II: 'pusong', III: 'ilang', IV: 'alitaptap' };
   st.tales = st.tales.filter(k => !S.chapters.slice(i).some(c => tl[c.id] === k)); if (i === 0) { st.met = false; st.tales = []; }
   save(); const u = new URL(location.href); u.searchParams.delete('chapter'); u.searchParams.delete('fresh'); location.href = u.toString();
+}
+// Nahuman: a card beside the poem, the flower's photo (styled to the game) and what this page was; after the day's last page, the whole day
+const photoCredit = {};
+const credit = id => photoCredit[id] || (photoCredit[id] = fetch('/flowers/' + id + '/photo.json').then(r => r.ok ? r.json() : null).catch(() => null));
+function doneCard(id) {
+  const box = poem.querySelector('.done'), ch = chapter(), I = info(id), pg = page(id), F = st.fill[id] || {}, f = st.found[id] || [];
+  const solvedNow = [...st.solved, id], left = ch.pages.filter(p => !solvedNow.includes(p)), last = !left.length;
+  const heard = f.map(i => pg.clues[i]).filter(c => c && c.kind !== 'lola' && c.who && c.who !== 'Ikaw').map(c => esc(c.who));
+  box.innerHTML = `<p class="k">Nahuman · ${esc(ch.n)}</p>
+    <figure><img src="/flowers/${id}/photo.jpg" alt="${esc(I.ceb)}"><figcaption class="cr"></figcaption></figure>
+    <h4>${esc(I.ceb)} <span>${esc(I.english || '')}</span></h4>
+    <dl>${pg.blanks.map(([k, a]) => `<dt>${esc(k)}</dt><dd>${esc(F[k] || a)}</dd>`).join('')}${heard.length ? `<dt>Nakadungog</dt><dd>${[...new Set(heard)].join(', ')}</dd>` : ''}</dl>
+    ${last ? `<p class="k">Nahuman ang ${esc(ch.title)} · the day is done</p><div class="day">${ch.pages.map(p => `<img src="/flowers/${p}/photo.jpg" alt="${esc(info(p).ceb)}" title="${esc(info(p).ceb)}">`).join('')}</div>`
+           : `<p class="prog">${ch.pages.length - left.length} / ${ch.pages.length} karong adlawa · today</p>`}`;
+  credit(id).then(c => { const el = box.querySelector('.cr'); if (el && c) el.textContent = 'Photo: ' + c.author + ' · ' + c.license + ' · Wikimedia Commons (edited)'; });
 }
 function advance() {
   if (pageId()) { openPage(); return; }
