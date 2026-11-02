@@ -35,9 +35,11 @@ part('lolaLegs', root, mb => {
     mb.tube([new V3(sx * .1 - .03, -.49, .56), new V3(sx * .1, -.478, .565), new V3(sx * .1 + .03, -.49, .56)], .004, 4, col(DARK));   // the thong strap
   }
   mb.ellipsoid(0, .11, .2, .2, .08, .26, 14, 8, plaid);                                  // the skirt over the lap, pulled across both thighs
-  // the skirt falls from the knees to mid-shin all round (front, sides and between the legs), folds gathering toward the hem
-  mb.grid(26, 8, (u, v) => { const a = (u - .5) * 3.6, r = .21 + v * .04 + .008 * Math.sin(u * 22) * v; return [Math.sin(a) * r, .09 - v * .4, .4 + Math.cos(a) * r * .34 - .04]; }, (u, v) => plaid(u, v * .5));
-  mb.grid(10, 6, (u, v) => { const x = (u - .5) * .42, z = .36 - v * .3; return [x, .09 - v * .02 - Math.abs(x) * .05, z]; }, (u, v) => plaid(u * .5, v));   // the cloth across the lap, between the knees
+  // the skirt drapes over both knees and falls to mid-calf all round the front and sides, in folds (a half-tube around the knees,
+  // wider at the hem), so her shins come out UNDER it instead of a flat sheet hanging between them
+  mb.grid(30, 10, (u, v) => { const a = (u - .5) * 3.4, fold = 1 + .05 * Math.sin(u * 30) * v, rx = (.19 + .05 * v) * fold, rz = (.13 + .045 * v) * fold;
+    return [Math.sin(a) * rx, .1 - v * .42, .42 + Math.cos(a) * rz - .06 * (1 - Math.cos(a)) * (1 - v)]; }, (u, v) => plaid(u, v * .5));
+  mb.grid(30, 3, (u, v) => { const a = (u - .5) * 3.4, rx = .19 * (1 - .15 * v), rz = .13 * (1 - .2 * v); return [Math.sin(a) * rx, .1 + .012 * Math.sin(Math.PI * v), .42 + Math.cos(a) * rz - .1 * v]; }, (u, v) => plaid(u, .2 + v * .1));   // over the knees, joining the lap
 });
 // torso (breathes, leans when she talks)
 const torso = node('lolaTorso', root, 0, .15, -.03); torso.rotation.x = .14;

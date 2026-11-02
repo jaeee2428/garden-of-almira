@@ -24,7 +24,7 @@ function thirdCam() {                                                  // where 
 }
 C.busy = () => !!shot;
 C.shot = (pos, look, o = {}) => {
-  if (!shot) { C.prevMode = P.mode === 'static' ? 'walk' : P.mode; C.active = true; }
+  if (!shot) { C.prevMode = P.mode === 'static' ? 'walk' : P.mode; C.active = true; const A = G.avatar; C.prevView = A && A.active ? A.view : null; if (C.prevView === 'first') A.setView('third'); }   // in a shot the camera is outside her: show her head
   shot = { from: camera.position.clone(), to: pos.clone(), look0: fwdLook(), look1: look.clone(), dur: o.dur ?? 1.6, hold: o.hold ?? 3, k: 0, phase: 'in', cb: o.cb || null, bars: o.bars !== false };
   P.mode = 'static'; if (document.pointerLockElement) document.exitPointerLock(); document.body.classList.toggle('cine', shot.bars);
   return shot;
@@ -33,7 +33,7 @@ C.release = () => {                                                      // ease
   if (!shot || shot.phase === 'out') return; const tc = thirdCam();
   shot.phase = 'out'; shot.k = 0; shot.from = camera.position.clone(); shot.look0 = fwdLook(); shot.to = tc.pos; shot.look1 = tc.look; shot.dur = Math.max(.9, shot.dur * .8);
 };
-C.end = () => { const cb = shot && shot.cb; shot = null; C.active = false; P.mode = C.prevMode; document.body.classList.remove('cine'); camera.rotation.set(P.pitch, P.yaw, 0); if (cb) cb(); };
+C.end = () => { const cb = shot && shot.cb; shot = null; C.active = false; P.mode = C.prevMode; if (C.prevView === 'first' && G.avatar && G.avatar.active) G.avatar.setView('first'); C.prevView = null; document.body.classList.remove('cine'); camera.rotation.set(P.pitch, P.yaw, 0); if (cb) cb(); };
 const _p = new V3(), _l = new V3();
 G.systems.add('cine', (t, dt) => {
   if (tw) {                                                              // the day moves on: a sweep, eased, always forward around the clock
