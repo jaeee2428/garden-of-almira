@@ -253,18 +253,19 @@ function nextDay() {                                            // the day chang
   black(true);
   setTimeout(() => { if (cine.busy()) cine.end(); placePeople(); chapterCard(ch, () => {
     const up = ch.id === 'I' ? 2200 : 400;                       // breakfast: stay dark long enough that her move to the chair is never seen
-    dayStart(ch, () => { refreshGoal(); if (ch.id === 'I') { if (!briefed()) brief(); } else toast('<b>' + esc(ch.title) + '</b> · adto kang Lola · go to Lola'); });
+    dayStart(ch, ch.id === 'I' ? morning : () => { refreshGoal(); toast('<b>' + esc(ch.title) + '</b> · adto kang Lola · go to Lola'); });
     setTimeout(() => { $('st-black').classList.add('slow'); black(false); setTimeout(() => $('st-black').classList.remove('slow'), 2000); }, up); }); }, 1550);   // only once the black fully covers the screen (1.3 s fade) does anything move
 }
 function dayStart(ch, cb) { if (ch.id === 'I' && G.interior && G.interior.breakfast) { G.interior.breakfast(cb); return; } if (G.interior && G.interior.setTable) G.interior.setTable('plain'); if (G.lola.atTable) G.lola.home(); HS.startDay(cb); }   // chapter I begins at breakfast inside the house
 const briefed = () => !!st.briefed[chapter().id];
+function morning() { refreshGoal(); if (!briefed()) brief(); else if (G.interior && G.interior.toDoor) G.interior.toDoor(() => { if (st.met) openPage(); }); else openPage(); }   // chapter I: from the breakfast shot straight into the talk (or, already told, up and to the door)
 let briefing = false;
 function brief() {                                              // Lola tells you what today is about, then the first page of the day
   if (briefed() || briefing) return; briefing = true; const ch = chapter();
   const tl = ch.id === 'III' ? 'ilang' : ch.id === 'IV' ? 'alitaptap' : null, extra = tl && !st.tales.includes(tl) ? (st.tales.push(tl), [...S.tales[tl].lines, ['', '', '(' + S.tales[tl].type + ' · ' + S.tales[tl].title + ' · written at the back of the journal)']]) : [];
   const intro = ch.intro || [], mem = ch.id === 'I' && G.memories ? G.memories.breakfast() : [];   // at breakfast they remember, after the small talk (memAt lines)
   const at = ch.memAt || 2, lines = [...intro.slice(0, at), ...mem, ...intro.slice(at), ...extra];
-  if (ch.id === 'I' && G.interior && G.interior.talkShot && P.mode === 'walk' && !cine.busy()) { G.interior.talkShot(); say(lines, briefDone); } else act(lines, briefDone);
+  if (ch.id === 'I' && G.interior && G.interior.talkShot && G.ikaw && G.ikaw.eating) { G.interior.talkShot(); say(lines, briefDone); } else act(lines, briefDone);
   function briefDone() { st.briefed[ch.id] = true; save(); briefing = false; if (ch.brownout) toast('Hold <b>O</b> · Mata ni Lola · smell the way');
     if (ch.id === 'I' && G.interior && G.interior.toDoor) openPage(() => setTimeout(() => G.interior.toDoor(() => setTimeout(() => say(ch.door ? [ch.door] : [], () => toast('Pangitaa ang mga timailhan · <b>go and find the clues</b>')), 900)), 1100)); else openPage(); }
 }
@@ -419,7 +420,7 @@ function start() {
   else { const later = st.ch > 0 && !params.has('walk') && !params.has('cam') && !params.has('at');
     if (later) { const bk = $('st-black'); bk.style.transition = 'none'; black(true); void bk.offsetWidth; bk.style.transition = ''; }   // a later day starts dark at once: the title card on black, nothing of the old scene in between
     const lift = () => setTimeout(() => { $('st-black').classList.add('slow'); black(false); setTimeout(() => $('st-black').classList.remove('slow'), 2000); }, ch.id === 'I' ? 2200 : 600);
-    chapterCard(ch, () => { if (later) lift(); if (st.ch > 0 && !params.has('walk') && !params.has('cam') && !params.has('at')) dayStart(ch, () => { if (st.met && ch.id !== 'fiesta' && briefed()) openPage(); refreshGoal(); }); else { if (st.met && ch.id !== 'fiesta' && briefed()) openPage(); refreshGoal(); } }); }
+    chapterCard(ch, () => { if (later) lift(); if (st.ch > 0 && !params.has('walk') && !params.has('cam') && !params.has('at')) dayStart(ch, ch.id === 'I' ? morning : () => { if (st.met && ch.id !== 'fiesta' && briefed()) openPage(); refreshGoal(); }); else { if (st.met && ch.id !== 'fiesta' && briefed()) openPage(); refreshGoal(); } }); }
   refreshGoal();
   if (shot === 'journal') { st.met = true; st.briefed[chapter().id] = true; IK.hasBook(true); openPage(); const id = pageId(); page(id).clues.forEach((c, i) => foundClue(id, i, true)); cur = null; q.length = 0; sub.classList.remove('on'); openJournal(true); refreshGoal(); }
   if (shot === 'tell') { st.met = true; st.briefed[chapter().id] = true; openPage(); st.picked[pageId()] = true; cur = null; q.length = 0; sub.classList.remove('on'); openTell(); refreshGoal(); }
