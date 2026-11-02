@@ -136,8 +136,9 @@ const altarFlames = [-.25, .25].map(x => { const f = B.MeshBuilder.CreateSphere(
 wall(AX - .45, AZ - .25, AX + .45, AZ + .2);
 // the aparador (wardrobe) with a mirror; the banggerahan (dish rack) with plates; a banga of water
 build('aparador', mb => { const x0 = .3, x1 = 1.4, z0 = HD - .55, z1 = HD - .06; box6(mb, x0, FLOOR, z0, x1, FLOOR + 1.95, z1, wood(.75)); box6(mb, x0 - .03, FLOOR + 1.95, z0 - .03, x1 + .03, FLOOR + 2.05, z1, wood(.9));
-  for (const [a, b] of [[x0 + .06, (x0 + x1) / 2 - .02], [(x0 + x1) / 2 + .02, x1 - .06]]) box6(mb, a, FLOOR + .25, z0 - .015, b, FLOOR + 1.85, z0, wood(.95));
-  mb.grid(1, 1, (u, v) => [x0 + .12 + u * .38, FLOOR + .5 + v * 1.1, z0 - .018], (u, v) => shade(rgb('#c9d4d8'), .8 + .3 * (1 - v)));     // the mirror
+  mb.grid(1, 1, (u, v) => [x0 + .04 + u * (x1 - x0 - .08), FLOOR + .22 + v * 1.66, z0 + .03], () => rgb('#2a1a10'));                          // the dark inside, seen when the doors open
+  for (const [y, k] of [[.5, 0], [1.0, 1], [1.45, 2]]) { box6(mb, x0 + .05, FLOOR + y - .02, z0 + .04, x1 - .05, FLOOR + y, z1 - .03, wood(.7));
+    for (let q = 0; q < 4; q++) box6(mb, x0 + .08 + q * .25, FLOOR + y, z0 + .08, x0 + .3 + q * .25, FLOOR + y + .07 + (q % 2) * .03, z1 - .08, ['#e8dcc4', '#b8443c', '#4a6a8a', '#efe8d8', '#c9a64a', '#6a8a5a'][(q + k * 2) % 6].startsWith('#') ? rgb(['#e8dcc4', '#b8443c', '#4a6a8a', '#efe8d8', '#c9a64a', '#6a8a5a'][(q + k * 2) % 6]) : null); }   // folded clothes: her baro't saya, the good tablecloth
   box6(mb, x0 + .04, FLOOR, z0 - .02, x1 - .04, FLOOR + .2, z0, wood(.6)); });
 wall(.3, HD - .55, 1.4, HD - .06);
 build('banggerahan', mb => { const x0 = -2.9, x1 = -1.9, z = HD - .25; for (const y of [1.0, 1.35, 1.7]) { box6(mb, x0, FLOOR + y, z - .2, x1, FLOOR + y + .025, z + .18, wood(.85)); for (let k = 0; k < 9; k++) box6(mb, x0 + .02 + k * .115, FLOOR + y + .025, z - .2, x0 + .045 + k * .115, FLOOR + y + .04, z + .18, wood(.7)); }
@@ -219,7 +220,7 @@ G.interior.route = tg => { if (!tg) return tg; const w = where(), tin = targetIn
 /* ---------- chapter I: breakfast inside ---------- */
 const lolaChair = CH.find(ch => ch.lola);
 G.interior.breakfast = cb => {
-  const A = G.avatar, P = G.player, L = G.lola;
+  const A = G.avatar, P = G.player, L = G.lola; G.interior.setTable('breakfast');
   if (L && L.moveTo) { L.moveTo(Hw(lolaChair.x - .05, FLOOR + .45 - .02, lolaChair.z), H.yaw + lolaChair.a); L.breakfast(true); }   // seated at the head of the table, her tasa in hand
   const far = () => where() !== 'inside';                                                       // Nang Iday and Bebe go back to their day once you have left the house
   const ip = Hw(TX + .25, FLOOR, TZ + 1.1), bp = Hw(TX + 1.2, FLOOR, TZ - .35);                 // Nang Iday behind the table facing the door side, Bebe at its far end
@@ -228,4 +229,91 @@ G.interior.breakfast = cb => {
   // from the front corner: Lola at the head, Nang Iday across the table, Bebe at the end
   if (G.cine) { const cpos = Hw(TX + 1.9, FLOOR + 1.55, TZ - 2.1), look = Hw(TX - .3, T + .12, TZ + .1); G.cine.shot(cpos, look, { dur: .01, hold: 3.6, cb }); } else if (cb) cb();
 };
+
+/* ---------- life in the house: curtains, a clock, the cat, light through the windows, and things you can use (I or click) ---------- */
+const life = [];                                                                               // per-frame updaters
+// lace curtains at each front window, gathered to the sides; they breathe with the breeze from the garden
+build('curtainRods', mb => { for (const cx of WIN) mb.tube([new V3(cx - ww / 2 - .25, wy0 + wh + .12, -HD + .16), new V3(cx + ww / 2 + .25, wy0 + wh + .12, -HD + .16)], .012, 6, () => rgb('#c9a64a')); });
+const lace = (u, v) => shade(rgb('#fbf7ee'), .9 + .1 * Math.max(0, Math.sin(u * 60) * Math.sin(v * 50)) + (Math.sin(u * 23 + v * 31) > .85 ? -.08 : 0));
+const curtains = [];
+for (const cx of WIN) for (const sd of [-1, 1]) {
+  const n = new B.TransformNode('in_curtainN', scene); n.parent = root; n.position.set(cx + sd * (ww / 2 + .02), wy0 + wh + .12, -HD + .17);
+  const mb = new MB(); mb.grid(10, 12, (u, v) => { const gather = .55 - .4 * Math.sin(Math.PI * v * .8); return [sd * u * .38 * gather + sd * .02 * Math.sin(u * 18), -v * (wh + .45), .025 * Math.sin(u * 16 + v)]; }, lace);
+  const m = mb.build('in_curtain', IN); m.parent = n; m.isPickable = false; meshes.push(m); curtains.push({ n, sd, ph: Math.random() * 6, sw: PH.pendulum() });
+}
+life.push((t, dt) => { const W = G.windState || { gain: .3 }; curtains.forEach(c => { PH.stepPendulum(c.sw, 6, .25 * W.gain * PH.gusty(t, c.ph) * Math.sin(t * .7 + c.ph), 1.4, dt); c.n.rotation.x = -Math.abs(c.sw.a) * .6 - .02; c.n.rotation.z = c.sd * c.sw.a * .2; }); });
+// a pendulum wall clock (orasan) on the back wall; it ticks
+const clk = { x: 1.75, y: FLOOR + 1.75, z: HD - .08 };
+build('clock', mb => { box6(mb, clk.x - .16, clk.y - .55, clk.z - .1, clk.x + .16, clk.y + .22, clk.z, wood(.75)); lathe(mb, clk.x, clk.y, clk.z - .1, [[0, 0], [.13, 0], [.13, .01], [0, .012]], 20, rgb('#f2ead8'));
+  for (let k = 0; k < 12; k++) { const a = k / 12 * 6.283; box6(mb, clk.x + Math.sin(a) * .105 - .005, clk.y + Math.cos(a) * .105 - .005, clk.z - .113, clk.x + Math.sin(a) * .105 + .005, clk.y + Math.cos(a) * .105 + .005, clk.z - .111, rgb('#2a2018')); }
+  mb.grid(1, 1, (u, v) => [clk.x - .1 + u * .2, clk.y - .5 + v * .34, clk.z - .101], () => rgb('#3a2616')); });
+const pend = new B.TransformNode('in_pendN', scene); pend.parent = root; pend.position.set(clk.x, clk.y - .17, clk.z - .105);
+(() => { const mb = new MB(); mb.tube([new V3(0, 0, 0), new V3(0, -.25, 0)], .004, 4, () => rgb('#c9a64a')); lathe(mb, 0, -.27, 0, [[0, 0], [.035, .0], [.035, .006], [0, .008]], 14, rgb('#e2b84a')); const m = mb.build('in_pend', IN); m.parent = pend; m.rotation.x = Math.PI / 2; m.isPickable = false; meshes.push(m); })();
+const hands = new B.TransformNode('in_handsN', scene); hands.parent = root; hands.position.set(clk.x, clk.y, clk.z - .116);
+(() => { const mb = new MB(); box6(mb, -.003, 0, -.001, .003, .07, .001, rgb('#1a1410')); box6(mb, -.002, 0, -.002, .002, .095, 0, rgb('#1a1410')); const m = mb.build('in_clockHands', IN); m.parent = hands; m.isPickable = false; meshes.push(m); })();
+life.push(t => { pend.rotation.z = .22 * Math.sin(t * Math.PI); hands.rotation.z = -((G.timeU || 0) * 24 % 12) / 12 * 6.283; });
+// Muning the cat, asleep on the banig by the rocking chair; she breathes, flicks an ear, and lifts her head when you are close
+const cat = new B.TransformNode('in_catN', scene); cat.parent = root; cat.position.set(.55, FLOOR + .005, -1.85); cat.rotation.y = .8;
+const catHead = new B.TransformNode('in_catHead', scene); catHead.parent = cat; catHead.position.set(.17, .07, 0);
+(() => { const fur = (u, v) => shade(Math.sin(u * 30 + v * 9) > .4 ? rgb('#c98a4a') : rgb('#f2e6d0'), .9 + .1 * v);
+  let mb = new MB(); mb.ellipsoid(0, .07, 0, .2, .075, .11, 16, 10, fur); mb.tube([new V3(-.18, .03, .02), new V3(-.12, .02, .12), new V3(.02, .02, .14), new V3(.12, .03, .1)], [.022, .014], 8, () => rgb('#c98a4a'));   // body curled, tail wrapped round
+  let m = mb.build('in_cat', IN); m.parent = cat; m.isPickable = false; meshes.push(m);
+  mb = new MB(); mb.ellipsoid(0, 0, 0, .065, .055, .06, 12, 8, fur); for (const sz of [-1, 1]) mb.tube([new V3(-.01, .04, sz * .03), new V3(.0, .085, sz * .04)], [.018, .002], 4, () => rgb('#c98a4a'));
+  for (const sz of [-1, 1]) mb.ellipsoid(.055, .008, sz * .022, .004, .002, .008, 5, 4, () => rgb('#2a2018')); mb.ellipsoid(.064, -.008, 0, .006, .005, .006, 5, 4, () => rgb('#d9868a'));
+  m = mb.build('in_catHead', IN); m.parent = catHead; m.isPickable = false; meshes.push(m); })();
+const catLook = PH.spring(0);
+life.push((t, dt) => { const A = G.avatar, near2 = A && where() === 'inside' && (() => { const [lx, lz] = toLocal(A.x, A.z); return Math.hypot(lx - .55, lz + 1.85) < 1.6; })();
+  cat.scaling.y = 1 + .04 * Math.sin(t * 2.2); PH.stepSpring(catLook, near2 ? 1 : 0, 3, .9, dt); catHead.rotation.z = .5 * catLook.x - .25; catHead.position.y = .07 + .05 * catLook.x; catHead.rotation.y = .15 * Math.sin(t * .3) * catLook.x; });
+// light through the windows: slow dust in the shafts by day
+const dust = (() => { const tex = scene.textures.find(tx => tx.name === 'smokeTex'); if (!tex) return null; const ps = new B.ParticleSystem('in_dust', 80, scene); ps.particleTexture = tex; ps.emitter = Hw(0, FLOOR + 1.3, -HD + 1.2);
+  ps.minEmitBox = new V3(-4, -1, -.8); ps.maxEmitBox = new V3(4, 1, .8); ps.direction1 = new V3(-.02, .01, -.02); ps.direction2 = new V3(.02, .03, .02); ps.minEmitPower = .02; ps.maxEmitPower = .05; ps.minLifeTime = 6; ps.maxLifeTime = 10; ps.minSize = .01; ps.maxSize = .022;
+  ps.addColorGradient(0, new B.Color4(1, .95, .8, 0)); ps.addColorGradient(.5, new B.Color4(1, .95, .8, .5)); ps.addColorGradient(1, new B.Color4(1, .95, .8, 0)); ps.blendMode = B.ParticleSystem.BLENDMODE_ADD; ps.emitRate = 0; ps.start(); return ps; })();
+life.push(() => { if (dust) dust.emitRate = where() === 'inside' ? 6 * (1 - ((G.state && G.state.night) || 0)) : 0; });
+
+/* the table changes with the day: breakfast in chapter I, otherwise a crocheted doily with a vase of sampaguita and a bowl of fruit */
+build('tableset', mb => { lathe(mb, TX, T + .003, TZ, [[0, 0], [.22, 0], [.24, .002], [0, .003]], 28, (u, v) => shade(rgb('#fbf8ef'), .95 + .05 * Math.sin(u * 90)));
+  lathe(mb, TX - .1, T + .004, TZ, [[0, 0], [.05, 0], [.06, .06], [.035, .16], [.045, .2]], 14, rgb('#4a7a9a'));
+  for (let k = 0; k < 7; k++) { const a = k * .9; mb.tube([new V3(TX - .1, T + .18, TZ), new V3(TX - .1 + Math.cos(a) * .06, T + .32, TZ + Math.sin(a) * .06)], .003, 3, () => rgb('#3f7a2e')); for (let q = 0; q < 3; q++) mb.ellipsoid(TX - .1 + Math.cos(a) * (.06 - q * .012), T + .32 - q * .03, TZ + Math.sin(a) * (.06 - q * .012), .013, .011, .013, 6, 4, () => rgb('#fbf8ef')); }
+  lathe(mb, TX + .2, T + .004, TZ, [[0, 0], [.08, 0], [.13, .05], [.14, .06]], 18, rgb('#c9a464'));
+  [[.0, .0, '#f7b52a'], [.05, .03, '#7ab030'], [-.04, .04, '#e0602a'], [.03, -.05, '#f7b52a']].forEach(([x, z, cl]) => mb.ellipsoid(TX + .2 + x, T + .07, TZ + z, .04, .035, .055, 10, 8, () => rgb(cl))); });
+const breakfastM = scene.getMeshByName('in_breakfast'), tablesetM = scene.getMeshByName('in_tableset');
+G.interior.setTable = kind => { if (breakfastM) breakfastM.metadata = { on: kind === 'breakfast' }; if (tablesetM) tablesetM.metadata = { on: kind !== 'breakfast' }; };
+G.interior.setTable('plain');
+
+/* things you can use (I near them, or click): each shows a small card and does something */
+const card = (ceb, sci, fact, color = '#c9a464') => G.interact && G.interact.showCard({ ceb, sci, fact, color });
+let lampOn = true, candlesLit = true, apaOpen = PH.spring(0), apaWant = 0, wheel = 0;
+const apaDoors = [[.3 + .06, .85 - .02, -1], [.85 + .02, 1.4 - .06, 1]].map(([a, b, sd], i) => { const hx = sd < 0 ? a : b, n = new B.TransformNode('in_apaDoor', scene); n.parent = root; n.position.set(hx, FLOOR, HD - .55);
+  const mb = new MB(); box6(mb, sd < 0 ? 0 : -(b - a), .25, -.015, sd < 0 ? (b - a) : 0, 1.85, 0, wood(.95)); if (i === 0) mb.grid(1, 1, (u, v) => [.06 + u * .38, .5 + v * 1.1, -.017], (u, v) => shade(rgb('#c9d4d8'), .8 + .3 * (1 - v)));   // the mirror on the left door
+  box6(mb, (sd < 0 ? (b - a) - .05 : -(b - a) + .03), 1.0, -.03, (sd < 0 ? (b - a) - .03 : -(b - a) + .05), 1.1, -.015, rgb('#c9a64a'));   // brass pull
+  const m = mb.build('in_apaDoor', IN); m.parent = n; m.isPickable = false; G.cast(m); meshes.push(m); return { n, sd }; });
+const ITEMS = [
+  { id: 'altar', at: [AX, AY + .2, AZ - .3], r: 1.3, lbl: 'ang altar · the Santo Nino', act: () => { candlesLit = !candlesLit; altarFlames.forEach(f => f.setEnabled(candlesLit));
+      card('Santo Niño', 'ang altar ni Lola · her home altar', candlesLit ? 'You light the two candles again. In Cebu the Santo Niño is everyone’s: Lola dances the Sinulog for him every January, slowly, two steps forward and one back.' : 'You snuff the candles. Lola keeps them lit at night for the ones who are away, Ikaw included.', '#b8202a'); } },
+  { id: 'aparador', at: [.85, FLOOR + 1.0, HD - .7], r: 1.2, lbl: 'ablihi ang aparador · open the wardrobe', act: () => { apaWant = apaWant ? 0 : 1;
+      if (apaWant) card('Aparador', 'the narra wardrobe', 'Folded inside: her baro’t saya for the fiesta, the good tablecloth for visitors, and the smell of naphthalene balls that every lola’s aparador has.', '#7a4a2a'); } },
+  { id: 'banga', at: [-4.2, FLOOR + .5, 2.3], r: 1.1, lbl: 'inom og tubig · drink from the banga', act: () => { G.ikaw && G.ikaw.examine(Hw(-4.2, FLOOR + .5, 2.3)); G.story && G.story.say([['Ikaw', 'Bugnaw gihapon ang tubig sa banga.', 'The water in the clay jar is still cool.']]); } },
+  { id: 'lamp', at: [TX, F2 - 1.1, TZ], r: 1.6, lbl: 'ang suga sa kisame · the capiz lamp', act: () => { lampOn = !lampOn; lampM.emissiveColor.scaleInPlace(lampOn ? 3 : 1 / 3); card('Suga sa capiz', 'the lamp over the table', lampOn ? 'Capiz shells from the sea at the foot of the garden, cut thin enough to let the light through.' : 'Off. In the day the windows give enough light.', '#fff1d2'); } },
+  { id: 'sewing', at: [-3.4, FLOOR + .9, -3.05], r: 1.1, lbl: 'ang makina · the sewing machine', act: () => { wheel = 3; card('Makina sa tahi', 'a treadle sewing machine', 'Lola sewed every school uniform in the family on this, pedalling with both feet. The wheel still turns.', '#2a2a2a'); } },
+  { id: 'photos', at: [-HW + .3, FLOOR + 1.9, -.3], r: 1.4, lbl: 'tan-awa ang mga litrato · look at the photos', act: () => card('Mga litrato', 'family photographs', 'Lola young in the garden with a basket of flowers; Lolo in his barong on their wedding day; a little girl on Lola’s lap, which must be you.', '#7a6a5a') },
+  { id: 'clock', at: [clk.x, clk.y - .2, clk.z - .2], r: 1.1, lbl: 'ang orasan · the clock', act: () => card('Orasan', 'the pendulum clock', 'It runs a little fast. Lola sets it by the church bells on Sunday.', '#4a2e1a') },
+  { id: 'cat', at: [.55, FLOOR + .15, -1.85], r: 1.0, lbl: 'hikapa si Muning · pet the cat', act: () => { G.story && G.story.say([['Ikaw', 'Muning, nakatulog ra gyud ka diri.', 'Muning, you are always asleep here.']]); } },
+  { id: 'calendar', at: [-.2, FLOOR + 1.7, HD - .2], r: 1.0, lbl: 'ang kalendaryo · the calendar', act: () => card('Kalendaryo', 'from the sari-sari store', 'Free with every sack of rice. The fiesta is circled in red.', '#c43a2e') },
+];
+const RK = { x: 1.1, z: -2.5 };
+ITEMS.forEach(it => { G.INFO_OTHER['in_' + it.id] = { ceb: it.lbl.split(' · ')[1] || it.lbl, sci: '', fact: '', color: '#c9a464' }; G.hot.push({ pos: new V3(), local: new V3(...it.at), r: 0, r2: .45, kind: 'in_' + it.id, it }); });
+// sit in the rocking chair (L, like the papag) and at the table
+{ const p = Hw(RK.x, 0, RK.z); G.seats.push({ x: p.x, z: p.z, y: HY + FLOOR + .44, yaw: H.yaw - .5, r: 1.1, kind: 'bench', rocker: true }); }
+CH.filter(ch => !ch.lola).forEach(ch => { const p = Hw(ch.x, 0, ch.z); G.seats.push({ x: p.x, z: p.z, y: HY + FLOOR + .47, yaw: H.yaw + ch.a, r: .8, kind: 'bench' }); });
+G.interior.near = () => { if (where() !== 'inside') return null; const A = G.avatar, [lx, lz] = toLocal(A.x, A.z); let best = null, bd = 1e9;
+  for (const it of ITEMS) { const d = Math.hypot(lx - it.at[0], lz - it.at[2]); if (d < it.r && d < bd) { bd = d; best = it; } } return best; };
+G.interior.pick = id => { const it = ITEMS.find(i => i.id === id); if (it) it.act(); };
+life.push((t, dt) => {
+  PH.stepSpring(apaOpen, apaWant, 4, .8, dt); apaDoors.forEach(d => { d.n.rotation.y = d.sd * -1.6 * apaOpen.x; });
+  if (wheel > 0) { wheel -= dt; } const sw = scene.getMeshByName('in_sewing');
+  const A = G.avatar; if (A && A.seat && A.seat.rocker) { rockA.v += Math.sin(t * 2.4) * dt * 6; }                 // sitting in it, it rocks
+  if (breakfastM) breakfastM.setEnabled(meshes.includes(breakfastM) ? (breakfastM.isEnabled() && breakfastM.metadata && breakfastM.metadata.on) : false);
+  if (tablesetM) tablesetM.setEnabled(tablesetM.isEnabled() && tablesetM.metadata && tablesetM.metadata.on);
+});
+G.systems.add('interiorLife', (t, dt) => { const cam = G.camera.position; if (Math.hypot(cam.x - H.x, cam.z - H.z) > 26) return; life.forEach(f => f(t, dt)); }, { order: 64 });
 })();

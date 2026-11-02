@@ -241,7 +241,7 @@ function nextDay() {
   const ch = chapter(); if (!ch) return;
   placePeople(); chapterCard(ch, () => dayStart(ch, () => { refreshGoal(); toast('<b>' + esc(ch.title) + '</b> · adto kang Lola · go to Lola'); }));
 }
-function dayStart(ch, cb) { if (ch.id === 'I' && G.interior && G.interior.breakfast) { G.interior.breakfast(cb); return; } if (G.lola.atTable) G.lola.home(); HS.startDay(cb); }   // chapter I begins at breakfast inside the house
+function dayStart(ch, cb) { if (ch.id === 'I' && G.interior && G.interior.breakfast) { G.interior.breakfast(cb); return; } if (G.interior && G.interior.setTable) G.interior.setTable('plain'); if (G.lola.atTable) G.lola.home(); HS.startDay(cb); }   // chapter I begins at breakfast inside the house
 const briefed = () => !!st.briefed[chapter().id];
 let briefing = false;
 function brief() {                                              // Lola tells you what today is about, then the first page of the day
@@ -277,6 +277,7 @@ G.storyPick = hit => {
   if (hit.kind === 'lola') { talkToLola(); return true; }
   if (hit.kind === 'lamparilla') { takeLamp(); return true; }
   if (hit.kind === 'iday' || hit.kind === 'bebe') { talkTo(hit.kind); return true; }
+  if (hit.kind && hit.kind.startsWith('in_')) { if (hit.it) hit.it.act(); else G.interior.pick(hit.kind.slice(3)); return true; }   // things in the house
   if (hit.kind === 'radyo') { if (chapter().id === 'II' && tale('pusong')) return true; return false; }
   if (hit.kind !== 'plant' || !HERO.has(hit.sp) || st.solved.includes(hit.sp)) return false;
   const id = pageId();
@@ -309,6 +310,7 @@ function reach() {
   if (P.mode !== 'walk' || cine.active || jr.classList.contains('on') || tell.classList.contains('on') || poem.classList.contains('on')) return null;
   const lp = G.lola.pos(); if (near(lp.x, lp.z, 3.2)) return { kind: 'lola', lbl: st.met ? (pageId() && st.picked[pageId()] ? 'ihatag kang Lola · give it to Lola' : 'makig-estorya kang Lola · talk to Lola') : 'mano kang Lola · greet Lola' };
   if (brownoutNow() && !st.lamp) { const l = HS.lampPos(); if (near(l.x, l.z, 2.2)) return { kind: 'lamparilla', lbl: 'kuhaa ang lamparilla · take the lamp' }; }
+  const it = G.interior && G.interior.near && G.interior.near(); if (it) { const lp2 = G.lola.pos(); if (!(near(lp2.x, lp2.z, 2.2))) return { kind: 'in_' + it.id, it, lbl: it.lbl }; }
   for (const k of ['iday', 'bebe']) { const q2 = PPL[k]; if (near(q2.x, q2.z, 2.4)) return { kind: k, lbl: k === 'iday' ? (taleOpen() === 'hens' ? 'makig-estorya kang Nang Iday · she has a story (optional)' : 'makig-estorya kang Nang Iday · talk to Nang Iday') : 'makig-estorya kang Bebe · talk to Bebe' }; }
   const id = pageId(); if (st.met && id && !st.picked[id]) { let best = null, bd = 2.6; for (const p of G.plants) { if (p.sp !== id) continue; const d = Math.hypot(p.x - G.avatar.x, p.z - G.avatar.z); if (d < bd) { bd = d; best = p; } }
     if (best) return { kind: 'plant', sp: id, p: best, pos: new V3(best.x, best.y + best.H * .6, best.z), lbl: filled(id) ? 'pupha ang bulak · pick the flower' : 'tan-awa, simhota · look closer' }; }
