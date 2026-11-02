@@ -197,7 +197,7 @@ tell.querySelector('.go').onclick = () => {
   const good = [...chosen].filter(w => pg.traits.yes.includes(w)).length;
   if (good >= 3) { tell.classList.remove('on'); G.lola.smell(2.6); setTimeout(() => G.lola.clap(), 2300); say([['Lola Almira', 'Mao na! Ang ' + info(id).ceb + '.', "That's it! The " + info(id).ceb + '.']], solvePage); return; }
   const miss = pg.traits.yes.find(w => !chosen.has(w)), a = (pg.ask && pg.ask[miss]) || ['Hmm. Sulti pa, day. Unsa pa?', 'Hmm. Tell me more, dear. What else?'];
-  tell.querySelector('.ceb').textContent = '“' + a[0] + '”'; tell.querySelector('.en').textContent = a[1] + '  (a hint, not a loss)';
+  tell.querySelector('.ceb').textContent = '“' + a[0] + '”'; tell.querySelector('.en').textContent = a[1];
   chosen.clear(); tell.querySelectorAll('.chips button').forEach(b => b.classList.remove('on')); tell.querySelector('.cnt').textContent = 'pick 3'; G.lolaTalk = true; setTimeout(() => { G.lolaTalk = false; }, 1800);
 };
 
@@ -262,11 +262,11 @@ let briefing = false;
 function brief() {                                              // Lola tells you what today is about, then the first page of the day
   if (briefed() || briefing) return; briefing = true; const ch = chapter();
   const tl = ch.id === 'III' ? 'ilang' : ch.id === 'IV' ? 'alitaptap' : null, extra = tl && !st.tales.includes(tl) ? (st.tales.push(tl), [...S.tales[tl].lines, ['', '', '(' + S.tales[tl].type + ' · ' + S.tales[tl].title + ' · written at the back of the journal)']]) : [];
-  const intro = ch.intro || [], mem = ch.id === 'I' && G.memories ? G.memories.breakfast() : [];   // at breakfast they remember, after the first two lines
-  const lines = [...intro.slice(0, 2), ...mem, ...intro.slice(2), ...extra];
+  const intro = ch.intro || [], mem = ch.id === 'I' && G.memories ? G.memories.breakfast() : [];   // at breakfast they remember, after the small talk (memAt lines)
+  const at = ch.memAt || 2, lines = [...intro.slice(0, at), ...mem, ...intro.slice(at), ...extra];
   if (ch.id === 'I' && G.interior && G.interior.talkShot && P.mode === 'walk' && !cine.busy()) { G.interior.talkShot(); say(lines, briefDone); } else act(lines, briefDone);
   function briefDone() { st.briefed[ch.id] = true; save(); briefing = false; if (ch.brownout) toast('Hold <b>O</b> · Mata ni Lola · smell the way');
-    if (ch.id === 'I' && G.interior && G.interior.toDoor) openPage(() => setTimeout(() => G.interior.toDoor(() => toast('Pangitaa ang mga timailhan · <b>go and find the clues</b>')), 1100)); else openPage(); }
+    if (ch.id === 'I' && G.interior && G.interior.toDoor) openPage(() => setTimeout(() => G.interior.toDoor(() => setTimeout(() => say(ch.door ? [ch.door] : [], () => toast('Pangitaa ang mga timailhan · <b>go and find the clues</b>')), 900)), 1100)); else openPage(); }
 }
 function openPage(cb) {
   const id = pageId(); if (!id) return advance(); seedWords(id); const pg = page(id);
