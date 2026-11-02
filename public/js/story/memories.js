@@ -53,14 +53,14 @@ const built = {};
 function bubble(id) {
   if (built[id]) return built[id];
   const root = new B.TransformNode('mem_' + id, scene), sphere = B.MeshBuilder.CreateSphere('memBubble', { diameter: .52, segments: 20 }, scene);
-  sphere.material = glass; sphere.parent = root; sphere.isPickable = false; sphere.alphaIndex = 10;
-  const mb = new MB(); SCENES[id](mb); const d = mb.build('memScene_' + id, inner); d.parent = root; d.position.y = -.19; d.scaling.setAll(.78); d.isPickable = false;   // small enough to sit inside the glass
+  sphere.material = glass; sphere.parent = root; sphere.isPickable = false; sphere.alphaIndex = 10; sphere.renderingGroupId = 1;   // drawn over the scene: a memory is never hidden behind someone's head
+  const mb = new MB(); SCENES[id](mb); const d = mb.build('memScene_' + id, inner); d.parent = root; d.position.y = -.16; d.scaling.setAll(.6); d.isPickable = false; d.renderingGroupId = 1;   // small enough to sit inside the glass
   root.setEnabled(false); return built[id] = { root, d, k: PH.spring(0), on: false, rise: 0 };
 }
 let cur = null; const _p = new V3();
 function anchor() {                                                                            // on the left of the view, a little above the middle, in front of the camera (the speaker stays clear in the centre)
   const cam = scene.activeCamera, f = cam.getForwardRay().direction, up = V3.Up(), right = V3.Cross(up, f).normalize(), u2 = V3.Cross(f, right).normalize();
-  return cam.position.add(f.scale(1.3)).add(u2.scale(.14)).add(right.scale(-.46));
+  return cam.position.add(f.scale(1.3)).add(u2.scale(.3)).add(right.scale(-.64));
 }
 G.memories = {
   show(id) { if (cur && cur.on) G.memories.hide(); const b = bubble(id); b.root.position.copyFrom(anchor()); b.base = b.root.position.clone(); b.on = true; b.rise = 0; b.k.x = G.params.has('memnow') ? 1 : 0; b.k.v = 0; b.snap = 3; b.root.setEnabled(true); cur = b; },
@@ -81,8 +81,8 @@ G.systems.add('memories', (t, dt) => {
   for (const id in built) { const b = built[id]; if (!b.root.isEnabled()) continue;
     PH.stepSpring(b.k, b.on ? 1 : 0, b.on ? 2.6 : 1.6, b.on ? .85 : 1, dt);                    // swells in slowly, the way a memory comes; goes even more slowly
     if (!b.on) b.rise += dt * .08; const s = Math.max(0, b.k.x);
-    if (b.on) { const tgt = anchor(); if (b.snap) { b.base.copyFrom(tgt); b.snap--; } else V3.LerpToRef(b.base, tgt, 1 - Math.exp(-dt * 4), b.base); }   // snaps to the view for its first frames (a cut may have just moved the camera), then follows softly   // follows the camera softly as the shots change
-    b.root.scaling.setAll(s * .62); b.root.position.set(b.base.x, b.base.y + .015 * Math.sin(t * 1.3) + b.rise, b.base.z); b.d.rotation.y = .6 + .35 * Math.sin(t * .18);   // a slow turn back and forth, so the scene stays readable
+    b.base.copyFrom(anchor());                                                                 // pinned to the left of the screen: it never swims when the camera moves   // follows the camera softly as the shots change
+    b.root.scaling.setAll(s * .48); b.root.position.set(b.base.x, b.base.y + .01 * Math.sin(t * .9) + b.rise * .5, b.base.z); b.d.rotation.y = .6 + .35 * Math.sin(t * .18);   // a slow turn back and forth, so the scene stays readable
     glass.alpha = .08 * Math.min(1, s); vign.style.opacity = Math.min(1, s) * .9;
     if (!b.on && s < .02) b.root.setEnabled(false); }
 }, { order: 66 });

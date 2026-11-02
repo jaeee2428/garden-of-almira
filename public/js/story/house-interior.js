@@ -235,13 +235,16 @@ G.interior.breakfast = cb => {                                                  
   const seat = chairSeats[0];                                                                  // Ikaw at Lola's right hand
   A.y = HY + FLOOR; A.enter(seat.x, seat.z, seat.yaw); A.setView('third'); A.seat = seat; seat.leaving = false; A.sitFrom = { x: seat.x, z: seat.z }; A.sitK = 1; P.yaw = seat.yaw; P.pitch = .15;
   if (G.ikaw) G.ikaw.eating = true;
-  // from the front corner of the room: the two of them at the table
+  // from the front corner of the room: the two of them at the table (the picture fades up on this, wordless)
   if (G.cine) { const cpos = Hw(TX + 1.6, FLOOR + 1.45, TZ - 1.9), look = Hw(TX - .55, T + .15, TZ - .2); G.cine.shot(cpos, look, { dur: .01, hold: 5.2, cb }); } else if (cb) cb();
+};
+G.interior.talkShot = () => {                                                                 // the conversation: one steady shot from the far end of the table, both faces three-quarter on, a slow ease in
+  if (!G.cine) return; const cpos = Hw(TX + .55, FLOOR + 1.28, TZ - .15), look = Hw(TX - .85, T + .3, TZ - .42); G.cine.shot(cpos, look, { dur: G.params.has('memnow') ? .01 : 2.6, hold: Infinity });
 };
 G.interior.toDoor = cb => {                                                                  // after breakfast: a dip to black, and Ikaw is up and standing by the door, free to go
   fade.style.opacity = 1; const A = G.avatar, P = G.player;
-  setTimeout(() => { if (G.ikaw) G.ikaw.eating = false; A.seat = null; A.sitK = 0; const p = Hw(.15, 0, -2.55), yaw = H.yaw + Math.PI; A.y = HY + FLOOR; A.enter(p.x, p.z, yaw); A.setView('third'); P.yaw = yaw; P.pitch = .12;
-    setTimeout(() => { fade.style.opacity = 0; if (cb) cb(); }, 350); }, 700); };
+  setTimeout(() => { if (G.cine && G.cine.busy()) G.cine.end(); if (G.ikaw) G.ikaw.eating = false; A.seat = null; A.sitK = 0; const p = Hw(.15, 0, -2.55), yaw = H.yaw + Math.PI; A.y = HY + FLOOR; A.enter(p.x, p.z, yaw); A.setView('third'); P.yaw = yaw; P.pitch = .12;
+    setTimeout(() => { fade.style.opacity = 0; if (cb) cb(); }, 600); }, 800); };
 
 /* ---------- life in the house: curtains, a clock, the cat, light through the windows, and things you can use (I or click) ---------- */
 const life = [];                                                                               // per-frame updaters

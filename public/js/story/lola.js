@@ -114,7 +114,7 @@ G.systems.add('lola', (t, dt) => {
   const dx = px - root.position.x, dz = pz - root.position.z, dist = Math.hypot(dx, dz);
   // where her voice-sense says Ikaw is (local yaw), a little off because she can't see
   let want = 0;
-  if (dist < 8) { want = Math.atan2(dx, dz) - yaw; want = Math.atan2(Math.sin(want), Math.cos(want)); want = G.clamp(want + .14, -1.0, 1.0) * G.smooth(8, 3, dist); }
+  if (dist < 8) { want = Math.atan2(dx, dz) - yaw; want = Math.atan2(Math.sin(want), Math.cos(want)); want = G.clamp(want + (G.lolaTalk ? 0 : .14), -1.15, 1.15) * G.smooth(8, 3, dist); }   // listening a little off (she can't see); speaking, she turns right to you
   else { glanceT -= dt; if (glanceT < 0) { glance = G.R(-.5, .5); glanceT = G.R(3, 7); } want = glance * .6; }      // listening around the garden
   PH.stepSpring(look, want, 5.5, .78, dt);                                                // head leads, slight overshoot
   PH.stepSpring(tilt, dist < 8 ? .12 : 0, 3, 1, dt);                                       // tilts her ear toward you
@@ -131,7 +131,7 @@ G.systems.add('lola', (t, dt) => {
   PH.stepSpring(sway, talk * .03 * Math.sin(t * 1.15 + seed) + listen * .012 * Math.sin(t * .8), 3, .9, dt);
   const br = E.inOutSine((Math.sin(t * 1.6) + 1) / 2);                                     // ~4 s breath
   torso.rotation.x = lean.x + br * .018; torso.rotation.z = sway.x; neck.rotation.x = -lean.x * .55 - br * .01 + nod.x;
-  neck.rotation.y = look.x * .35; head.rotation.y = look.x * .65 + (gi === 1 ? .12 : 0) * gestS.x; head.rotation.z = tilt.x * Math.sign(look.x || 1) + listen * .08 * Math.sin(t * .6) - sway.x * .5;
+  torso.rotation.y = look.x * .22 * talk; neck.rotation.y = look.x * .3; head.rotation.y = look.x * (.65 - .2 * talk) + (gi === 1 ? .12 : 0) * gestS.x; head.rotation.z = tilt.x * Math.sign(look.x || 1) + listen * .08 * Math.sin(t * .6) - sway.x * .5;
   // threading by touch: hands work in turns, with small rests
   pause -= dt; if (pause < 0 && Math.random() < dt * .25) pause = G.R(1.2, 2.6);
   if (L.atTable && !G.lolaTalk) { sipT -= dt; if (sipT < 0) { sipT = G.R(5, 9); L.smellT = 2.2; } }
