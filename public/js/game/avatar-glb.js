@@ -92,14 +92,19 @@ B.SceneLoader.ImportMeshAsync(null, '/assets/avatar/', 'ikaw.gltf', scene).then(
     for (const p of [el, V3.LerpToRef(el, wr, .5, _p).clone(), wr]) { if (p.y < hip.y - .3 * sc || p.y > ch.y + .12 * sc) continue;
       const dx = p.x - hip.x, dz = p.z - hip.z, lx = dx * cy - dz * sy, lz = dx * sy + dz * cy, e = Math.hypot(lx / (ax + r), lz / (az + r)); if (e < 1) worst = Math.max(worst, 1 - e); }
     return worst; };
+  // smooth: the correction is a spring per arm that rises quickly when the arm is inside and lets go slowly once it is clear,
+  // so the arm eases out and back instead of stepping in and out every frame
+  const corr = { L: G.physics.spring(0), R: G.physics.spring(0) }; let lastT = performance.now();
   function armGuard() {
     if (!A.glb || !A.active || !bone['Hips'] || !bone['Chest']) return; upd(CHAIN);
+    const now = performance.now(), dt = Math.min(.1, (now - lastT) / 1000); lastT = now;
     for (const s of ['L', 'R']) { const ua = bone['UpperArm.' + s]; if (!ua || !ua.rotationQuaternion || !bone['Wrist.' + s]) continue;
       const arm = ['Shoulder.' + s, 'UpperArm.' + s, 'LowerArm.' + s, 'Wrist.' + s]; upd(arm);
-      let d = A.armInside(s); if (d <= 0) continue;
-      if (!guardSign[s]) { turnOut(ua, .15); upd(arm); const d2 = A.armInside(s); turnOut(ua, -.15); upd(arm); guardSign[s] = d2 <= d ? 1 : -1; }   // which way is "out" for this bone, found once
-      for (let k = 0; k < 7 && d > 0; k++) { turnOut(ua, guardSign[s] * .08); upd(arm); d = A.armInside(s); }
-    }
+      if (!guardSign[s]) { const d0 = A.armInside(s); turnOut(ua, .15); upd(arm); const d2 = A.armInside(s); turnOut(ua, -.15); upd(arm); guardSign[s] = d2 <= d0 ? 1 : -1; }   // which way is "out" for this bone, found once
+      const c = corr[s]; turnOut(ua, guardSign[s] * c.x); upd(arm);                                   // last frame's correction first
+      const d = A.armInside(s), want = d > 0 ? Math.min(.6, c.x + d * 1.6 + .03) : Math.max(0, c.x - .25 * dt);   // inside: open more; clear: relax slowly
+      const before = c.x; G.physics.stepSpring(c, want, d > 0 ? 18 : 4, 1, dt); c.x = Math.max(0, Math.min(.6, c.x));
+      turnOut(ua, guardSign[s] * (c.x - before)); }
   }
   // crouch and sit: bend the model's own leg bones after the clips have posed it (eased by avatar.js: A.crouch, A.sitK)
   const qx = new B.Quaternion(), X = new V3(1, 0, 0);

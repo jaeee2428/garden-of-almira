@@ -117,7 +117,7 @@ G.systems.add('people', (t, dt) => {
     P.mouth.scaling.y = .1 + (talking ? 1.1 * Math.max(0, .35 + .65 * Math.sin(t * 11.3 + P.ph) * Math.sin(t * 4.7)) : 0);
     const g = P.gest.x, gi = TL ? TL.gesture : 0;
     P.arms.forEach((a, i) => { const R = a.sx > 0; let x = shx[i] * (1 - g), z = a.sx * (.06 + shz[i]), e = elx[i] * (1 - g);
-      if (g > .001) { if (gi === 0) { x -= .4 * g; z += a.sx * .3 * g; e -= .9 * g; } else if (R && gi === 1) x -= 1.0 * g; else if (R && gi === 2) { x -= .35 * g; e -= 1.7 * g; } else if (R && gi === 3) { x -= .6 * g; e -= (1.05 + .3 * Math.sin(t * 9)) * g; } }
+      if (g > .001) { if (gi === 0) { x -= .4 * g; z += a.sx * .3 * g; e -= .9 * g; } else if (R && gi === 1) x -= 1.0 * g; else if (R && gi === 2) { x -= .35 * g; e -= 1.7 * g; } else if (R && gi === 3) { x -= .6 * g; e -= 1.05 * g; } }
       PH.stepSpring(a.sw, x, 9, .8, dt); a.sh.rotation.x = a.sw.x; a.sh.rotation.z = z; a.el.rotation.x = e; });
     const hp = P.headPos(); P.hot.pos.set(hp.x, hp.y - .5 * P.s, hp.z);
   }

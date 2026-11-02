@@ -139,7 +139,7 @@ G.systems.add('lola', (t, dt) => {
     if (g > .001) { if (gi === 0) { a.sh.rotation.x -= .4 * g; a.sh.rotation.z = a.sx * .32 * g; a.el.rotation.x -= .9 * g; a.el.rotation.y += a.sx * .45 * g; }
       else if (R && gi === 1) { a.sh.rotation.x -= 1.0 * g; a.el.rotation.x -= .25 * g; a.el.rotation.y -= a.sx * .15 * g; }
       else if (R && gi === 2) { a.sh.rotation.x -= .35 * g; a.el.rotation.x -= 1.7 * g; a.el.rotation.y -= a.sx * .55 * g; }
-      else if (R && gi === 3) { a.sh.rotation.x -= .6 * g; a.el.rotation.x -= (1.05 + .3 * Math.sin(t * 9)) * g; } }
+      else if (R && gi === 3) { a.sh.rotation.x -= .6 * g; a.el.rotation.x -= 1.05 * g; } }
   }
   neck.rotation.x += .22 * smell.x; PH.stepSpring(brow, smell.x * .5 + clap * .3 + emph * .6 + (gi === 0 ? .4 : 0) * gestS.x, 9, .7, dt);
   mouthN.scaling.y = .01 + 1.1 * talk * Math.max(0, .35 + .65 * Math.sin(t * 11.3) * Math.sin(t * 4.7)) + .5 * smell.x * Math.max(0, Math.sin(t * 2.6));   // speech, and a breath in through the nose and mouth when she smells

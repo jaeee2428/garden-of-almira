@@ -130,11 +130,11 @@ G.systems.add('ikawStory', (t, dt) => {
   // talking: she acts the line out (story.js sets G.talkLine): a gesture at the start of the line, head emphasis in the rhythm of the
   // words, a sway of the body, and she turns to face Lola; while Lola speaks she listens: nods now and then, tilts her head
   const talk = K.talk = PH.damp(K.talk, G.ikawTalk ? 1 : 0, 6, dt), TL = G.talkLine, lineT = TL && TL.who === 'Ikaw' ? t - TL.t0 : 99, seed = TL ? TL.seed : 0; if (TL && TL.who === 'Ikaw') K.gi = TL.gesture;
-  PH.stepSpring(gestG, talk * (lineT < 1.7 ? 1 : 0) * (1 - K.read), 6.5, .7, dt);
+  PH.stepSpring(gestG, .55 * talk * (lineT < 1.7 ? 1 : 0) * (1 - K.read), 4.5, 1, dt);   // one calm gesture at the start of a line, no overshoot
   const listen = K.listen = PH.damp(K.listen, G.lolaTalk && K.lookAt ? 1 : 0, 5, dt);
   K.nodT -= dt; if (listen > .5 && K.nodT < 0) { K.nodT = 1.6 + 1.6 * Math.random(); nod.v += 1.0; }
   const emph = talk * Math.max(0, Math.sin(t * 19.5 + seed) * Math.sin(t * 7.3 + seed * .3));
-  PH.stepSpring(nod, talk * (.04 + .035 * Math.sin(t * 2.7)) + emph * .04, 12, .6, dt); PH.stepSpring(gest, talk * (.5 + .5 * Math.sin(t * 1.4)) * (1 - K.read) * (1 - gestG.x), 6, .7, dt);
+  PH.stepSpring(nod, talk * (.04 + .035 * Math.sin(t * 2.7)) + emph * .04, 12, .6, dt); PH.stepSpring(gest, talk * .35 * (1 - K.read) * (1 - gestG.x), 4, 1, dt);   // a small, steady lift while she talks (no bobbing)
   PH.stepSpring(sway, talk * .035 * Math.sin(t * 1.3 + seed) + listen * .012 * Math.sin(t * .75), 3, .9, dt);
   if (talk > .5 && K.lookAt && A.speed < .3) { K.face = Math.atan2(K.lookAt.x - A.x, K.lookAt.z - A.z); K.faceT = Math.max(K.faceT, .2); }
   K.exam = Math.max(0, K.exam - dt);
@@ -172,7 +172,7 @@ G.systems.add('ikawStory', (t, dt) => {
       if (gi === 0) { arm.sh.rotation.x -= .4 * g; arm.sh.rotation.z += sd * .3 * g; arm.el.rotation.x -= .9 * g; arm.el.rotation.y += sd * .4 * g; }
       else if (R && gi === 1) { arm.sh.rotation.x -= 1.05 * g; arm.el.rotation.x -= .2 * g; }
       else if (R && gi === 2) { arm.sh.rotation.x -= .35 * g; arm.el.rotation.x -= 1.75 * g; arm.el.rotation.y -= .55 * g; }
-      else if (R && gi === 3) { arm.sh.rotation.x -= .6 * g; arm.el.rotation.x -= (1.05 + .3 * Math.sin(t * 9)) * g; } }
+      else if (R && gi === 3) { arm.sh.rotation.x -= .6 * g; arm.el.rotation.x -= 1.05 * g; } }
     N.spine.rotation.z += sway.x; N.spine.rotation.x += listen * .04;
     N.head.rotation.y += lookY.x; N.head.rotation.x += lookP.x + nod.x; N.head.rotation.z += listen * .07 * Math.sin(t * .6) - sway.x * .4; N.neck.rotation.y += lookY.x * .3; }
 }, { order: 9 });
@@ -189,7 +189,7 @@ A.afterPose = bone => {
     if (gi === 0) { bendAx(bone['UpperArm.' + s], X, -.4 * g); bendAx(bone['UpperArm.' + s], Y, sd * .35 * g); bendAx(bone['LowerArm.' + s], X, -.9 * g); }
     else if (R && gi === 1) { bendAx(bone['UpperArm.R'], X, -1.05 * g); bendAx(bone['LowerArm.R'], X, -.2 * g); }
     else if (R && gi === 2) { bendAx(bone['UpperArm.R'], X, -.35 * g); bendAx(bone['UpperArm.R'], Y, -.5 * g); bendAx(bone['LowerArm.R'], X, -1.7 * g); }
-    else if (R && gi === 3) { bendAx(bone['UpperArm.R'], X, -.6 * g); bendAx(bone['LowerArm.R'], X, -(1.05 + .3 * Math.sin(G.clock * 9)) * g); } }
+    else if (R && gi === 3) { bendAx(bone['UpperArm.R'], X, -.6 * g); bendAx(bone['LowerArm.R'], X, -1.05 * g); } }
   const Z = new V3(0, 0, 1); bendAx(bone['Torso'], Z, sway.x); bendAx(bone['Chest'], X, K.listen * .05);
   bendAx(bone['Head'], Y, lookY.x * .7); bendAx(bone['Neck'], Y, lookY.x * .3); bendAx(bone['Head'], X, lookP.x * .8 + nod.x); bendAx(bone['Head'], Z, K.listen * .07 * Math.sin(G.clock * .6) - sway.x * .4);
 };
