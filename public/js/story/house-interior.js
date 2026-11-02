@@ -168,6 +168,8 @@ const rockN = new B.TransformNode('in_rockN', scene); rockN.parent = root; rockN
 (() => { const mb = new MB(); for (const sd of [-1, 1]) { const pts = []; for (let k = 0; k <= 12; k++) { const a = (k / 12 - .5) * 1.2; pts.push(new V3(sd * .24, .6 - Math.cos(a) * .6 + .02, Math.sin(a) * .6)); } mb.tube(pts, .02, 6, () => NARRA); }
   box6(mb, -.24, .4, -.22, .24, .44, .22, (f, u, v) => shade(mixA(rgb('#c8a464'), rgb('#a8844a'), (Math.floor(u * 14) + Math.floor(v * 14)) % 2), .95));
   for (const sd of [-1, 1]) { box6(mb, sd * .24 - .02, .05, -.2, sd * .24 + .02, .44, -.16, wood(.85)); box6(mb, sd * .24 - .02, .44, -.24, sd * .24 + .02, 1.05, -.2, wood(.85)); box6(mb, sd * .24 - .02, .6, -.2, sd * .24 + .02, .64, .2, wood(.9)); }
+  for (const sd of [-1, 1]) { box6(mb, sd * .24 - .02, .03, .15, sd * .24 + .02, .62, .19, wood(.85)); box6(mb, sd * .24 - .02, .03, -.03, sd * .24 + .02, .44, .01, wood(.8)); }   // front legs up to the arms, and a middle post, all standing on the rockers
+  box6(mb, -.24, .16, .15, .24, .19, .18, wood(.8)); box6(mb, -.24, .16, -.2, .24, .19, -.17, wood(.8));                                     // stretchers between the legs
   box6(mb, -.24, .6, -.25, .24, 1.0, -.22, (f, u, v) => shade(mixA(rgb('#c8a464'), rgb('#a8844a'), (Math.floor(u * 14) + Math.floor(v * 20)) % 2), .9));
   const m = mb.build('in_rocker', IN); m.parent = rockN; m.isPickable = false; G.cast(m); meshes.push(m); })();
 { const p = Hw(1.1, 0, -2.5); G.obstacles.push({ x: p.x, z: p.z, r: .38, yMin: UP, tag: 'rocking chair' }); }
