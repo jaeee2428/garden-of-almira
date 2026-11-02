@@ -80,7 +80,7 @@ part('lolaGarland', root, mb => {                                               
 // her journal, closed on the lap beside the garland until she hands it over (then it rides her right hand, and Ikaw's copy appears)
 const book = B.MeshBuilder.CreateBox('lolaBook', { width: .15, height: .022, depth: .2 }, scene); book.material = G.mat('bookCoverM', { diffuse: new B.Color3(.42, .29, .18), specular: new B.Color3(.05, .05, .05) }); book.parent = root; G.cast(book); book.isPickable = false;
 const pages = B.MeshBuilder.CreateBox('lolaBookPages', { width: .142, height: .017, depth: .196 }, scene); pages.material = G.mat('bookPagesM', { diffuse: new B.Color3(.94, .89, .78), specular: new B.Color3(.02, .02, .02) }); pages.parent = book; pages.position.x = .006; pages.isPickable = false;
-book.position.set(.13, .19, .34); book.rotation.y = -.35;
+book.position.set(.46, .035, .02); book.rotation.y = .25;   // on the bench beside her (clear of her lap, hands and garland), not on her
 // the inside of her mouth: opens a little while she speaks
 const mouthN = node('lolaMouth', head, 0, .053, .088); part('lolaMouthIn', mouthN, mb => mb.ellipsoid(0, 0, 0, .012, .006, .006, 8, 6, col([.3, .12, .12]))); mouthN.scaling.y = .01;
 
@@ -105,7 +105,7 @@ cup.setEnabled(false); let sipT = 3;
 L.breakfast = on => { L.atTable = !!on; cup.setEnabled(!!on); };
 L.smell = (dur = 2.4) => { L.smellT = dur; };
 L.clap = () => { L.clapT = 1.3; };
-L.giveBook = cb => { if (L.giving) return; L.giving = 1; book.parent = arms[1].el; book.position.set(-.075, -.03, .2); book.rotation.set(1.2, 0, 0); L.reachT = 2.6;
+L.giveBook = cb => { if (L.giving) return; L.giving = 1; book.parent = arms[1].el; book.position.set(-.075, .0, .26); book.rotation.set(1.2, 0, 0);   // resting on her palm, not through it L.reachT = 2.6;
   setTimeout(() => { book.setEnabled(false); L.giving = 2; if (cb) cb(); }, 1900); };
 const _hp = new V3();
 let thread = 0, pause = 0, glance = 0, glanceT = 3;

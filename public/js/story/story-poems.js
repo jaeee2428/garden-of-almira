@@ -7,7 +7,7 @@
    ===================================================================== */
 (() => {
 const S = G.STORY = G.STORY || {};
-S.POEM_NOTE = ['Pansamantalang balak · gisulat para sa prototype', 'placeholder verse written for the prototype · not Alburo’s text'];
+S.POEM_NOTE = ['(not final)', ''];
 S.POEMS = {
   sampaguita: { ceb: ['Gagmay nga puti sa kilumkilom,', 'humot nga dili magpataas sa tingog.', 'Gitahi ko ikaw nga walay dagom,', 'sumpa nga wala pa matapos.'],
                 en:  ['Small white thing of the dusk,', 'a scent that never raises its voice.', 'I threaded you without a needle,', 'a promise not yet finished.'] },

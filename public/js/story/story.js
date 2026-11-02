@@ -197,7 +197,7 @@ function solvePage() {
   const id = pageId(), I = info(id), pg = page(id), pm = S.poemFor(id);
   poem.querySelector('h3').textContent = I.ceb; poem.querySelector('.sci').textContent = I.sci + ' · Pahina ' + (st.solved.length + 1);
   poem.querySelector('.verse').innerHTML = pm.ceb.map((l, i) => `<p class="ln" style="animation-delay:${.6 + i * 1.1}s"><span class="c">${esc(l)}</span><span class="e">${esc(pm.en[i] || '')}</span></p>`).join('');
-  poem.querySelector('.note').textContent = S.POEM_NOTE[0] + ' · ' + S.POEM_NOTE[1];
+  poem.querySelector('.note').textContent = S.POEM_NOTE[0] + (S.POEM_NOTE[1] ? ' · ' + S.POEM_NOTE[1] : '');
   poem.querySelector('.tr').textContent = I.tradition || I.fact; poem.querySelector('.kp').textContent = I.keep || '';
   doneCard(id);
   poem.classList.add('on'); G.lolaTalk = true; G.petalBurst && G.petalBurst(G.lola.pos().add(new V3(0, 1, 0)), 60);
