@@ -102,3 +102,5 @@
 #bar { flex-wrap:nowrap; white-space:nowrap; }
 #bar > button, #bar > .tgroup { padding:8px 14px; } #bar button { font-size:15px; }
 @media (max-width:760px) { #bar > button, #bar > .tgroup { padding:8px 10px; } #bar input[type=range] { width:90px; } }
+#title .vision { font-size:clamp(16px,1.8vw,21px); margin-top:1.2em; }
+#title .vision small { display:block; margin-top:.35em; font-size:.72em; opacity:.7; letter-spacing:.02em; }
