@@ -26,8 +26,9 @@ function ui() {
 function models() {
   const nan = scene.meshes.concat(scene.transformNodes).filter(n => { const p = n.position; return !isFinite(p.x) || !isFinite(p.y) || !isFinite(p.z); }).map(n => n.name);
   log(!nan.length, 'Models: no NaN positions', nan.slice(0, 8).join(', '));
-  const P = G.people; if (P) for (const k of ['iday', 'bebe']) { const q = P[k], gy = hFn(q.x, q.z), dy = q.root.position.y - gy; log(Math.abs(dy) < .12, 'Models: ' + k + ' stands on the ground', 'off by ' + dy.toFixed(2) + ' m');
-    const inside = (G.obstacles || []).filter(o => o.box ? false : Math.hypot(q.x - o.x, q.z - o.z) < o.r - .05).length; log(!inside, 'Models: ' + k + ' is not inside a solid thing', inside + ' obstacle(s)'); }
+  const lvl = (o, y) => !((o.yMax !== undefined && y > o.yMax) || (o.yMin !== undefined && y < o.yMin));
+  const P = G.people; if (P) for (const k of ['iday', 'bebe']) { const q = P[k], y = q.root.position.y, gy = G.walkH ? G.walkH(q.x, q.z, y + .5) : hFn(q.x, q.z), dy = y - gy; log(Math.abs(dy) < .12, 'Models: ' + k + ' stands on the floor or ground', 'off by ' + dy.toFixed(2) + ' m');
+    const inside = (G.obstacles || []).filter(o => lvl(o, y + .5) && !o.box && Math.hypot(q.x - o.x, q.z - o.z) < o.r - .05).length; log(!inside, 'Models: ' + k + ' is not inside a solid thing', inside + ' obstacle(s)'); }
   const A = G.avatar; if (A && A.active) {
     if (A.glb && A.armInside) { const d = Math.max(A.armInside('L'), A.armInside('R')); log(d <= 0, "Models: Ikaw's hands and forearms are outside her body", 'depth ' + d.toFixed(2)); }
     else if (A.nodes) { const N = A.nodes, bad = []; for (const [arm, s] of [[N.armL, 'L'], [N.armR, 'R']]) { arm.el.computeWorldMatrix(true); const p = V3.TransformCoordinatesFromFloatsToRef(0, -.25, 0, arm.el.getWorldMatrix(), new V3()), dx = p.x - A.x, dz = p.z - A.z, cy = Math.cos(A.yaw), sy = Math.sin(A.yaw), lx = dx * cy - dz * sy, lz = dx * sy + dz * cy, sc = A.root.scaling.x || 1; if (Math.hypot(lx / (.19 * sc), lz / (.13 * sc)) < 1 && p.y > A.y + .6 * sc && p.y < A.y + 1.4 * sc) bad.push(s + ' x=' + lx.toFixed(2) + ' z=' + lz.toFixed(2) + ' y=' + (p.y - A.y).toFixed(2)); }
@@ -37,6 +38,10 @@ function models() {
       const wr = A.glb && A.glbBone ? ['L', 'R'].map(s2 => [s2, A.glbBone['Wrist.' + s2] && A.glbBone['Wrist.' + s2].getAbsolutePosition()]) : A.nodes ? [['L', A.nodes.armL], ['R', A.nodes.armR]].map(([s2, arm]) => { arm.el.computeWorldMatrix(true); return [s2, V3.TransformCoordinatesFromFloatsToRef(0, -.25, 0, arm.el.getWorldMatrix(), new V3())]; }) : [];
       for (const [s2, p] of wr) { if (!p) continue; const dx = p.x - A.x, dz = p.z - A.z, lz = dx * sy + dz * cy; if (lz < -.1 * sc) back.push(s2 + ' ' + lz.toFixed(2) + ' m'); }
       log(!back.length, "Models: Ikaw's hands are not behind her back (" + (A.glb ? 'glTF' : 'hand-built') + ')', back.join(', ')); }
+    { const hit = (G.obstacles || []).filter(o => lvl(o, A.y + .5) && (o.box ? (() => { const c2 = Math.cos(o.yaw), s2 = Math.sin(o.yaw), dx = A.x - o.x, dz = A.z - o.z; return Math.abs(dx * c2 - dz * s2) < o.hw - .02 && Math.abs(dx * s2 + dz * c2) < o.hd - .02; })() : Math.hypot(A.x - o.x, A.z - o.z) < o.r - .02)).map(o => o.tag || (o.box ? 'box' : 'round'));
+      log(!hit.length, 'Models: Ikaw is not inside a solid thing', hit.join(', ')); }
+    const jb = scene.getMeshByName('ik_journal'); if (jb && jb.isEnabled()) { jb.computeWorldMatrix(true); const cc = jb.getBoundingInfo().boundingSphere.centerWorld, wr = A.glb && A.glbBone ? ['L', 'R'].map(s2 => A.glbBone['Wrist.' + s2] && A.glbBone['Wrist.' + s2].getAbsolutePosition()) : [];
+      const dmin = wr.filter(Boolean).reduce((m, p) => Math.min(m, V3.Distance(p, cc)), 9); log(dmin > .06, 'Models: the journal is clear of her hands', 'a wrist ' + dmin.toFixed(2) + ' m from its centre'); }
     const bag = scene.getMeshByName('ik_bayong'); if (bag && bag.isEnabled()) { bag.computeWorldMatrix(true); const c = bag.getBoundingInfo().boundingSphere.centerWorld, d = Math.hypot(c.x - A.x, c.z - A.z); log(d > .22 * (A.root.scaling.x || 1), 'Models: the bayong hangs clear of her body', 'centre ' + d.toFixed(2) + ' m from her axis'); }
   }
   const sunk = scene.meshes.filter(m => /^(ik_|lola|iday|bebe)/.test(m.name) && m.isEnabled() && m.getTotalVertices && m.getTotalVertices()).filter(m => { m.computeWorldMatrix(true); const b = m.getBoundingInfo().boundingBox, c = b.centerWorld; return b.maximumWorld.y < hFn(c.x, c.z) - .05; }).map(m => m.name);

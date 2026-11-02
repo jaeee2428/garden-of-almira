@@ -12,7 +12,7 @@
 (() => {
 const { B, V3, scene, clamp } = G; const A = G.avatar;
 if (!A || G.params.has('procavatar') || !B.SceneLoader) return;
-const C = G.CONFIG.avatar, HEIGHT = 1.58 * (C.scale || 1), sm = G.smooth, PH = G.physics;
+const C = G.CONFIG.avatar, HEIGHT = 1.58 * (C.scale || 1) * (G.params.get('story') === '1' ? (C.storyScale || 1) : 1), sm = G.smooth, PH = G.physics;
 const holder = new B.TransformNode('ikawBody', scene); holder.parent = A.root;
 const lin = hex => B.Color3.FromHexString(hex);
 const COLOURS = { Skin: lin(C.skin), Red: lin(C.hair), LimeGreen: lin(C.dress), Gold: lin(C.trim), Brown: lin('#2a1c14') };   // Red = her hair and shoes in this model

@@ -90,6 +90,17 @@ const look = PH.spring(0), tilt = PH.spring(0), nod = PH.spring(0), lean = PH.sp
 const L = G.lola = { root, head, talking: 0, hot, pos: () => root.position, gesture: 0, reachT: 0, smellT: 0, clapT: 0, giving: 0, listen: 0, nodT: 0 };
 // story actions (story.js): she reaches out for what Ikaw brings, lifts it to her face to smell it, claps when the page is right, hands her book over
 L.take = (dur = 1.6) => { L.reachT = dur; };
+// she can be moved for a scene (breakfast at the dining table) and back to her papag
+const home = { p: root.position.clone(), yaw: root.rotation.y };
+L.moveTo = (p, yawW) => { root.position.copyFrom(p); root.rotation.y = yawW; };
+L.home = () => { root.position.copyFrom(home.p); root.rotation.y = home.yaw; L.breakfast(false); };
+L.yaw = () => root.rotation.y;
+// breakfast: a tasa of sikwate in her right hand; now and then she lifts it and breathes it in before she sips (she finds it by touch)
+const cup = new B.TransformNode('lolaCupN', scene); cup.parent = arms[1].el; cup.position.set(-.075, -.03, .23);
+part('lolaCup', cup, mb => { mb.grid(14, 3, (u, v) => { const a = u * 6.283, r = .026 + .008 * v; return [Math.cos(a) * r, v * .045, Math.sin(a) * r]; }, (u, v) => v > .85 ? [.25, .4, .7] : [.95, .95, .92]);
+  mb.grid(14, 1, (u, v) => { const a = u * 6.283, r = .032 * (1 - v); return [Math.cos(a) * r, .038, Math.sin(a) * r]; }, () => [.22, .12, .07]); });   // white enamel tasa, blue rim, thick sikwate
+cup.setEnabled(false); let sipT = 3;
+L.breakfast = on => { L.atTable = !!on; cup.setEnabled(!!on); };
 L.smell = (dur = 2.4) => { L.smellT = dur; };
 L.clap = () => { L.clapT = 1.3; };
 L.giveBook = cb => { if (L.giving) return; L.giving = 1; book.parent = arms[1].el; book.position.set(-.075, -.03, .2); book.rotation.set(1.2, 0, 0); L.reachT = 2.6;
@@ -121,6 +132,7 @@ G.systems.add('lola', (t, dt) => {
   neck.rotation.y = look.x * .35; head.rotation.y = look.x * .65 + (gi === 1 ? .12 : 0) * gestS.x; head.rotation.z = tilt.x * Math.sign(look.x || 1) + listen * .08 * Math.sin(t * .6) - sway.x * .5;
   // threading by touch: hands work in turns, with small rests
   pause -= dt; if (pause < 0 && Math.random() < dt * .25) pause = G.R(1.2, 2.6);
+  if (L.atTable && !G.lolaTalk) { sipT -= dt; if (sipT < 0) { sipT = G.R(5, 9); L.smellT = 2.2; } }
   L.reachT = Math.max(0, L.reachT - dt); L.smellT = Math.max(0, L.smellT - dt); L.clapT = Math.max(0, L.clapT - dt);
   PH.stepSpring(reach, L.reachT > 0 ? 1 : 0, 5, .75, dt); PH.stepSpring(smell, L.smellT > 0 ? 1 : 0, 4.5, .8, dt);     // reaching out / lifting to her face: eased, slight overshoot
   const busy = Math.max(reach.x, smell.x, L.clapT > 0 ? 1 : 0), work = (pause > 0 ? 0 : 1) * (1 - Math.min(1, busy)); thread += dt * 2.3 * work;

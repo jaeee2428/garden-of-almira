@@ -112,7 +112,8 @@ function refreshGoal() {
 }
 const where = { well: G.L.well, kubo: G.L.kubo, shrine: G.L.shrine, arch: { x: G.L.arch.x, z: 0 }, house: G.L.house };
 const NAMES = { well: 'tubod', kubo: 'kubo', shrine: 'krus', arch: 'ganghaan', house: 'balay' };
-function wayTarget() {                                        // where the marker points: Lola, the lamp, the next clue place
+function wayTarget() { const tg = wayTarget0(); return G.interior && G.interior.route ? G.interior.route(tg) : tg; }
+function wayTarget0() {                                        // where the marker points: Lola, the lamp, the next clue place
   const lp = G.lola.pos(), lola = new V3(lp.x, lp.y + 1.1, lp.z);
   if (!st.met) return { pos: lola, lbl: 'Lola' };
   if (brownoutNow() && !st.lamp) return { pos: HS.lampPos(), lbl: 'lamparilla' };
@@ -222,8 +223,9 @@ function advance() {
 function nextDay() {
   st.ch++; st.pg = 0; st.lamp = false; save();
   const ch = chapter(); if (!ch) return;
-  placePeople(); chapterCard(ch, () => HS.startDay(() => { refreshGoal(); toast('<b>' + esc(ch.title) + '</b> · adto kang Lola · go to Lola'); }));
+  placePeople(); chapterCard(ch, () => dayStart(ch, () => { refreshGoal(); toast('<b>' + esc(ch.title) + '</b> · adto kang Lola · go to Lola'); }));
 }
+function dayStart(ch, cb) { if (ch.id === 'I' && G.interior && G.interior.breakfast) { G.interior.breakfast(cb); return; } if (G.lola.atTable) G.lola.home(); HS.startDay(cb); }   // chapter I begins at breakfast inside the house
 const briefed = () => !!st.briefed[chapter().id];
 let briefing = false;
 function brief() {                                              // Lola tells you what today is about, then the first page of the day
@@ -374,11 +376,12 @@ function start() {
   }
   const shot = params.get('storyshot');
   if (shot && shot !== 'card') { G.hud.setTime(ch.u); document.body.classList.toggle('brownout', !!ch.brownout); HS.brownout(!!ch.brownout); }
-  else chapterCard(ch, () => { if (st.ch > 0 && !params.has('walk') && !params.has('cam') && !params.has('at')) HS.startDay(() => { if (st.met && ch.id !== 'fiesta' && briefed()) openPage(); refreshGoal(); }); else { if (st.met && ch.id !== 'fiesta' && briefed()) openPage(); refreshGoal(); } });
+  else chapterCard(ch, () => { if (st.ch > 0 && !params.has('walk') && !params.has('cam') && !params.has('at')) dayStart(ch, () => { if (st.met && ch.id !== 'fiesta' && briefed()) openPage(); refreshGoal(); }); else { if (st.met && ch.id !== 'fiesta' && briefed()) openPage(); refreshGoal(); } });
   refreshGoal();
   if (shot === 'journal') { st.met = true; st.briefed[chapter().id] = true; IK.hasBook(true); openPage(); const id = pageId(); page(id).clues.forEach((c, i) => foundClue(id, i, true)); cur = null; q.length = 0; sub.classList.remove('on'); openJournal(true); refreshGoal(); }
   if (shot === 'tell') { st.met = true; st.briefed[chapter().id] = true; openPage(); st.picked[pageId()] = true; cur = null; q.length = 0; sub.classList.remove('on'); openTell(); refreshGoal(); }
   if (shot === 'poem') { st.met = true; st.briefed[chapter().id] = true; openPage(); cur = null; q.length = 0; sub.classList.remove('on'); solvePage(); }
+  if (shot === 'breakfast') { st.met = true; IK.hasBook(true); G.interior.breakfast(() => refreshGoal()); }
   if (shot === 'mata') setMata(true);
   if (shot === 'sub') { cur = null; q.length = 0; say([S.prologue[3]]); subT = 1e9; }
 }

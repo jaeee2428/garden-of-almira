@@ -36,7 +36,7 @@ const bump = (t, c, w) => Math.exp(-(((t - c) / w) ** 2));
 const ell = (mb, x, y, z, rx, ry, rz, n, m, cf) => mb.ellipsoid(x, y, z, rx, ry, rz, n, m, typeof cf === 'function' ? cf : () => cf);
 
 const root = new B.TransformNode('avatar', scene);
-const SCALE = C.scale || 1; root.scaling.setAll(SCALE);                               // overall height (1.58 m x scale); everything below is in unscaled body units
+const SCALE = (C.scale || 1) * (G.params.get('story') === '1' ? (C.storyScale || 1) : 1); root.scaling.setAll(SCALE);   // in the story she stands about 1.56 m, beside Lola, Nang Iday and Bebe                               // overall height (1.58 m x scale); everything below is in unscaled body units
 const pelvis = node('pelvis', root, 0, .86, 0);
 part('hips', pelvis, mb => { ell(mb, 0, 0, -.005, .158, .11, .105, 24, 14, print); ell(mb, 0, .068, 0, .166, .028, .148, 28, 6, TRIM); });   // dress over the hips + white sash
 const spine = node('spine', pelvis, 0, .06, 0);
@@ -210,6 +210,8 @@ const A = G.avatar = {
   root, head,
 };
 const hot = { pos: new V3(), r: 0, kind: 'ikaw' }; G.hot.push(hot);
+// the ground under her: the terrain, or a floor / stair / balcony someone registered (G.walkH(x, z, currentY) -> height); outdoors this is just hFn
+const gH = (x, z) => G.walkH ? G.walkH(x, z, A.y) : hFn(x, z);
 A.nodes = { root, pelvis, spine, neck, head, armL: L.arm, armR: Rt.arm, legL: L.leg, legR: Rt.leg };   // the hand-built skeleton, for props and poses layered on by other modules (story/ikaw-story.js)
 
 /* ---------- splashes: one reusable burst of droplets ---------- */
@@ -230,6 +232,7 @@ const surfaceAt = (x, z, depth) => depth > .03 ? 'water' : G.path.dist(x, z) < 1
 function collide(x, z, r) {                                            // slide around solid things; returns the push-out normal (or null)
   let nx = 0, nz = 0, hit = false;
   for (const o of G.obstacles) {
+    if ((o.yMax !== undefined && A.y > o.yMax) || (o.yMin !== undefined && A.y < o.yMin)) continue;     // obstacles that belong to another level (the house's ground floor vs its upper floor)
     if (o.box) { const c = Math.cos(o.yaw), s = Math.sin(o.yaw), dx = x - o.x, dz = z - o.z; let lx = dx * c - dz * s, lz = dx * s + dz * c; const bx = o.hw + r, bz = o.hd + r;
       if (Math.abs(lx) < bx && Math.abs(lz) < bz) { const px = x, pz = z; if (bx - Math.abs(lx) < bz - Math.abs(lz)) lx = Math.sign(lx || 1) * bx; else lz = Math.sign(lz || 1) * bz; x = o.x + lx * c + lz * s; z = o.z - lx * s + lz * c; nx += x - px; nz += z - pz; hit = true; } }
     else { const dx = x - o.x, dz = z - o.z, d = Math.hypot(dx, dz), m = o.r + r; if (d < m && d > .001) { const px = x, pz = z; x = o.x + dx / d * m; z = o.z + dz / d * m; nx += x - px; nz += z - pz; hit = true; } }
@@ -239,7 +242,7 @@ function collide(x, z, r) {                                            // slide 
 }
 
 /* ---------- enter / leave ---------- */
-A.enter = (x, z, yaw) => { A.x = x; A.z = z; A.y = hFn(x, z); A.vx = A.vz = A.vy = 0; A.yaw = yaw; A.grounded = true; A.active = true; root.setEnabled(true); A.setView(A.view); };
+A.enter = (x, z, yaw) => { A.x = x; A.z = z; A.y = gH(x, z); A.vx = A.vz = A.vy = 0; A.yaw = yaw; A.grounded = true; A.active = true; root.setEnabled(true); A.setView(A.view); };
 A.exit = () => { A.active = false; root.setEnabled(false); hot.r = 0; G.windState.contact = 0; };
 A.procMeshes = meshes;                                                              // the hand-built body; hidden once the glTF body (game/avatar-glb.js) is ready
 A.setView = v => { A.view = v; headParts.forEach(m => m.setEnabled(v === 'third' && !A.glb)); if (A.onView) A.onView(v); hot.r = v === 'third' ? .5 : 0; G.windState.playerR = 1.3; };
@@ -261,7 +264,7 @@ A.step = (dt, inp, t) => {
   const yawC = inp.yaw, pvx = A.vx, pvz = A.vz;
   // ---- where you want to go (relative to the camera), how fast the ground lets you
   let fx = Math.sin(yawC) * inp.fwd + Math.cos(yawC) * inp.strafe, fz = Math.cos(yawC) * inp.fwd - Math.sin(yawC) * inp.strafe; const il = Math.hypot(fx, fz); if (il > 1) { fx /= il; fz /= il; }
-  const gy0 = hFn(A.x, A.z), e = .5, gx = (hFn(A.x + e, A.z) - hFn(A.x - e, A.z)) / (2 * e), gz = (hFn(A.x, A.z + e) - hFn(A.x, A.z - e)) / (2 * e);
+  const gy0 = gH(A.x, A.z), e = .5, gx = (gH(A.x + e, A.z) - gH(A.x - e, A.z)) / (2 * e), gz = (gH(A.x, A.z + e) - gH(A.x, A.z - e)) / (2 * e);
   const uphill = il > .01 ? (gx * fx + gz * fz) / Math.max(il, 1) : 0, slopeK = uphill > 0 ? 1 / (1 + 1.6 * uphill) : 1 + .15 * Math.min(-uphill, 1);
   const water = waterAt(A.x, A.z, t), depth = Math.max(0, water - gy0); A.wade = clamp(depth / C.maxWade, 0, 1);
   A.crouch = PH.damp(A.crouch || 0, inp.crouch && A.grounded ? 1 : 0, 7, dt); A.slope = PH.damp(A.slope || 0, clamp(uphill, -.6, .6), 5, dt);
@@ -271,12 +274,12 @@ A.step = (dt, inp, t) => {
   if (dl > lim) { dvx *= lim / dl; dvz *= lim / dl; } A.vx += dvx; A.vz += dvz;
   // ---- move, then resolve contacts: solid things stop you (inelastic), deep water turns you back
   let nx = A.x + A.vx * dt, nz = A.z + A.vz * dt;
-  const wNext = waterAt(nx, nz, t); if (wNext - hFn(nx, nz) > C.maxWade * 1.25) { nx = A.x; nz = A.z; A.vx *= .3; A.vz *= .3; }      // too deep to wade
+  const wNext = waterAt(nx, nz, t); if (wNext - gH(nx, nz) > C.maxWade * 1.25) { nx = A.x; nz = A.z; A.vx *= .3; A.vz *= .3; }      // too deep to wade
   const c = A.seat ? { x: nx, z: nz, n: null } : collide(nx, nz, C.radius);          // seated: you are on the seat, not pushed off it
   if (c.n) { const vn = A.vx * c.n[0] + A.vz * c.n[1]; if (vn < 0) { A.vx -= vn * c.n[0]; A.vz -= vn * c.n[1]; if (-vn > 1.1 && A.bump <= 0) { sfx().thud(clamp(-vn / 4, .3, 1)); A.bump = .45; } } }
   A.x = c.x; A.z = c.z; A.bump = Math.max(0, A.bump - dt);
   // ---- gravity, jumping, landing
-  const gy = hFn(A.x, A.z);
+  const gy = gH(A.x, A.z);
   if (A.grounded && inp.jump && windup <= 0) windup = (C.windup || .14) * (1 - .4 * sm(C.walk, C.run, Math.hypot(A.vx, A.vz)));   // anticipation: dip the knees first
   if (windup > 0 && A.grounded) { windup -= dt; if (windup <= 0) { windup = 0; A.vy = C.jump; A.grounded = false; knee.v -= 9; sfx().jump(); G.poke(A.x, A.z, .3); } }
   if (!A.grounded) { A.vy -= C.gravity * dt; A.y += A.vy * dt; if (A.y <= gy) { const hit = -A.vy; A.y = gy; A.vy = 0; A.grounded = true; A.land = clamp(hit / 4.5, .25, 1); knee.v += 3 + hit * 1.6;
@@ -335,7 +338,7 @@ A.step = (dt, inp, t) => {
       A.x = A.sitFrom.x + (fx - A.sitFrom.x) * kp; A.z = A.sitFrom.z + (fz - A.sitFrom.z) * kp;
       let dyw = Math.atan2(Math.sin(st.yaw - A.yaw), Math.cos(st.yaw - A.yaw)); A.yaw += dyw * (1 - Math.exp(-dt * 8));
       let sway = 0; if (st.kind === 'hammock') { st.ph = (st.ph || 0) + dt * 1.9; st.amp = PH.damp(st.amp ?? .14, .07, .25, dt); sway = Math.sin(st.ph) * st.amp * k; if (st.mesh) st.mesh.rotation.z = sway; }
-      const gy = hFn(A.x, A.z), seatLocal = (st.y - gy) / SCALE + .09;                            // hips rest on the seat (pelvis local units)
+      const gy = gH(A.x, A.z), seatLocal = (st.y - gy) / SCALE + .09;                            // hips rest on the seat (pelvis local units)
       pelvis.position.y = pelvis.position.y * (1 - k) + seatLocal * k; pelvis.position.x = pelvis.position.x * (1 - k) + sway * (st.y - (st.axisY || st.y)) / SCALE * k; pelvis.rotation.y *= 1 - k; pelvis.rotation.z = pelvis.rotation.z * (1 - k) + sway * .6 * k;
       const lift = st.kind === 'hammock' ? .25 : 0;                                              // in a hammock the knees ride a little higher
       [L.leg, Rt.leg].forEach((lg, i) => { lg.hip.rotation.x = lg.hip.rotation.x * (1 - k) + (-1.5 - lift) * k; lg.knee.rotation.x = lg.knee.rotation.x * (1 - k) + (1.45 + lift * .6) * k; lg.ankle.rotation.x = lg.ankle.rotation.x * (1 - k) + (.05 - lift * .3) * k; lg.hip.rotation.z = (i ? 1 : -1) * .05 * k; });
@@ -369,7 +372,7 @@ A.step = (dt, inp, t) => {
   if (!A.glb) bendHair(clamp(hx + tilt * .8, 0, 1.0), clamp(hz, -.35, .35), clamp(htx, -.25, .25), clamp(htz, -.2, .2));
   // ---- footfalls: when each foot strikes the ground, it sounds like what it lands on
   if (A.grounded && hv > .3) for (let k = 0; k < 2; k++) { const sv = Math.sin(A.phase + k * Math.PI); if (lastStepSin[k] < .97 && sv >= .97) {
-      const fxp = A.x + Math.sin(A.yaw) * .25 + Math.cos(A.yaw) * (k ? .09 : -.09), fzp = A.z + Math.cos(A.yaw) * .25 - Math.sin(A.yaw) * (k ? .09 : -.09), w = waterAt(fxp, fzp, t), g = hFn(fxp, fzp), kind = surfaceAt(fxp, fzp, w - g);
+      const fxp = A.x + Math.sin(A.yaw) * .25 + Math.cos(A.yaw) * (k ? .09 : -.09), fzp = A.z + Math.cos(A.yaw) * .25 - Math.sin(A.yaw) * (k ? .09 : -.09), w = waterAt(fxp, fzp, t), g = gH(fxp, fzp), kind = surfaceAt(fxp, fzp, w - g);
       A.surface = kind; sfx().step(kind, .7 + .5 * runK); if (kind === 'water') splashAt(fxp, w, fzp, Math.round(14 + 30 * runK)); }
     lastStepSin[k] = sv; }
   // ---- brushing through the garden: plants part (wind shader follows you) and their leaves rustle
@@ -402,6 +405,7 @@ A.placeCamera = (dt, yaw, pitch) => {
     if (G.params.has('face')) { const d = parseFloat(G.params.get('face')) || 1.1, a = A.yaw + (G.params.has('facea') ? parseFloat(G.params.get('facea')) : .35); camera.position.set(A.x + Math.sin(a) * d, A.y + 1.5, A.z + Math.cos(a) * d); camera.setTarget(new V3(A.x, A.y + 1.38 - d * .12, A.z)); return; }   // dev: look at her from the front
     _cam.set(_tgt.x - Math.sin(yaw) * Math.cos(p) * T.dist, _tgt.y + Math.sin(p) * T.dist + T.height, _tgt.z - Math.cos(yaw) * Math.cos(p) * T.dist);
     _cam.y = Math.max(_cam.y, hFn(_cam.x, _cam.z) + .35);                                              // never under the ground
+    if (G.camLimit) G.camLimit(_cam, _tgt);                                                           // indoors: keep the camera inside the room, under the ceiling
     const k = 1 - Math.exp(-dt * T.lag); camera.position.x += (_cam.x - camera.position.x) * k; camera.position.y += (_cam.y - camera.position.y) * k; camera.position.z += (_cam.z - camera.position.z) * k;
     camera.setTarget(_tgt);
   }

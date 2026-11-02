@@ -150,8 +150,13 @@ G.systems.add('ikawStory', (t, dt) => {
   place(pencil, hands.head.add(new V3(rx * .085 + fx * .005, .02, rz * .085 + fz * .005)), yaw + .35, .15, 0);
   // the journal: in both hands while reading, else tucked under the left arm against her side
   const rd = K.read; book.setEnabled(K.book);
-  if (K.book) { if (rd > .04) { const mid = V3.Lerp(L.w, R.w, .5).add(new V3(fx * .05, .02, fz * .05)); place(book, mid, yaw, -.95 * rd, 0); }
-    else place(book, V3.Lerp(L.e, L.w, .45).add(new V3(-rx * .03, .02, -rz * .03)), yaw, 1.45, 1.57); }
+  // a barrier for the journal: reading, it rests ABOVE her hands (its underside a finger's width over the higher wrist) and a hand's
+  // length in front of them, so the fingers hold its lower edge instead of passing through it; tucked away, it sits against her
+  // side OUTSIDE the arm (never through the forearm or the body)
+  if (K.book) { if (rd > .04) { const mid = V3.Lerp(L.w, R.w, .5), top = Math.max(L.w.y, R.w.y) + .035; mid.x += fx * .09; mid.z += fz * .09; mid.y = top;
+      place(book, mid, yaw, -.95 * rd, 0); }
+    else { const p = V3.Lerp(L.e, L.w, .4), lat = (p.x - A.x) * rx + (p.z - A.z) * rz, out = Math.min(lat, -.2 * (A.root.scaling.x || 1)) - .055; p.x += rx * (out - lat); p.z += rz * (out - lat);
+      place(book, p, yaw, 1.45, 1.57); } }
   // the picked flower, upright in her right hand
   if (K.carryId) { const f = sprig(K.carryId); f.setEnabled(rd < .6); place(f, R.w.add(new V3(fx * .03, .02, fz * .03)), yaw + .3, .35 + .2 * Math.sin(t * 1.3) * (1 - m), .25); }
   // the lamparilla: hangs from the left wrist on its bail, swinging as she walks; its light breathes and flickers

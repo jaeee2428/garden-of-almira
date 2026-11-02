@@ -1,10 +1,10 @@
 /* =====================================================================
    story/people.js - the neighbours who speak in the story, so every voice has a body (loaded only with ?story=1)
-   Nang Iday : the neighbour who helps Lola, ~1.52 m, a faded floral daster, a towel over her shoulder, hair in a bun.
+   Nang Iday : the neighbour who helps Lola, ~1.58 m, a faded floral daster, a towel over her shoulder, hair in a bun.
                She is always somewhere doing a chore (washing at the tubod, at the kubo, lighting candles at the krus,
                sweeping by the ganghaan): story.js tells her where (G.people.iday.goTo(place)); she only moves when
                Ikaw is far from both spots, so she never pops in or out in view.
-   Bebe      : her daughter, ~1.05 m, yellow shirt, red shorts, a bob; stays near her mother, hops, looks at Ikaw.
+   Bebe      : her daughter, ~1.15 m, yellow shirt, red shorts, a bob; stays near her mother, hops, looks at Ikaw.
                In the brownout she stays close to Lola by the papag, scared of the dark.
    Built like Lola (story/lola.js): jointed TransformNodes, shapes from the mesh builder, animated with springs.
    Both act out their lines from G.talkLine (nod on the stresses, a gesture at the start of a line) and turn to Ikaw.
@@ -57,13 +57,13 @@ function person(id, o) {
   });
   const hot = { pos: new V3(), r: .55 * s, kind: id }; G.hot.push(hot);
   const P = { id, root, hips, torso, neck, head, mouth, arms, hot, s, yaw: 0, x: 0, z: 0, look: PH.spring(0), nod: PH.spring(0), gest: PH.spring(0), lean: PH.spring(0), hop: PH.spring(0), sit: 0, chore: o.chore, ph: Math.random() * 6, nodT: 0, hopT: 2 };
-  P.place = (x, z, yaw) => { P.x = x; P.z = z; P.yaw = yaw; root.position.set(x, hFn(x, z) - .02, z); root.rotation.y = yaw; };
+  P.place = (x, z, yaw, y) => { P.x = x; P.z = z; P.yaw = yaw; root.position.set(x, y !== undefined ? y : hFn(x, z) - .02, z); root.rotation.y = yaw; };   // y: a floor (indoors), else the ground
   P.headPos = () => { head.computeWorldMatrix(true); return head.getAbsolutePosition().add(new V3(0, o.headR * s, 0)); };
   return P;
 }
 
-const iday = person('iday', { h: 1.52, skin: [.66, .47, .34], hair: [.12, .1, .09], sole: [.2, .35, .55], dress: [.38, .5, .66], dot: [.92, .86, .74], legTop: .42, headR: .1, bun: true, towel: true, chore: 'wash' });
-const bebe = person('bebe', { h: 1.05, skin: [.7, .5, .36], hair: [.08, .06, .05], sole: [.85, .3, .4], shirt: [.95, .78, .28], shorts: [.72, .2, .2], legTop: .62, headR: .115, bob: true, sleeve: [.95, .78, .28], chore: 'play' });
+const iday = person('iday', { h: 1.58, skin: [.66, .47, .34], hair: [.12, .1, .09], sole: [.2, .35, .55], dress: [.38, .5, .66], dot: [.92, .86, .74], legTop: .42, headR: .1, bun: true, towel: true, chore: 'wash' });
+const bebe = person('bebe', { h: 1.15, skin: [.7, .5, .36], hair: [.08, .06, .05], sole: [.85, .3, .4], shirt: [.95, .78, .28], shorts: [.72, .2, .2], legTop: .62, headR: .115, bob: true, sleeve: [.95, .78, .28], chore: 'play' });
 G.INFO_OTHER = G.INFO_OTHER || {};
 G.INFO_OTHER.iday = { ceb: 'Nang Iday', sci: 'ang silingan · the neighbour who helps Lola', fact: 'She washes at the tubod, cooks at the kubo, lights the candles at the krus. She knows which plant is for what, and says it plainly.', color: '#6a8ab0' };
 G.INFO_OTHER.bebe = { ceb: 'Bebe', sci: 'anak ni Nang Iday · her daughter', fact: 'Seven years old, always asking why. Sucks the sweet from santan on the way home from school.', color: '#e8b83a' };
@@ -84,16 +84,19 @@ put(iday, SPOT.well); put(bebe, SPOT.well, 1.1); bebe.chore = 'play';
 iday.goTo = k => { if (SPOT[k]) want = k; };
 const lolaSeat = () => { const lp = G.lola.pos(), y = G.lola.root.rotation.y, [x, z] = G.findFree(lp.x + Math.sin(y) * .9 + Math.cos(y) * .5, lp.z + Math.cos(y) * .9 - Math.sin(y) * .5, .3, () => true, 2.5); return { x, z, yaw: Math.atan2(lp.x - x, lp.z - z) }; };   // close in front of her, on the nearest free ground (never inside the papag)   // standing close in front of her, holding on
 bebe.withLola = on => { bebeMode = on ? 'lola' : 'mother'; };
-G.people = { iday, bebe, spot: k => SPOT[k], at: () => idayAt };
+G.people = { iday, bebe, spot: k => SPOT[k], at: () => idayAt,
+  // a scene can hold someone in place (indoors at breakfast): { x, y, z, yaw, chore, release() -> true when they may go back }
+  hold(k, h) { const P = k === 'iday' ? iday : bebe; P.held = h; if (h) { P.place(h.x, h.z, h.yaw, h.y); P.chore = h.chore; } } };
 
 /* ---------- per frame ---------- */
 const all = [iday, bebe];
 G.systems.add('people', (t, dt) => {
   const [px, pz] = ikawXZ();
+  for (const P of [iday, bebe]) if (P.held && P.held.release && P.held.release()) { P.held = null; put(P, SPOT[idayAt], P === bebe ? 1.1 : 0); if (P === bebe) bebe.chore = 'play'; }   // a scene let them go (Ikaw is out of sight of them)
   // move only out of sight: Ikaw is far from where she is and from where she is going
-  if (want !== idayAt) { const a = SPOT[idayAt], b = SPOT[want]; if (Math.hypot(a.x - px, a.z - pz) > 14 && Math.hypot(b.x - px, b.z - pz) > 14) { idayAt = want; put(iday, b); if (bebeMode === 'mother') { put(bebe, b, 1.1); bebe.chore = 'play'; } } }
-  if (bebeMode === 'lola' && !bebe.sit) { const ls = lolaSeat(); bebe.place(ls.x, ls.z, ls.yaw); bebe.sit = 1; }
-  if (bebeMode === 'mother' && bebe.sit) { bebe.sit = 0; put(bebe, SPOT[idayAt], 1.1); bebe.chore = 'play'; }
+  if (!iday.held && want !== idayAt) { const a = SPOT[idayAt], b = SPOT[want]; if (Math.hypot(a.x - px, a.z - pz) > 14 && Math.hypot(b.x - px, b.z - pz) > 14) { idayAt = want; put(iday, b); if (bebeMode === 'mother') { put(bebe, b, 1.1); bebe.chore = 'play'; } } }
+  if (!bebe.held && bebeMode === 'lola' && !bebe.sit) { const ls = lolaSeat(); bebe.place(ls.x, ls.z, ls.yaw); bebe.sit = 1; }
+  if (!bebe.held && bebeMode === 'mother' && bebe.sit) { bebe.sit = 0; put(bebe, SPOT[idayAt], 1.1); bebe.chore = 'play'; }
   const TL = G.talkLine;
   for (const P of all) {
     const dx = px - P.x, dz = pz - P.z, d = Math.hypot(dx, dz), name = P === iday ? 'Nang Iday' : 'Bebe', talking = G.talkName === name, lineT = TL && TL.who === name ? t - TL.t0 : 99;
@@ -108,6 +111,8 @@ G.systems.add('people', (t, dt) => {
     if (ch === 'wash') { const k = Math.sin(t * 4.2 + P.ph) * busy; lean = .35 * busy; shx = [-.7 - .15 * k, -.7 + .15 * k].map(v => v * busy); elx = [-.6 * busy, -.6 * busy]; }
     else if (ch === 'sweep') { const k = Math.sin(t * 2.4 + P.ph) * busy; lean = .25 * busy; shx = [-.5 * busy, -.4 * busy]; elx = [-.3 * busy, -.5 * busy]; shz = [.25 * k, .25 * k]; P.torso.rotation.y = .25 * k; }
     else if (ch === 'candle') { lean = .1 * busy; shx = [0, -.9 * busy]; elx = [0, -.9 * busy]; }
+    else if (ch === 'stir') { const k = Math.sin(t * 7 + P.ph); lean = .18; shx = [-.75, -.75]; elx = [-.75 + .12 * k, -.75 - .12 * k]; }   // the batirol rolled between her palms (works even while she talks to you)
+    else if (ch === 'eat') { const k = Math.max(0, Math.sin(t * 1.3 + P.ph)); shx = [0, -.55 * k - .1]; elx = [0, -1.6 * k]; }   // a bite of puto maya now and then
     else if (ch === 'play' && !P.sit) { P.hopT -= dt; if (P.hopT < 0) { P.hopT = 1.2 + Math.random() * 2.5; P.hop.v += 3.2; } bodyY = Math.max(0, P.hop.x) * .08; shx = [.3 * Math.sin(t * 3 + P.ph), -.3 * Math.sin(t * 3 + P.ph)]; }
     PH.stepSpring(P.hop, 0, 9, .35, dt); PH.stepSpring(P.lean, lean, 4, .9, dt);
     if (ch !== 'sweep') P.torso.rotation.y = 0;
