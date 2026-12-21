@@ -13,3 +13,6 @@ AGENTS.md
 .agents/
 skills/
 *.skill.md
+
+# MANGOs integration guide (reference copy, local only)
+docs-local/
