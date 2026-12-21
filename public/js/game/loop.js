@@ -56,11 +56,23 @@ scene.onBeforeRenderObservable.add(() => {
 });
 engine.runRenderLoop(() => scene.render());
 addEventListener('resize', () => engine.resize());
-scene.executeWhenReady(() => {
-  console.log('READY_MS ' + Math.round(performance.now()) + ' quality=' + G.QL.name + ' (' + G.QL.source + ', ' + G.QL.gpu + ') ' + JSON.stringify(window.__t));
+// the garden is shown when it is ready to look at. scene.executeWhenReady alone is not enough: it also waits on particle systems,
+// and on some GPUs (Apple Metal) one of them never reports ready, which left the loading screen up forever over a running game.
+// So: Babylon's own signal, OR every visible mesh + every shader ready (checked twice a second), OR 20 s at the latest.
+let shown = false; const readyCbs = [];
+G.whenReady = cb => { if (shown) setTimeout(cb, 0); else readyCbs.push(cb); };   // use this, not scene.executeWhenReady (see above)
+function onReady(why) {
+  if (shown) return; shown = true; setTimeout(() => readyCbs.splice(0).forEach(cb => cb()), 0);
+  console.log('READY_MS ' + Math.round(performance.now()) + ' via=' + why + ' quality=' + G.QL.name + ' (' + G.QL.source + ', ' + G.QL.gpu + ') ' + JSON.stringify(window.__t));
   $('loading').classList.add('hide');
   if (params.has('t') || params.has('walk')) $('title').style.display = 'none'; else setTimeout(() => $('title').classList.add('hide'), 9500);
-});
+}
+scene.executeWhenReady(() => onReady('scene'));
+const readyPoll = setInterval(() => {
+  if (shown) { clearInterval(readyPoll); return; }
+  if (performance.now() > 20000) { clearInterval(readyPoll); onReady('timeout'); return; }
+  if (frame > 30 && engine.areAllEffectsReady() && scene.meshes.every(m => !m.isEnabled() || !m.isVisible || m.isReady(true))) { clearInterval(readyPoll); onReady('meshes'); }
+}, 500);
 G.applyTime(G.timeU); G.hud.showName();
 if (params.has('hideui')) document.body.classList.add('noui');
 if (params.has('notitle') && document.getElementById('title')) document.getElementById('title').style.display = 'none';   // archive renders: no title card

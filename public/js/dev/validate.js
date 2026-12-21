@@ -62,5 +62,5 @@ function run() { out.length = 0; try { ui(); } catch (e) { log(false, 'UI checks
   const warn = out.filter(o => !o).length; console.log('VALIDATE SUMMARY ' + (warn ? warn + ' warning(s)' : 'all ' + out.length + ' checks pass')); }
 G.validate = run;
 // once the moment the scene is ready (headless dumps the page right then), then again a few seconds later for a normal browser
-scene.executeWhenReady(() => { G.systems.add('validateOnce', () => { G.systems.remove('validateOnce'); run(); }, { order: 99 }); setTimeout(run, (parseFloat(G.params.get('validate')) > 1 ? parseFloat(G.params.get('validate')) : 4) * 1000); });
+G.whenReady(() => { G.systems.add('validateOnce', () => { G.systems.remove('validateOnce'); run(); }, { order: 99 }); setTimeout(run, (parseFloat(G.params.get('validate')) > 1 ? parseFloat(G.params.get('validate')) : 4) * 1000); });
 })();

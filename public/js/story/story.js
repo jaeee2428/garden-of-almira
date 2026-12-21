@@ -499,7 +499,7 @@ function start() {
   if (shot === 'mata') setMata(true);
   if (shot === 'sub') { cur = null; q.length = 0; say([S.prologue[3]]); subT = 1e9; }
 }
-scene.executeWhenReady(() => { const go = () => { const t = $('title'); if (t) t.classList.add('hide'); start(); }; if (params.has('storyshot')) { const t = $('title'); if (t) t.style.display = 'none'; go(); } else setTimeout(go, 6500); });
+G.whenReady(() => { const go = () => { const t = $('title'); if (t) t.classList.add('hide'); start(); }; if (params.has('storyshot')) { const t = $('title'); if (t) t.style.display = 'none'; go(); } else setTimeout(go, 6500); });
 G.story = { st, say, openJournal, openTell, tale, next, ending, fiesta, openGarland, showEnd };
 // &readydbg=1 (dev): every 8 s, log what still keeps the scene from being ready (meshes, particle systems, effects)
 if (params.has('readydbg')) setInterval(() => { if (scene.isReady()) { console.log('[readydbg] scene ready'); return; }
