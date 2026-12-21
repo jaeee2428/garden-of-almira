@@ -5,6 +5,8 @@
    window.__t records when each layer finished (printed with READY_MS).
    ===================================================================== */
 (() => {
+// the story is the default: a plain address opens ?story=1 (use ?story=0 for the plain garden). Done first, before any module reads the query.
+if (!/[?&]story=/.test(location.search)) history.replaceState(null, '', location.pathname + (location.search ? location.search + '&' : '?') + 'story=1' + location.hash);
 // ?log=1 : mirror console output (?showlog=1 also draws it on screen, for headless screenshots) + uncaught errors into <pre id="__log"> (headless checks read it with --dump-dom)
 if (/[?&]log=1/.test(location.search)) {
   const out = []; const pre = document.createElement('pre'); pre.id = '__log'; pre.style.cssText = /showlog=1/.test(location.search) ? 'position:fixed;left:0;top:0;z-index:99;max-width:60vw;margin:0;padding:6px;font:11px/1.25 monospace;color:#fff;background:rgba(0,0,0,.65);white-space:pre-wrap;pointer-events:none' : 'display:none'; document.body.appendChild(pre);
