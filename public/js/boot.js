@@ -5,8 +5,8 @@
    window.__t records when each layer finished (printed with READY_MS).
    ===================================================================== */
 (() => {
-// the story is the default: a plain address opens ?story=1 (use ?story=0 for the plain garden). Done first, before any module reads the query.
-if (!/[?&]story=/.test(location.search)) history.replaceState(null, '', location.pathname + (location.search ? location.search + '&' : '?') + 'story=1' + location.hash);
+// the story is the default: the plain address plays it (?story=0 opens the plain garden). The address bar is left clean.
+const STORY = !/[?&]story=0/.test(location.search);
 // ?log=1 : mirror console output (?showlog=1 also draws it on screen, for headless screenshots) + uncaught errors into <pre id="__log"> (headless checks read it with --dump-dom)
 if (/[?&]log=1/.test(location.search)) {
   const out = []; const pre = document.createElement('pre'); pre.id = '__log'; pre.style.cssText = /showlog=1/.test(location.search) ? 'position:fixed;left:0;top:0;z-index:99;max-width:60vw;margin:0;padding:6px;font:11px/1.25 monospace;color:#fff;background:rgba(0,0,0,.65);white-space:pre-wrap;pointer-events:none' : 'display:none'; document.body.appendChild(pre);
@@ -18,7 +18,7 @@ if (/[?&]log=1/.test(location.search)) {
 const FLOWERS = ['sampaguita', 'gumamela', 'kalachuchi', 'santan', 'dama', 'bogambilya', 'kadena', 'ilangilang', 'rosas', 'canna', 'heliconia', 'kamia', 'orkidyas', 'liryo', 'adelfa', 'pukingan', 'tsampaka', 'rosal'];
 const MODULES = [
   // 1 · config + engine core
-  'config/settings', 'engine/engine', 'engine/systems', 'engine/wind', 'engine/physics', 'engine/mesh-builder',
+  'config/settings', 'config/quality', 'engine/engine', 'engine/systems', 'engine/wind', 'engine/physics', 'engine/mesh-builder',
   // 2 · the world's base: land, sky, sea, then lights/camera/post and the day cycle (needs sky + sea)
   'world/terrain', 'world/sky', 'world/sea', 'engine/render', 'engine/time-of-day',
   // 3 · content data (cards)
@@ -31,8 +31,8 @@ const MODULES = [
   // 6 · player, interaction, HUD, loop (starts rendering), sound, dev switches
   'game/controls', 'game/avatar', 'game/avatar-glb', 'game/interaction', 'ui/hud', 'game/loop', 'audio/soundscape', 'dev/debug',
 ];
-// ?story=1 : the story prototype (Lola Almira, journal, chapters). Off by default, so the garden itself is unchanged.
-if (/[?&]story=1/.test(location.search)) { const only = /[?&]storymods=([^&]*)/.exec(location.search); let sm = ['story/story-data', 'story/story-poems', 'story/cine', 'story/lola', 'story/people', 'story/ikaw-story', 'story/house-story', 'story/house-interior', 'story/memories', 'story/story'];   // &storymods=a,b (dev): load only these story modules
+// the story (Lola Almira, journal, chapters): on unless ?story=0
+if (STORY) { const only = /[?&]storymods=([^&]*)/.exec(location.search); let sm = ['story/story-data', 'story/story-poems', 'story/cine', 'story/lola', 'story/people', 'story/ikaw-story', 'story/house-story', 'story/house-interior', 'story/memories', 'story/story'];   // &storymods=a,b (dev): load only these story modules
   if (only) sm = sm.filter(m => only[1].split(',').includes(m.split('/')[1])); MODULES.push(...sm); const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/css/story.css'; document.head.appendChild(l); }
 if (/[?&]validate=/.test(location.search)) MODULES.push('dev/validate');                  // ?validate=1 : model + UI checks (dev/validate.js, tools/validate.sh)
 const t = window.__t = window.__t || [];

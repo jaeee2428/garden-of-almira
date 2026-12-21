@@ -1,0 +1,12 @@
+# Cloudflare static-asset headers (wrangler.jsonc serves public/).
+# Code, pages and data: always check for a fresh copy (an old cached boot.js once asked for files that no longer exist).
+/*
+  Cache-Control: no-cache
+
+# Things that never change between versions can stay in the browser for a week.
+/vendor/*
+  ! Cache-Control
+  Cache-Control: public, max-age=604800
+/flowers/*/photo.jpg
+  ! Cache-Control
+  Cache-Control: public, max-age=604800

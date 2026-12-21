@@ -1,5 +1,5 @@
 /* =====================================================================
-   story/people.js - the neighbours who speak in the story, so every voice has a body (loaded only with ?story=1)
+   story/people.js - the neighbours who speak in the story, so every voice has a body (on by default; ?story=0 turns the story off)
    Nang Iday : the neighbour who helps Lola, ~1.58 m, a faded floral daster, a towel over her shoulder, hair in a bun.
                She is always somewhere doing a chore (washing at the tubod, at the kubo, lighting candles at the krus,
                sweeping by the ganghaan): story.js tells her where (G.people.iday.goTo(place)); she only moves when

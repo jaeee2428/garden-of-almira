@@ -10,7 +10,7 @@
 const { scene, hFn, V3 } = G, out = [], log = (ok, what, why) => { out.push(ok); console.log('VALIDATE ' + (ok ? 'PASS ' : 'WARN ') + what + (ok || !why ? '' : ': ' + why)); };
 const shown = el => { if (!el) return null; const cs = getComputedStyle(el); if (cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity < .05) return null; let p = el.parentElement; while (p && p !== document.body) { const c = getComputedStyle(p); if (c.display === 'none' || +c.opacity < .05) return null; p = p.parentElement; } const r = el.getBoundingClientRect(); return r.width * r.height > 4 ? r : null; };
 const HUD = ['brand', 'hint', 'bar', 'bag', 'card', 'st-chap', 'st-goal', 'st-steps', 'st-keys', 'st-prompt', 'st-sub', 'st-toast'];
-const MODAL = ['st-journal', 'st-tell', 'st-poem', 'st-card', 'keys'];         // full overlays: nothing else is checked while one is open
+const MODAL = ['st-journal', 'st-tell', 'st-poem', 'st-card', 'st-garland', 'st-end', 'keys'];         // full overlays: nothing else is checked while one is open
 function ui() {
   const W = innerWidth, H = innerHeight, modal = MODAL.some(id => shown(document.getElementById(id)));
   if (modal) { log(true, 'UI: a full overlay is open, HUD overlap not checked'); return; }

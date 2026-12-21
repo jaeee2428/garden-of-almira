@@ -1,5 +1,5 @@
 /* =====================================================================
-   story/cine.js - the story's camera director (loaded only with ?story=1)
+   story/cine.js - the story's camera director (on by default; ?story=0 turns the story off)
    Short cinematic shots that ease the camera off Ikaw's shoulder and back again (never a cut, never linear),
    letterbox bars while a shot runs, a time of day that SWEEPS between chapters instead of snapping, and a
    world-to-screen helper for the waypoint. Walking is paused during a shot (P.mode 'static') and handed back

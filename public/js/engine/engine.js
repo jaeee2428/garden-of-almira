@@ -5,15 +5,15 @@
 (() => {
 let G_SCALE = 1;
 const B = BABYLON, V3 = B.Vector3, C3 = B.Color3, M4 = B.Matrix;
-const G = window.G = { B, V3, C3, M4, CONFIG: window.GARDEN_CONFIG };
+const G = window.G = { B, V3, C3, M4, CONFIG: window.GARDEN_CONFIG, QL: window.GARDEN_QUALITY };
 const canvas = document.getElementById('scene');
 const engine = new B.Engine(canvas, true, { preserveDrawingBuffer: false, stencil: false, antialias: false, powerPreference: 'high-performance' }, false);
-engine.setHardwareScalingLevel(1 / Math.min(window.devicePixelRatio || 1, G.CONFIG.render.maxPixelRatio));       // cap the pixel count: crisp, but cheap
+engine.setHardwareScalingLevel(1 / Math.min(window.devicePixelRatio || 1, G.QL.maxPixelRatio));       // cap the pixel count: crisp, but cheap
 G_SCALE = engine.getHardwareScalingLevel();
 const scene = new B.Scene(engine);
 scene.skipPointerMovePicking = true; scene.skipPointerDownPicking = true; scene.skipPointerUpPicking = true;   // we do our own cheap picking
 Object.assign(G, { canvas, engine, scene, params: new URLSearchParams(location.search), baseScale: G_SCALE });
-G.Q = G.params.get('q') === 'low' ? .5 : 1;                 // density multiplier (?q=low for slower computers)
+G.Q = G.QL.density;                                          // density multiplier: how many plants/leaves/tufts are grown (config/quality.js)
 G.onTime = [];                                               // callbacks run whenever time of day changes
 G.nightObjs = [];                                            // {mat, day, night} emissive things that light up at night
 G.casters = [];                                              // meshes that cast sun shadows

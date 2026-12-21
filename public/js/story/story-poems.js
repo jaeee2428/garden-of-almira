@@ -1,5 +1,5 @@
 /* =====================================================================
-   story/story-poems.js - PLACEHOLDER balak for the story prototype (?story=1), one per hero flower
+   story/story-poems.js - PLACEHOLDER balak for the story prototype (on by default), one per hero flower
    These are made-up verses written for the prototype so the reward page can be played and timed.
    They are NOT Erlinda K. Alburo's and are never shown as hers: the page says "pansamantalang balak".
    When her poems arrive (with permission), each entry here is replaced by her text and the note is dropped.

@@ -49,7 +49,7 @@ function rockMesh(seed, name) {
 /* ---------- mango trees ---------- */
 (function mangoes() {
   const trunk = new MB(), r = rng(66), leafG = new MB(), leafC = new MB(), fruit = new MB();
-  const cl = (mb, cA, cB) => { for (let i = 0; i < 9; i++) { const a = i / 9 * 6.283 + Rr(-.2, .2, r), el = .35 + Rr(0, .5, r); geo.leaf(mb, .3, .07, basis(new V3(Math.sin(a) * Math.cos(el), Math.sin(el), Math.cos(a) * Math.cos(el)), UP, ORG0, 0), cA, cB, { nu: 6, nv: 2, fold: .25, curl: -.15, base: .7, sharp: .5, rib: shade(cB, 1.12) }); } };   // subtle midrib: the bright yellow one glittered at a distance
+  const cl = (mb, cA, cB) => { for (let i = 0; i < 9; i++) { const a = i / 9 * 6.283 + Rr(-.2, .2, r), el = .35 + Rr(0, .5, r); geo.leaf(mb, .3, .07, basis(new V3(Math.sin(a) * Math.cos(el), Math.sin(el), Math.cos(a) * Math.cos(el)), UP, ORG0, 0), cA, cB, { nu: G.QL.lowPoly ? 3 : 6, nv: 2, fold: .25, curl: -.15, base: .7, sharp: .5, rib: shade(cB, 1.12) }); } };   // subtle midrib: the bright yellow one glittered at a distance
   const ORG0 = V3.Zero(); cl(leafG, rgb('#1c4a22'), rgb('#3f8a34')); cl(leafC, rgb('#6a2a1e'), rgb('#b0602e'));
   const f = fruit; f.ellipsoid(0, -.1, 0, .055, .095, .045, 12, 8, (u, v) => mixA(mixA(rgb('#7ab030'), rgb('#ffc02a'), v), rgb('#e0602a'), Math.max(0, u - .6) * .8)); f.tube([new V3(0, -.0, 0), new V3(0, .12, 0)], .004, 3, () => rgb('#5a6a2a'));
   const gb = [], cb = [], fb = [], centers = [];
@@ -58,7 +58,7 @@ function rockMesh(seed, name) {
     trunk.tube(tr, [.45, .24], 14, (t, a) => shade(mixA(rgb('#5a4a3a'), rgb('#3a2e24'), .5 + .5 * Math.sin(a * 6.283 * 6 + t * 9)), .9));
     for (let k = 0; k < 6; k++) { const yaw = k / 6 * 6.283 + Rr(-.3, .3, r), len = Rr(2.2, 3.2, r), pts = []; for (let i = 0; i < 7; i++) { const t = i / 6; pts.push(new V3(x + Math.sin(yaw) * len * t, y + 2.3 + len * (.62 * t - .2 * t * t), z + Math.cos(yaw) * len * t)); } trunk.tube(pts, [.17, .05], 8, t => mixA(rgb('#5a4a3a'), rgb('#4a3e30'), t)); }
     const cy = y + 5.2;
-    for (let i = 0; i < Math.round(640 * G.Q); i++) { const u = r() * 6.283, v = Math.acos(2 * r() - 1), rr = Math.cbrt(Rr(.4, 1, r)), p = new V3(x + Math.sin(v) * Math.cos(u) * 4.6 * rr, cy + Math.cos(v) * 2.6 * rr, z + Math.sin(v) * Math.sin(u) * 4.6 * rr), s = Rr(1.25, 2.1, r);
+    for (let i = 0; i < Math.round(640 * G.Q); i++) { const u = r() * 6.283, v = Math.acos(2 * r() - 1), rr = Math.cbrt(Rr(.4, 1, r)), p = new V3(x + Math.sin(v) * Math.cos(u) * 4.6 * rr, cy + Math.cos(v) * 2.6 * rr, z + Math.sin(v) * Math.sin(u) * 4.6 * rr), s = Rr(1.25, 2.1, r) * (G.Q < .5 ? 1.45 : G.Q < .9 ? 1.18 : 1);   // fewer clusters: bigger ones keep the crown full
       M4.ComposeToRef(new V3(s, s, s), B.Quaternion.RotationYawPitchRoll(r() * 6.28, Rr(-.8, .8, r), Rr(-.8, .8, r)), p, tmp); (r() < .16 ? cb : gb).push(...tmp.toArray()); if (Math.cos(v) < .35) centers.push(p); }
     for (let i = 0; i < 26 && centers.length; i++) { const c = centers.splice(Math.floor(r() * centers.length), 1)[0], s = Rr(.9, 1.3, r); M4.ComposeToRef(new V3(s, s, s), B.Quaternion.RotationYawPitchRoll(r() * 6.28, 0, Rr(-.2, .2, r)), c.add(new V3(0, -.1 * s, 0)), tmp); fb.push(...tmp.toArray()); }       // each mango hangs on its stalk from a real leaf cluster
     centers.length = 0;
@@ -78,7 +78,7 @@ function rockMesh(seed, name) {
       const a = r() * 6.283, d = Math.sqrt(r()) * 1.3, bx = cx + Math.cos(a) * d, bz = cz + Math.sin(a) * d, H = Rr(7, 11, r), out = Rr(.8, 2.0, r), ya = a + Rr(-.5, .5, r), pts = [];
       for (let i = 0; i <= 26; i++) { const t = i / 26; pts.push(new V3(bx + Math.cos(ya) * out * t * t, y0 + H * t, bz + Math.sin(ya) * out * t * t)); }
       culms.tube(pts, t => (.062 - .034 * t) * (1 + .22 * Math.exp(-Math.pow(((t * H / .38) % 1 - .5) * 2 + .0, 8) * 20)), 10, (t, an) => { const f = (t * H / .38) % 1, ring = f < .06 ? .62 : 1; return shade(mixA(rgb('#8aa238'), rgb('#c9c35a'), .45 + .45 * Math.sin(an * 6.283 + k)), ring * (.88 + .15 * t)); });
-      for (let i = 0; i < 34; i++) { const t = Rr(.4, 1, r), p = pts[Math.min(26, Math.floor(t * 26))], s = Rr(1, 1.6, r); M4.ComposeToRef(new V3(s, s, s), B.Quaternion.RotationYawPitchRoll(r() * 6.28, Rr(-.5, .5, r), Rr(-.6, .6, r)), p, tmp); sb.push(...tmp.toArray()); }
+      for (let i = 0; i < Math.round(34 * Math.max(.4, G.Q)); i++) { const t = Rr(.4, 1, r), p = pts[Math.min(26, Math.floor(t * 26))], s = Rr(1, 1.6, r) * (G.Q < .5 ? 1.35 : 1); M4.ComposeToRef(new V3(s, s, s), B.Quaternion.RotationYawPitchRoll(r() * 6.28, Rr(-.5, .5, r), Rr(-.6, .6, r)), p, tmp); sb.push(...tmp.toArray()); }
     }
     G.obstacles.push({ x: cx, z: cz, r: 1.5 }); addHot(cx, y0 + 3, cz, 2.8, 'kawayan');
   }

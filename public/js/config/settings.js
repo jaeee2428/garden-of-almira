@@ -51,12 +51,26 @@ window.GARDEN_CONFIG = {
     skin: '#c4916c', hair: '#17100d', dress: '#ee9c8a', trim: '#fbf6ee', sandal: '#c39466', lips: '#c2676d',   // morena skin, black hair, blush-coral sundress
   },
 
-  // Level of detail: how far each detail level reaches (metres), what is culled.
+  // Level of detail: how far each detail level reaches (metres), what is culled. One tier per quality level (config/quality.js).
+  //   d0: full-detail plants up to here (0 = never: the low-poly meshes only) · d1: medium detail · cull: nothing beyond · grass: ground cover reach
+  //   trees: multiplies each tree's own LOD distances · scale: render resolution divisor (1 = native, capped by maxPixelRatio)
   lodTiers: [
-    { name: 'Low',    d0: 0,  d1: 15, cull: 42, grass: 34, shadow: false, bloom: false, scale: 1.5 },
-    { name: 'Medium', d0: 8,  d1: 24, cull: 62, grass: 48, shadow: true,  bloom: true,  scale: 1.25 },
-    { name: 'High',   d0: 11, d1: 26, cull: 84, grass: 58, shadow: true,  bloom: true,  scale: 1 },
+    { name: 'Lite',     d0: 0,  d1: 9,  cull: 40, grass: 26, trees: .55, shadow: false, bloom: false, scale: 1 },
+    { name: 'Balanced', d0: 0,  d1: 16, cull: 58, grass: 40, trees: .8,  shadow: true,  bloom: true,  scale: 1 },
+    { name: 'Full',     d0: 11, d1: 26, cull: 84, grass: 58, trees: 1,   shadow: true,  bloom: true,  scale: 1 },
   ],
+
+  // Quality levels (config/quality.js picks one before anything is built; the player can change it in the bar).
+  //   density: how many plants, leaves and ground-cover tufts are grown (1 = all) · lowPoly: build even the "near" plant meshes at the low level
+  //   maxPixelRatio / msaa / shadowSize / cascades override render.* above
+  quality: {
+    levels: [
+      { density: .35, lowPoly: true,  maxPixelRatio: 1,    msaa: 1, fxaa: true,  shadowSize: 1024, cascades: 1 },
+      { density: .55, lowPoly: true,  maxPixelRatio: 1.25, msaa: 2, fxaa: false, shadowSize: 1024, cascades: 2 },
+      { density: 1,   lowPoly: false, maxPixelRatio: 1.75, msaa: 4, fxaa: false, shadowSize: 2048, cascades: 3 },
+    ],
+    slowFps: 24,          // below this for ~10 s: drop to the next lighter level (remembered for the next visit)
+  },
 
   // Time of day keyframes (fogD = exponential-squared fog density: ~7% haze at 40 m, ~38% at 100 m by day)
   //   0 = buntag, .2 = udto, .45 = hapon, .7 = kilumkilom, 1 = gabii

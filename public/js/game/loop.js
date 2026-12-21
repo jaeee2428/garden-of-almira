@@ -10,10 +10,10 @@ const $ = id => document.getElementById(id), params = G.params, P = G.player, CW
 G.clock = parseFloat(params.get('t') || '0');
 G.applyTime(params.has('u') ? parseFloat(params.get('u')) : .45);
 
-/* ---------- quality: always High (?q=low only for testing) ---------- */
-G.qLevel = 2;
+/* ---------- quality: the level config/quality.js chose (Lite / Balanced / Full) ---------- */
+G.qLevel = G.QL.level;
 G.setQuality = l => { l = clamp(l, 0, 2); G.qLevel = l; const T = G.TIERS[l]; G.QUAL = T; engine.setHardwareScalingLevel(G.baseScale * T.scale); G.sunLight.shadowEnabled = T.shadow; G.pipe.bloomEnabled = T.bloom; G.bloomBase = G.CONFIG.render.bloom.weight * (l ? 1 : 0); G.pipe.grainEnabled = false; G.updateCover(); G.updateTrees(); };
-G.setQuality(params.get('q') === 'low' ? 0 : 2);
+G.setQuality(G.QL.level);
 
 /* ---------- the wind: a steady sea breeze, a slowly turning direction, and gusts that roll through now and then ---------- */
 let nextGust = 9, gustStart = -99, gustLen = 6, gustAmp = 1;
@@ -29,10 +29,19 @@ function windStep(t) {
   W.px = camera.position.x; W.py = camera.position.y; W.pz = camera.position.z; W.playerR = params.has('playerr') ? parseFloat(params.get('playerr')) : (P.mode === 'walk' ? 1.7 : 1.3);
 }
 
-/* ---------- adaptive resolution ---------- */
-let fpsT = 0, lowCount = 0, resScale = 1;
+/* ---------- adaptive resolution, and stepping down a quality level when the computer can't keep up ---------- */
+let fpsT = 0, lowCount = 0, resScale = 1, slowFor = 0, stepped = false;
+const SLOW = G.CONFIG.quality.slowFps;
 function perfStep(dt, frame) {
-  fpsT += dt; if (fpsT <= 3 || frame <= 120) return; fpsT = 0; const f = engine.getFps(), base = G.baseScale * G.QUAL.scale;
+  fpsT += dt; if (fpsT <= 2 || frame <= 120 || document.hidden) return; const f = engine.getFps(), base = G.baseScale * G.QUAL.scale;
+  // too slow for ~10 s (and the player didn't pick this level themselves): switch off the costly effects now, start lighter next time
+  if (!stepped && G.QL.source === 'auto' && G.qLevel > 0) {
+    slowFor = f < SLOW ? slowFor + fpsT : Math.max(0, slowFor - fpsT);
+    if (slowFor > 10) { stepped = true; G.sunLight.shadowEnabled = false; G.pipe.bloomEnabled = false; G.pipe.samples = 1; G.pipe.fxaaEnabled = true;
+      try { localStorage.setItem('almira.quality.auto', ['lite', 'balanced', 'full'][G.qLevel - 1]); } catch (e) { }
+      if (G.hud && G.hud.offerLighter) G.hud.offerLighter(); }
+  }
+  fpsT = 0;
   if (f < 20) { if (++lowCount >= 2 && resScale < 1.6) { lowCount = 0; resScale += .2; engine.setHardwareScalingLevel(base * resScale); } }
   else { lowCount = 0; if (f > 58 && resScale > 1) { resScale = Math.max(1, resScale - .1); engine.setHardwareScalingLevel(base * resScale); } }
 }
@@ -48,7 +57,7 @@ scene.onBeforeRenderObservable.add(() => {
 engine.runRenderLoop(() => scene.render());
 addEventListener('resize', () => engine.resize());
 scene.executeWhenReady(() => {
-  console.log('READY_MS ' + Math.round(performance.now()) + ' ' + JSON.stringify(window.__t));
+  console.log('READY_MS ' + Math.round(performance.now()) + ' quality=' + G.QL.name + ' (' + G.QL.source + ', ' + G.QL.gpu + ') ' + JSON.stringify(window.__t));
   $('loading').classList.add('hide');
   if (params.has('t') || params.has('walk')) $('title').style.display = 'none'; else setTimeout(() => $('title').classList.add('hide'), 9500);
 });

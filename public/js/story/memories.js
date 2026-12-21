@@ -1,5 +1,5 @@
 /* =====================================================================
-   story/memories.js - remembering at the breakfast table (loaded only with ?story=1)
+   story/memories.js - remembering at the breakfast table (on by default; ?story=0 turns the story off)
    While Lola and Ikaw remember their childhoods, a memory floats up over the table: a soft glass bubble with a tiny diorama
    inside, in the garden's own low-poly style but faded to sepia like an old photograph. It swells in on a spring, turns slowly,
    bobs, and drifts up and away when the talk moves on.

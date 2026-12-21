@@ -262,7 +262,7 @@ G.pergola = {};
   }
   const heart = new MB(); G.geo.leaf(heart, .11, .095, basis(new V3(0, 0, 1), V3.Up(), V3.Zero()), rgb('#3a8a34'), rgb('#6ab04a'), { nu: 4, nv: 4, base: .45, sharp: .55, fold: .2, curl: .1 }); const heartM = heart.build('heartLeaf', G.mats.vine);
   const mats = variants.map(() => []), lm = [], tmp = new B.Matrix();
-  frames.slice(0, n - 1).forEach((f0, k) => { const f1 = frames[k + 1]; for (let i = 0; i < 70; i++) { const t = rr(), off = Rr(-2, 2, rr), p = V3.Lerp(f0.p.add(f0.N.scale(off)), f1.p.add(f1.N.scale(off)), t), y = lerp(f0.y, f1.y, t) + 2.5;
+  frames.slice(0, n - 1).forEach((f0, k) => { const f1 = frames[k + 1]; for (let i = 0; i < Math.round(70 * Math.max(.4, G.Q)); i++) { const t = rr(), off = Rr(-2, 2, rr), p = V3.Lerp(f0.p.add(f0.N.scale(off)), f1.p.add(f1.N.scale(off)), t), y = lerp(f0.y, f1.y, t) + 2.5;
     const s = Rr(1.1, 1.9, rr); M4.ComposeToRef(new V3(s, s, s), B.Quaternion.RotationYawPitchRoll(rr() * 6.28, Rr(-.12, .12, rr), 0), new V3(p.x, y, p.z), tmp); mats[Math.floor(rr() * 3)].push(...tmp.toArray());
     for (let l = 0; l < 3; l++) { const s2 = Rr(1, 1.8, rr), lp = new V3(p.x + Rr(-.3, .3, rr), y + Rr(0, .18, rr), p.z + Rr(-.3, .3, rr)); M4.ComposeToRef(new V3(s2, s2, s2), B.Quaternion.RotationYawPitchRoll(rr() * 6.28, Rr(-.5, .1, rr), rr() * 6.28), lp, tmp); lm.push(...tmp.toArray()); } } });
   variants.forEach((m, i) => { m.thinInstanceSetBuffer('matrix', new Float32Array(mats[i]), 16, true); m.alwaysSelectAsActiveMesh = true; });

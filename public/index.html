@@ -24,11 +24,11 @@
 </div>
 
 <div id="brand">Hardin ni Almira<small>Sugbo · Cebu</small></div>
-<div id="account" hidden></div>
 <div id="hint">click a flower to meet it · look for the lights</div>
 <div id="tip"></div>
 <div id="reticle"></div>
 <div id="keys" class="panel"><h3>Keys</h3><div class="kg"><b>W A S D</b><span>walk</span><b>← → · Q E</b><span>turn left / right</span><b>↑ ↓</b><span>forward / back</span><b>Shift</b><span>run</span><b>C</b><span>crouch (hold)</span><b>G</b><span>wave</span><b>L</b><span>sit down / stand up (duyan, papag)</span><b>F</b><span>fly mode (Space up · C down)</span><b>Z · wheel</b><span>hold Z or scroll to zoom</span><b>T</b><span>tour ⇄ walk</span><b>Space</b><span>jump (walking) · pause the tour</span><b>Tab</b><span>your own eyes ⇄ a camera behind you</span><b>R</b><span>back to the start</span><b>1 – 5</b><span>Buntag · Udto · Hapon · Kilumkilom · Gabii</span><b>, . · [ ]</b><span>earlier / later in the day</span><b>P</b><span>let time pass</span><b>M</b><span>sound on / off</span><b>H</b><span>hide / show the panels</span><b>K</b><span>this list</span><b>Esc</b><span>free the mouse</span></div></div>
+<div id="qtoast" class="panel" hidden><span>The garden is running slowly on this computer.</span><button id="qlite">Switch to a lighter version</button><button id="qkeep">Keep</button></div>
 <div id="pit"><b>Pit Señor!</b><span>your bayong is full — the garden awakens, and what the lolas knew is yours to keep</span></div>
 
 <div id="card" class="panel">
@@ -43,12 +43,12 @@
   <div class="sep"></div>
   <div class="tgroup"><span class="lbl">Buntag</span><input id="time" type="range" min="0" max="100" value="45"><span class="lbl">Gabii</span><b id="tname">Hapon</b><button id="autotime" title="let time pass (P)" aria-label="let time pass">Pass time</button></div>
   <button id="sound" title="sound on / off (M)">Sound on</button>
+  <button id="qbtn" title="picture quality: Lite runs best on most laptops">Quality</button>
   <button id="keybtn" title="all keys (K)">Keys</button>
 </div>
 
 <script src="/vendor/babylon.js"></script>
 <script src="/vendor/babylonjs.loaders.min.js"></script>
 <script src="/js/boot.js"></script>
-<script src="/js/ui/account.js" defer></script>
 </body>
 </html>

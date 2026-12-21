@@ -1,5 +1,5 @@
 /* =====================================================================
-   story/story.js - the story prototype director (loaded only with ?story=1)
+   story/story.js - the story prototype director (on by default; ?story=0 turns the story off)
    Chapters (one day each) > pages (one flower each) > the loop:
      Lola reads her page -> collect clues (walk near the plant / landmarks) -> fill the blanks (J) ->
      find + pick the flower -> bring it to Lola (she takes it, you tell her 3 true details) -> her poem + the card -> next page
@@ -38,7 +38,7 @@ const words = id => (st.words[id] = st.words[id] || []);
 function seedWords(id) {                                      // chapter flower names are known; the rest must be found
   const w = words(id); if (w.length) return; const ch = S.chapters.find(c => c.pages.includes(id)) || chapter();
   ch.pages.forEach(p => w.push(info(p).ceb)); if (ch.pages.length < 3) ['Gumamela', 'Santan'].forEach(n => w.includes(n) || w.push(n));
-  const pg = page(id); pg.blanks.slice(1).forEach(([k]) => (k === 'Gamit' ? S.decoys.Gamit : S.decoys.Kanus).forEach(d => w.includes(d) || w.push(d)));
+  const pg = page(id); pg.blanks.slice(1).forEach(([k]) => (k === 'Gamit' ? S.decoys.Gamit : k === 'Asa' ? (S.decoys.Asa || S.decoys.Kanus) : S.decoys.Kanus).forEach(d => w.includes(d) || w.push(d)));
 }
 const addWord = (id, w) => { const a = words(id); if (w && !a.includes(w)) { a.push(w); toast('Bag-ong pulong · <b>' + esc(w) + '</b>'); save(); } };
 const filled = id => page(id).blanks.every(([k, a]) => (st.fill[id] || {})[k] === a);
@@ -59,6 +59,9 @@ ui.innerHTML = `
 <div id="st-journal"><div class="book"><div class="pg left"></div><div class="pg right"></div></div><div class="tabs"></div><button class="x">Sirado · J</button></div>
 <div id="st-tell"><div class="box"><div class="who">Lola Almira</div><div class="ceb"></div><div class="en"></div><div class="chips"></div><div class="bar"><span class="cnt"></span><button class="go">Isulti</button></div></div></div>
 <div id="st-poem"><div class="sheet"><span class="stamp">Nahuman</span><h3></h3><div class="sci"></div><div class="verse"></div><div class="note"></div><div class="two"><div><b>Sa naandan</b><span class="tr"></span></div><div><b>Nakat-unan</b><span class="kp"></span></div></div><button class="ok">Sunod · next</button></div><aside class="done"></aside></div>
+<div id="st-garland"><div class="box"><div class="who">Lola Almira · hikay og kuwintas</div><div class="ceb"></div><div class="en"></div><div class="string"></div><div class="chips"></div><div class="bar"><span class="cnt"></span><button class="undo">Kuhaa ang katapusan · undo</button></div></div></div>
+<div id="st-book"><div class="leaf"><span class="num"></span><img alt=""><h4></h4><p class="c"></p><p class="e"></p></div></div>
+<div id="st-end"><div class="sheet"><span class="stamp">Katapusan</span><h3></h3><p class="c"></p><p class="e"></p><div class="day"></div><p class="note"></p><div class="btns"><button class="walk">Lakaw-lakaw · keep walking</button><button class="again">Sugdi pag-usab · start again</button></div></div></div>
 <div id="st-keys"><b>Enter</b> talk to Lola · <b>I</b> pick, take · <b>J</b> journal · hold <b>O</b> Mata ni Lola · <b>N</b> next line · <b>\`</b> skip page</div>`;
 const sub = $('st-sub'), goal = $('st-goal'), card = $('st-card'), jr = $('st-journal'), tell = $('st-tell'), poem = $('st-poem'), steps = $('st-steps'), way = $('st-way'), prompt = $('st-prompt');
 
@@ -111,7 +114,7 @@ function refreshGoal() {
   if (si >= 0) STEPS.forEach(([c, e], i) => { const d = el('span', i < si ? 'done' : i === si ? 'now' : '', c); d.title = e; steps.appendChild(d); });
   if (!st.met) { goal.innerHTML = '<b>Pag-uli</b> · adto kang Lola sa papag ilawom sa ilang-ilang · <i>go to Lola on the bamboo bench</i>'; return; }
   if (brownoutNow() && !st.lamp) { goal.innerHTML = '<b>Brownout</b> · kuhaa ang lamparilla sa balkon · <i>take the lamp from the balcony</i>'; return; }
-  if (chId === 'fiesta') { goal.innerHTML = '<b>Fiesta</b> · adto kang Lola, basaha ang libro · <i>go to Lola and read her the book</i>'; return; }
+  if (chId === 'fiesta') { goal.innerHTML = st.done ? '<b>Pagmata</b> · imo na ning hardin · <i>the garden is yours now</i>' : st.garland ? '<b>Fiesta</b> · basaha kang Lola ang libro · <i>read Lola the book</i>' : '<b>Fiesta</b> · adto kang Lola · <i>go to Lola, thread her a garland</i>'; return; }
   if (!briefed()) { steps.innerHTML = ''; goal.innerHTML = '<b>' + esc(chapter().title) + '</b> · adto kang Lola sa papag · <i>go to Lola, she will tell you about today</i>'; return; }
   if (!id) { goal.innerHTML = '<b>' + esc(chapter().title) + '</b>'; return; }
   const pg = page(id), pk = st.picked[id];
@@ -122,6 +125,15 @@ function refreshGoal() {
 const where = { well: G.L.well, kubo: G.L.kubo, shrine: G.L.shrine, arch: { x: G.L.arch.x, z: 0 }, house: G.L.house };
 const NAMES = { well: 'tubod', kubo: 'kubo', shrine: 'krus', arch: 'ganghaan', house: 'balay' };
 function wayTarget() { const tg = wayTarget0(); return G.interior && G.interior.route ? G.interior.route(tg) : tg; }
+// every place a hero flower grows: the bed plants, plus the ones built as scenery (the pond lilies, the ilang-ilang trees, the orchids on the trunks,
+// the kadena on the pergola) which only exist as G.hot spots. reach = how far that spot spreads (a whole pond), added to every "near" test.
+const _spots = {};
+function spotsOf(id) {
+  if (_spots[id]) return _spots[id];
+  const out = G.plants.filter(p => p.sp === id);
+  for (const h of G.hot) if (h.kind === 'plant' && h.sp === id && h.pos) out.push({ sp: id, x: h.pos.x, z: h.pos.z, y: h.pos.y - h.r * .5, H: Math.max(.6, h.r * .9), reach: Math.min(h.r, 3.2), hot: h });
+  return _spots[id] = out;
+}
 function wayTarget0() {                                        // where the marker points: Lola, the lamp, the next clue place
   const lp = G.lola.pos(), lola = new V3(lp.x, lp.y + 1.1, lp.z);
   if (!st.met) return { pos: lola, lbl: 'Lola' };
@@ -129,7 +141,7 @@ function wayTarget0() {                                        // where the mark
   if (chapter().id === 'fiesta' || !briefed()) return { pos: lola, lbl: 'Lola' };
   const id = pageId(); if (!id) return null;
   if (st.picked[id]) return { pos: lola, lbl: 'Lola' };
-  if (filled(id)) { let fb = null, fd = 1e9; for (const p of G.plants) { if (p.sp !== id) continue; const d = Math.hypot(p.x - G.avatar.x, p.z - G.avatar.z); if (d < fd) { fd = d; fb = p; } } return fb ? { pos: new V3(fb.x, fb.y + fb.H + .4, fb.z), lbl: 'bulak' } : null; }
+  if (filled(id)) { let fb = null, fd = 1e9; for (const p of spotsOf(id)) { const d = Math.hypot(p.x - G.avatar.x, p.z - G.avatar.z) - (p.reach || 0); if (d < fd) { fd = d; fb = p; } } return fb ? { pos: new V3(fb.x, fb.y + fb.H + .4, fb.z), lbl: 'bulak' } : null; }
   const pg = page(id), f = st.found[id] || [], px = G.avatar.x, pz = G.avatar.z; let best = null, bd = 1e9;
   pg.clues.forEach((c, i) => { if (c.kind !== 'place' || f.includes(i) || !where[c.at]) return; if (c.who === 'Nang Iday') { const q2 = PPL.iday, d = Math.hypot(q2.x - px, q2.z - pz); if (d < bd) { bd = d; best = { pos: q2.headPos().add(new V3(0, .5, 0)), lbl: 'Nang Iday' }; } return; } const w = where[c.at], d = Math.hypot(w.x - px, w.z - pz); if (d < bd) { bd = d; best = { pos: new V3(w.x, G.hFn(w.x, w.z) + 1.6, w.z), lbl: NAMES[c.at] || c.at }; } });
   return best;
@@ -223,7 +235,7 @@ function restartChapter(i) {                                    // start chapter
   later.forEach(p => { delete st.fill[p]; delete st.picked[p]; delete st.found[p]; delete st.words[p]; });
   S.chapters.slice(i).forEach(c => { delete st.briefed[c.id]; }); const tl = { I: 'hens', II: 'pusong', III: 'ilang', IV: 'alitaptap' };
   st.tales = st.tales.filter(k => !S.chapters.slice(i).some(c => tl[c.id] === k)); if (i === 0) { st.met = false; st.tales = []; }
-  save(); const u = new URL(location.href); u.searchParams.delete('chapter'); u.searchParams.delete('fresh'); location.href = u.toString();
+  delete st.garland; delete st.done; save(); const u = new URL(location.href); u.searchParams.delete('chapter'); u.searchParams.delete('fresh'); location.href = u.toString();
 }
 // Nahuman: a card beside the poem, the flower's photo (styled to the game) and what this page was; after the day's last page, the whole day
 const photoCredit = {};
@@ -282,13 +294,68 @@ function foundClue(id, i, quiet) {
   const f = st.found[id] = st.found[id] || []; if (f.includes(i)) return; f.push(i); const c = page(id).clues[i];
   if (c.word) addWord(id, c.word); if (!quiet && c.kind !== 'lola') { const line = [c.who || 'Ikaw', c.ceb, c.en]; if (c.who && c.who !== 'Ikaw') act([line], placePeople); else say([line]); } save(); if (jr.classList.contains('on')) renderJournal(); refreshGoal();
 }
-function ending() {
-  if (ended) return; ended = true; refreshGoal(); const pm = S.poemFor('sampaguita');
-  if (!cine.busy()) cine.lolaShot({ hold: Infinity });
-  const lines = [S.ending[0], ['Lola Almira', pm.ceb.join(' / '), '(Lola says the first page along with you: ' + pm.en.join(' / ') + ')'], S.ending[2]];
-  say(lines, () => { cine.release(); G.awaken && G.awaken(); G.petalBurst && G.petalBurst(G.lola.pos().add(new V3(0, 1.4, 0)), 200); const o = $('pit'); if (o) { o.classList.add('show'); setTimeout(() => o.classList.remove('show'), 6500); } goal.innerHTML = '<b>Pagmata</b> · the journal is complete. Imo na ning hardin.'; });
+/* ---------- the fiesta: Lola's morning, the garland (a small game), reading her the book, the end ---------- */
+const FS = S.fiesta, garlandEl = $('st-garland'), bookEl = $('st-book'), endEl = $('st-end');
+let fiestaBusy = false, ended = false, strung = [];
+function fiesta() {
+  if (ended || fiestaBusy || st.done) return; fiestaBusy = true;
+  if (st.garland) { ending(); return; }
+  act(FS.intro, openGarland);
 }
-let ended = false;
+function openGarland() {
+  if (document.pointerLockElement) document.exitPointerLock();
+  const Gd = FS.garland; strung = [];
+  garlandEl.querySelector('.ceb').textContent = '“' + Gd.ask[0] + '”'; garlandEl.querySelector('.en').textContent = Gd.ask[1];
+  const pool = [...Gd.good, ...Object.keys(Gd.bad)].sort((a, b) => (a.charCodeAt(1) * 7 + a.length) % 11 - (b.charCodeAt(1) * 7 + b.length) % 11);
+  const box = garlandEl.querySelector('.chips'); box.innerHTML = '';
+  pool.forEach(id => { const b = el('button', null, `<img src="/flowers/${id}/photo.jpg" alt=""><span>${esc(info(id).ceb)}</span>`); b.dataset.id = id; b.onclick = () => pickBead(id, b); box.appendChild(b); });
+  drawString(); garlandEl.classList.add('on'); G.lolaTalk = true; setTimeout(() => { G.lolaTalk = false; }, 1600);
+}
+function drawString() {
+  const need = FS.garland.need, sEl = garlandEl.querySelector('.string');
+  sEl.innerHTML = Array.from({ length: need }, (_, i) => strung[i] ? `<i class="bead" title="${esc(info(strung[i]).ceb)}" style="background-image:url(/flowers/${strung[i]}/photo.jpg)"></i>` : '<i class="bead empty"></i>').join('<b class="thr"></b>');
+  garlandEl.querySelector('.cnt').textContent = strung.length < need ? (need - strung.length) + ' pa · ' + (need - strung.length) + ' more' : '';
+  garlandEl.querySelector('.undo').disabled = !strung.length;
+  garlandEl.querySelectorAll('.chips button').forEach(b => b.classList.toggle('on', strung.includes(b.dataset.id)));
+}
+function pickBead(id, b) {
+  const Gd = FS.garland; if (strung.includes(id) || strung.length >= Gd.need) return;
+  const no = Gd.bad[id];
+  if (no) { b.classList.remove('bad'); void b.offsetWidth; b.classList.add('bad'); garlandEl.querySelector('.ceb').textContent = '“' + no[0] + '”'; garlandEl.querySelector('.en').textContent = no[1]; G.lolaTalk = true; setTimeout(() => { G.lolaTalk = false; }, 1800); return; }
+  strung.push(id); drawString();
+  if (strung.length === Gd.need) setTimeout(() => {
+    garlandEl.classList.remove('on'); st.garland = strung.slice(); save(); refreshGoal(); IK.carry('sampaguita');
+    G.lola.smell && G.lola.smell(2.6); setTimeout(() => G.lola.clap && G.lola.clap(), 2300);
+    act(Gd.done, () => { IK.carry(null); fiestaBusy = false; ending(); });
+  }, 700);
+}
+garlandEl.querySelector('.undo').onclick = () => { strung.pop(); drawString(); };
+function showLeaf(id, n) {
+  const I = info(id), pg = page(id); bookEl.querySelector('.num').textContent = 'Pahina ' + n + ' / ' + st.solved.length;
+  bookEl.querySelector('img').src = '/flowers/' + id + '/photo.jpg'; bookEl.querySelector('h4').textContent = I.ceb;
+  bookEl.querySelector('.c').textContent = pg.note[0]; bookEl.querySelector('.e').textContent = pg.note[1] || '';
+  const lf = bookEl.querySelector('.leaf'); lf.classList.remove('turn'); void lf.offsetWidth; lf.classList.add('turn'); bookEl.classList.add('on');
+}
+function ending() {
+  if (ended) return; ended = true; fiestaBusy = true; refreshGoal();
+  if (!cine.busy()) cine.lolaShot({ hold: Infinity });
+  const order = G.FLOWER_ORDER.filter(f => st.solved.includes(f)), pages = st.solved.length ? st.solved : order, lines = [];
+  pages.forEach((id, i) => { const n = i + 1, pg = page(id), first = (pg.note[0] || '').split(/(?<=[.!?])\s/)[0], firstEn = (pg.note[1] || '').split(/(?<=[.!?])\s/)[0];
+    lines.push(() => showLeaf(id, n));
+    lines.push([FS.read[0], FS.read[1].replace('{n}', n).replace('{name}', info(id).ceb).replace('{line}', first), FS.read[2].replace('{n}', n).replace('{en}', firstEn)]);
+    if (FS.between[n]) lines.push(FS.between[n]); });
+  const pm = S.poemFor('sampaguita');
+  lines.push(() => bookEl.classList.remove('on'), ['Lola Almira', pm.ceb.join(' / '), '(Lola says the first page along with you: ' + pm.en.join(' / ') + ')'], ...FS.last);
+  say(lines, () => { cine.release(); G.awaken && G.awaken(); G.petalBurst && G.petalBurst(G.lola.pos().add(new V3(0, 1.4, 0)), 200); st.done = true; save(); refreshGoal(); const o = $('pit'); if (o) { o.classList.add('show'); setTimeout(() => o.classList.remove('show'), 6500); } setTimeout(showEnd, 3200); });
+}
+function showEnd() {
+  const E = FS.epilogue; endEl.querySelector('h3').textContent = E.title; endEl.querySelector('.c').textContent = '“' + E.ceb + '”'; endEl.querySelector('.e').textContent = E.en; endEl.querySelector('.note').textContent = E.note;
+  endEl.querySelector('.day').innerHTML = (st.solved.length ? st.solved : G.FLOWER_ORDER).map(p => `<img src="/flowers/${p}/photo.jpg" alt="${esc(info(p).ceb)}" title="${esc(info(p).ceb)}">`).join('');
+  if (document.pointerLockElement) document.exitPointerLock(); endEl.classList.add('on');
+}
+endEl.querySelector('.walk').onclick = () => { endEl.classList.remove('on'); toast('Imo na ning hardin · <b>the garden is yours</b>'); };
+endEl.querySelector('.again').onclick = () => restartChapter(0);
+
 
 /* ---------- hooks into interaction.js: "???" for unsolved flowers, story clicks (and E) ---------- */
 const HERO = new Set(G.FLOWER_ORDER);
@@ -309,7 +376,7 @@ G.storyPick = hit => {
 function takeLamp() { if (!brownoutNow() || st.lamp) return; if (HS.takeLamp()) { st.lamp = true; save(); toast('Lamparilla · <b>dala na nimo</b> · you carry the light now'); say([['Ikaw', 'Hala, naa ra diay ang lamparilla sa balkon.', 'Oh, the lamp was right here on the balcony.']]); refreshGoal(); } }
 function talkToLola() {
   if (!st.met) return meet();
-  if (chapter().id === 'fiesta') return ending();
+  if (chapter().id === 'fiesta') return fiesta();
   if (brownoutNow() && !st.lamp) { say([['Lola Almira', 'Ngitngit kaayo, day. Kuhaa una ang lamparilla sa balkon.', 'It is so dark, dear. Get the lamp from the balcony first.']]); return; }
   if (!briefed()) return brief();
   const id = pageId(); if (!id) return;
@@ -332,8 +399,8 @@ function reach() {
   if (brownoutNow() && !st.lamp) { const l = HS.lampPos(); if (near(l.x, l.z, 2.2)) return { kind: 'lamparilla', lbl: 'kuhaa ang lamparilla · take the lamp' }; }
   const it = G.interior && G.interior.near && G.interior.near(); if (it) { const lp2 = G.lola.pos(); if (!(near(lp2.x, lp2.z, 2.2))) return { kind: 'in_' + it.id, it, lbl: it.lbl }; }
   for (const k of ['iday', 'bebe']) { const q2 = PPL[k]; if (near(q2.x, q2.z, 2.4)) return { kind: k, lbl: k === 'iday' ? (taleOpen() === 'hens' ? 'makig-estorya kang Nang Iday · she has a story (optional)' : 'makig-estorya kang Nang Iday · talk to Nang Iday') : 'makig-estorya kang Bebe · talk to Bebe' }; }
-  const id = pageId(); if (st.met && id && !st.picked[id]) { let best = null, bd = 2.6; for (const p of G.plants) { if (p.sp !== id) continue; const d = Math.hypot(p.x - G.avatar.x, p.z - G.avatar.z); if (d < bd) { bd = d; best = p; } }
-    if (best) return { kind: 'plant', sp: id, p: best, pos: new V3(best.x, best.y + best.H * .6, best.z), lbl: filled(id) ? 'pupha ang bulak · pick the flower' : 'tan-awa, simhota · look closer' }; }
+  const id = pageId(); if (st.met && id && !st.picked[id]) { let best = null, bd = 2.6; for (const p of spotsOf(id)) { const d = Math.hypot(p.x - G.avatar.x, p.z - G.avatar.z) - (p.reach || 0); if (d < bd) { bd = d; best = p; } }
+    if (best) return { kind: 'plant', sp: id, p: best.hot ? null : best, pos: new V3(best.x, best.y + best.H * .6, best.z), lbl: filled(id) ? 'pupha ang bulak · pick the flower' : 'tan-awa, simhota · look closer' }; }
   if (chapter().id === 'II' && !st.tales.includes('pusong')) { const r = G.houseLocalToWorld(3.1, 0, -5); if (near(r.x, r.z, 3)) return { kind: 'radyo', lbl: 'paminawa ang radyo · listen to the radio' }; }
   return null;
 }
@@ -357,11 +424,11 @@ G.systems.add('storyTriggers', () => {
   // where she looks: Lola when close, else the page's flower when close
   const id = pageId(); let lookAt = null;
   if (Math.hypot(lp.x - G.avatar.x, lp.z - G.avatar.z) < 6.5) lookAt = lp.add(new V3(0, 1.15, 0));
-  else if (id && !st.solved.includes(id)) { for (const p of G.plants) { if (p.sp === id && Math.hypot(p.x - G.avatar.x, p.z - G.avatar.z) < 4) { lookAt = new V3(p.x, p.y + p.H * .6, p.z); break; } } }
+  else if (id && !st.solved.includes(id)) { for (const p of spotsOf(id)) { if (Math.hypot(p.x - G.avatar.x, p.z - G.avatar.z) < 4 + (p.reach || 0)) { lookAt = new V3(p.x, p.y + p.H * .6, p.z); break; } } }
   IK.look(lookAt);
   if (!st.met) { if (near(lp.x, lp.z, 3.6)) meet(); return; }
   const chId = chapter() && chapter().id;
-  if (chId === 'fiesta') { if (near(lp.x, lp.z, 3.2)) ending(); return; }
+  if (chId === 'fiesta') { if (!cur && near(lp.x, lp.z, 3.2)) fiesta(); return; }
   if (!briefed()) { if (!cur && near(lp.x, lp.z, 3.2) && !(brownoutNow() && !st.lamp)) brief(); return; }
   if (id && !cur) {
     const pg = page(id);
@@ -369,7 +436,7 @@ G.systems.add('storyTriggers', () => {
       if ((st.found[id] || []).includes(i)) return;
       if (c.who === 'Nang Iday') { const ip = PPL.iday; if (PPL.at() === c.at && near(ip.x, ip.z, 3.2)) foundClue(id, i); return; }
       if (c.kind === 'place' && where[c.at] && near(where[c.at].x, where[c.at].z, 4)) { foundClue(id, i); G.sparkBurst && G.sparkBurst(new V3(where[c.at].x, G.hFn(where[c.at].x, where[c.at].z) + 1.2, where[c.at].z)); }
-      else if (c.kind === 'sense' && G.plants.some(p => p.sp === id && near(p.x, p.z, 2.4))) foundClue(id, i);
+      else if (c.kind === 'sense' && spotsOf(id).some(p => near(p.x, p.z, 2.4 + (p.reach || 0)))) foundClue(id, i);
     });
   }
   if (!cur && chId === 'IV' && !talesTabi && G.L.mango.some(([x, z]) => near(x, z, 4))) { talesTabi = true; say([['Ikaw', 'Tabi, tabi…', '(Ikaw whispers it without thinking, the way Lola does)']]); }
@@ -382,7 +449,7 @@ const STRONG = /strong|sweet|very/i; let mata = false;
 const setMata = on => { if (mata === on) return; mata = on; document.body.classList.toggle('mata', on); };
 G.systems.add('storyMata', () => {
   if (!mata) return; const cam = scene.activeCamera, w = canvas.clientWidth, h = canvas.clientHeight, vp = cam.viewport.toGlobal(w, h), M = scene.getTransformMatrix();
-  const list = G.plants.filter(p => HERO.has(p.sp) && STRONG.test(info(p.sp).scent || '') && Math.hypot(p.x - cam.position.x, p.z - cam.position.z) < 16).slice(0, dots.length);
+  const list = [...G.plants, ...G.FLOWER_ORDER.flatMap(f => spotsOf(f).filter(q => q.hot))].filter(p => HERO.has(p.sp) && STRONG.test(info(p.sp).scent || '') && Math.hypot(p.x - cam.position.x, p.z - cam.position.z) < 16).slice(0, dots.length);
   dots.forEach((d, i) => { const p = list[i]; if (!p) { d.style.opacity = 0; return; } const s = V3.Project(new V3(p.x, p.y + p.H * .7, p.z), G.M4.Identity(), M, vp);
     if (s.z < 0 || s.z > 1) { d.style.opacity = 0; return; } const dd = Math.hypot(p.x - cam.position.x, p.z - cam.position.z); d.style.opacity = G.smooth(16, 3, dd); d.style.transform = `translate(${s.x}px,${s.y}px) scale(${1.6 - dd / 14})`; });
 }, { order: 94, every: 2 });
@@ -433,7 +500,7 @@ function start() {
   if (shot === 'sub') { cur = null; q.length = 0; say([S.prologue[3]]); subT = 1e9; }
 }
 scene.executeWhenReady(() => { const go = () => { const t = $('title'); if (t) t.classList.add('hide'); start(); }; if (params.has('storyshot')) { const t = $('title'); if (t) t.style.display = 'none'; go(); } else setTimeout(go, 6500); });
-G.story = { st, say, openJournal, openTell, tale, next, ending };
+G.story = { st, say, openJournal, openTell, tale, next, ending, fiesta, openGarland, showEnd };
 // &readydbg=1 (dev): every 8 s, log what still keeps the scene from being ready (meshes, particle systems, effects)
 if (params.has('readydbg')) setInterval(() => { if (scene.isReady()) { console.log('[readydbg] scene ready'); return; }
   const bad = scene.meshes.filter(m => m.subMeshes && m.subMeshes.length && !m.isReady(true)).map(m => m.name), ps = scene.particleSystems.filter(p => !p.isReady()).map(p => p.name);

@@ -13,6 +13,20 @@ The folk uses come from public Philippine ethnobotany sources and shared communi
 ## Run
 Double-click `run.command`, or:  `python3 server.py`  then open http://localhost:8765  (Python 3 only, nothing to install)
 
+## Play it
+The plain address opens the story (Lola Almira, the journal, five days and a fiesta). `?story=0` opens the garden without the story.
+
+**Picture quality.** The game picks a level for the computer it runs on and shows it in the bottom bar (click to change; the choice is remembered):
+- **Lite**: low-poly plants only, fewer of them, no shadows or glow. For integrated graphics (Intel HD/UHD, most school and office laptops).
+- **Balanced**: low-poly plants, a medium density, light shadows.
+- **Full**: everything, for a dedicated GPU or Apple silicon.
+If the game stays slow for about 10 seconds on its own choice, it turns off shadows and glow at once, offers a lighter version, and starts lighter next time. Numbers live in `config/settings.js` (`lodTiers`, `quality`); the choice is made in `config/quality.js`. Testing: `?q=lite|balanced|full`.
+
+## Deploy (Cloudflare)
+A static site: `wrangler.jsonc` serves `public/` from Cloudflare Workers, `public/_headers` sets caching, `public/404.html` is the not-found page. No build step and no server code.
+- **From GitHub (every push to `main` redeploys):** Cloudflare dashboard → Workers & Pages → Create → Import a repository → this repo. Build command empty, deploy command `npx wrangler deploy`.
+- **By hand:** `npx wrangler login`, then `npx wrangler deploy`.
+
 ## What to do
 - **Click any flower** → its Cebuano name, scientific name and a fact. Each new flower fills your *bayong*.
   Collect all 18 and the garden awakens ("Pit Señor!").
@@ -36,6 +50,7 @@ ratio is capped at 1.5.
 
 ## Files
 The code is split by responsibility; see **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)** for the full map and the rules for adding to it.
+- `wrangler.jsonc` Cloudflare deploy config · `public/_headers` caching
 - `server.py` tiny local web server · `run.command` double-click launcher
 - `public/js/boot.js` the load order (one manifest) · `public/js/config/settings.js` every tunable number
 - `public/js/engine/` engine core: namespace, system registry, GPU wind, pendulum physics, mesh builder, rendering, time of day

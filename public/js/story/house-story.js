@@ -1,5 +1,5 @@
 /* =====================================================================
-   story/house-story.js - the ancestral house joins the story (loaded only with ?story=1)
+   story/house-story.js - the ancestral house joins the story (on by default; ?story=0 turns the story off)
    Added to the house in world/structures.js, nothing there changes:
      shutters   : sliding wooden shutters over the four capiz windows; they slide open in the morning and shut at
                   night (springs, staggered), and stay shut through the brownout

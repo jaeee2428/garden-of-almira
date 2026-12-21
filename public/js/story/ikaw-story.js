@@ -1,5 +1,5 @@
 /* =====================================================================
-   story/ikaw-story.js - what Ikaw carries and how she acts in the story (loaded only with ?story=1)
+   story/ikaw-story.js - what Ikaw carries and how she acts in the story (on by default; ?story=0 turns the story off)
    Layered on top of game/avatar.js (and the glTF body in game/avatar-glb.js) without changing them:
      props : a woven bayong on her left arm (swings as she walks), a pencil behind her ear, Lola's journal in both
              hands while she reads (J), the flower she picked in her right hand, a lamparilla in the brownout

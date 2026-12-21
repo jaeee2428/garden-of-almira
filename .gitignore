@@ -16,3 +16,8 @@ skills/
 
 # MANGOs integration guide (reference copy, local only)
 docs-local/
+
+# Cloudflare / wrangler local files
+.wrangler/
+node_modules/
+.dev.vars

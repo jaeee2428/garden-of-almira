@@ -1,5 +1,5 @@
 /* =====================================================================
-   story/house-interior.js - the upper floor of the ancestral house, and the way up (loaded only with ?story=1)
+   story/house-interior.js - the upper floor of the ancestral house, and the way up (on by default; ?story=0 turns the story off)
    Nothing in world/structures.js changes; this adds:
      walking : the front stairs are a ramp you simply walk up and down, the balcony and the upper floor are floors
                (G.walkH), the house's ground-floor block only stops you at ground level, and the upper floor has its own walls,

@@ -100,12 +100,12 @@ function pick4(r) { const q = r(); return q < .5 ? 'red' : q < .7 ? 'pink' : q <
 G.damaMat = G.mat('damaGlow', { diffuse: new C3(1, 1, 1), emissive: new C3(.03, .04, .02) }); G.nightObjs.push({ mat: G.damaMat, day: new C3(.03, .04, .02), night: new C3(.55, .6, .32) });
 // quality tiers: how far each level of detail reaches, and what gets switched off on weaker machines
 G.TIERS = G.CONFIG.lodTiers;
-G.QUAL = G.TIERS[2];
+G.QUAL = G.TIERS[G.QL.level];
 // every plant kind is built three times (full, medium, far) and drawn by distance
 kinds.forEach((k, ki) => {
   const g = groups[ki]; if (!g.list.length) return; g.lod = [];
   for (let l = 0; l < 3; l++) {
-    G.setLOD(l); const mbs = k.build(100 + ki * 7), meshes = mbs.map((mb, mi) => { const m = mb.build(k.sp + k.v + mi + 'L' + l, G.mats.shrub); m.alwaysSelectAsActiveMesh = true; if (k.sp === 'dama' && mi === 1) m.material = G.damaMat; return m; });
+    G.setLOD(G.QL.lowPoly ? Math.max(l, 1) : l); const mbs = k.build(100 + ki * 7), meshes = mbs.map((mb, mi) => { const m = mb.build(k.sp + k.v + mi + 'L' + l, G.mats.shrub); m.alwaysSelectAsActiveMesh = true; if (k.sp === 'dama' && mi === 1) m.material = G.damaMat; return m; });
     if (G.params.has('perf')) console.log('LODTRI ' + k.sp + k.v + ' L' + l + ' n=' + g.list.length + ' tris/plant=' + Math.round(meshes.reduce((a, m) => a + m.getTotalIndices() / 3, 0)));
     const buf = new Float32Array(g.list.length * 16); meshes.forEach(m => { m.thinInstanceSetBuffer('matrix', buf, 16, false); m.isVisible = false; }); g.lod.push({ meshes, buf, n: 0 });
   }
@@ -192,7 +192,7 @@ const trees = [];
   [[28, 1], [29, 6.5], [27.5, 11], [25, 16], [30, -3], [-33, 14], [-36, 18], [-34, -17], [-37, -12], [23, -12], [20, 24], [16, -2]].map(([x, z]) => nudgeB(x, z)).forEach(([x, z], i) => { const srcs = banSrc[i % 3], y = hFn(x, z), yaw = rand() * 6.28, sc = R(.85, 1.2), inst = srcs.map((src, l) => { const m = src.createInstance('banI' + i + 'L' + l); m.position.set(x, y - .05, z); m.rotation.y = yaw; m.scaling.setAll(sc); m.isPickable = false; return m; }); addTree(x, z, inst.map(m => [m]), [20, 48, 120], true); G.obstacles.push({ x, z, r: .4 }); });
   G.trees = trees;
 })();
-G.updateTrees = () => { const c = G.camera.position; for (const tr of G.trees) { const d = Math.hypot(tr.x - c.x, tr.z - c.z), lv = d < tr.t[0] ? 0 : d < tr.t[1] ? 1 : d < tr.t[2] ? 2 : 3; if (lv !== tr.cur) { tr.levels.forEach((ms, i) => ms.forEach(m => m.setEnabled(i === lv))); tr.cur = lv; } } };
+G.updateTrees = () => { const c = G.camera.position; for (const tr of G.trees) { const d = Math.hypot(tr.x - c.x, tr.z - c.z) / G.QUAL.trees, lv = d < tr.t[0] ? 0 : d < tr.t[1] ? 1 : d < tr.t[2] ? 2 : 3; if (lv !== tr.cur) { tr.levels.forEach((ms, i) => ms.forEach(m => m.setEnabled(i === lv))); tr.cur = lv; } } };
 G.systems.add('plantLOD', t => G.swayPlants(t), { order: 10 });           // wind is on the GPU; this only picks detail levels
 G.systems.add('treeLOD', () => G.updateTrees(), { order: 12, every: 10 });
 

@@ -1,0 +1,12 @@
+// Cloudflare Workers config: the garden is a static site, served straight from public/ (no server code).
+//   Deploy from GitHub: Cloudflare dashboard > Workers & Pages > Create > Import a repository (build command empty, deploy command: npx wrangler deploy)
+//   By hand:            npx wrangler deploy        Local preview: npx wrangler dev   (or python3 server.py)
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "garden-of-almira",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./public",
+    "not_found_handling": "404-page"
+  }
+}

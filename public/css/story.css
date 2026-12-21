@@ -201,3 +201,47 @@ body.cine #st-hud, body.st-jopen #st-hud { opacity:0; }
 #st-black.on { opacity:1; transition:opacity 1.3s ease; }
 
 #st-black.slow { transition:opacity 1.8s ease; }
+
+/* ---------- the fiesta (Dec 2026): the garland game, the book being read, the end card ---------- */
+#st-garland { position:absolute; left:50%; bottom:96px; transform:translateX(-50%); width:min(820px,92vw); display:none; pointer-events:auto; }
+#st-garland.on { display:block; }
+#st-garland .box { background:linear-gradient(160deg,#f6eedb,#eadcbc); color:#3b2d1c; border-radius:4px; padding:16px 20px 14px; box-shadow:0 20px 50px rgba(0,0,0,.45); }
+#st-garland .who { font:italic 15px 'Cormorant Garamond', Georgia, serif; color:#8b6a3e; }
+#st-garland .ceb { font:22px 'Cormorant Garamond', Georgia, serif; } #st-garland .en { font-style:italic; color:#7a6346; margin-bottom:.5em; }
+#st-garland .string { display:flex; align-items:center; justify-content:center; margin:6px 0 12px; }
+#st-garland .bead { width:46px; height:46px; border-radius:50%; background:#fff center/cover; border:2px solid #b89a63; box-shadow:0 3px 8px rgba(0,0,0,.25); animation:bead .45s cubic-bezier(.2,1.6,.4,1); }
+#st-garland .bead.empty { background:transparent; border-style:dashed; box-shadow:none; animation:none; }
+#st-garland .thr { width:26px; height:2px; background:#b89a63; }
+@keyframes bead { from { transform:scale(.3); } to { transform:scale(1); } }
+#st-garland .chips { display:grid; grid-template-columns:repeat(auto-fill,minmax(120px,1fr)); gap:6px; }
+#st-garland .chips button { display:flex; align-items:center; gap:8px; font:16px 'Cormorant Garamond', Georgia, serif; border:1px solid #c8b088; background:#fffaf0; color:#4a3a26; border-radius:2px; padding:4px 8px 4px 4px; cursor:pointer; text-align:left; }
+#st-garland .chips button img { width:30px; height:30px; border-radius:50%; object-fit:cover; flex:none; }
+#st-garland .chips button.on { background:#3b2d1c; color:#fbf6ec; border-color:#3b2d1c; }
+#st-garland .chips button.bad { animation:shake .4s; border-color:#b2473a; }
+@keyframes shake { 20%,60% { transform:translateX(-5px); } 40%,80% { transform:translateX(5px); } }
+#st-garland .bar { display:flex; justify-content:space-between; align-items:center; margin-top:10px; font:italic 15px 'Cormorant Garamond', Georgia, serif; color:#7a6346; }
+#st-garland .undo { font:15px 'Cormorant Garamond', Georgia, serif; background:none; border:1px solid #c8b088; color:#4a3a26; border-radius:2px; padding:4px 12px; cursor:pointer; }
+#st-garland .undo:disabled { opacity:.4; cursor:default; }
+
+#st-book { position:absolute; right:4vw; top:50%; transform:translateY(-50%); display:none; pointer-events:none; perspective:900px; }
+#st-book.on { display:block; }
+#st-book .leaf { width:min(280px,34vw); background:linear-gradient(160deg,#f4ead3,#e6d6b2); color:#3b2d1c; border-radius:3px; padding:16px 18px 18px; box-shadow:0 24px 60px rgba(0,0,0,.55); text-align:center; transform-origin:left center; }
+#st-book .leaf.turn { animation:leaf .7s cubic-bezier(.2,.8,.2,1); }
+@keyframes leaf { from { transform:rotateY(-70deg); opacity:.2; } to { transform:none; opacity:1; } }
+#st-book .num { font:italic 14px 'Cormorant Garamond', Georgia, serif; color:#8b6a3e; }
+#st-book img { display:block; width:100%; aspect-ratio:4/3; object-fit:cover; margin:8px 0; border-radius:2px; filter:sepia(.2) saturate(.9); }
+#st-book h4 { margin:0; font:600 24px 'Cormorant Garamond', Georgia, serif; }
+#st-book .c { margin:.35em 0 .2em; font:17px/1.3 'Cormorant Garamond', Georgia, serif; } #st-book .e { margin:0; font:italic 14px/1.3 'Cormorant Garamond', Georgia, serif; color:#7a6346; }
+
+#st-end { position:absolute; inset:0; display:none; place-items:center; background:rgba(10,8,5,.6); pointer-events:auto; }
+#st-end.on { display:grid; }
+#st-end .sheet { position:relative; width:min(640px,90vw); max-height:92vh; overflow:auto; background:linear-gradient(160deg,#f4ead3,#e6d6b2); color:#3b2d1c; border-radius:4px; padding:34px 40px; text-align:center; box-shadow:0 30px 80px rgba(0,0,0,.6); animation:stin .9s cubic-bezier(.2,.8,.2,1); }
+#st-end .stamp { position:absolute; right:6%; top:5%; transform:rotate(-8deg); font:italic 600 14px 'Cormorant Garamond', Georgia, serif; padding:2px 8px; border:1px solid #2f6b35; color:#2f6b35; }
+#st-end h3 { margin:0 0 .3em; font:600 34px 'Cormorant Garamond', Georgia, serif; }
+#st-end .c { font:22px/1.35 'Cormorant Garamond', Georgia, serif; margin:.2em 0; } #st-end .e { font:italic 17px 'Cormorant Garamond', Georgia, serif; color:#7a6346; margin:0 0 1em; }
+#st-end .day { display:flex; flex-wrap:wrap; justify-content:center; gap:6px; margin:0 0 1em; }
+#st-end .day img { width:42px; height:42px; border-radius:50%; object-fit:cover; border:1px solid #b89a63; }
+#st-end .note { font:italic 13px/1.4 'Cormorant Garamond', Georgia, serif; color:#7a6346; }
+#st-end .btns { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:14px; }
+#st-end .btns button { font:600 16px 'Cormorant Garamond', Georgia, serif; background:#3b2d1c; color:#fbf6ec; border:0; border-radius:2px; padding:8px 20px; cursor:pointer; }
+#st-end .btns .again { background:none; color:#3b2d1c; border:1px solid #3b2d1c; }

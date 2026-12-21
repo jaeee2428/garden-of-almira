@@ -1,9 +1,9 @@
 # Story prototype (branch `story-prototype`)
 
 A playable placeholder of the game flow and story from `docs/proposal/game-flow.html`.
-It is **off by default**. The garden on `main` is unchanged; this only runs with `?story=1`.
+It is **on by default**: the plain address plays it (`?story=0` opens the garden alone). The address bar is not rewritten.
 
-Run: `python3 server.py`, then open http://localhost:8765/?story=1&fresh=1
+Run: `python3 server.py`, then open http://localhost:8765/ (add `?fresh=1` to start over)
 
 ## What you can play
 - **Pag-uli (prologue):** you arrive at the gate in third person. Walk to Lola Almira on the papag under the ilang-ilang. The camera eases over your shoulder onto her face while she greets you; she lifts her book from her lap and hands it to you (it appears under your arm).
@@ -11,7 +11,7 @@ Run: `python3 server.py`, then open http://localhost:8765/?story=1&fresh=1
 - **Four steps** are shown top left for every page: Timailhan · Pahina · Bulak · Lola.
 - **Chapters:** one day each. The chapter card runs over a day that passes: the light sweeps to the chapter's hour instead of snapping. **Every day begins at the house**: a shot from the balcony rail down the stairs and over the garden, then Ikaw at the foot of the steps. The window shutters slide open in the morning and shut at night; wood smoke rises from the kitchen chimney in the morning.
 - **Chapter IV, the brownout:** the porch light and the windows flicker and die. First task: take the **lamparilla** from the balcony (E). Ikaw carries it (a real light that swings from her wrist) through the dark pages.
-- **Fiesta (ending):** start at the house, walk to Lola, read her the book.
+- **Fiesta (ending):** start at the house, walk to Lola. She asks for a garland for the Santo Niño: **Hikay og kuwintas**, pick 5 flowers that are fragrant and harm nothing (wrong picks, like adelfa, get her reason). Then Ikaw reads her the whole journal, a page turning for every flower, Lola's last words, the garden awakens, and an end card (keep walking or start again).
 - **Side tales:** overheard, not assigned. *Ang Banog ug ang Himungaan* near the hens (I), Juan Pusong on the radio: by the duyan or at the **radio on the balcony rail** (II), the ilang-ilang legend under the tree (III), the alitaptap in the brownout (IV). Kept under "Mga sugilanon" in the journal.
 - **Mata ni Lola:** hold **O**. The view goes soft and dim, and strong scents glow.
 - **Unsolved flowers** show "???" on hover until their page is done.
@@ -29,7 +29,8 @@ Every subtitle line sets a **talk beat** (`G.talkLine`: who, when it began, a se
 - `story/house-story.js`: shutters, kitchen chimney + smoke, the radio (card `radyo`), the brownout (porch light + capiz glow off, lamparilla on the balcony), `G.house.startDay`.
 
 ## Written vs placeholder
-- Written pages: sampaguita, gumamela, santan, dama de noche. The other 14 pages are generated from the flower cards and marked "placeholder".
+- All 18 pages are written (note, riddle, blanks, clues at the tubod, krus, kubo, ganghaan or balay, traits to tell Lola, and most have a few lines after the poem). Content is in `story-data.js`; the flower cards' folk uses are the source.
+- Flowers built as scenery (the pond lilies, the ilang-ilang trees, the orchids on the trunks, the kadena on the pergola) are found, marked and picked like the bed plants (`spotsOf` in story.js).
 - **Poems are placeholders** (`story/story-poems.js`): 18 short verses written for the prototype so the reward page can be played and timed. They are not Ma'am Alburo's and the page says so ("pansamantalang balak"). Her poems replace them when they arrive.
 - Lola Almira is a placeholder figure built from simple shapes, with spring animation.
 - Nang Iday, Bebe and Toto Ben speak in subtitles only (no models yet).

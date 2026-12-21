@@ -174,7 +174,7 @@ function scatter(variants, o) {                                                 
     const s = Rr(o.scale[0], o.scale[1], r); if (o.space) G.claim(x, z, o.space * s, !!o.solid, o.tag || ''); M4.ComposeToRef(new V3(s, s * Rr(.85, 1.2, r), s), B.Quaternion.RotationYawPitchRoll(r() * 6.28, o.tilt ? Rr(-o.tilt, o.tilt, r) : 0, o.tilt ? Rr(-o.tilt, o.tilt, r) : 0), new V3(x, hFn(x, z) - .015, z), tmp); out.push([x, z, tmp.toArray().slice(), Math.floor(r() * variants.length)]); }
   variants.forEach((src, vi) => chunks(src, out.filter(q => q[3] === vi).map(q => [q[0], q[1], q[2]]), o.lim));
 }
-const build = (fn, mat, name, ...args) => { G.setLOD(1); const mbs = fn(...args), m = mbs[0].build(name, mat); G.setLOD(0); m.setEnabled(false); return m; };
+const build = (fn, mat, name, ...args) => { G.setLOD(G.QL.lowPoly ? 2 : 1); const mbs = fn(...args), m = mbs[0].build(name, mat); G.setLOD(0); m.setEnabled(false); return m; };
 const patch = (x, z, f, th) => G.vnoise(x * f + 11, z * f + 3) > th;
 const free = (x, z, pc = .5) => !G.blocked(x, z, pc);
 
@@ -206,7 +206,7 @@ setTimeout(() => {}, 0);
   scatter([build(glory, M.vine, 'gloryA', 71), build(glory, M.vine, 'gloryB', 72)], { seed: 39, n: 46, maxR: 52, scale: [.9, 1.5], lim: 80, space: .45, tag: 'glory', ok: (x, z) => { const s = G.shoreX(z); return x > s + 1.9 && x < s + 6 && keep(x, z); } });   // morning glory stays above the swash run-up
   scatter([build(pandan, M.pandan, 'pandanA', 81), build(pandan, M.pandan, 'pandanB', 82)], { seed: 40, n: 24, maxR: 56, scale: [.8, 1.3], lim: 90, space: .85, solid: true, tag: 'pandan', ok: (x, z) => { const s = G.shoreX(z); return x > s + 3.5 && x < s + 9 && keep(x, z) && patch(x, z, .05, .4); } });
 })();
-G.updateCover = () => { const c = G.camera.position; for (const e of G.cover) e.m.setEnabled(Math.hypot(e.x - c.x, e.z - c.z) < (e.lim !== undefined ? e.lim : G.QUAL.grass + 14) + 12); };
+G.updateCover = () => { const c = G.camera.position; for (const e of G.cover) e.m.setEnabled(Math.hypot(e.x - c.x, e.z - c.z) < (e.lim !== undefined ? e.lim * (G.QUAL.trees) : G.QUAL.grass + 14) + 12); };
 
 G.systems.add('coverLOD', () => G.updateCover(), { order: 11, every: 10 });
 })();

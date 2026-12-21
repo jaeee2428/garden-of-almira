@@ -4,7 +4,7 @@
   html,body { margin:0; height:100%; background:var(--night); overflow:hidden; font-family:'Cormorant Garamond', Georgia, serif; color:var(--paper); }
   #scene { width:100vw; height:100vh; display:block; outline:none; touch-action:none; }
   #brand, #hint, #bag, #bar, #title { contain:layout style; }
-  .noui #bar,.noui #hint,.noui #bag,.noui #brand,.noui #account { display:none; }
+  .noui #bar,.noui #hint,.noui #bag,.noui #brand,.noui #qtoast { display:none; }
 
   #title { position:fixed; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; pointer-events:none; text-align:center; transition:opacity 2.6s ease; padding:0 24px; background:linear-gradient(to bottom, rgba(20,12,6,.35), rgba(20,12,6,.1) 40%, rgba(20,12,6,.5)); }
   #title.hide { opacity:0; }
@@ -105,9 +105,8 @@
 #title .vision { font-size:clamp(16px,1.8vw,21px); margin-top:1.2em; }
 #title .vision small { display:block; margin-top:.35em; font-size:.72em; opacity:.7; letter-spacing:.02em; }
 
-/* MANGOs account chip, under the brand */
-#account { position:fixed; left:var(--edge,24px); top:68px; display:flex; align-items:center; gap:8px; font-size:14px; font-style:italic; color:var(--ink); text-shadow:0 1px 8px rgba(0,0,0,.8); }
-#account[hidden] { display:none; }
-#account img { width:24px; height:24px; border-radius:50%; object-fit:cover; border:1px solid var(--line); }
-#account a, #account button { font:inherit; color:var(--gold); background:var(--plate); border:1px solid var(--line); border-radius:999px; padding:3px 12px; cursor:pointer; text-decoration:none; }
-#account a:hover, #account button:hover { border-color:var(--gold); }
+
+/* the "running slowly" offer (ui/hud.js) */
+#qtoast { position:fixed; left:50%; bottom:70px; transform:translateX(-50%); z-index:12; display:flex; gap:10px; align-items:center; padding:9px 13px; max-width:calc(100vw - 24px); flex-wrap:wrap; justify-content:center; }
+#qtoast[hidden] { display:none; }
+#qtoast span { font-style:italic; }

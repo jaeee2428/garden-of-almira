@@ -12,8 +12,23 @@ slider.oninput = () => { G.applyTime(slider.value / 100); showName(); };
 $('autotime').onclick = function () { G.autoTime = !G.autoTime; this.classList.toggle('on', G.autoTime); };
 $('keybtn').onclick = () => keysPanel.classList.toggle('show');
 
+/* picture quality: Auto (the game decides) -> Lite -> Balanced -> Full -> Auto. A change reloads the page (story progress is saved). */
+const QN = { lite: 'Lite', balanced: 'Balanced', full: 'Full' }, qbtn = $('qbtn');
+const chosen = (() => { try { return localStorage.getItem('almira.quality'); } catch (e) { return null; } })();
+qbtn.textContent = (G.QL.source === 'auto' ? 'Auto · ' : '') + QN[G.QL.name];
+qbtn.title = 'Picture quality: ' + QN[G.QL.name] + (chosen ? '' : ' (chosen for this computer)') + '. Click to change. Lite runs best on most laptops.';
+function setQualityChoice(v) {
+  try { if (v) localStorage.setItem('almira.quality', v); else { localStorage.removeItem('almira.quality'); localStorage.removeItem('almira.quality.auto'); } } catch (e) { }
+  const u = new URL(location.href); u.searchParams.delete('q'); location.replace(u.toString());
+}
+qbtn.onclick = () => { const order = [null, 'lite', 'balanced', 'full'], i = order.indexOf(chosen); setQualityChoice(order[(i + 1) % order.length]); };
+const toast = $('qtoast');
+$('qlite').onclick = () => setQualityChoice(['lite', 'balanced', 'full'][Math.max(0, G.qLevel - 1)]);
+$('qkeep').onclick = () => { toast.hidden = true; try { localStorage.setItem('almira.quality', G.QL.name); localStorage.removeItem('almira.quality.auto'); } catch (e) { } };
+
 G.hud = {
-  setTime, showName,
+  setTime, showName, setQualityChoice,
+  offerLighter: () => { toast.hidden = false; setTimeout(() => { toast.hidden = true; }, 20000); },
   toggleKeys: () => keysPanel.classList.toggle('show'),
   hideKeys: () => keysPanel.classList.remove('show'),
 };

@@ -7,7 +7,9 @@
 const { B, V3, C3, M4, MB, basis, rgb, mixA, shade, clamp, lerp, rng } = G;
 const UP = V3.Up(), ORG = V3.Zero();
 const Rr = (a, b, r) => a + (b - a) * r();
-let LOD = 0; const K = () => LOD === 0 ? 1 : LOD === 1 ? .78 : .58; G.setLOD = v => { LOD = v; G.LODV = v; };
+// Lite quality (config/quality.js): nothing is ever built at the full level, the medium level is the most detailed there is
+const LOD_MIN = G.QL && G.QL.lowPoly ? 1 : 0;
+let LOD = LOD_MIN; const K = () => LOD === 0 ? 1 : LOD === 1 ? .78 : .58; G.setLOD = v => { LOD = Math.max(v, LOD_MIN); G.LODV = LOD; };
 
 /* ---------- primitives ---------- */
 // a leaf lies along +z, blade facing +y. fold = V-shaped midrib, curl = tip lift (negative = droop)

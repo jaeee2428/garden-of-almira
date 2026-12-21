@@ -1,5 +1,5 @@
 /* =====================================================================
-   story/lola.js - Lola Almira, a PLACEHOLDER figure for the story prototype (?story=1)
+   story/lola.js - Lola Almira, a PLACEHOLDER figure for the story prototype (on by default)
    Seated on the papag under the ilang-ilang, threading sampaguita in her lap.
    Jointed with TransformNodes (hips > torso > head, shoulders > forearms) and animated with
    springs / easing from engine/physics.js: breathing, threading hands, a head that turns toward
