@@ -26,8 +26,18 @@ const toast = $('qtoast');
 $('qlite').onclick = () => setQualityChoice(['lite', 'balanced', 'full'][Math.max(0, G.qLevel - 1)]);
 $('qkeep').onclick = () => { toast.hidden = true; try { localStorage.setItem('almira.quality', G.QL.name); localStorage.removeItem('almira.quality.auto'); } catch (e) { } };
 
+/* the pause menu (Esc or the corner button): time of day, sound, quality, camera, keys. The game keeps running behind it. */
+const menu = $('bar');
+function setMenu(on) { menu.classList.toggle('open', on); document.body.classList.toggle('menu', on); if (on && document.pointerLockElement) document.exitPointerLock(); if (!on) keysPanel.classList.remove('show'); }
+$('resume').onclick = () => setMenu(false);
+$('cmenu').onclick = () => setMenu(!menu.classList.contains('open'));
+const press = code => { dispatchEvent(new KeyboardEvent('keydown', { code, bubbles: true })); dispatchEvent(new KeyboardEvent('keyup', { code, bubbles: true })); };
+$('csound').onclick = () => press('KeyM');
+$('cjournal').onclick = () => press('KeyJ');
+menu.addEventListener('pointerdown', e => { if (e.target === menu) setMenu(false); });
+
 G.hud = {
-  setTime, showName, setQualityChoice,
+  setTime, showName, setQualityChoice, toggleMenu: () => setMenu(!menu.classList.contains('open')), closeMenu: () => setMenu(false), keysOpen: () => keysPanel.classList.contains('show'),
   offerLighter: () => { toast.hidden = false; setTimeout(() => { toast.hidden = true; }, 20000); },
   toggleKeys: () => keysPanel.classList.toggle('show'),
   hideKeys: () => keysPanel.classList.remove('show'),

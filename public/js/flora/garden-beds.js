@@ -10,7 +10,16 @@ const NO = (G.params.get('no') || '').split(',');          // debugging switches
 
 /* ---------- where plants may grow ---------- */
 const beds = [{ x: -30, z: 8, rx: 8, rz: 6 }, { x: -3, z: 29, rx: 12, rz: 4 }, { x: -26, z: -16, rx: 9, rz: 5 }, { x: -5, z: -27, rx: 11, rz: 5 }, { x: 22, z: -20, rx: 9, rz: 5 }, { x: 31, z: 12, rx: 5, rz: 9 }, { x: -37, z: -4, rx: 4, rz: 9 }, { x: -14, z: 10, rx: 15, rz: 8 }, { x: -10, z: -12, rx: 17, rz: 8 }, { x: 4, z: 14, rx: 9, rz: 6 }, { x: 5, z: -10, rx: 10, rz: 6 }, { x: 12, z: -3, rx: 5, rz: 5 }, { x: -30, z: 8, rx: 7, rz: 6 }, { x: -29, z: -9, rx: 7, rz: 5 }, { x: 24, z: 16, rx: 6, rz: 5 }];
-const inBeds = (x, z) => beds.some(b => ((x - b.x) / b.rx) ** 2 + ((z - b.z) / b.rz) ** 2 < 1);
+// Dec 2026: the beds are real beds now (mulch, a stone edge, layered planting), so they are smaller and do not overlap
+beds.splice(12, 1);                                                   // a duplicate of the first bed
+beds.forEach((b, i) => { b.rx *= .66; b.rz *= .66; b.rot = (i * 1.37) % 3.14; b.seed = 31 + i * 7; });
+const bedQ = (b, x, z) => { const dx = x - b.x, dz = z - b.z, c = Math.cos(b.rot), s = Math.sin(b.rot), u = (dx * c - dz * s) / b.rx, v = (dx * s + dz * c) / b.rz, a = Math.atan2(v, u);
+  const wob = 1 + .13 * Math.sin(a * 3 + b.seed) + .07 * Math.sin(a * 5 + b.seed * 2.3); return Math.hypot(u, v) / wob; };   // < 1 inside, 1 on the edge
+const bedQ0 = bedQ, PATHGAP = 1.35;
+const bedQp = (b, x, z) => { const q = bedQ0(b, x, z), pd = G.path ? G.path.dist(x, z) : 9; return pd < PATHGAP + .6 ? Math.max(q, 1 + (PATHGAP + .6 - pd) * .55) : q; };   // the path stays grass
+const inBeds = (x, z) => beds.some(b => bedQp(b, x, z) < 1);
+const bedEdgeDist = (x, z) => { let d = 1e9; for (const b of beds) d = Math.min(d, (bedQp(b, x, z) - 1) * Math.min(b.rx, b.rz)); return d; };   // metres outside the nearest bed (negative inside)
+Object.assign(G, { beds, bedQ: bedQp, inBeds, bedEdgeDist });
 const H = G.L.house, hc = Math.cos(H.yaw), hs = Math.sin(H.yaw);
 const nearHouse = (x, z, m = 0) => { const dx = x - H.x, dz = z - H.z, lx = dx * hc - dz * hs, lz = dx * hs + dz * hc; return Math.abs(lx) < 5.9 + m && lz > -8.6 - m && lz < 5 + m; };
 G.nearHouse = nearHouse;
@@ -58,16 +67,24 @@ function addPlant(ki, x, z, o) {
 }
 const idxOf = (sp, v) => kinds.findIndex(k => k.sp === sp && (!v || k.v === v));
 (function plant(N) {
-  let guard = 0;
-  while (G.plants.length < N && guard++ < N * 60) {
-    let x, z;
-    if (rand() < .72) { const b = beds[Math.floor(rand() * beds.length)], a = rand() * 6.283, rr = Math.sqrt(rand()); x = b.x + Math.cos(a) * rr * b.rx; z = b.z + Math.sin(a) * rr * b.rz; }
-    else { const a = rand() * 6.283, rr = Math.sqrt(rand()) * 40; x = Math.cos(a) * rr; z = Math.sin(a) * rr; }
-    if (blocked(x, z, 1.5)) continue;
-    // keep a little personal space between shrubs
-    let ok = true; for (let i = Math.max(0, G.plants.length - 60); i < G.plants.length; i++) { const p = G.plants[i]; if ((p.x - x) ** 2 + (p.z - z) ** 2 < .5) { ok = false; break; } } if (!ok) continue;
-    let near = clusters[0], nd = 1e9; for (const c of clusters) { const d = Math.hypot(c.x - x, c.z - z); if (d < nd) { nd = d; near = c; } }
-    addPlant((nd < 7 && rand() < .78) ? near.k : bag[Math.floor(rand() * bag.length)], x, z);
+  // each bed has a palette of 3 kinds (a tall one, a middle one, a short edge one), planted in drifts
+  const byH = bag.map(ki => ki).filter((v, i, a) => a.indexOf(v) === i).sort((a, b) => kinds[b].H - kinds[a].H), pr = rng(4242);
+  const tall = byH.filter(ki => kinds[ki].H >= 1.4), mid = byH.filter(ki => kinds[ki].H >= 1.05 && kinds[ki].H < 1.4), low = byH.filter(ki => kinds[ki].H < 1.05);
+  const wpick = list => { const w = list.map(ki => kinds[ki].w), tot = w.reduce((a, b) => a + b, 0); let q = pr() * tot; for (let i = 0; i < list.length; i++) if ((q -= w[i]) < 0) return list[i]; return list[0]; };
+  beds.forEach(b => { b.pal = [wpick(tall), wpick(mid), wpick(mid), wpick(low), wpick(low)]; b.area = b.rx * b.rz; });
+  const totA = beds.reduce((a, b) => a + b.area, 0);
+  for (const b of beds) {
+    const want = Math.round(N * b.area / totA); let n = 0, tries = 0;
+    while (n < want && tries++ < want * 50) {
+      const a = rand() * 6.283, rr = Math.sqrt(rand()) * 1.02, c = Math.cos(b.rot), sn = Math.sin(b.rot), u = Math.cos(a) * rr * b.rx, v = Math.sin(a) * rr * b.rz, x = b.x + u * c + v * sn, z = b.z - u * sn + v * c;
+      const q = bedQp(b, x, z); if (q > .93 || blocked(x, z, 1.5)) continue;
+      const ring = q < .42 ? 0 : q < .72 ? 1 : 2;                                    // centre, middle, edge
+      const sector = Math.floor(((a + 6.283) % 6.283) / 6.283 * 3);                   // drifts: the ring is cut into 3 arcs, each one kind
+      const ki = ring === 0 ? b.pal[0] : ring === 1 ? b.pal[1 + (sector % 2)] : b.pal[3 + (sector === 1 ? 1 : 0)];
+      const gap = .38 + kinds[ki].H * .22; let ok = true;
+      for (let k = Math.max(0, G.plants.length - 80); k < G.plants.length; k++) { const p = G.plants[k]; if ((p.x - x) ** 2 + (p.z - z) ** 2 < gap * gap) { ok = false; break; } }
+      if (!ok) continue; addPlant(ki, x, z); n++;
+    }
   }
 })(Math.round(430 * Q));
 G.potSpots = [];
@@ -94,6 +111,48 @@ G.potSpots = [];
       addPlant(idxOf(sp, v), x, z); if (sp === 'tsampaka' || sp === 'pukingan') G.claim(x, z, sp === 'tsampaka' ? .25 : .35, true, sp); placed++; }
   }
 })();
+/* ---------- the beds themselves (Dec 2026): dark mulch painted into the ground, a ring of small stones, and low foliage between the flowers ---------- */
+(function bedDressing() {
+  const g = G.ground, col = g && g.getVerticesData(B.VertexBuffer.ColorKind), pos = g && g.getVerticesData(B.VertexBuffer.PositionKind);
+  if (col && pos) {                                                              // mulch inside, a worn, slightly darker ring of soil just outside
+    const mulch = [rgb('#3a2a1a'), rgb('#4f3a22')], halo = rgb('#5d5a2c');
+    for (let i = 0, n = pos.length / 3; i < n; i++) { const x = pos[i * 3], z = pos[i * 3 + 2]; if (Math.abs(x) > 60 || Math.abs(z) > 60) continue;
+      let q = 9; for (const b of beds) q = Math.min(q, bedQp(b, x, z)); if (q > 1.35) continue;
+      const c = [col[i * 4], col[i * 4 + 1], col[i * 4 + 2]], nz = G.vnoise(x * 1.7, z * 1.7), m = mixA(mulch[0], mulch[1], nz);
+      const k = G.smooth(1.04, .9, q), h = G.smooth(1.35, 1.0, q) * (1 - k) * .35, o = mixA(mixA(c, halo, h), m, k);
+      col[i * 4] = o[0]; col[i * 4 + 1] = o[1]; col[i * 4 + 2] = o[2]; }
+    g.updateVerticesData(B.VertexBuffer.ColorKind, col);
+  }
+  // stone edging: small low-poly river stones every ~45 cm along each outline (skipped where the path or the house is)
+  const stone = B.MeshBuilder.CreateIcoSphere('bedStone', { radius: 1, subdivisions: 1, flat: true }, scene); {
+    const p = stone.getVerticesData('position'), n = p.length / 3, c = new Float32Array(n * 4);
+    for (let i = 0; i < n; i++) { const y = p[i * 3 + 1], k = .85 + .3 * G.vnoise(p[i * 3] * 3, p[i * 3 + 2] * 3 + y); p[i * 3] *= k * 1.25; p[i * 3 + 1] = Math.max(y * .55, -.1); p[i * 3 + 2] *= k; const t = mixA(rgb('#9c9585'), rgb('#c8bfa8'), G.vnoise(p[i * 3] * 4, p[i * 3 + 2] * 4)); c.set([t[0], t[1], t[2], 1], i * 4); }
+    stone.updateVerticesData('position', p); const nr = []; B.VertexData.ComputeNormals(p, stone.getIndices(), nr); stone.updateVerticesData('normal', nr); stone.setVerticesData('color', c); stone.material = G.vc; stone.isPickable = false;
+  }
+  const sb = [], tmp = new B.Matrix(), r = rng(515);
+  for (const b of beds) {
+    const per = Math.PI * (3 * (b.rx + b.rz) - Math.sqrt((3 * b.rx + b.rz) * (b.rx + 3 * b.rz))), N = Math.round(per / .46);
+    for (let i = 0; i < N; i++) { const a = i / N * 6.283; let lo = .2, hi = 2.5; const c = Math.cos(b.rot), sn = Math.sin(b.rot);
+      for (let it = 0; it < 18; it++) { const m = (lo + hi) / 2, u = Math.cos(a) * m * b.rx, v = Math.sin(a) * m * b.rz; if (bedQp(b, b.x + u * c + v * sn, b.z - u * sn + v * c) < 1) lo = m; else hi = m; }
+      const m = lo + .03, u = Math.cos(a) * m * b.rx, v = Math.sin(a) * m * b.rz, x = b.x + u * c + v * sn, z = b.z - u * sn + v * c;
+      if (G.path.dist(x, z) < PATHGAP + .3 || nearHouse(x, z, .6) || x < G.shoreX(z) + 5) continue;
+      const s = Rr(.09, .15, r); M4.ComposeToRef(new V3(s * Rr(1, 1.5, r), s, s), B.Quaternion.RotationYawPitchRoll(a + Rr(-.3, .3, r), 0, 0), new V3(x, hFn(x, z) - .02, z), tmp); sb.push(...tmp.toArray()); }
+  }
+  stone.thinInstanceSetBuffer('matrix', new Float32Array(sb), 16, true); stone.thinInstanceRefreshBoundingInfo(true);
+  // foliage clumps: a rosette of a few broad leaves (green, and the purple-and-green oyster plant every Filipino yard has)
+  const clump = (name, cA, cB, n, L, W) => { const m = new MB(), cr = rng(name.length * 31); for (let i = 0; i < n; i++) { const a = i / n * 6.283 + Rr(-.25, .25, cr), el = Rr(.35, .85, cr);
+      geo.leaf(m, L * Rr(.8, 1.15, cr), W, basis(new V3(Math.cos(a) * Math.cos(el), Math.sin(el), Math.sin(a) * Math.cos(el)), V3.Up(), new V3(0, .01, 0)), cA, cB, { nu: 3, nv: 2, fold: .3, curl: -.2, base: .55, sharp: .6 }); }
+    const mesh = m.build(name, G.mats.shrub); mesh.isPickable = false; return mesh; };
+  const fill = [clump('clumpGreen', rgb('#244d1c'), rgb('#4f8a34'), 9, .34, .11), clump('clumpDeep', rgb('#1c3d18'), rgb('#3c7330'), 7, .44, .15), clump('clumpOyster', rgb('#4a2148'), rgb('#6b8a3e'), 8, .3, .09)];
+  const fb = fill.map(() => []);
+  for (const b of beds) { const n = Math.round(b.area * 5.2 * Math.max(.75, Q)), c = Math.cos(b.rot), sn = Math.sin(b.rot);
+    for (let i = 0; i < n; i++) { const a = r() * 6.283, rr = Math.sqrt(r()), u = Math.cos(a) * rr * b.rx, v = Math.sin(a) * rr * b.rz, x = b.x + u * c + v * sn, z = b.z - u * sn + v * c;
+      const q = bedQp(b, x, z); if (q > .97 || blocked(x, z, 1.3)) continue;
+      const s = Rr(.95, 1.7, r) * (q > .75 ? .85 : 1.25), vi = q > .7 && r() < .5 ? 2 : r() < .55 ? 0 : 1;
+      M4.ComposeToRef(new V3(s, s * Rr(.8, 1.2, r), s), B.Quaternion.RotationYawPitchRoll(r() * 6.28, 0, 0), new V3(x, hFn(x, z) - .02, z), tmp); fb[vi].push(...tmp.toArray()); } }
+  fill.forEach((m, i) => { m.thinInstanceSetBuffer('matrix', new Float32Array(fb[i]), 16, true); m.thinInstanceRefreshBoundingInfo(true); });
+})();
+
 function pick4(r) { const q = r(); return q < .5 ? 'red' : q < .7 ? 'pink' : q < .85 ? 'yellow' : 'orange'; }
 
 // the night-blooming dama de noche flowers glow after dusk
@@ -140,16 +199,16 @@ G.swayPlants = t => {
   if (NO.includes('cover')) { G.cover = []; G.updateCover = () => { }; return; }
   const wf = [geo.wildflower(1)[0].build('wf1', G.mats.wild), geo.wildflower(3)[0].build('wf3', G.mats.wild)], gr = [geo.grassBlade(5)[0].build('g1', G.mats.grass), geo.grassBlade(6)[0].build('g2', G.mats.grass)], tmp = new B.Matrix(), r = rng(3), CELL = 20;
   [...wf, ...gr].forEach(m => m.setEnabled(false)); G.cover = []; const vds = new Map();
-  const fill = (srcs, N, maxR, pc, scMin, scMax, tilt, ySq) => {
+  const fill = (srcs, N, maxR, pc, scMin, scMax, tilt, ySq, where) => {
     const cells = new Map(); let n = 0;
-    while (n < N) { const a = r() * 6.283, rr = Math.sqrt(r()) * maxR, x = Math.cos(a) * rr, z = Math.sin(a) * rr; if (blocked(x, z, pc) || x < G.shoreX(z) + 6.2 + G.vnoise(x * .3, z * .3) * 1.5) continue;        // grass stops where the dry sand begins (ragged edge)
+    while (n < N) { const a = r() * 6.283, rr = Math.sqrt(r()) * maxR, x = Math.cos(a) * rr, z = Math.sin(a) * rr; if (blocked(x, z, pc) || x < G.shoreX(z) + 6.2 + G.vnoise(x * .3, z * .3) * 1.5 || inBeds(x, z) || (where && !where(x, z))) continue;        // grass stops where the dry sand begins (ragged edge)
       const s = Rr(scMin, scMax, r);
       M4.ComposeToRef(new V3(s, s * Rr(ySq[0], ySq[1], r), s), B.Quaternion.RotationYawPitchRoll(r() * 6.28, tilt ? Rr(-tilt, tilt, r) : 0, tilt ? Rr(-tilt, tilt, r) : 0), new V3(x, hFn(x, z) - .015, z), tmp);
       const key = Math.floor(x / CELL) + ',' + Math.floor(z / CELL) + ',' + Math.floor(r() * srcs.length), arr = cells.get(key) || []; arr.push(...tmp.toArray()); cells.set(key, arr); n++; }
     for (const [key, arr] of cells) { const [cx, cz, vi] = key.split(',').map(Number), m = new B.Mesh('cov' + key, scene); (vds.get(srcs[vi]) || (vds.set(srcs[vi], B.VertexData.ExtractFromMesh(srcs[vi])), vds.get(srcs[vi]))).applyToMesh(m); m.material = srcs[vi].material; m.isPickable = false; m.thinInstanceSetBuffer('matrix', new Float32Array(arr), 16, true); m.thinInstanceRefreshBoundingInfo(true); G.cover.push({ m, x: (cx + .5) * CELL, z: (cz + .5) * CELL }); }
   };
-  if (!NO.includes('wf')) fill(wf, Math.round(8000 * Q), 46, .5, .8, 1.5, .12, [.8, 1.3]);
-  if (!NO.includes('grass')) fill(gr, Math.round(24000 * Q), 62, .3, .8, 1.9, 0, [.7, 1.3]);
+  if (!NO.includes('wf')) fill(wf, Math.round(5000 * Q), 46, .5, .8, 1.5, .12, [.8, 1.3], (x, z) => { const e = bedEdgeDist(x, z); return (e > 0 && e < 1.6) || G.path.dist(x, z) < 2.6 || Math.hypot(x, z) > 34; });   // along bed edges and the path, and wild past the garden
+  if (!NO.includes('grass')) fill(gr, Math.round(24000 * Math.max(.6, Q)), 62, .3, .9, 2.1, 0, [.7, 1.3]);   // the lawn keeps most of its tufts even on Lite: they are cheap and they are what makes it a lawn
   let k = 0; G.updateCover = () => { const c = G.camera.position, lim = G.QUAL.grass + 14; for (const e of G.cover) e.m.setEnabled(Math.hypot(e.x - c.x, e.z - c.z) < lim); };
 })();
 

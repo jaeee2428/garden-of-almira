@@ -170,7 +170,8 @@ function chunks(srcMesh, mats, lim, cell = 24) {
 function scatter(variants, o) {                                                              // variants: [meshes]; o: { n, ok(x,z), scale:[a,b], lim, maxR }
   const r = rng(o.seed || 7), out = [], n = Math.round(o.n * Q); let tries = 0;
   while (out.length < n && tries++ < n * 40) { const a = r() * 6.283, rr = Math.sqrt(r()) * (o.maxR || 60), x = (o.cx || 0) + Math.cos(a) * rr, z = (o.cz || 0) + Math.sin(a) * rr; if (!o.ok(x, z, r)) continue;
-    if (o.space && !G.isFree(x, z, o.space)) continue;                                        // no overlapping (only beach plants use this)
+    if (o.space && !G.isFree(x, z, o.space)) continue;
+    if (o.meadow && G.inBeds && (G.inBeds(x, z) || (Math.hypot(x, z) < 33 && G.bedEdgeDist(x, z) > 1.4 && G.path.dist(x, z) > 2.4 && r() > .12))) continue;   // the lawn stays a lawn: meadow weeds only at bed edges, the path and out past the garden                                        // no overlapping (only beach plants use this)
     const s = Rr(o.scale[0], o.scale[1], r); if (o.space) G.claim(x, z, o.space * s, !!o.solid, o.tag || ''); M4.ComposeToRef(new V3(s, s * Rr(.85, 1.2, r), s), B.Quaternion.RotationYawPitchRoll(r() * 6.28, o.tilt ? Rr(-o.tilt, o.tilt, r) : 0, o.tilt ? Rr(-o.tilt, o.tilt, r) : 0), new V3(x, hFn(x, z) - .015, z), tmp); out.push([x, z, tmp.toArray().slice(), Math.floor(r() * variants.length)]); }
   variants.forEach((src, vi) => chunks(src, out.filter(q => q[3] === vi).map(q => [q[0], q[1], q[2]]), o.lim));
 }
@@ -181,21 +182,21 @@ const free = (x, z, pc = .5) => !G.blocked(x, z, pc);
 setTimeout(() => {}, 0);
 (function placeAll() {
   const R_ = (x, z) => Math.hypot(x, z);
-  scatter([build(lantana, G.mats.shrub, 'lantanaA', 21, 0), build(lantana, G.mats.shrub, 'lantanaB', 22, 1), build(lantana, G.mats.shrub, 'lantanaC', 23, 2)], { seed: 31, n: 190, maxR: 52, scale: [.8, 1.3], lim: 62, ok: (x, z, r) => free(x, z, .8) && R_(x, z) > 14 && patch(x, z, .06, .46) });
-  scatter([build(makahiya, M.low, 'makahiyaA', 5), build(makahiya, M.low, 'makahiyaB', 6)], { seed: 32, n: 900, maxR: 50, scale: [.8, 1.4], lim: 36, ok: (x, z) => free(x, z, .35) && patch(x, z, .1, .5) });
-  scatter([build(ageratum, M.low, 'ageA', 9), build(ageratum, M.low, 'ageB', 10)], { seed: 33, n: 560, maxR: 48, scale: [.8, 1.3], lim: 38, ok: (x, z) => free(x, z, .35) && patch(x, z, .09, .6) });
-  scatter([build(wedelia, M.low, 'wedA', 12), build(wedelia, M.low, 'wedB', 13)], { seed: 34, n: 760, maxR: 48, scale: [.8, 1.4], lim: 36, ok: (x, z) => free(x, z, .3) && patch(x, z, .08, .52) });
-  scatter([build(cosmos, M.cosmos, 'cosA', 15, 0), build(cosmos, M.cosmos, 'cosB', 16, 1), build(cosmos, M.cosmos, 'cosC', 17, 2)], { seed: 35, n: 400, maxR: 46, scale: [.8, 1.25], lim: 52, ok: (x, z) => free(x, z, .6) && R_(x, z) > 6 && patch(x, z, .07, .56) });
+  scatter([build(lantana, G.mats.shrub, 'lantanaA', 21, 0), build(lantana, G.mats.shrub, 'lantanaB', 22, 1), build(lantana, G.mats.shrub, 'lantanaC', 23, 2)], { seed: 31, meadow: true, n: 190, maxR: 52, scale: [.8, 1.3], lim: 62, ok: (x, z, r) => free(x, z, .8) && R_(x, z) > 14 && patch(x, z, .06, .46) });
+  scatter([build(makahiya, M.low, 'makahiyaA', 5), build(makahiya, M.low, 'makahiyaB', 6)], { seed: 32, meadow: true, n: 900, maxR: 50, scale: [.8, 1.4], lim: 36, ok: (x, z) => free(x, z, .35) && patch(x, z, .1, .5) });
+  scatter([build(ageratum, M.low, 'ageA', 9), build(ageratum, M.low, 'ageB', 10)], { seed: 33, meadow: true, n: 560, maxR: 48, scale: [.8, 1.3], lim: 38, ok: (x, z) => free(x, z, .35) && patch(x, z, .09, .6) });
+  scatter([build(wedelia, M.low, 'wedA', 12), build(wedelia, M.low, 'wedB', 13)], { seed: 34, meadow: true, n: 760, maxR: 48, scale: [.8, 1.4], lim: 36, ok: (x, z) => free(x, z, .3) && patch(x, z, .08, .52) });
+  scatter([build(cosmos, M.cosmos, 'cosA', 15, 0), build(cosmos, M.cosmos, 'cosB', 16, 1), build(cosmos, M.cosmos, 'cosC', 17, 2)], { seed: 35, meadow: true, n: 400, maxR: 46, scale: [.8, 1.25], lim: 52, ok: (x, z) => free(x, z, .6) && R_(x, z) > 6 && patch(x, z, .07, .56) });
   scatter([build(cogon, M.cogon, 'cogonA', 41, false), build(cogon, M.cogon, 'cogonB', 42, false)], { seed: 36, n: 440, maxR: 80, scale: [.8, 1.4], lim: 74, ok: (x, z) => x > G.shoreX(z) + 8 && free(x, z, .6) && (R_(x, z) > 32 || patch(x, z, .12, .66)) });
   scatter([build(cogon, M.tall, 'talahibA', 43, true), build(cogon, M.tall, 'talahibB', 44, true)], { seed: 37, n: 80, maxR: 90, scale: [.85, 1.3], lim: 96, ok: (x, z) => R_(x, z) > 38 && x > -10 && free(x, z, 1) });
   scatter([build(croton, G.mats.shrub, 'crotonA', 51, 0), build(croton, G.mats.shrub, 'crotonB', 52, 1), build(croton, G.mats.shrub, 'crotonC', 53, 2)], { seed: 38, n: 56, maxR: 44, scale: [.8, 1.25], lim: 62, ok: (x, z) => free(x, z, .9) && (Math.hypot(x - G.L.house.x, z - G.L.house.z) < 20 || G.path.dist(x, z) < 6) });
 
   const meadow = (k, f, th) => (x, z) => free(x, z, .3) && patch(x, z, f, th);
-  scatter([build(portulaca, M.low, 'portA', 91, 0), build(portulaca, M.low, 'portB', 92, 1), build(portulaca, M.low, 'portC', 93, 2), build(portulaca, M.low, 'portD', 94, 3)], { seed: 41, n: 560, maxR: 46, scale: [.8, 1.4], lim: 32, ok: meadow(0, .11, .5) });
-  scatter([build(dayflower, M.low, 'dayA', 95), build(dayflower, M.low, 'dayB', 96)], { seed: 42, n: 560, maxR: 46, scale: [.8, 1.4], lim: 34, ok: meadow(0, .1, .52) });
-  scatter([build(oxalis, M.low, 'oxA', 97), build(oxalis, M.low, 'oxB', 98)], { seed: 43, n: 520, maxR: 46, scale: [.8, 1.5], lim: 30, ok: meadow(0, .12, .5) });
-  scatter([build(bidens, M.low, 'bidA', 99), build(bidens, M.low, 'bidB', 100)], { seed: 44, n: 560, maxR: 48, scale: [.8, 1.4], lim: 36, ok: meadow(0, .08, .54) });
-  scatter([build(clover, M.low, 'cloA', 101), build(clover, M.low, 'cloB', 102)], { seed: 45, n: 760, maxR: 48, scale: [.8, 1.5], lim: 30, ok: (x, z) => free(x, z, .25) });
+  scatter([build(portulaca, M.low, 'portA', 91, 0), build(portulaca, M.low, 'portB', 92, 1), build(portulaca, M.low, 'portC', 93, 2), build(portulaca, M.low, 'portD', 94, 3)], { seed: 41, meadow: true, n: 560, maxR: 46, scale: [.8, 1.4], lim: 32, ok: meadow(0, .11, .5) });
+  scatter([build(dayflower, M.low, 'dayA', 95), build(dayflower, M.low, 'dayB', 96)], { seed: 42, meadow: true, n: 560, maxR: 46, scale: [.8, 1.4], lim: 34, ok: meadow(0, .1, .52) });
+  scatter([build(oxalis, M.low, 'oxA', 97), build(oxalis, M.low, 'oxB', 98)], { seed: 43, meadow: true, n: 520, maxR: 46, scale: [.8, 1.5], lim: 30, ok: meadow(0, .12, .5) });
+  scatter([build(bidens, M.low, 'bidA', 99), build(bidens, M.low, 'bidB', 100)], { seed: 44, meadow: true, n: 560, maxR: 48, scale: [.8, 1.4], lim: 36, ok: meadow(0, .08, .54) });
+  scatter([build(clover, M.low, 'cloA', 101), build(clover, M.low, 'cloB', 102)], { seed: 45, meadow: true, n: 760, maxR: 48, scale: [.8, 1.5], lim: 30, ok: (x, z) => free(x, z, .25) });
   scatter([build(vinca, G.mats.shrub, 'vinA', 103, 0), build(vinca, G.mats.shrub, 'vinB', 104, 1)], { seed: 46, n: 140, maxR: 46, scale: [.8, 1.3], lim: 46, ok: (x, z) => free(x, z, .7) && patch(x, z, .07, .5) });
   // ferns grow in the shade at the foot of the big trees
   const fm = [build(fern, M.fern, 'fernA', 61), build(fern, M.fern, 'fernB', 62)], fer = [], rf = rng(66);

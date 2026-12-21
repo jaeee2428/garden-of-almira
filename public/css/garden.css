@@ -4,7 +4,7 @@
   html,body { margin:0; height:100%; background:var(--night); overflow:hidden; font-family:'Cormorant Garamond', Georgia, serif; color:var(--paper); }
   #scene { width:100vw; height:100vh; display:block; outline:none; touch-action:none; }
   #brand, #hint, #bag, #bar, #title { contain:layout style; }
-  .noui #bar,.noui #hint,.noui #bag,.noui #brand,.noui #qtoast { display:none; }
+  .noui #bar,.noui #hint,.noui #bag,.noui #brand,.noui #qtoast,.noui #corner { display:none; }
 
   #title { position:fixed; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; pointer-events:none; text-align:center; transition:opacity 2.6s ease; padding:0 24px; background:linear-gradient(to bottom, rgba(20,12,6,.35), rgba(20,12,6,.1) 40%, rgba(20,12,6,.5)); }
   #title.hide { opacity:0; }

@@ -112,10 +112,10 @@ function refreshGoal() {
   $('st-chap').innerHTML = '<span>' + esc(C.n) + '</span><b>' + esc(C.title) + '</b>' + (C.goal ? '<i>' + esc(C.goal[0]) + ' · ' + esc(C.goal[1]) + '</i>' : '');
   steps.innerHTML = ''; const si = st.met && id ? stepIndex(id) : -1;
   if (si >= 0) STEPS.forEach(([c, e], i) => { const d = el('span', i < si ? 'done' : i === si ? 'now' : '', c); d.title = e; steps.appendChild(d); });
-  if (!st.met) { goal.innerHTML = '<b>Pag-uli</b> · adto kang Lola sa papag ilawom sa ilang-ilang · <i>go to Lola on the bamboo bench</i>'; return; }
+  if (!st.met) { goal.innerHTML = 'Adto kang Lola sa papag ilawom sa ilang-ilang · <i>go to Lola on the bamboo bench</i>'; return; }
   if (brownoutNow() && !st.lamp) { goal.innerHTML = '<b>Brownout</b> · kuhaa ang lamparilla sa balkon · <i>take the lamp from the balcony</i>'; return; }
   if (chId === 'fiesta') { goal.innerHTML = st.done ? '<b>Pagmata</b> · imo na ning hardin · <i>the garden is yours now</i>' : st.garland ? '<b>Fiesta</b> · basaha kang Lola ang libro · <i>read Lola the book</i>' : '<b>Fiesta</b> · adto kang Lola · <i>go to Lola, thread her a garland</i>'; return; }
-  if (!briefed()) { steps.innerHTML = ''; goal.innerHTML = '<b>' + esc(chapter().title) + '</b> · adto kang Lola sa papag · <i>go to Lola, she will tell you about today</i>'; return; }
+  if (!briefed()) { steps.innerHTML = ''; goal.innerHTML = 'Adto kang Lola sa papag · <i>go to Lola, she will tell you about today</i>'; return; }
   if (!id) { goal.innerHTML = '<b>' + esc(chapter().title) + '</b>'; return; }
   const pg = page(id), pk = st.picked[id];
   const step = pk ? 'ihatod kang Lola (Enter) · <i>bring it to Lola</i>' : filled(id) ? 'pangitaa ug pupha ang bulak · <i>find the flower (hold O to smell for it)</i>' : si === 1 ? 'ablihi ang journal (J), pun-a ang pahina · <i>open the journal, fill the page</i>' : 'pangitaa ang mga timailhan · <i>follow the marker to the clues</i>';
@@ -499,7 +499,7 @@ function start() {
   if (shot === 'mata') setMata(true);
   if (shot === 'sub') { cur = null; q.length = 0; say([S.prologue[3]]); subT = 1e9; }
 }
-G.whenReady(() => { const go = () => { const t = $('title'); if (t) t.classList.add('hide'); start(); }; if (params.has('storyshot')) { const t = $('title'); if (t) t.style.display = 'none'; go(); } else setTimeout(go, 6500); });
+G.whenReady(() => G.onBegin(() => start()));   // the story starts when the player presses Magsugod / Padayon on the start screen
 G.story = { st, say, openJournal, openTell, tale, next, ending, fiesta, openGarland, showEnd };
 // &readydbg=1 (dev): every 8 s, log what still keeps the scene from being ready (meshes, particle systems, effects)
 if (params.has('readydbg')) setInterval(() => { if (scene.isReady()) { console.log('[readydbg] scene ready'); return; }

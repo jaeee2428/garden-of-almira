@@ -43,6 +43,13 @@ A static site: `wrangler.jsonc` serves `public/` from Cloudflare Workers, `publi
 - **Sound**: the garden's own sounds are generated live, with no melody and no audio files: the sea (louder near the shore), wind in the leaves (louder near palms and bamboo), birds you hear where they actually fly or perch, the rooster crowing when he crows, hens clucking, chicks peeping, frogs and an owl at night (no bee hum or cricket drone, on purpose: it stays peaceful), and your footsteps on grass, stone or sand. Browsers only allow sound after your first click or key press. Press **M** or the Sound button to mute.
 - Always runs at full detail. If a computer struggles it quietly renders fewer pixels, nothing else changes.
 
+## Look and credits
+- UI: one printed-paper style for every screen (`css/ui.css`, loaded last). Start screen with Magsugod / Padayon, a pause menu (Esc or the ☰ button) holding time of day, sound, picture quality, camera and keys.
+- Fonts (self-hosted in `public/fonts`, SIL OFL): Cormorant Garamond, Alegreya Sans, Caveat.
+- Icon: a gumamela (`favicon.svg`, rendered to `icon-512.png` and `apple-touch-icon.png`).
+- Ikaw: Quaternius' Ultimate Modular Women "Formal" (CC0), animated with clips from Quaternius' Universal Animation Library (CC0), retargeted in the browser (`game/avatar-glb.js`, `?oldmotion=1` for her original clips). See `assets/avatar/LICENSE.txt`.
+- The garden: shaped beds with mulch, a stone edge and low foliage; tall plants in the middle, short ones at the edge, the same kind in drifts; the lawn stays a lawn (wild weeds only at bed edges, the path and beyond).
+
 ## Made for speed
 Wind bends every plant on the GPU. Every plant is built in 3 levels of detail and drawn by distance; plants behind you or far away are skipped; grass is
 split into chunks that are culled; shadows are redrawn every few frames; lights that are off cost nothing; the pixel

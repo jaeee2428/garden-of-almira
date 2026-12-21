@@ -53,29 +53,117 @@ B.SceneLoader.ImportMeshAsync(null, '/assets/avatar/', 'ikaw.gltf', scene).then(
   const clip = n => res.animationGroups.find(g => g.name === n);
   const G_ = { idle: clip('Idle_Neutral') || clip('Idle'), walk: clip('Walk'), run: clip('Run'), wave: clip('Wave'), interact: clip('Interact') };
   A.glbClips = G_;
+  // ---- better motion (Dec 2026): Quaternius' Universal Animation Library (CC0), retargeted onto her own skeleton when the garden loads ----
+  // assets/avatar/ikaw-motion.glb holds only the clips (no mesh). Every frame of a clip, each library bone's turn away from its rest pose
+  // (in the armature's space) is given to her matching bone from HER rest pose; the hips' up-and-down is scaled to her leg length.
+  const MAP = { 'DEF-hips': 'Hips', 'DEF-spine.001': 'Abdomen', 'DEF-spine.002': 'Torso', 'DEF-spine.003': 'Chest', 'DEF-neck': 'Neck', 'DEF-head': 'Head',
+    'DEF-shoulder.L': 'Shoulder.L', 'DEF-upper_arm.L': 'UpperArm.L', 'DEF-forearm.L': 'LowerArm.L', 'DEF-hand.L': 'Wrist.L', 'DEF-shoulder.R': 'Shoulder.R', 'DEF-upper_arm.R': 'UpperArm.R', 'DEF-forearm.R': 'LowerArm.R', 'DEF-hand.R': 'Wrist.R',
+    'DEF-thigh.L': 'UpperLeg.L', 'DEF-shin.L': 'LowerLeg.L', 'DEF-foot.L': 'Foot.L', 'DEF-thigh.R': 'UpperLeg.R', 'DEF-shin.R': 'LowerLeg.R', 'DEF-foot.R': 'Foot.R' };
+  const WANT = { idle: 'Idle_Loop', talk: 'Idle_Talking_Loop', walk: 'Walk_Loop', run: 'Jog_Fwd_Loop', interact: 'PickUp_Table', jump: 'Jump_Loop', dance: 'Dance_Loop', kneel: 'Fixing_Kneeling' };
+  if (!G.params.has('oldmotion')) B.SceneLoader.LoadAssetContainerAsync('/assets/avatar/', 'ikaw-motion.glb', scene).then(con => {
+    con.addAllToScene(); con.animationGroups.forEach(g => g.stop());
+    const src = n => con.transformNodes.find(q => q.name === n);
+    const restM = new Map();                                                                   // the library's local node TRS (only for nodes that are never animated)
+    con.transformNodes.forEach(q => restM.set(q, { r: (q.rotationQuaternion || B.Quaternion.FromEulerVector(q.rotation)).clone(), p: q.position.clone() }));
+    const sTop = con.rootNodes[0];
+    // the library, live: armature-space matrices from the nodes' current local TRS, up to (not including) its glTF __root__
+    const world = (q, cache) => { if (cache.has(q)) return cache.get(q); const r = q.rotationQuaternion || restM.get(q).r, L = B.Matrix.Compose(B.Vector3.One(), r, q.position), par = q.parent && q.parent !== sTop ? world(q.parent, cache) : B.Matrix.Identity(), W = L.multiply(par); cache.set(q, W); return W; };
+    const rot = M => { const q = new B.Quaternion(); M.decompose(undefined, q, undefined); return B.Matrix.Compose(B.Vector3.One(), q, B.Vector3.Zero()); };
+    // Ikaw at rest = her skin's bind pose (T-pose), in the same glTF space: bone bind matrix (mesh space) x mesh -> her __root__
+    const sk = res.skeletons[0], skinned = res.meshes.find(m => m.skeleton === sk);
+    if (!sk || !skinned) { console.warn('[ikaw] no skeleton'); return; }
+    top.computeWorldMatrix(true); skinned.computeWorldMatrix(true);
+    const meshToRoot = skinned.getWorldMatrix().multiply(B.Matrix.Invert(top.getWorldMatrix())), bindW = new Map();
+    sk.bones.forEach(bn => { const tn = bn.getTransformNode && bn.getTransformNode(); if (tn) bindW.set(tn, B.Matrix.Invert(bn.getAbsoluteInverseBindMatrix()).multiply(meshToRoot)); });
+    const pairs = Object.entries(MAP).map(([a, b]) => [src(a), nodesOf(b)]).filter(([a, b]) => a && b && bindW.has(b));
+    if (pairs.length < 14) { console.warn('[ikaw] motion library: bones not found'); return; }
+    // the library at rest = its own T-pose clip (falls back to the file's node pose)
+    const sRest = new Map(), tp = con.animationGroups.find(q => q.name === 'A_TPose');
+    if (tp) { tp.start(false, 1); tp.pause(); tp.goToFrame(tp.from); }
+    { const c = new Map(); pairs.forEach(([a]) => sRest.set(a, world(a, c))); } if (tp) tp.stop();
+    const tRest = new Map(pairs.map(([, b]) => [b, bindW.get(b)]));
+    const sHip = pairs[0][0], tHip = pairs[0][1], hipK = tRest.get(tHip).getTranslation().y / Math.max(1e-3, sRest.get(sHip).getTranslation().y);
+    // do they face the same way in their files? (her left leg on the same side as the library's) If not, every turn is mirrored through a half turn about up
+    const side = (m, l, r) => Math.sign(m.get(l).getTranslation().x - m.get(r).getTranslation().x);
+    const sL = pairs.find(([a]) => a.name === 'DEF-thigh.L'), sR = pairs.find(([a]) => a.name === 'DEF-thigh.R');
+    const flip = sL && sR && side(sRest, sL[0], sR[0]) !== side(tRest, sL[1], sR[1]), RY = B.Matrix.RotationY(Math.PI);
+    if (G.params.has('perf')) console.log('IKAW retarget: facing ' + (flip ? 'opposite (turned)' : 'same'));
+    const depth = q => { let d = 0; for (let x = q; x; x = x.parent) d++; return d; };
+    const order = pairs.slice().sort((x, y) => depth(x[1]) - depth(y[1]));                 // parents first
+    // her local rotation = her solved world x inverse(her parent's world); a parent that is not driven keeps its bind turn
+    const parentW = (b, tw) => { const chain = []; let q = b.parent; while (q && q !== top && !tw.has(q)) { chain.push(q); q = q.parent; }
+      if (q && tw.has(q)) { let P = tw.get(q); for (let k = chain.length - 1; k >= 0; k--) { const c = chain[k], pw = bindW.get(c.parent) || B.Matrix.Identity(), lb = rot(bindW.get(c) || B.Matrix.Identity()).multiply(rot(pw).invert()); P = lb.multiply(P); } return P; }
+      return rot(bindW.get(b.parent) || B.Matrix.Identity()); };
+    const bindLocal = q => bindW.get(q).multiply(B.Matrix.Invert(bindW.get(q.parent) || B.Matrix.Identity()));
+    const rotQ = M => { const q = new B.Quaternion(); M.decompose(undefined, q, undefined); return q; };
+    const bodyN = nodesOf('Body') || tHip.parent, rootN = bodyN.parent, invRootW = B.Matrix.Invert(bindW.get(rootN) || B.Matrix.Identity());
+    const feet = [['Foot.L', 'LowerLeg.L'], ['Foot.R', 'LowerLeg.R']].map(([f, sh]) => [nodesOf(f), nodesOf(sh)]).filter(([f, sh]) => f && sh && bindW.has(f) && bindW.has(sh));
+    const footOff = new Map(feet.map(([f, sh]) => [f, B.Vector3.TransformCoordinates(bindW.get(f).getTranslation(), B.Matrix.Invert(bindW.get(sh)))]));   // the foot joint in the shin's frame
+    const made = {};
+    for (const [key, name] of Object.entries(WANT)) {
+      const g = con.animationGroups.find(q => q.name === name); if (!g) continue;
+      const fps = (g.targetedAnimations[0] && g.targetedAnimations[0].animation.framePerSecond) || 30, f0 = g.from, f1 = g.to, N = Math.max(2, Math.round((f1 - f0) / fps * 30));
+      const keysR = new Map(order.map(([, b]) => [b, []])), keysP = [], keysF = new Map(feet.map(([f]) => [f, []]));
+      g.start(false, 1); g.pause();
+      for (let i = 0; i <= N; i++) {
+        const f = f0 + (f1 - f0) * i / N; g.goToFrame(f);
+        const sc = new Map(), tw = new Map(), tf = new Map();                                   // this frame: library (live), her solved turns, her full matrices
+        const dy = (world(sHip, sc).getTranslation().y - sRest.get(sHip).getTranslation().y) * hipK;   // the library's hip bob, at her size
+        const bodyL = bindLocal(bodyN), bodyPos = bodyL.getTranslation().add(B.Vector3.TransformNormal(new B.Vector3(0, dy, 0), invRootW));
+        tf.set(bodyN, B.Matrix.Compose(B.Vector3.One(), rotQ(bodyL), bodyPos).multiply(bindW.get(bodyN.parent)));
+        keysP.push({ frame: i, value: bodyPos });
+        for (const [a, b] of order) {
+          const Ws = world(a, sc); let D = rot(sRest.get(a)).invert().multiply(rot(Ws)); if (flip) D = RY.multiply(D).multiply(RY);   // the library bone's turn away from its T-pose
+          const Wt = rot(tRest.get(b)).multiply(D);                                          // the same turn from HER T-pose
+          const P = parentW(b, tw), Lm = Wt.multiply(P.clone().invert()), lq = new B.Quaternion(); Lm.decompose(undefined, lq, undefined);
+          tw.set(b, Wt); keysR.get(b).push({ frame: i, value: lq });
+          // her full matrix (for the feet): this local turn at the bind offset, under the parent's full matrix
+          const pf = tf.get(b.parent) || bindW.get(b.parent) || B.Matrix.Identity(); tf.set(b, B.Matrix.Compose(B.Vector3.One(), lq, bindLocal(b).getTranslation()).multiply(pf));
+        }
+        // the feet are IK bones under Root in her rig: put each one where the end of its shin is now
+        for (const [foot, shin] of feet) { if (!tf.has(shin)) continue; const w = B.Vector3.TransformCoordinates(footOff.get(foot), tf.get(shin)); keysF.get(foot).push({ frame: i, value: B.Vector3.TransformCoordinates(w, invRootW) }); }
+      }
+      g.stop();
+      const ng = new B.AnimationGroup('m_' + name, scene);
+      for (const [b, keys] of keysR) { const an = new B.Animation('mr_' + b.name, 'rotationQuaternion', 30, B.Animation.ANIMATIONTYPE_QUATERNION, B.Animation.ANIMATIONLOOPMODE_CYCLE); an.setKeys(keys); ng.addTargetedAnimation(an, b); }
+      if (keysP.length) { const an = new B.Animation('mp_body', 'position', 30, B.Animation.ANIMATIONTYPE_VECTOR3, B.Animation.ANIMATIONLOOPMODE_CYCLE); an.setKeys(keysP); ng.addTargetedAnimation(an, bodyN); }
+      for (const [f, keys] of keysF) if (keys.length) { const an = new B.Animation('mf_' + f.name, 'position', 30, B.Animation.ANIMATIONTYPE_VECTOR3, B.Animation.ANIMATIONLOOPMODE_CYCLE); an.setKeys(keys); ng.addTargetedAnimation(an, f); }
+      ng.normalize(0, N); made[key] = ng;
+    }
+    con.animationGroups.forEach(q => q.dispose()); con.transformNodes.forEach(q => q.dispose());   // the library itself is not needed any more
+    // swap: the old idle / walk / run / reach stop, the new ones take over (her own Wave stays: the library has none)
+    ['idle', 'walk', 'run', 'interact'].forEach(k => { if (made[k] && G_[k]) { G_[k].stop(); G_[k].weight = 0; } if (made[k]) G_[k] = made[k]; });
+    ['talk', 'jump', 'dance', 'kneel'].forEach(k => { if (made[k]) G_[k] = made[k]; });
+    for (const k of ['idle', 'walk', 'run', 'talk', 'jump', 'dance', 'kneel', 'interact']) if (G_[k] && made[k]) { G_[k].start(true, 1); G_[k].weight = k === 'idle' ? 1 : 0; }
+    const vw = measure(G_.walk), vr = measure(G_.run); if (vw) vWalk = vw; if (vr) vRun = vr;
+    for (const k of ['idle', 'walk', 'run', 'talk', 'jump', 'dance', 'kneel', 'interact']) if (G_[k] && made[k]) { G_[k].start(true, 1); G_[k].weight = W[k] || 0; }
+    A.motion = 'ual'; if (G.params.has('perf')) console.log('IKAW motion: ' + Object.keys(made).join(', ') + ' walk=' + vWalk.toFixed(2) + ' run=' + vRun.toFixed(2));
+  }).catch(e => console.warn('[ikaw] motion library not loaded', e));
   A.interact = () => { const g = G_.interact; if (!g) return 0; g.goToFrame(g.from); const fps = g.targetedAnimations[0].animation.framePerSecond || 30; return A.interactT = (g.to - g.from) / fps; };   // play the model's own "Interact" clip once (reaching down to a flower)
   // measure how fast each locomotion clip moves the ground under the planted foot (m/s at her size), so playback can match her real speed
   const measure = g => { if (!g || !bone['Foot.L']) return 0; g.start(true, 1); g.pause(); const f0 = g.from, f1 = g.to, fps = g.targetedAnimations[0].animation.framePerSecond, N = 48; let dist = 0, time = 0, last = null;
     for (let i = 0; i <= N; i++) { g.goToFrame(f0 + (f1 - f0) * i / N); updateAll(); const inv = B.Matrix.Invert(holder.getWorldMatrix()), pl = B.Vector3.TransformCoordinates(bone['Foot.L'].getAbsolutePosition(), inv), pr = B.Vector3.TransformCoordinates(bone['Foot.R'].getAbsolutePosition(), inv), low = pl.y < pr.y ? 0 : 1, p = low ? pr : pl;
       if (last && last.low === low) { dist += Math.abs(p.z - last.p.z) * s; time += (f1 - f0) / N / fps; } last = { low, p }; }
     g.stop(); return time > 0 ? dist / time : 0; };
-  const vWalk = measure(G_.walk) || 1.3, vRun = measure(G_.run) || 3.6;
+  let vWalk = measure(G_.walk) || 1.3, vRun = measure(G_.run) || 3.6;
   if (G.params.has('perf')) console.log('IKAW clip speeds walk=' + vWalk.toFixed(2) + ' run=' + vRun.toFixed(2) + ' scale=' + s.toFixed(3));
   Object.values(G_).forEach(g => { if (g) { g.start(true, 1); g.weight = 0; } }); if (G_.idle) G_.idle.weight = 1;
   // hide the hand-built body and switch
   A.glb = true; (A.procMeshes || []).forEach(m => m.setEnabled(false));
   A.onView = v => headMeshes.forEach(m => m.setEnabled(v === 'third')); A.onView(A.view);
 
-  const W = { idle: 1, walk: 0, run: 0, wave: 0, interact: 0 }; let lastWave = 0;
+  const W = { idle: 1, walk: 0, run: 0, wave: 0, interact: 0, talk: 0, jump: 0, dance: 0, kneel: 0 }; let lastWave = 0;
   G.systems.add('ikawBody', (t, dt) => {
     if (!A.active) return;
     const hv = A.speed || 0, m = clamp(Math.max(A.gm || 0, .45 * (A.turnK || 0)), 0, 1), runK = sm(C.walk + .3, C.run, hv), air = A.grounded ? 0 : 1, sit = A.seat ? clamp(A.sitK || 0, 0, 1) : 0;
     if ((A.waveT || 0) > lastWave + .5 && G_.wave) G_.wave.goToFrame(G_.wave.from);              // a new wave starts at the beginning
     lastWave = A.waveT || 0; const waving = lastWave > 0 ? 1 : 0;
     A.interactT = Math.max(0, (A.interactT || 0) - dt); const inter = A.interactT > 0 && G_.interact ? 1 : 0;   // the one-shot Interact clip (story: examining a flower)
-    const tgt = { walk: (1 - runK) * m * (1 - sit) * (1 - inter), run: runK * m * (1 - sit) * (1 - inter), wave: waving * (1 - m * .6) * (1 - sit) * (1 - inter), interact: inter * (1 - sit), idle: 0 }; tgt.idle = Math.max(0, 1 - tgt.walk - tgt.run - tgt.wave - tgt.interact);
+    const still = (1 - m) * (1 - sit) * (1 - inter) * (1 - waving), jumpK = G_.jump ? air * (1 - sit) : 0, danceK = G_.dance && A.dancing ? still : 0;
+    const tgt = { walk: (1 - runK) * m * (1 - sit) * (1 - inter) * (1 - jumpK), run: runK * m * (1 - sit) * (1 - inter) * (1 - jumpK), wave: waving * (1 - m * .6) * (1 - sit) * (1 - inter), interact: inter * (1 - sit), jump: jumpK,
+      talk: G_.talk && G.ikawTalk ? still * (1 - danceK) * .85 : 0, dance: danceK, kneel: 0, idle: 0 }; tgt.idle = Math.max(0, 1 - tgt.walk - tgt.run - tgt.wave - tgt.interact - tgt.jump - tgt.talk - tgt.dance);
     for (const k in W) { W[k] = PH.damp(W[k], tgt[k], k === 'interact' || W.interact > .02 ? 4 : 10, dt); if (G_[k]) G_[k].weight = W[k]; }   // the reach blends in and out slowly
-    if (G_.walk) G_.walk.speedRatio = clamp(hv > .2 ? hv / vWalk : (A.turnK > .05 ? .7 : 1), .45, 2.7) * (air ? .3 : 1);
+    if (G_.walk) G_.walk.speedRatio = clamp(hv > .2 ? hv / vWalk : (A.turnK > .05 ? .7 : 1), .45, 2.7) * (air && !G_.jump ? .3 : 1);
     if (G_.run) G_.run.speedRatio = clamp(hv > .2 ? hv / vRun : 1, .5, 2.4) * (air ? .3 : 1);
     // keep walk and run in step so the blend between them never scissors the legs
     if (G_.walk && G_.run && W.walk > .02 && W.run > .02) { const wa = G_.walk.animatables[0], ra = G_.run.animatables[0]; if (wa && ra) { const fw = (wa.masterFrame - G_.walk.from) / (G_.walk.to - G_.walk.from); ra.goToFrame(G_.run.from + fw * (G_.run.to - G_.run.from)); } }

@@ -63,7 +63,7 @@ addEventListener('keydown', e => {
     case 'Space': e.preventDefault(); if (P.mode === 'walk' && !P.fly) P.jump = true; if (P.mode === 'tour') { P.tourPaused = !P.tourPaused; flash(P.tourPaused ? 'tour paused (Space to continue)' : 'tour playing'); } break;
     case 'KeyH': document.body.classList.toggle('noui'); break;
     case 'KeyK': case 'Slash': G.hud.toggleKeys(); break;
-    case 'Escape': G.hud.hideKeys(); break;
+    case 'Escape': if (G.hud.keysOpen()) G.hud.hideKeys(); else if (!document.querySelector('#st-journal.on,#st-tell.on,#st-poem.on,#st-garland.on,#st-end.on') && document.body.classList.contains('playing')) G.hud.toggleMenu(); break;
     case 'KeyP': $('autotime').click(); flash(G.autoTime ? 'time is passing' : 'time stands still'); break;
     case 'Comma': case 'BracketLeft': G.hud.setTime(G.timeU - .05); break;
     case 'Period': case 'BracketRight': G.hud.setTime(G.timeU + .05); break;

@@ -1,4 +1,8 @@
 Ikaw's body: "Formal" from the Ultimate Modular Women pack by Quaternius (https://quaternius.com/packs/ultimatemodularwomen.html)
 License: CC0 1.0 Universal (public domain) - https://creativecommons.org/publicdomain/zero/1.0/
-Downloaded 2026-10-09. Animations included in the file: Idle, Idle_Neutral, Walk, Run, Wave, Interact, Roll and others.
-Materials are recoloured in code (game/avatar-glb.js); the file is unchanged.
+Downloaded 2026-10-09. Materials are recoloured in code (game/avatar-glb.js); the file is unchanged.
+
+Ikaw's motion (ikaw-motion.glb): clips from the Universal Animation Library [Standard] by Quaternius
+(https://quaternius.com/packs/universalanimationlibrary.html), CC0 1.0 Universal (public domain).
+Trimmed to the clips the garden uses (mannequin mesh, finger and toe channels removed). The clips are retargeted
+onto Ikaw's skeleton in the browser when the garden loads (game/avatar-glb.js). Her own Wave clip is still used.

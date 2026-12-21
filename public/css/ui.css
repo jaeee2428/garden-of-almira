@@ -1,0 +1,187 @@
+/* =====================================================================
+   css/ui.css - the look of every screen (Dec 2026). Loaded last, so it wins over garden.css and story.css.
+   One idea throughout: printed paper and ink, like Lola's journal. Paper cards with an ink edge and a
+   flat offset shadow, small caps labels in Alegreya Sans, dialogue and titles in Cormorant Garamond,
+   anything Ikaw writes in Caveat. Gumamela red for what matters now, gold only for keys and highlights.
+   ===================================================================== */
+:root {
+  --paper: #f1e4c6; --paper-2: #e6d4ad; --ink: #2b1e12; --ink-2: #6b5236; --ink-3: #9a7f5a;
+  --red: #c42f36; --red-d: #8e1424; --leaf: #4f6d33; --gold: #e2ad4d;
+  --plate: rgba(26,19,12,.72); --plate-solid: #1d150d;
+  --serif: 'Cormorant Garamond', Georgia, serif; --sans: 'Alegreya Sans', 'Gill Sans', 'Trebuchet MS', sans-serif; --hand: 'Caveat', 'Segoe Print', cursive;
+  --edge: 28px; --press: 3px 3px 0 rgba(20,12,6,.35);
+}
+html, body { font-family: var(--serif); }
+#story { font-family: var(--serif); }
+
+/* ---------- paper: the one surface every card and panel uses ---------- */
+.paper, .panel, #card, #tip, #st-toast, #st-prompt, #keys, #bar, #qtoast {
+  background: var(--paper) linear-gradient(170deg, rgba(255,255,255,.35), rgba(255,255,255,0) 40%, rgba(120,80,30,.08));
+  color: var(--ink); border: 1.5px solid var(--ink); border-radius: 2px; box-shadow: var(--press);
+}
+
+/* ---------- loading ---------- */
+#loading { flex-direction: column; gap: 18px; background: #1d150d; color: var(--paper); font: italic 24px var(--serif); }
+#loading .bloom { width: 54px; height: 54px; animation: bloomspin 3.2s cubic-bezier(.45,.05,.55,.95) infinite; filter: drop-shadow(0 4px 10px rgba(0,0,0,.4)); }
+@keyframes bloomspin { 0% { transform: rotate(0) scale(.92); } 50% { transform: rotate(180deg) scale(1.04); } 100% { transform: rotate(360deg) scale(.92); } }
+
+/* ---------- start screen ---------- */
+#title { pointer-events: auto; background: radial-gradient(ellipse 70% 60% at 50% 48%, rgba(20,13,7,.25), rgba(20,13,7,.72)); justify-content: center; z-index: 26; transition: opacity 1.4s ease; }
+#title .plate { display: flex; flex-direction: column; align-items: center; animation: titlein 1.6s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes titlein { from { opacity: 0; transform: translateY(14px); } }
+#title .emblem { width: 72px; height: 72px; margin-bottom: 10px; filter: drop-shadow(0 6px 14px rgba(0,0,0,.45)); animation: sway 6s ease-in-out infinite; }
+@keyframes sway { 50% { transform: rotate(-6deg); } }
+#title .greet { font: 500 14px var(--sans); letter-spacing: .34em; text-transform: uppercase; color: var(--gold); margin: 0 0 .5em; }
+#title h1 { font: 600 clamp(48px, 8.4vw, 112px)/.95 var(--serif); font-style: normal; color: #fbf1dc; letter-spacing: -.01em; text-shadow: 0 3px 0 rgba(30,18,8,.55), 0 8px 30px rgba(0,0,0,.45); }
+#title h1 span { font-style: italic; font-weight: 400; font-size: .62em; color: #f1d6a2; padding: 0 .08em; }
+#title .ceb { font: italic 400 clamp(20px, 2.6vw, 30px) var(--serif); color: #f1d6a2; margin-top: .25em; }
+#title .start { display: flex; gap: 14px; margin-top: 38px; opacity: 0; transform: translateY(8px); transition: opacity .8s ease .2s, transform .8s ease .2s; pointer-events: none; flex-wrap: wrap; justify-content: center; }
+#title.ready .start { opacity: 1; transform: none; pointer-events: auto; }
+#title .start button { font: 600 24px var(--serif); color: var(--ink); background: var(--paper); border: 1.5px solid var(--ink); border-radius: 2px; padding: 9px 30px 10px; box-shadow: 4px 4px 0 rgba(20,12,6,.55); cursor: pointer; transition: transform .12s, box-shadow .12s, background .2s; min-width: 210px; }
+#title .start button small { display: block; font: 500 11px var(--sans); letter-spacing: .28em; text-transform: uppercase; color: var(--ink-2); margin-top: 2px; }
+#title .start button:hover, #title .start button:focus-visible { background: #fff6e2; transform: translate(-1px,-1px); box-shadow: 5px 5px 0 rgba(20,12,6,.55); outline: none; }
+#title .start button:active { transform: translate(2px,2px); box-shadow: 1px 1px 0 rgba(20,12,6,.55); }
+#title .start button.quiet { background: transparent; color: var(--paper); border-color: rgba(241,228,198,.6); box-shadow: none; }
+#title .start button.quiet small { color: rgba(241,228,198,.6); }
+#title .start button.quiet:hover { background: rgba(241,228,198,.08); }
+#title .hint-start { margin-top: 22px; font: 15px var(--sans); color: rgba(241,228,198,.7); opacity: 0; transition: opacity .8s ease .6s; }
+#title.ready .hint-start { opacity: 1; }
+#title .foot { position: absolute; left: 0; right: 0; bottom: 22px; font: italic 15px var(--serif); color: rgba(241,228,198,.62); }
+kbd { display: inline-block; font: 600 12px/1 var(--sans); letter-spacing: .04em; color: var(--ink); background: var(--paper); border: 1px solid var(--ink); border-bottom-width: 2.5px; border-radius: 3px; padding: 3px 6px 2px; margin: 0 2px; vertical-align: 1px; }
+
+/* nothing of the game's HUD shows on the start screen */
+body:not(.playing) #corner, body:not(.playing) #hint, body:not(.playing) #brand, body:not(.playing) #bag,
+body:not(.playing) #st-hud, body:not(.playing) #st-keys, body:not(.playing) #st-way, body:not(.playing) #st-prompt, body:not(.playing) #st-toast { opacity: 0 !important; pointer-events: none !important; }
+
+/* ---------- top-right: three small paper buttons (journal, sound, menu) ---------- */
+#corner { position: fixed; right: var(--edge); top: 22px; display: flex; gap: 8px; z-index: 14; transition: opacity .5s; }
+#corner button { width: 38px; height: 38px; display: grid; place-items: center; padding: 0; cursor: pointer; background: var(--paper); border: 1.5px solid var(--ink); border-radius: 2px; box-shadow: var(--press); transition: transform .12s, box-shadow .12s; }
+#corner button:hover { transform: translate(-1px,-1px); box-shadow: 4px 4px 0 rgba(20,12,6,.35); }
+#corner button:active { transform: translate(2px,2px); box-shadow: 1px 1px 0 rgba(20,12,6,.35); }
+#corner svg { width: 20px; height: 20px; fill: none; stroke: var(--ink); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+body.muted #corner #csound .w { stroke: var(--red); opacity: .35; }
+body:not(.story) #cjournal { display: none; }
+body.cine #corner { opacity: 0; pointer-events: none; }
+
+/* ---------- the pause menu (was the bottom bar) ---------- */
+#bar { position: fixed; inset: 0; left: 0; bottom: 0; transform: none; max-width: none; width: auto; display: none; z-index: 24; padding: 0; background: rgba(18,12,7,.5); border: 0; box-shadow: none; border-radius: 0; flex-wrap: nowrap; }
+#bar.open { display: grid; place-items: center; align-content: center; }
+#bar > * { width: min(380px, calc(100vw - 40px)); border-left: 0 !important; }
+#bar .mhead, #bar .mrow, #bar .big { background: var(--paper); border-left: 1.5px solid var(--ink) !important; border-right: 1.5px solid var(--ink); }
+#bar .mhead { display: flex; align-items: center; gap: 10px; padding: 18px 22px 10px; border-top: 1.5px solid var(--ink); color: var(--ink); }
+#bar .mhead img { width: 30px; height: 30px; }
+#bar .mhead b { font: 600 30px var(--serif); } #bar .mhead small { font: 500 11px var(--sans); letter-spacing: .26em; text-transform: uppercase; color: var(--ink-2); margin-left: auto; }
+#bar .big { font: 600 20px var(--serif) !important; color: var(--paper) !important; background: var(--ink) !important; border: 1.5px solid var(--ink) !important; margin: 0; padding: 10px 22px !important; text-align: left; opacity: 1 !important; cursor: pointer; }
+#bar .big small { font: 500 11px var(--sans); letter-spacing: .24em; text-transform: uppercase; opacity: .7; margin-left: 8px; }
+#bar .big:hover { background: #3d2b19 !important; }
+#bar .mrow { display: flex; align-items: center; gap: 10px; padding: 10px 22px !important; border-top: 1px dashed rgba(43,30,18,.25); }
+#bar .mrow .k { font: 500 12px var(--sans); letter-spacing: .2em; text-transform: uppercase; color: var(--ink-2); min-width: 88px; }
+#bar .mrow:last-of-type { border-bottom: 1.5px solid var(--ink); box-shadow: 4px 4px 0 rgba(20,12,6,.45); }
+#bar .mrow button { font: 600 17px var(--serif) !important; color: var(--ink) !important; background: none !important; border: 0 !important; border-bottom: 1.5px solid var(--red) !important; padding: 0 0 1px !important; opacity: 1 !important; cursor: pointer; }
+#bar .mrow button:hover { color: var(--red) !important; }
+#bar .mrow button.on { color: var(--red) !important; }
+#bar .tgroup .lbl { font: italic 14px var(--serif) !important; color: var(--ink-2); opacity: 1 !important; }
+#bar .tgroup #tname { font: 600 16px var(--serif) !important; color: var(--red) !important; min-width: 4.6em; }
+#bar input[type=range] { width: 92px !important; height: 2px !important; background: var(--ink-3) !important; }
+#bar input[type=range]::-webkit-slider-thumb { background: var(--red) !important; width: 12px !important; height: 12px !important; border: 1.5px solid var(--ink) !important; }
+#bar input[type=range]::-moz-range-thumb { background: var(--red) !important; border: 1.5px solid var(--ink) !important; }
+#bar .sep { display: none !important; }
+
+/* ---------- keys list, flower card, hover label, toasts ---------- */
+#keys { z-index: 27; padding: 18px 24px 20px; color: var(--ink); }
+#keys h3 { font: 600 26px var(--serif); }
+#keys .kg { font: 16px var(--serif); row-gap: 5px; }
+#keys .kg b { font: 600 12px var(--sans); letter-spacing: .05em; color: var(--ink); background: var(--paper-2); border: 1px solid var(--ink); border-bottom-width: 2.5px; border-radius: 3px; padding: 3px 7px 2px; justify-self: end; align-self: center; }
+#tip { font: italic 600 18px var(--serif); padding: 3px 10px; color: var(--ink); }
+#card { color: var(--ink); padding: 18px 20px; }
+#card #cname { font: 600 32px var(--serif); } #card #csci, #card #cnames { color: var(--ink-2); }
+#card #cfact { font: 18px/1.32 var(--serif); }
+#card #ctrad b, #card #ckeep b { font: 500 11px var(--sans); letter-spacing: .2em; color: var(--red); }
+#card #ctrad, #card #ckeep { border-top: 1px dashed rgba(43,30,18,.3); }
+#card #cclose { color: var(--ink); }
+#card #cmeta, #card #cextra { color: var(--ink-2); }
+#qtoast { color: var(--ink); bottom: auto; top: 76px; }
+#qtoast button { font: 600 15px var(--serif); color: var(--ink); background: none; border: 0; border-bottom: 1.5px solid var(--red); cursor: pointer; padding: 0; }
+#brand { display: none; }                                   /* the start screen carries the name now */
+#hint { font: italic 15px var(--serif); top: 30px; right: calc(var(--edge) + 140px); }
+body.story #hint { display: none; }
+#bag { color: var(--ink); top: 76px; }
+#bag .chip i { border-color: var(--ink); }
+#bag #resetbag { color: var(--ink-2); }
+#pit b { font-family: var(--serif); }
+
+/* ---------- story HUD: what to do now, top left ---------- */
+#story::before { content: ''; position: absolute; left: 0; top: 0; width: 620px; height: 220px; background: radial-gradient(ellipse at 0 0, rgba(14,9,5,.55), rgba(14,9,5,0) 70%); pointer-events: none; transition: opacity .5s; }
+body.cine #story::before, body:not(.playing) #story::before { opacity: 0; }
+#st-hud { top: 22px !important; left: var(--edge) !important; gap: 10px !important; }
+#st-chap { display: block !important; font: 500 12px var(--sans) !important; letter-spacing: .22em; text-transform: uppercase; color: rgba(241,228,198,.85) !important; text-shadow: 0 1px 6px rgba(0,0,0,.9); }
+#st-chap b { font: 600 22px var(--serif) !important; letter-spacing: 0 !important; text-transform: none; color: #fbf1dc !important; display: block; margin: 2px 0 0; }
+#st-chap i { display: none !important; }
+#st-goal { max-width: min(440px, 60vw) !important; font: 17px/1.35 var(--serif) !important; color: #fbf1dc !important; background: none !important; border: 0 !important; border-left: 3px solid var(--red) !important; padding: 2px 0 2px 12px !important; text-shadow: 0 1px 8px #000, 0 0 2px #000 !important; }
+#st-goal b { color: #ffd7a0 !important; font-weight: 600; } #st-goal i { color: rgba(241,228,198,.78); opacity: 1 !important; }
+#st-goal .ph { display: none; }
+#st-steps { margin-left: 15px; gap: 14px !important; display: flex; }
+#st-steps span { font: 500 11px var(--sans) !important; letter-spacing: .16em !important; padding: 0 0 0 14px !important; margin: 0 !important; color: rgba(241,228,198,.5) !important; position: relative; }
+#st-steps span::after { content: '' !important; position: absolute; left: 0 !important; top: 50% !important; bottom: auto !important; right: auto !important; width: 7px !important; height: 7px !important; margin-top: -4px; border-radius: 50%; border: 1.5px solid rgba(241,228,198,.5); background: none !important; }
+#st-steps span.done { color: rgba(241,228,198,.8) !important; } #st-steps span.done::after { background: #9fc07a !important; border-color: #9fc07a; }
+#st-steps span.now { color: #ffd7a0 !important; } #st-steps span.now::after { background: var(--red) !important; border-color: #ffd7a0; box-shadow: 0 0 0 3px rgba(196,47,54,.3); }
+
+/* keys: a small row of keycaps at the bottom left that fades away after a while (back when you hover it) */
+#st-keys { left: var(--edge) !important; right: auto !important; top: auto !important; bottom: 22px !important; background: none !important; border: 0 !important; padding: 0 !important; font: 14px var(--sans) !important; color: rgba(241,228,198,.82) !important; text-shadow: 0 1px 6px #000; animation: keysfade 2s ease 45s forwards; pointer-events: auto; max-width: 70vw; line-height: 2; }
+#st-keys:hover { animation: none; opacity: 1; }
+@keyframes keysfade { to { opacity: .22; } }
+#st-keys b { font: 600 12px/1 var(--sans) !important; color: var(--ink) !important; background: var(--paper); border: 1px solid var(--ink); border-bottom-width: 2.5px; border-radius: 3px; padding: 3px 6px 2px; margin: 0 4px 0 6px; text-shadow: none; }
+
+/* the "press I" prompt, toasts */
+#st-prompt { bottom: 210px !important; font: 600 17px var(--serif) !important; color: var(--ink) !important; padding: 6px 14px 6px 8px !important; border: 1.5px solid var(--ink) !important; border-radius: 2px !important; }
+#st-prompt b { font: 700 13px var(--sans) !important; color: var(--ink) !important; background: var(--paper-2) !important; border: 1px solid var(--ink) !important; border-bottom-width: 2.5px !important; border-radius: 3px !important; width: 26px; height: 26px; }
+#st-prompt span { color: var(--ink); }
+#st-toast { font: 18px var(--serif) !important; color: var(--ink) !important; border: 1.5px solid var(--ink) !important; border-radius: 2px !important; padding: 8px 18px !important; top: 16% !important; }
+#st-toast b { color: var(--red) !important; }
+
+/* the marker that points the way */
+#st-way { font: 600 14px var(--sans) !important; letter-spacing: .06em; }
+#st-way .lbl { background: var(--paper); color: var(--ink); border: 1.5px solid var(--ink); padding: 1px 8px; border-radius: 2px; text-shadow: none; box-shadow: 2px 2px 0 rgba(20,12,6,.35); }
+#st-way .dist { font: 12px var(--sans); color: #fbf1dc; }
+#st-way .arr { background: var(--red) !important; border-color: var(--paper) !important; }
+#st-way:not(.off) .arr { border: 2px solid #fbf1dc !important; background: var(--red) !important; width: 12px !important; height: 12px !important; box-shadow: 0 0 0 3px rgba(196,47,54,.35); }
+
+/* ---------- dialogue: a soft dark band at the bottom, the name on a little paper tag ---------- */
+#st-sub { left: 0 !important; right: 0 !important; width: auto !important; bottom: 0 !important; padding: 80px 14% 48px !important; background: linear-gradient(to top, rgba(14,9,5,.8), rgba(14,9,5,.52) 55%, rgba(14,9,5,0)); transform: translateY(10px) !important; }
+#st-sub.on { transform: none !important; }
+#story:has(#st-sub.on) #st-keys, #story:has(#st-sub.on) #st-prompt { opacity: 0 !important; }
+#st-sub .who { display: inline-block; font: 600 12px var(--sans) !important; letter-spacing: .2em !important; color: var(--ink) !important; background: var(--paper); border: 1.5px solid var(--ink); padding: 3px 10px 2px; border-radius: 2px; text-shadow: none !important; box-shadow: 2px 2px 0 rgba(0,0,0,.35); margin-bottom: 8px; }
+#st-sub .who:empty { display: none; }
+#st-sub .ceb { font: 500 clamp(22px, 2.3vw, 32px)/1.25 var(--serif) !important; color: #fff8e8 !important; text-shadow: 0 2px 10px rgba(0,0,0,.6) !important; }
+#st-sub .en { font: italic clamp(15px, 1.35vw, 19px) var(--serif) !important; color: #e3d2b0 !important; }
+#st-sub .opts button { font: 600 17px var(--serif) !important; color: var(--ink) !important; background: var(--paper) !important; border: 1.5px solid var(--ink) !important; border-radius: 2px !important; box-shadow: var(--press); }
+
+/* ---------- chapter card ---------- */
+#st-card .n { font: 500 13px var(--sans) !important; letter-spacing: .4em !important; color: var(--gold); }
+#st-card .t { font-family: var(--serif) !important; }
+#st-card .f { font: 14px var(--sans) !important; }
+
+/* ---------- the journal: paper, Lola's print, Ikaw's handwriting ---------- */
+#st-journal .book { border: 1.5px solid var(--ink); border-radius: 3px; box-shadow: 6px 6px 0 rgba(20,12,6,.45), 0 30px 80px rgba(0,0,0,.45) !important; }
+#st-journal .pg { background: var(--paper) linear-gradient(165deg, rgba(255,255,255,.4), rgba(255,255,255,0) 35%, rgba(120,80,30,.1)) !important; color: var(--ink) !important; }
+#st-journal .pg h4 { font: 600 1.7em var(--serif) !important; }
+#st-journal .hd { font: 500 .72em var(--sans) !important; letter-spacing: .2em; text-transform: uppercase; color: var(--red); margin-top: 1.3em !important; }
+#st-journal .ikawhand, #st-journal .slot.ok, #st-journal .bank button { font-family: var(--hand) !important; font-style: normal !important; }
+#st-journal .slot.ok { font-size: 1.3em; color: #2f4f7a !important; border-color: #2f4f7a !important; }
+#st-journal .bank button { font-size: 1.25em !important; background: #fff8e8 !important; border: 1px solid var(--ink) !important; border-radius: 2px !important; box-shadow: 2px 2px 0 rgba(20,12,6,.25); color: var(--ink) !important; padding: 0 .6em !important; }
+#st-journal .bank button.sel { background: #ffd7a0 !important; }
+#st-journal .stamp { font: 600 13px var(--sans) !important; letter-spacing: .2em !important; border-width: 2px !important; border-radius: 2px !important; }
+#st-journal .tabs button, #st-journal .x { font: 600 16px var(--serif) !important; color: var(--ink) !important; background: var(--paper-2) !important; border: 1.5px solid var(--ink) !important; border-top: 0 !important; border-radius: 0 0 3px 3px !important; padding: 4px 16px 6px !important; }
+#st-journal .tabs button.on { background: var(--paper) !important; color: var(--red) !important; }
+#st-journal .tabs { bottom: -36px !important; } #st-journal .x { bottom: -36px !important; }
+
+/* tell Lola, poem page, garland, book, end card: same paper, ink edge */
+#st-tell .box, #st-garland .box, #st-poem .sheet, #st-poem .done, #st-book .leaf, #st-end .sheet { background: var(--paper) linear-gradient(165deg, rgba(255,255,255,.4), rgba(255,255,255,0) 35%, rgba(120,80,30,.1)) !important; color: var(--ink) !important; border: 1.5px solid var(--ink) !important; border-radius: 2px !important; box-shadow: 5px 5px 0 rgba(20,12,6,.45) !important; }
+#st-tell .who, #st-garland .who { font: 500 11px var(--sans) !important; letter-spacing: .22em !important; text-transform: uppercase; color: var(--red) !important; }
+#st-tell .chips button, #st-garland .chips button { border: 1px solid var(--ink) !important; border-radius: 2px !important; box-shadow: 2px 2px 0 rgba(20,12,6,.2); }
+#st-tell .chips button.on, #st-garland .chips button.on { background: var(--ink) !important; color: var(--paper) !important; }
+#st-tell .go, #st-poem .ok, #st-end .btns button:not(.again) { background: var(--ink) !important; color: var(--paper) !important; border: 1.5px solid var(--ink) !important; border-radius: 2px !important; box-shadow: 3px 3px 0 rgba(20,12,6,.35); }
+#st-poem .stamp, #st-end .stamp { font: 600 13px var(--sans) !important; letter-spacing: .2em; text-transform: uppercase; border-width: 2px !important; }
+
+@media (max-width: 760px) { :root { --edge: 14px; } #hint { display: none; } #st-keys { display: none; } }
+#bar .mrow.tgroup { gap: 8px !important; } #bar .mrow.tgroup .k { min-width: 70px; } #bar input[type=range] { width: 74px !important; }

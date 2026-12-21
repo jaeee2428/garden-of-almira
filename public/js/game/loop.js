@@ -65,8 +65,20 @@ function onReady(why) {
   if (shown) return; shown = true; setTimeout(() => readyCbs.splice(0).forEach(cb => cb()), 0);
   console.log('READY_MS ' + Math.round(performance.now()) + ' via=' + why + ' quality=' + G.QL.name + ' (' + G.QL.source + ', ' + G.QL.gpu + ') ' + JSON.stringify(window.__t));
   $('loading').classList.add('hide');
-  if (params.has('t') || params.has('walk')) $('title').style.display = 'none'; else setTimeout(() => $('title').classList.add('hide'), 9500);
+  // the start screen: its buttons appear once the garden is ready; links used for tests and screenshots begin at once
+  if (['t', 'walk', 'notitle', 'storyshot', 'cam', 'at', 'atsp', 'specimen', 'hideui', 'validate'].some(k => params.has(k))) { G.begin(true); return; }
+  let saved = null; try { saved = JSON.parse(localStorage.getItem('almira.story')); } catch (e) { }
+  const t = $('title'), b = $('begin'), c = $('cont');
+  if (saved && saved.met) { c.hidden = false; b.innerHTML = 'Bag-ong sugod <small>new game</small>'; b.classList.add('quiet'); c.onclick = () => G.begin(); b.onclick = () => { try { localStorage.removeItem('almira.story'); localStorage.removeItem('almira.bayong'); } catch (e) { } location.reload(); }; setTimeout(() => c.focus(), 50); }
+  else { b.onclick = () => G.begin(); setTimeout(() => b.focus(), 50); }
+  t.classList.add('ready');
 }
+// G.begin: the start screen fades, the HUD comes in, and whoever waited for the player (the story) starts
+const beginCbs = []; G.began = false;
+G.onBegin = cb => { if (G.began) setTimeout(cb, 0); else beginCbs.push(cb); };
+G.begin = instant => { if (G.began) return; G.began = true; const t = $('title'); if (instant) t.style.display = 'none'; else { t.classList.add('hide'); setTimeout(() => { t.style.display = 'none'; }, 1600); }
+  document.body.classList.add('playing'); if (G.audio && !instant) G.audio.start(); beginCbs.splice(0).forEach(cb => setTimeout(cb, 0)); };
+addEventListener('keydown', e => { if (!G.began && shown && (e.code === 'Enter' || e.code === 'Space')) { const c = $('cont'); (c && !c.hidden ? c : $('begin')).click(); } });
 scene.executeWhenReady(() => onReady('scene'));
 const readyPoll = setInterval(() => {
   if (shown) { clearInterval(readyPoll); return; }
