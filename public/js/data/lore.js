@@ -23,6 +23,10 @@ G.INFO_OTHER = {
   // animals
   hen: { ceb: 'Manok', sci: 'native chicken (hen)', color: '#c8782a', fact: 'Free-range native chickens scratch around almost every Visayan yard. The hen leads her chicks, clucking, and teaches them where to peck.' },
   rooster: { ceb: 'Tandang', sci: 'native rooster', color: '#d06a1a', fact: 'The rooster guards the flock and crows at first light. Native roosters are lean and long-legged, with a glossy green-black tail.' },
+  iro: { ceb: 'Iro', sci: 'askal, the native dog', color: '#a8743a', fact: 'Every Visayan yard has a dog or two: brown askal (asong kalye) who guard the gate, nap in the shade under the house and walk you to wherever you are going. Click to say hello.' },
+  baka: { ceb: 'Baka', sci: 'cow', color: '#8a5a34', fact: 'Cows graze tethered on the edges of the yard and the fields, and are moved to fresh grass morning and afternoon. Their dung goes on the garden beds.' },
+  kabayo: { ceb: 'Kabayo', sci: 'horse', color: '#7a4a2a', fact: 'In the hills of Cebu small sturdy horses still carry harvests and people along mountain trails where no road goes.' },
+  itik: { ceb: 'Itik', sci: 'duck', color: '#e8e2d2', fact: 'Ducks are raised beside ponds and rice paddies across the Visayas; their eggs become balut and salted red eggs. The ducklings follow their mother in a line.' },
   sisiw: { ceb: 'Sisiw', sci: 'chick', color: '#ffd65a', fact: 'Chicks stay close to the mother hen all day and hide under her wings when it rains or when a hawk passes.' },
   maya: { ceb: 'Maya', sci: 'Passer montanus', color: '#a0522d', fact: 'The Eurasian tree sparrow, locally called maya, lives around houses and rice fields all over the Philippines. It nests in roofs and tree holes.' },
   tagak: { ceb: 'Tagak', sci: 'egret', color: '#ffffff', fact: 'Egrets stand still at the edge of ponds and rice paddies and strike with a quick stab of the bill. They sleep in tall trees at dusk.' },

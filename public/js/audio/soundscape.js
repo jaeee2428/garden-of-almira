@@ -67,6 +67,18 @@ function footstep(kind, k = 1) {
   else if (kind === 'sand') { f.type = 'bandpass'; f.frequency.value = 2400; f.Q.value = .6; len = .16; gain = .09; } else { f.type = 'lowpass'; f.frequency.value = 1300; len = .13; gain = .075; }
   g.gain.setValueAtTime(0, now); g.gain.linearRampToValueAtTime(gain * k, now + .012); g.gain.exponentialRampToValueAtTime(.001, now + len * (.8 + .2 * k)); n.connect(f); f.connect(g); g.connect(fxBus); n.start(now); n.stop(now + len * 1.4 + .05);
 }
+/* ---------- the other animals (Dec 2026): synthesized like the rest, called by fauna/animals.js and clicks through G.animalSfx ---------- */
+function voice(x, y, z, range, gain, steps, type, filt) {                          // steps: [start s, length s, f0, f1]
+  const w = where(x, y, z, range); if (!w) return; const now = ctx.currentTime, g0 = ctx.createGain(); g0.gain.value = gain * w.gain; out(g0, w.pan, .3);
+  for (const [dt, len, f0, f1] of steps) { const t = now + dt, o = ctx.createOscillator(), f = ctx.createBiquadFilter(), g = ctx.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + len);
+    f.type = 'bandpass'; f.frequency.value = filt; f.Q.value = 1.2; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + Math.min(.04, len * .2)); g.gain.exponentialRampToValueAtTime(.001, t + len); o.connect(f); f.connect(g); g.connect(g0); o.start(t); o.stop(t + len + .05); }
+}
+const bark = (x, y, z) => { const n = 1 + Math.floor(Math.random() * 2); voice(x, y, z, 60, .2, Array.from({ length: n }, (_, i) => [i * .22, .12, rnd(420, 520), rnd(260, 320)]), 'sawtooth', 900); };
+const moo = (x, y, z) => voice(x, y, z, 90, .18, [[0, 1.3, rnd(150, 175), rnd(110, 125)]], 'sawtooth', 420);
+const neigh = (x, y, z) => voice(x, y, z, 90, .14, [[0, .25, 700, 980], [.22, .9, 980, 520]].map(([a, b, c, d]) => [a, b, c * rnd(.95, 1.05), d]), 'sawtooth', 1500);
+const quack = (x, y, z) => { const n = 1 + Math.floor(Math.random() * 3); voice(x, y, z, 35, .12, Array.from({ length: n }, (_, i) => [i * .18, .13, rnd(520, 600), rnd(380, 430)]), 'square', 1100); };
+G.animalSfx = new Proxy({ cluck, peep, crow, bark, moo, neigh, quack }, { get: (o, k) => (...a) => { if (!ctx || ctx.state === 'suspended' || muted || !o[k]) return; try { o[k](...a); } catch (e) { } } });
+
 /* ---------- the avatar's own sounds (called by game/avatar.js through G.sfx) ---------- */
 function burst(type, freq, q, gain, len, delay = 0) {                 // a filtered noise burst: the basis of every contact sound
   const now = ctx.currentTime + delay, n = noiseSrc(.5, true), f = ctx.createBiquadFilter(), g = ctx.createGain(); n.loop = false;

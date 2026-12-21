@@ -72,7 +72,8 @@ function onClick(e) {
   if (G.storyPick && G.storyPick(hit)) return;                                       // story mode (?story=1) handles its own clicks
   if (hit.kind === 'candle') { const c = G.candles[hit.idx]; c.lit = !c.lit; c.flame.setEnabled(c.lit); showCard(G.INFO_OTHER.candle, c.lit ? 'You lit a candle.' : 'You snuffed it out.'); return; }
   const info = infoFor(hit); if (!info) return;
-  if (hit.kind === 'hen' && hit.ref) { hit.ref.state = 'peck'; hit.ref.timer = 2.5; }      // a touched hen stops to peck
+  if (hit.ref && hit.ref.react) hit.ref.react();                                   // animals answer when you click them (a cluck, a crow, a peep, a bark, a moo, a quack)
+  else if (hit.kind === 'hen' && hit.ref) { hit.ref.state = 'peck'; hit.ref.timer = 2.5; }
   if (hit.kind === 'plant') {
     const first = !collected.has(hit.sp); if (hit.p) hit.p.pulse = 1; collected.add(hit.sp); G.petalBurst(hit.pos, first ? 50 : 18); G.sparkBurst(hit.pos);
     showCard(info, first ? '✓ added to your bayong (' + collected.size + '/' + ORDER.length + ')' : 'already in your bayong'); refreshChips();

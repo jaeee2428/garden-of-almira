@@ -27,7 +27,7 @@ const MODULES = [
   'flora/plant-geometry', 'flora/plant-geometry-extra', 'flora/plant-geometry-heritage',
   'world/layout', 'world/structures', 'flora/garden-beds', 'fx/particles', 'world/props', 'world/hill-forest', 'flora/wild-plants',
   // 5 · folk-tale lights, then the animals
-  'fx/magic', 'fauna/common', 'fauna/chickens', 'fauna/birds', 'fauna/insects', 'fauna/night-glow',
+  'fx/magic', 'fauna/common', 'fauna/chickens', 'fauna/birds', 'fauna/insects', 'fauna/night-glow', 'fauna/animals',
   // 6 · player, interaction, HUD, loop (starts rendering), sound, dev switches
   'game/controls', 'game/avatar', 'game/avatar-glb', 'game/interaction', 'ui/hud', 'game/loop', 'audio/soundscape', 'dev/debug',
 ];

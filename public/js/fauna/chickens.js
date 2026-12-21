@@ -8,50 +8,61 @@ const Rr = (a, b, r) => a + (b - a) * r(), R = G.R, rand = G.rand, UP = V3.Up(),
 const { hash, soft, part, avoid } = G.faunaKit;
 /* ====================== chickens ====================== */
 const CH = {
-  hen1: { body: '#9a5a2a', belly: '#c89050', hackle: '#d8a040', wing: '#7a3e1a', tail: ['#1a1410', '#3a2a1a'], comb: '#d02a2a', rooster: false },
+  hen1: { body: '#9a5a2a', belly: '#c89050', hackle: '#b8782e', wing: '#7a3e1a', tail: ['#1a1410', '#3a2a1a'], comb: '#d02a2a', rooster: false },
   hen2: { body: '#1c1c22', belly: '#2a2c34', hackle: '#2a3a34', wing: '#16161c', tail: ['#0e1a16', '#2c5a44'], comb: '#c02222', rooster: false },
   hen3: { body: '#8a7860', belly: '#b8a888', hackle: '#a89070', wing: '#6a5a46', tail: ['#2a2218', '#5a4a34'], comb: '#cc2a2a', rooster: false, speckle: true },
   roo: { body: '#a8421c', belly: '#8a3a1a', hackle: '#e8a830', wing: '#8a2c10', tail: ['#0e3a28', '#5a3a8a'], comb: '#e02a22', rooster: true },
 };
+// Dec 2026: rebuilt as clean, rounded low-poly shapes (like the dog and cow models): an egg body, a smooth hackle cape,
+// folded wings, a proper comb and wattles, sickle tail feathers on the rooster. Same pivots as before, so the motion code is unchanged.
 function chickenParts(v) {
   const c = CH[v], roo = c.rooster, S = roo ? 1.25 : 1, r = rng(v.length * 91 + 3), P0 = new V3(0, 0, 0);
   const body = new MB(), head = new MB(), legL = new MB(), tail = new MB(), wing = new MB();
-  const feather = (base, belly, speck) => (u, vv) => { const k = .86 + .14 * Math.sin(u * 46 + vv * 28) * Math.sin(vv * 14), sp = speck ? (hash(Math.floor(u * 38), Math.floor(vv * 22)) > .78 ? 1.45 : 1) : 1; return shade(mixA(rgb(base), rgb(belly), clamp((vv - .5) * 2.2, 0, 1)), k * sp); };
-  body.ellipsoid(0, .27, -.01, .118, .12, .195, 22, 14, feather(c.body, c.belly, c.speckle));
-  body.ellipsoid(0, .245, .125, .098, .105, .1, 16, 10, feather(c.body, c.belly, c.speckle));
-  body.ellipsoid(0, .3, -.15, .075, .08, .09, 14, 9, feather(c.body, c.body, c.speckle));
-  body.tube([new V3(0, .33, .12), new V3(0, .39, .17), new V3(0, .45, .2)], [.062, .035], 12, (t, a) => shade(mixA(rgb(c.body), rgb(c.hackle), .35 + .65 * t), .9 + .12 * Math.sin(a * 30 + t * 20)));
-  for (let i = 0; i < 22; i++) { const a = i / 22 * 6.283, y0 = .34 + (i % 3) * .035, dir = new V3(Math.sin(a) * .5, -.55, Math.cos(a) * .5 - .45).normalize(); geo.leaf(body, .1, .034, basis(dir, UP, new V3(Math.sin(a) * .05, y0, .15 + Math.cos(a) * .035), 0), rgb(c.hackle), shade(rgb(c.hackle), .72), { nu: 4, nv: 2, fold: .2, curl: -.1, base: .55, sharp: .5 }); }       // hackle feathers
-  if (roo) for (let i = 0; i < 14; i++) { const a = Rr(-1.1, 1.1, r), dir = new V3(Math.sin(a) * .75, -.4, -.9).normalize(); geo.leaf(body, .17, .035, basis(dir, UP, new V3(Math.sin(a) * .1, .35, -.1 - r() * .06), 0), rgb('#d08a22'), rgb('#8a3a10'), { nu: 5, nv: 2, fold: .15, curl: -.2, base: .5, sharp: .5 }); }   // saddle feathers
-  // head (pivots at the top of the neck)
-  const hy = .45, hz = .2;
-  head.ellipsoid(0, .015, .02, .031, .035, .046, 14, 10, (u, vv) => shade(mixA(rgb(c.body), rgb(c.hackle), .5), .95));
-  head.tube([new V3(0, .008, .058), new V3(0, .002, .1)], [.016, .0025], 8, () => rgb('#e8b04a')); head.tube([new V3(0, -.004, .056), new V3(0, -.008, .09)], [.011, .002], 6, () => rgb('#d8a03a'));
-  const cb = roo ? 7 : 4; for (let i = 0; i < cb; i++) { const t = i / (cb - 1), h0 = (roo ? .03 : .014) * Math.sin(Math.PI * (.12 + t * .8)) + .004; head.ellipsoid(0, .042 + h0 * .5, -.012 + t * .06, .005, h0, .008, 6, 5, () => rgb(c.comb)); }
-  for (const sd of [-1, 1]) { head.ellipsoid(sd * .007, -.028, .048, .006, roo ? .026 : .014, .007, 6, 5, () => rgb(c.comb)); head.ellipsoid(sd * .029, -.002, .012, .008, .011, .004, 6, 5, () => rgb(roo ? '#f0e8e0' : '#d84030')); head.ellipsoid(sd * .026, .018, .034, .0075, .0075, .0075, 7, 5, () => [.03, .02, .02]); head.ellipsoid(sd * .029, .02, .037, .0025, .0025, .0025, 4, 3, () => [1, 1, 1]); }
-  // one leg (mirrored for the other) - pivots at the hip
-  legL.ellipsoid(0, -.015, 0, .034, .055, .048, 12, 8, feather(c.body, c.body, c.speckle));
-  legL.tube([new V3(0, -.05, .004), new V3(0, -.11, .006), new V3(0, -.19, 0)], [.0135, .009], 7, (t, a) => shade(rgb('#dcb450'), .85 + .2 * Math.sin(t * 60)));
-  for (const [ang, L] of [[-.4, .055], [0, .062], [.4, .055], [Math.PI, .03]]) legL.tube([new V3(0, -.19, 0), new V3(Math.sin(ang) * L * .6, -.192, Math.cos(ang) * L * .6 * (ang === Math.PI ? 1 : 1)), new V3(Math.sin(ang) * L, -.19, Math.cos(ang) * L)], [.0065, .003], 5, () => rgb('#d0a844'));
-  if (roo) legL.tube([new V3(0, -.12, -.01), new V3(0, -.115, -.036)], [.008, .0015], 5, () => rgb('#c8b890'));
-  // tail (pivots at the base of the tail)
-  const nt = roo ? 9 : 6;
-  for (let i = 0; i < nt; i++) { const a = (i - (nt - 1) / 2) * (roo ? .2 : .26), L = roo ? Rr(.3, .44, r) - Math.abs(i - 4) * .018 : Rr(.14, .19, r), dir = new V3(Math.sin(a) * .6, roo ? .5 : .75, -.8).normalize(); geo.leaf(tail, L, roo ? .06 : .05, basis(dir, new V3(Math.sin(a), .4, 0), P0, 0), rgb(c.tail[0]), rgb(c.tail[1]), { nu: roo ? 10 : 6, nv: 3, fold: .1, curl: roo ? -.9 : -.25, base: .8, sharp: .5, rib: rgb(c.tail[1]) }); }
-  if (roo) for (let i = 0; i < 4; i++) { const a = (i - 1.5) * .28; geo.leaf(tail, .2, .05, basis(new V3(Math.sin(a) * .6, .85, -.55).normalize(), UP, P0, 0), rgb('#2a1a0c'), rgb('#8a4a1a'), { nu: 5, nv: 2, fold: .1, curl: -.4, base: .7, sharp: .5 }); }
-  // one wing (mirrored): three rows of feathers folded along the side
-  for (let row = 0; row < 3; row++) { const n = [8, 8, 7][row], L = [.075, .12, .17][row], y = .02 - row * .006; for (let i = 0; i < n; i++) { const t = i / (n - 1), dir = new V3(.12 + row * .06, -.12 - .08 * t, -1).normalize(), pos = new V3(0, y - t * .02, .03 - t * .04 - row * .015); geo.leaf(wing, L * (.85 + .25 * (1 - t)), .042, basis(dir, new V3(1, .15, 0), pos, 0), shade(rgb(c.wing), 1.15 - row * .12), shade(rgb(c.wing), .72 - row * .06), { nu: 5, nv: 2, fold: .1, curl: -.05, base: .5, sharp: .45, rib: shade(rgb(c.wing), .6) }); } }
+  const two = (top, under, k = 2) => (u, vv) => mixA(rgb(top), rgb(under), clamp((vv - .55) * k, 0, 1));                 // darker back, lighter underside
+  const speck = c.speckle ? (u, vv) => shade(two(c.body, c.belly)(u, vv), hash(Math.floor(u * 18), Math.floor(vv * 10)) > .8 ? 1.35 : 1) : two(c.body, c.belly);
+  body.ellipsoid(0, .27, -.01, .12, .118, .19, 14, 10, speck);                                   // the egg
+  body.ellipsoid(0, .25, .115, .1, .1, .095, 12, 8, two(c.body, c.belly, 3));                    // breast
+  body.ellipsoid(0, .3, -.15, .08, .075, .085, 10, 7, two(c.body, c.body));                      // rump under the tail
+  body.tube([new V3(0, .31, .1), new V3(0, .38, .155), new V3(0, .44, .195)], [.08, .046], 10, (t) => mixA(rgb(c.body), rgb(c.hackle), .3 + .7 * t));
+  body.ellipsoid(0, .37, .13, .092, .078, .088, 12, 8, (u, vv) => shade(rgb(c.hackle), .86 + .14 * Math.sin(u * 20)));   // the hackle cape over the shoulders
+  if (roo) body.ellipsoid(0, .33, -.08, .085, .05, .1, 10, 7, () => rgb('#d88a22'));           // the rooster's golden saddle
+  // head: pivots at the top of the neck
+  head.ellipsoid(0, .016, .02, .034, .036, .046, 12, 9, () => mixA(rgb(c.body), rgb(c.hackle), .5));
+  head.tube([new V3(0, .01, .058), new V3(0, .0, .098)], [.015, .002], 8, () => rgb('#e8b04a'));   // beak
+  const cb = roo ? 5 : 3; for (let i = 0; i < cb; i++) { const t = i / Math.max(1, cb - 1), h = (roo ? .03 : .016) * (.65 + .45 * Math.sin(Math.PI * (.2 + t * .7))); head.ellipsoid(0, .044 + h * .55, -.008 + t * (roo ? .062 : .05), .007, h, roo ? .012 : .011, 8, 6, () => rgb(c.comb)); }   // comb: rounded points
+  for (const sd of [-1, 1]) {
+    head.ellipsoid(sd * .008, -.03, .05, .007, roo ? .026 : .015, .009, 8, 6, () => rgb(c.comb));   // wattles
+    head.ellipsoid(sd * .03, .0, .014, .007, .01, .006, 6, 5, () => rgb(roo ? '#efe6dc' : '#d84a3a'));   // ear lobe
+    head.ellipsoid(sd * .028, .02, .034, .008, .008, .008, 8, 6, () => [.04, .025, .02]);         // eye
+    head.ellipsoid(sd * .032, .023, .038, .0026, .0026, .0026, 5, 4, () => [1, 1, 1]);           // the glint
+  }
+  // one leg (mirrored for the other): pivots at the hip
+  legL.ellipsoid(0, -.02, 0, .036, .058, .05, 10, 7, two(c.body, c.belly));                     // feathered thigh
+  legL.tube([new V3(0, -.06, .004), new V3(0, -.12, .006), new V3(0, -.19, 0)], [.013, .009], 7, () => rgb('#dcb450'));
+  for (const [ang, L] of [[-.45, .056], [0, .064], [.45, .056], [Math.PI, .03]]) legL.tube([new V3(0, -.19, 0), new V3(Math.sin(ang) * L, -.193, Math.cos(ang) * L)], [.007, .003], 5, () => rgb('#d0a844'));
+  if (roo) legL.tube([new V3(0, -.125, -.01), new V3(0, -.12, -.036)], [.008, .0015], 5, () => rgb('#c8b890'));   // spur
+  // tail: pivots at its base. Hen: a neat upright fan. Rooster: long sickle feathers that arch over and down.
+  if (roo) { for (let i = 0; i < 7; i++) { const a = (i - 3) * .09, L = .36 - Math.abs(i - 3) * .03, pts = []; for (let k = 0; k <= 8; k++) { const t = k / 8, ang = .9 - t * 2.2; pts.push(new V3(Math.sin(a) * t * L * .6, Math.sin(ang) * t * L * .75 + t * .05, -Math.cos(ang) * t * L * .4 - t * L * .55)); }
+      tail.tube(pts, [.022, .004], 6, (t) => mixA(rgb(c.tail[0]), rgb(c.tail[1]), .25 + .6 * t)); } }
+  else for (let i = 0; i < 5; i++) { const a = (i - 2) * .26; tail.ellipsoid(Math.sin(a) * .05, .08, -.05 - Math.cos(a) * .02, .012, .09, .045, 8, 6, (u, vv) => mixA(rgb(c.tail[0]), rgb(c.tail[1]), vv)); }
+  tail.ellipsoid(0, .03, -.02, .06, .055, .05, 10, 7, two(c.body, c.body));                    // where the tail meets the body
+  // one wing (mirrored): a folded wing lying along the side, with a darker flight-feather edge
+  wing.ellipsoid(0, 0, -.03, .022, .075, .13, 10, 8, (u, vv) => shade(rgb(c.wing), .85 + .2 * (1 - vv)));
+  wing.ellipsoid(.002, -.03, -.1, .02, .05, .09, 8, 6, () => shade(rgb(c.wing), .7));
   const m = { body: part(body), head: part(head), leg: part(legL), tail: part(tail), wing: part(wing) };
   return { m, S, roo, hip: new V3(.052, .19, -.01) };
 }
+// chicks: round and fluffy, a little bigger than before so you can see (and click) them
 function chickParts(brown) {
-  const body = new MB(), leg = new MB(), col = brown ? ['#8a6a3a', '#e0c488'] : ['#ffd65a', '#fff0a0'];
-  body.ellipsoid(0, .05, 0, .044, .043, .052, 14, 10, (u, v) => shade(mixA(rgb(col[0]), rgb(col[1]), clamp((v - .5) * 2, 0, 1)), brown && Math.sin(u * 40) > .5 ? .6 : 1));
-  body.ellipsoid(0, .095, .04, .03, .031, .031, 12, 8, () => rgb(col[0]));
-  body.tube([new V3(0, .092, .066), new V3(0, .09, .082)], [.007, .0015], 5, () => rgb('#e89a3a'));
-  for (const sd of [-1, 1]) { body.ellipsoid(sd * .02, .099, .058, .004, .004, .004, 5, 4, () => [.02, .02, .02]); body.ellipsoid(sd * .04, .06, -.005, .011, .022, .028, 8, 6, () => shade(rgb(col[0]), .88)); }
-  body.ellipsoid(0, .058, -.055, .016, .018, .018, 8, 6, () => shade(rgb(col[0]), .9));
-  leg.tube([new V3(0, 0, 0), new V3(0, -.03, .002), new V3(0, -.055, 0)], [.004, .0028], 4, () => rgb('#e89a3a'));
-  for (const ang of [-.4, 0, .4]) leg.tube([new V3(0, -.055, 0), new V3(Math.sin(ang) * .02, -.056, Math.cos(ang) * .02)], [.0022, .0012], 3, () => rgb('#e89a3a'));
+  const body = new MB(), leg = new MB(), col = brown ? ['#9a7442', '#e6cc94'] : ['#ffd450', '#fff2a8'];
+  const fluff = (u, v) => shade(mixA(rgb(col[0]), rgb(col[1]), clamp((v - .45) * 2, 0, 1)), brown && Math.sin(u * 3.14 * 6) > .6 && v < .5 ? .75 : 1);
+  body.ellipsoid(0, .062, 0, .056, .054, .066, 12, 9, fluff);                                    // round body
+  body.ellipsoid(0, .118, .046, .04, .04, .04, 12, 9, fluff);                                    // head
+  body.tube([new V3(0, .114, .082), new V3(0, .11, .1)], [.009, .002], 6, () => rgb('#f0a030'));  // beak
+  for (const sd of [-1, 1]) { body.ellipsoid(sd * .026, .124, .072, .0055, .0055, .0055, 6, 5, () => [.03, .02, .02]); body.ellipsoid(sd * .052, .07, -.004, .012, .026, .036, 8, 6, () => shade(rgb(col[0]), .9)); }   // eyes, wing nubs
+  body.ellipsoid(0, .078, -.066, .02, .02, .018, 8, 6, () => shade(rgb(col[0]), .92));           // tail tuft
+  leg.tube([new V3(0, 0, 0), new V3(0, -.035, .002), new V3(0, -.07, 0)], [.005, .0035], 5, () => rgb('#f0a030'));
+  for (const ang of [-.45, 0, .45]) leg.tube([new V3(0, -.07, 0), new V3(Math.sin(ang) * .024, -.071, Math.cos(ang) * .024)], [.003, .0015], 4, () => rgb('#f0a030'));
   return { body: part(body), leg: part(leg) };
 }
 const chicken = [];
@@ -64,15 +75,20 @@ const chicken = [];
     // Everything above the legs hangs off a torso pivot at hip height, so pecking / crowing tilts the
     // body, head, tail and wings TOGETHER over the planted legs (the head used to stay put and float off the neck).
     const torso = a.torso = new B.TransformNode('torso', scene); torso.parent = root;
-    if (kind === 'chick') { const hipC = new V3(0, .056, 0); a.hipY = hipC.y; torso.position.copyFrom(hipC); a.body = inst(set.body, torso, hipC.scale(-1)); a.legL = inst(set.leg, root, new V3(-.017, .056, 0)); a.legR = inst(set.leg, root, new V3(.017, .056, 0)); a.S = R(.9, 1.1); root.scaling.setAll(a.S); }
+    if (kind === 'chick') { const hipC = new V3(0, .07, 0); a.hipY = hipC.y; torso.position.copyFrom(hipC); a.body = inst(set.body, torso, hipC.scale(-1)); a.legL = inst(set.leg, root, new V3(-.02, .07, 0)); a.legR = inst(set.leg, root, new V3(.02, .07, 0)); a.S = R(.9, 1.1); root.scaling.setAll(a.S); }
     else { const s = set.m, S = set.S, hip = new V3(0, .19, -.01), rel = (x, y, z) => new V3(x - hip.x, y - hip.y, z - hip.z); a.hipY = hip.y; a.neckTop = rel(0, .45, .2);
       root.scaling.setAll(S); torso.position.copyFrom(hip);
       a.body = inst(s.body, torso, rel(0, 0, 0)); a.head = inst(s.head, torso, a.neckTop.clone()); a.tail = inst(s.tail, torso, rel(0, .31, -.17)); a.wingR = inst(s.wing, torso, rel(.108, .31, .03)); a.wingL = inst(s.wing, torso, rel(-.108, .31, .03)); a.wingL.scaling.x = -1;
       a.legL = inst(s.leg, root, new V3(-.052, .19, -.01)); a.legR = inst(s.leg, root, new V3(.052, .19, -.01)); a.legL.scaling.x = -1; G.cast(a.body); }
-    a.hot = { pos: new V3(x, .3, z), r: kind === 'chick' ? .2 : .46, kind: kind === 'chick' ? 'sisiw' : kind === 'rooster' ? 'rooster' : 'hen', ref: a }; G.hot.push(a.hot); chicken.push(a); return a;
+    a.hot = { pos: new V3(x, .3, z), r: kind === 'chick' ? .26 : .46, kind: kind === 'chick' ? 'sisiw' : kind === 'rooster' ? 'rooster' : 'hen', ref: a }; G.hot.push(a.hot); chicken.push(a);
+    const at = () => ({ x: a.x, y: hFn(a.x, a.z) + .3, z: a.z }), snd = k => { const p = at(); G.animalSfx && G.animalSfx[k](p.x, p.y, p.z); };
+    a.react = kind === 'rooster' ? () => { a.state = 'crow'; a.timer = 1.6; a.spd = 0; snd('crow'); }
+      : kind === 'hen' ? () => { a.state = 'peck'; a.timer = 2.2; a.flap = 1.1; snd('cluck'); chicken.filter(c => c.leader === a).forEach(c => { c.state = 'walk'; c.tx = a.x + R(-.4, .4); c.tz = a.z + R(-.4, .4); c.timer = 3; }); }   // her chicks come running
+      : () => { snd('peep'); if (a.leader) { a.state = 'walk'; a.tx = a.leader.x + R(-.3, .3); a.tz = a.leader.z + R(-.3, .3); a.timer = 3; a.spd = .9; } };   // the chick runs back to its mother
+    return a;
   };
-  const roo = mk('rooster', sets.roo, HOME.x, HOME.z), hens = [mk('hen', sets.hen1, HOME.x + 2, HOME.z + 1), mk('hen', sets.hen2, HOME.x - 2, HOME.z + 2.4), mk('hen', sets.hen3, HOME.x + .5, HOME.z - 2.4)];
-  [[0, 0], [0, 1], [0, 0], [1, 1], [1, 0], [2, 0], [2, 1]].forEach(([h, v], i) => mk('chick', chicks[v], hens[h].x + Rr(-.6, .6, rand), hens[h].z + Rr(-.6, .6, rand), hens[h]));
+  const roo = mk('rooster', sets.roo, HOME.x, HOME.z), hens = [mk('hen', sets.hen1, HOME.x + 2, HOME.z + 1), mk('hen', sets.hen2, HOME.x - 2, HOME.z + 2.4), mk('hen', sets.hen3, HOME.x + .5, HOME.z - 2.4), mk('hen', sets.hen1, HOME.x + 3.5, HOME.z - 1.2), mk('hen', sets.hen3, HOME.x - 3.2, HOME.z - .8)];
+  [[0, 0], [0, 1], [0, 0], [0, 0], [1, 1], [1, 0], [1, 1], [2, 0], [2, 1], [3, 0], [3, 0], [3, 1], [4, 1], [4, 0]].forEach(([h, v]) => mk('chick', chicks[v], hens[h].x + Rr(-.6, .6, rand), hens[h].z + Rr(-.6, .6, rand), hens[h]));
   G.chicken = chicken; G.chickenHome = HOME;
 })();
 function updateChicken(t, dt, cam) {
@@ -99,7 +115,7 @@ function updateChicken(t, dt, cam) {
       const f = (((t * 9 + a.ph) / Math.PI) % 1 + 1) % 1, bob = f < .72 ? 1 - 2 * f / .72 : -1 + 2 * G.ease.outCubic((f - .72) / .28);
       a.head.rotation.x = peck * (.95 + Math.pow(Math.abs(Math.sin(t * 6 + a.ph)), 4) * .35) - crow * .6 + w * bob * .06; a.head.position.z = a.neckTop.z + w * bob * .016; a.head.position.y = a.neckTop.y + crow * .02; a.torso.rotation.x = peck * .32 - crow * .22;
       a.tail.rotation.x = -.15 + Math.sin(t * 1.3 + a.ph) * .05 + crow * .2 + w * Math.sin(t * 9) * .05; a.flap = Math.max(0, a.flap - dt); const fl = a.flap > 0 ? Math.sin(t * 34) * .9 : 0; a.wingR.rotation.z = -fl - crow * .6; a.wingL.rotation.z = fl + crow * .6; a.wingR.rotation.y = a.wingL.rotation.y = 0; }
-    a.hot.pos.set(a.x, gy + (chick ? .08 : .3), a.z);
+    a.hot.pos.set(a.x, gy + (chick ? .1 : .3), a.z);
   }
 }
 G.systems.add('chickens', (t, dt) => updateChicken(t, G.faunaKit.dt(dt), G.camera.position), { order: 60 });
