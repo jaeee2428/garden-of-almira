@@ -16,12 +16,33 @@ $('keybtn').onclick = () => keysPanel.classList.toggle('show');
 const QN = { lite: 'Lite', balanced: 'Balanced', full: 'Full' }, qbtn = $('qbtn');
 const chosen = (() => { try { return localStorage.getItem('almira.quality'); } catch (e) { return null; } })();
 qbtn.textContent = (G.QL.source === 'auto' ? 'Auto · ' : '') + QN[G.QL.name];
-qbtn.title = 'Picture quality: ' + QN[G.QL.name] + (chosen ? '' : ' (chosen for this computer)') + '. Click to change. Lite runs best on most laptops.';
+qbtn.title = 'Picture quality: ' + QN[G.QL.name] + (chosen ? '' : ' (chosen for this computer)') + '. Use ‹ › to change. Lite runs best on most laptops.';
 function setQualityChoice(v) {
   try { if (v) localStorage.setItem('almira.quality', v); else { localStorage.removeItem('almira.quality'); localStorage.removeItem('almira.quality.auto'); } } catch (e) { }
   const u = new URL(location.href); u.searchParams.delete('q'); location.replace(u.toString());
 }
-qbtn.onclick = () => { const order = [null, 'lite', 'balanced', 'full'], i = order.indexOf(chosen); setQualityChoice(order[(i + 1) % order.length]); };
+// ‹ › step through Auto · Lite · Balanced · Full (the ends stop, they don't wrap round)
+const ORDER = [null, 'lite', 'balanced', 'full'], at = Math.max(0, ORDER.indexOf(chosen)), qprev = $('qprev'), qnext = $('qnext');
+qprev.disabled = at === 0; qnext.disabled = at === ORDER.length - 1;
+qprev.onclick = () => { if (at > 0) setQualityChoice(ORDER[at - 1]); };
+qnext.onclick = () => { if (at < ORDER.length - 1) setQualityChoice(ORDER[at + 1]); };
+
+// every other two-way choice in the menu gets the same ‹ value › look: either arrow switches it (Pass time, Sound, Camera, Lawas)
+for (const id of ['autotime', 'sound', 'mode', 'bodybtn']) {
+  const btn = $(id); if (!btn || btn.parentElement.classList.contains('qpick')) continue;
+  const wrap = document.createElement('span'); wrap.className = 'qpick'; btn.replaceWith(wrap);
+  const arrow = (ch, label) => { const a = document.createElement('button'); a.textContent = ch; a.setAttribute('aria-label', label); a.onclick = () => btn.click(); return a; };
+  wrap.append(arrow('‹', 'switch'), btn, arrow('›', 'switch')); btn.classList.add('val');
+}
+
+// frames per second, bottom right: green-gold when smooth, amber when it's working hard, rose when it's struggling
+const fpsEl = $('fps'); let fpsAcc = 0, fpsN = 0, fpsLast = performance.now();
+G.systems.add('fpsCounter', () => {
+  const now = performance.now(); fpsN++; if (now - fpsLast < 500) return;
+  const f = Math.round(fpsN * 1000 / (now - fpsLast)); fpsN = 0; fpsLast = now;
+  fpsEl.textContent = f + ' fps · ' + QN[G.QL.name] + ' · ' + G.renderRatio.toFixed(2).replace(/\.?0+$/, '') + '×';
+  fpsEl.className = f >= 50 ? 'good' : f >= 30 ? 'ok' : 'slow';
+}, { order: 99 });
 const toast = $('qtoast');
 $('qlite').onclick = () => setQualityChoice(['lite', 'balanced', 'full'][Math.max(0, G.qLevel - 1)]);
 $('qkeep').onclick = () => { toast.hidden = true; try { localStorage.setItem('almira.quality', G.QL.name); localStorage.removeItem('almira.quality.auto'); } catch (e) { } };

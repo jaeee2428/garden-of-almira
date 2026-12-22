@@ -221,3 +221,17 @@ body.story #hint { display: none; }
 #acctwho { display: flex; align-items: center; gap: 8px; font: italic 16px var(--serif); color: var(--gold); text-shadow: var(--shadow); }
 #acctwho[hidden] { display: none; }
 #acctwho img { width: 24px; height: 24px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 1.5px rgba(240,192,112,.7); }
+
+/* quality: ‹ Balanced › */
+#bar .qpick { display: flex; align-items: center; gap: 10px; }
+#bar .qpick b { font: 600 18px var(--serif); color: var(--cream); min-width: 7.5em; text-align: center; text-shadow: var(--shadow); }
+#bar .mrow .qpick button { border: 0 !important; font: 600 24px var(--serif) !important; line-height: 1; color: var(--gold) !important; padding: 0 6px !important; }
+#bar .mrow .qpick button:hover { color: #fff !important; }
+#bar .mrow .qpick button:disabled { opacity: .2 !important; cursor: default; }
+#bar .mrow .qpick button.val { font: 600 18px var(--serif) !important; color: var(--cream) !important; min-width: 7.5em; text-align: center; padding: 0 !important; }
+#bar .mrow .qpick button.val:hover, #bar .mrow .qpick button.val.on { color: var(--gold) !important; }
+
+/* frames per second, bottom right */
+#fps { position: fixed; right: var(--edge); bottom: 18px; z-index: 14; font: 500 12px var(--sans); letter-spacing: .06em; color: var(--dim); text-shadow: var(--shadow); pointer-events: none; font-variant-numeric: tabular-nums; }
+#fps.good { color: #b9d79a; } #fps.ok { color: var(--gold); } #fps.slow { color: #f0a08a; }
+.noui #fps, body.cine #fps { display: none; }
