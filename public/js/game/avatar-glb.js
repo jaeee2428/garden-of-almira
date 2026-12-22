@@ -83,9 +83,14 @@ function build(res, custom) {
   const nodesOf = n => custom ? found[n] : res.transformNodes.find(q => q.name === n);
   const updateAll = () => { top.computeWorldMatrix(true); res.transformNodes.forEach(q => q.computeWorldMatrix(true)); res.meshes.forEach(q => q.computeWorldMatrix(true)); };
   updateAll();
-  // facing: Ikaw's left leg is on +x in the holder (she faces +z). A model built facing the other way (VRM 0.x does) is turned round.
-  if (custom) { const inv = B.Matrix.Invert(holder.getWorldMatrix()), x = n => B.Vector3.TransformCoordinates(nodesOf(n).getAbsolutePosition(), inv).x;
-    if (x('UpperLeg.L') < x('UpperLeg.R')) { turn.rotation.y = Math.PI; updateAll(); } }
+  // facing: Ikaw faces +z in the holder. A model built facing the other way (VRM 0.x does) is turned round. Which way a model faces is
+  // read from where its toes point (a foot's child bone), whatever its bones are called; without toes, from its knees' bend.
+  if (custom) { const inv = B.Matrix.Invert(holder.getWorldMatrix()), at = q => B.Vector3.TransformCoordinates(q.getAbsolutePosition(), inv);
+    let fwd = 0;
+    for (const sd of ['L', 'R']) { const foot = nodesOf('Foot.' + sd), toe = foot && res.transformNodes.find(q => q.parent === foot); if (toe) fwd += at(toe).z - at(foot).z; }
+    if (!fwd) for (const sd of ['L', 'R']) { const th = nodesOf('UpperLeg.' + sd), kn = nodesOf('LowerLeg.' + sd), ft = nodesOf('Foot.' + sd); if (th && kn && ft) fwd += at(kn).z - (at(th).z + at(ft).z) / 2; }   // knees bend forward
+    A.customFacing = fwd;
+    if (fwd < 0) { turn.rotation.y = Math.PI; updateAll(); } }
   let lo = 1e9, hi = -1e9; res.meshes.forEach(m => { if (!m.getTotalVertices || !m.getTotalVertices()) return; m.refreshBoundingInfo(); const bb = m.getBoundingInfo().boundingBox; lo = Math.min(lo, bb.minimumWorld.y); hi = Math.max(hi, bb.maximumWorld.y); });
   const headMeshes = res.meshes.filter(m => m.getTotalVertices && m.getTotalVertices() && m.getBoundingInfo().boundingBox.minimumWorld.y > lo + .78 * (hi - lo));   // head + hair: hidden in first person
   const rs = A.root.scaling.y || 1, base = holder.getAbsolutePosition().y, s = HEIGHT / Math.max(.1, hi - lo); holder.scaling.setAll(s); holder.position.y = -(lo - base) / rs * s;

@@ -235,3 +235,19 @@ body.story #hint { display: none; }
 #fps { position: fixed; right: var(--edge); bottom: 18px; z-index: 14; font: 500 12px var(--sans); letter-spacing: .06em; color: var(--dim); text-shadow: var(--shadow); pointer-events: none; font-variant-numeric: tabular-nums; }
 #fps.good { color: #b9d79a; } #fps.ok { color: var(--gold); } #fps.slow { color: #f0a08a; }
 .noui #fps, body.cine #fps { display: none; }
+
+/* after logging in: Ikaw or your own MANGOs avatar */
+#lawaspick { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; background: var(--haze); opacity: 0; transition: opacity .4s; }
+#lawaspick.on { opacity: 1; }
+#lawaspick .sheet { text-align: center; color: var(--cream); text-shadow: var(--shadow); max-width: 560px; padding: 0 20px; }
+#lawaspick small { font: 500 11px var(--sans); letter-spacing: .26em; text-transform: uppercase; color: var(--dim); }
+#lawaspick h3 { font: 600 40px var(--serif); margin: 10px 0 2px; }
+#lawaspick p { font: italic 17px var(--serif); color: var(--dim); margin: 0; }
+#lawaspick .opts { display: flex; justify-content: center; gap: 48px; margin: 30px 0 24px; }
+#lawaspick .opts button { background: none; border: 0; cursor: pointer; color: var(--cream); display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 4px; border-bottom: 1.5px solid rgba(240,192,112,.45); text-shadow: var(--shadow); }
+#lawaspick .opts button b { font: 600 26px var(--serif); }
+#lawaspick .opts button span { font: 500 12px var(--sans); color: var(--dim); letter-spacing: .04em; }
+#lawaspick .opts button:hover b, #lawaspick .opts button.now b { color: var(--gold); }
+#lawaspick .opts button.now { border-bottom-color: var(--gold); }
+#lawaspick .note { font: 500 12px var(--sans); font-style: normal; letter-spacing: .04em; }
+body:has(#lawaspick.on) #title .plate, body:has(#lawaspick.on) #title .foot { opacity: 0; transition: opacity .4s; }
