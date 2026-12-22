@@ -6,12 +6,15 @@ Babylon.js 9.29 (local copy in `public/vendor/`), plain browser JavaScript, no b
 ## Folder layout
 
 ```
+wrangler.jsonc            Cloudflare: public/ as static files, src/worker.js for /api/* only, KV namespace SAVES
+src/worker.js             the only server code: MANGOs login (OAuth), the 30-day game session, /api/save, the avatar pass-through
 public/
-  index.html              markup only (HUD panels, card, bayong, bar)
-  css/garden.css          all page/HUD styles
+  index.html              markup only (loading flower, title, HUD, menu, card, bayong)
+  css/garden.css          base page/HUD styles · css/ui.css the look of every screen (loaded last) · css/story.css
+  js/cloud-save.js        loaded before boot.js: brings a logged-in player's save down, sends changes up
   vendor/babylon.js       the engine (never edit)
   js/
-    boot.js               THE load order: one manifest, modules execute in sequence
+    boot.js               THE load order: one manifest, modules execute in sequence (after cloud-save's pull, at most ~2 s)
     config/settings.js    every tunable number: render, wind stiffness, LOD tiers, time-of-day keys
     engine/               no garden content: core services every module uses
       engine.js           namespace G, Babylon engine + scene, math/colour helpers, base material
@@ -33,12 +36,13 @@ public/
     fauna/                animals: common.js chickens.js birds.js insects.js night-glow.js
     fx/                   particles.js (fireflies, petals), magic.js (parols, orbs, fairy ring, shooting stars)
     game/                 controls.js (tour/walk/zoom/input), avatar.js (you: body, gait, human physics, 1st/3rd person),
-                          interaction.js (picking, card, bayong), loop.js
-    ui/hud.js             time slider, keys panel
+                          avatar-glb.js (Ikaw's model or your MANGOs avatar, motion retargeting), interaction.js (picking, card, bayong), loop.js
+    story/                Lola Almira, the journal, chapters, people, the house, the fiesta
+    ui/hud.js             the pause menu (time, sound, quality, camera, keys) · ui/account.js the MANGOs login link and Lawas (body) choice
     audio/soundscape.js   procedural environmental sound
     dev/debug.js          URL switches for screenshots and tests (inert without them)
 tools/                    check.sh (syntax, via macOS jsc), shot.sh + console.sh (headless Chrome)
-docs/                     this file
+docs/                     this file, screens/ (README pictures), proposal and concept note
 archive/                  the first stylised prototype, for reference only (not loaded)
 ```
 
