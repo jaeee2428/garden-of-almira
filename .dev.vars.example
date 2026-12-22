@@ -1,0 +1,6 @@
+# Copy this file to .dev.vars (same folder) and put the real secret there.
+# .dev.vars is in .gitignore, so it stays on your computer and never goes to GitHub.
+# It is only used by "npx wrangler dev" (testing the login on your own computer).
+# The live game reads the secret from Cloudflare: Workers & Pages > garden-of-almira > Settings > Variables and Secrets.
+# The client ID is not secret; it is in wrangler.jsonc.
+MANGOS_CLIENT_SECRET=put-the-secret-here

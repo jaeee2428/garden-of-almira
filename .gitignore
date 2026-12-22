@@ -21,3 +21,11 @@ docs-local/
 .wrangler/
 node_modules/
 .dev.vars
+
+# secrets: never commit these (the MANGOs client secret lives in Cloudflare and in your own .dev.vars)
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+.env
+.env.*
+*.secret
