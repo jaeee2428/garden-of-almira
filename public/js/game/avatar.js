@@ -231,7 +231,8 @@ function waterAt(x, z, t) {                                            // water 
 const surfaceAt = (x, z, depth) => depth > .03 ? 'water' : G.path.dist(x, z) < 1.05 ? 'stone' : x < G.shoreX(z) + 6.5 ? 'sand' : 'grass';
 function collide(x, z, r) {                                            // slide around solid things; returns the push-out normal (or null)
   let nx = 0, nz = 0, hit = false;
-  for (const o of G.obstacles) {
+  for (const list of [G.obstacles, G.bodies || []]) for (const o of list) {                    // still things, then the animals
+    if (o.off && o.off()) continue;                                                       // an animal that is away (far off, or flying up)
     if ((o.yMax !== undefined && A.y > o.yMax) || (o.yMin !== undefined && A.y < o.yMin)) continue;     // obstacles that belong to another level (the house's ground floor vs its upper floor)
     if (o.box) { const c = Math.cos(o.yaw), s = Math.sin(o.yaw), dx = x - o.x, dz = z - o.z; let lx = dx * c - dz * s, lz = dx * s + dz * c; const bx = o.hw + r, bz = o.hd + r;
       if (Math.abs(lx) < bx && Math.abs(lz) < bz) { const px = x, pz = z; if (bx - Math.abs(lx) < bz - Math.abs(lz)) lx = Math.sign(lx || 1) * bx; else lz = Math.sign(lz || 1) * bz; x = o.x + lx * c + lz * s; z = o.z - lx * s + lz * c; nx += x - px; nz += z - pz; hit = true; } }

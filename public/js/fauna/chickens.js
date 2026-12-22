@@ -71,6 +71,7 @@ const chicken = [];
   const HOME = new V3(8, 0, 10.5);
   const mk = (kind, set, x, z, leader) => {
     const root = new B.TransformNode('chk', scene), a = { kind, root, x, z, yaw: rand() * 6.28, tx: x, tz: z, state: 'idle', timer: R(.5, 3), ph: rand() * 6.28, spd: 0, leader, hip: set.hip, S: set.S || 1, crow: 0, flap: 0, pk: G.physics.spring(), wk: 0 };   // pk / wk: eased blends between poses (no snapping)
+    if (G.bodies) G.bodies.push({ r: kind === 'chick' ? .07 : kind === 'rooster' ? .17 : .15, get x() { return a.x; }, get z() { return a.z; }, off: () => !a.root.isEnabled(), tag: kind });   // you can't walk through them (they run off first)
     const inst = (src, par, pos) => { const m = src.createInstance('i'); m.parent = par; if (pos) m.position.copyFrom(pos); m.isPickable = false; return m; };
     // Everything above the legs hangs off a torso pivot at hip height, so pecking / crowing tilts the
     // body, head, tail and wings TOGETHER over the planted legs (the head used to stay put and float off the neck).
@@ -92,6 +93,7 @@ const chicken = [];
   G.chicken = chicken; G.chickenHome = HOME;
 })();
 function updateChicken(t, dt, cam) {
+  const you = { rad: .3, x: G.avatar ? G.avatar.x : 0, z: G.avatar ? G.avatar.z : 0 };   // the player, as one more body to keep clear of
   for (const a of chicken) {
     const dxc = a.x - cam.x, dzc = a.z - cam.z, far = dxc * dxc + dzc * dzc > 55 * 55; a.root.setEnabled(!far); if (far) continue;
     a.timer -= dt; const chick = a.kind === 'chick';
@@ -104,7 +106,7 @@ function updateChicken(t, dt, cam) {
     else if (a.state === 'flee') { let dy = a.fleeYaw - a.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); a.yaw += dy * Math.min(1, dt * 10); a.spd += ((chick ? 1.5 : 2.1) - a.spd) * Math.min(1, dt * 6); if (a.timer <= 0) { a.state = 'idle'; a.timer = R(.8, 2); } }
     else if (a.state === 'crow') { a.spd = 0; if (a.timer <= 0) { a.state = 'idle'; a.timer = R(3, 8); } }
     else if (a.state === 'walk') { const dx = a.tx - a.x, dz = a.tz - a.z, d = Math.hypot(dx, dz); if (d < .25 || a.timer <= 0) { a.state = 'idle'; a.timer = R(.6, 2.5); } else { const want = Math.atan2(dx, dz); let dy = want - a.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); a.yaw += dy * Math.min(1, dt * 5); a.spd += ((chick ? .85 : .55) - a.spd) * Math.min(1, dt * 4); } }
-    if (a.spd > .01) { a.rad = chick ? .1 : .2; G.faunaKit.steer(a, dt, a.rad, chicken);
+    if (a.spd > .01) { a.rad = chick ? .1 : .2; G.faunaKit.steer(a, dt, a.rad, av && av.active ? chicken.concat(you) : chicken);   // they keep clear of each other and of you
       a.stuck = a.state === 'walk' && a.moved < a.spd * .35 ? (a.stuck || 0) + dt : 0;            // walking but hardly getting anywhere: choose somewhere else
       if (a.stuck > 1.2) { a.stuck = 0; a.state = 'idle'; a.timer = R(.3, .9); } }
     const gy = hFn(a.x, a.z), w = a.wk = G.physics.damp(a.wk, a.spd > .05 ? 1 : 0, 8, dt), sw = Math.sin(t * (chick ? 16 : 9) + a.ph) * w; a.root.position.set(a.x, gy, a.z); a.root.rotation.y = a.yaw;

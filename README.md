@@ -23,7 +23,7 @@ The folk uses come from public Philippine ethnobotany sources (StuartXchange, th
 ## Playing
 - **The story** opens at the plain address: Lola Almira, the journal (J), a riddle on every page, neighbours to ask, five days (Pag-uli, Buntag, Udto, Hapon, Gabii) and a fiesta where you string a garland. `?story=0` opens the garden on its own.
 - **Walk** with W A S D, Shift to run, Space to jump, Tab for your own eyes or a camera behind you. **Esc** opens the menu: time of day, sound, picture quality, camera, keys (K lists them all).
-- **Click** flowers, animals and the lights in the trees. Each flower fills your *bayong*. The dog, the cow, the horse, the ducks, the rooster, the hens and their chicks all answer back.
+- **Click** flowers, animals and the lights in the trees. Each flower fills your *bayong*. The dog, the cow, the horse, the ducks, the rooster, the hens and their chicks all answer back. They are solid (you walk round them, not through them). Chase the chickens and chicks and they scatter; the dog greets you, follows you, runs at your side when you run, and dashes off for fun if you run straight at it.
 - **Time of day**: buntag (morning) to udto, hapon, kilumkilom and gabii. Windows and lanterns glow at night, fireflies come out.
 - **Sound** is made live in the browser, with no audio files: the sea, wind in the leaves, birds where the birds are, the animals and your footsteps. Press M to mute.
 

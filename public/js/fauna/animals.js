@@ -50,17 +50,32 @@ function loadAnimal(kind, home, opts = {}) {
     const [x, z] = home, a = { kind, holder, clips, x, z, yaw: rand() * 6.28, spd: 0, state: 'idle', timer: R(1, 4), home: { x, z }, rad: S.rad, W: {}, roam: opts.roam || 6, react: null, nextVoice: R(25, 60) };
     a.hot = { pos: new V3(x, S.height * .7, z), r: S.height * .55, kind, ref: a }; G.hot.push(a.hot);
     a.react = () => { a.state = 'react'; a.timer = kind === 'iro' ? 1.4 : 1.6; a.spd = 0; a.oneShot = clips[kind === 'iro' ? 'Jump_ToIdle' : 'Idle_HitReact_Left']; if (a.oneShot) a.oneShot.goToFrame(a.oneShot.from); SFX(S.sound, { x: a.x, y: S.height, z: a.z }); };
+    // its body, for the player to bump into: a box along its spine that turns with it
+    const BODY = { iro: [.17, .42], baka: [.42, 1.0], kabayo: [.36, 1.08] }[kind];
+    if (BODY && G.bodies) G.bodies.push({ box: true, hw: BODY[0], hd: BODY[1], get x() { return a.x; }, get z() { return a.z; }, get yaw() { return a.yaw; }, off: () => !a.holder.isEnabled(), tag: kind });
     G.animals.push(a); con.removeAllFromScene && 0; return a;
   }).catch(e => console.warn('[animals] ' + kind + ' not loaded', e));
 }
 
+const you = { rad: .3, get x() { return G.avatar.x; }, get z() { return G.avatar.z; } };   // the player, as one more body for the animals to keep clear of
 function stepAnimal(a, t, dt) {
   const S = SPEC[a.kind], av = G.avatar, cam = G.camera.position, far = Math.hypot(a.x - cam.x, a.z - cam.z) > 70; a.holder.setEnabled(!far); if (far) return;
   a.timer -= dt; let want = 'Idle';
   const dAv = av && av.active ? Math.hypot(av.x - a.x, av.z - a.z) : 99;
-  if (a.state === 'react') { want = a.oneShot ? (a.kind === 'iro' ? 'Jump_ToIdle' : 'Idle_HitReact_Left') : 'Idle'; if (a.timer <= 0) { a.state = 'idle'; a.timer = R(1, 3); } }
-  else if (a.kind === 'iro' && dAv < 9 && dAv > 2 && av.speed > .2) { a.state = 'follow'; }           // the dog comes along when you walk by
-  if (a.state === 'follow') { if (dAv > 12 || (dAv < 1.9 && (!av || av.speed < .2))) { a.state = 'idle'; a.timer = R(2, 5); } else { a.tx = av.x - Math.sin(av.yaw || 0) * 1.4; a.tz = av.z - Math.cos(av.yaw || 0) * 1.4; } }
+  const dog = a.kind === 'iro', avSpd = av && av.active ? av.speed || 0 : 0;
+  if (dog) a.greetT = (a.greetT || 0) - dt;
+  if (a.state === 'react') { want = a.oneShot ? (dog ? 'Jump_ToIdle' : 'Idle_HitReact_Left') : 'Idle'; if (a.timer <= 0) { a.state = dog && dAv < 9 ? 'follow' : 'idle'; a.timer = R(1, 3); } }
+  // the dog: a happy jump and a bark when you come up to it (now and then), and a playful dash away if you run straight at it
+  else if (dog && dAv < 3 && a.greetT <= 0 && a.state !== 'zoom') { a.greetT = R(25, 45); a.react(); }
+  else if (dog && avSpd > 2.4 && dAv < 2.8 && a.state !== 'zoom') {
+    const ux = (a.x - av.x) / dAv, uz = (a.z - av.z) / dAv, toward = Math.sin(av.yaw || 0) * ux + Math.cos(av.yaw || 0) * uz;
+    if (toward > .7) { for (const turn of [0, .7, -.7, 1.3, -1.3]) { const c = Math.cos(turn), s2 = Math.sin(turn), dx = ux * c - uz * s2, dz = ux * s2 + uz * c, x = a.x + dx * 5, z = a.z + dz * 5;
+      if (freeFor(x, z, a.rad) && !(G.inBeds && G.inBeds(x, z))) { a.state = 'zoom'; a.tx = x; a.tz = z; a.timer = 1.8; SFX('bark', { x: a.x, y: .5, z: a.z }); break; } } }
+  }
+  else if (dog && a.state !== 'zoom' && dAv < 9 && dAv > 2 && avSpd > .2) { a.state = 'follow'; }   // the dog comes along when you walk by
+  if (a.state === 'zoom' && a.timer <= 0) { a.state = 'follow'; }
+  if (a.state === 'follow') { if (dAv > 12 || (dAv < 1.9 && (!av || av.speed < .2))) { a.state = 'idle'; a.timer = R(2, 5); } else if (avSpd > 2.5) { a.tx = av.x + Math.sin((av.yaw || 0) + .9) * 1.5; a.tz = av.z + Math.cos((av.yaw || 0) + .9) * 1.5; }   // you run: it runs at your side
+    else { a.tx = av.x - Math.sin(av.yaw || 0) * 1.4; a.tz = av.z - Math.cos(av.yaw || 0) * 1.4; } }
   if (a.state === 'idle' && a.timer <= 0) { const q = rand();
     if (q < (a.kind === 'iro' ? .45 : .35)) { for (let k = 0; k < 12; k++) { const ang = rand() * 6.283, d = R(1.5, a.roam), x = a.home.x + Math.cos(ang) * d, z = a.home.z + Math.sin(ang) * d; if (!G.blocked(x, z, .8) && !(G.inBeds && G.inBeds(x, z)) && freeFor(x, z, a.rad)) { a.tx = x; a.tz = z; a.state = 'walk'; a.timer = R(4, 9); break; } } }
     else if (q < .8 && a.kind !== 'iro') { a.state = 'eat'; a.timer = R(5, 12); }
@@ -68,11 +83,14 @@ function stepAnimal(a, t, dt) {
     if (a.state === 'idle') a.timer = R(1, 3); }
   if ((a.state === 'eat' || a.state === 'rest') && a.timer <= 0) { a.state = 'idle'; a.timer = R(.5, 2); }
   let target = 0;
-  if (a.state === 'walk' || a.state === 'follow') { const dx = a.tx - a.x, dz = a.tz - a.z, d = Math.hypot(dx, dz);
+  if (a.state === 'walk' || a.state === 'follow' || a.state === 'zoom') { const dx = a.tx - a.x, dz = a.tz - a.z, d = Math.hypot(dx, dz);
     if (d < .4 || (a.state === 'walk' && a.timer <= 0)) { if (a.state === 'walk') { a.state = 'idle'; a.timer = R(1, 4); } }
-    else { const dy = wrap(Math.atan2(dx, dz) - a.yaw); a.yaw += dy * Math.min(1, dt * 4); target = a.state === 'follow' && d > 4 ? S.run : S.walk * (a.state === 'follow' ? 1.3 : 1); } }
+    else { const dy = wrap(Math.atan2(dx, dz) - a.yaw); a.yaw += dy * Math.min(1, dt * 4); target = a.state === 'zoom' ? S.run : a.state === 'follow' && avSpd > 2.5 ? clamp(avSpd * 1.05 + (d > 2 ? .6 : 0), S.walk, S.run) : a.state === 'follow' && d > 4 ? S.run : S.walk * (a.state === 'follow' ? 1.3 : 1); } }
+  // you are in its way: it stops and waits rather than walking into you (the dog only slows: it is right beside you on purpose)
+  if (target > 0 && dAv < a.rad + 1.15) { const hx = Math.sin(a.yaw), hz = Math.cos(a.yaw), into = (hx * (av.x - a.x) + hz * (av.z - a.z)) / Math.max(.01, dAv);
+    if (into > .45) { if (dog) target = Math.min(target, .2); else { target = 0; if (a.state === 'walk') a.timer = Math.max(a.timer, .8); } } }
   a.spd += (target - a.spd) * Math.min(1, dt * 3);
-  if (a.spd > .02) steer(a, dt, a.rad, G.animals);
+  if (a.spd > .02) steer(a, dt, a.rad, av && av.active ? G.animals.concat(you) : G.animals);   // keeps clear of the others and of you
   // clips: walk / gallop by speed, eat, rest, idle; weights ease so nothing snaps
   if (a.state !== 'react') want = a.spd > S.walk * 1.6 ? 'Gallop' : a.spd > .12 ? 'Walk' : a.state === 'eat' ? 'Eating' : a.state === 'rest' ? (a.clips.Idle_2 ? 'Idle_2' : 'Idle') : 'Idle';
   for (const n in a.clips) { const g = a.clips[n], w = a.W[n] = PH.damp(a.W[n] || 0, n === want ? 1 : 0, 6, dt); g.weight = w; }
@@ -109,6 +127,7 @@ function ducklingPart() {
     const a = { m, kind: 'itik', ang: rand() * 6.283, r: R(.8, P.r - 1.1), spd: R(.12, .2), dir: rand() < .5 ? 1 : -1, dab: 0, ph: rand() * 6.28, leader, small: si === 2 };
     a.hot = { pos: new V3(P.x, WY + .2, P.z), r: a.small ? .2 : .3, kind: 'itik', ref: a }; G.hot.push(a.hot);
     a.react = () => { a.dab = 0; a.spd = .9; a.burst = 1.5; SFX('quack', { x: m.position.x, y: WY, z: m.position.z }); list.filter(b => b.leader === a).forEach(b => { b.spd = .7; b.burst = 1.2; }); };
+    if (G.bodies) G.bodies.push({ r: a.small ? .09 : .18, get x() { return a.m.position.x; }, get z() { return a.m.position.z; }, off: () => !a.m.isEnabled(), tag: 'itik' });
     list.push(a); return a; };
   const d1 = mk(0), d2 = mk(1); mk(0); [d1, d1, d1, d2, d2].forEach(L => { const c = mk(2, 0, L); c.ang = L.ang - .3 * L.dir; c.r = L.r; });
   G.ducks = list;
