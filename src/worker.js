@@ -7,15 +7,20 @@
      2. MANGOs sends them back to /api/mangos/callback?n=<nonce>&authCode=...
      3. The callback checks the nonce, then swaps the code for an access token *here on the server*,
         using the client secret (a Cloudflare secret, never sent to the browser).
-     4. The token is sealed (AES-GCM) into an HttpOnly cookie. The page only ever sees the name and picture via /api/mangos/me.
+     4. With that token the server reads the player's name, picture and default avatar once, then forgets the token.
+        The game keeps its own login for 30 days: an encrypted HttpOnly cookie holding only the MANGOs user id, name and picture.
+        (MANGOs tokens last minutes and cannot be renewed, so the game does not depend on them after logging in.)
+   Saves: /api/save keeps the story, bayong and garland under the MANGOs user id in Workers KV (binding SAVES).
    The game works the same with or without logging in.
 
    Settings (wrangler.jsonc "vars"):  MANGOS_CLIENT_ID, MANGOS_API, MANGOS_LOGIN_PAGE
    Secret (Cloudflare dashboard > the Worker > Settings > Variables and Secrets):  MANGOS_CLIENT_SECRET
+   KV namespace (wrangler.jsonc kv_namespaces):  SAVES  ->  garden-of-almira-saves
    ===================================================================== */
 
 const SESSION = 'almiraMangos';      // our own cookie names: never "accessToken"/"refreshToken" (MANGOs reserves those)
 const NONCE = 'almiraMangosNonce';
+const DAYS = 30, SAVE_MAX = 200 * 1024, SAVE_KEYS = ['almira.story', 'almira.bayong'];
 const enc = new TextEncoder(), dec = new TextDecoder();
 
 export default {
@@ -29,6 +34,8 @@ export default {
         case '/api/mangos/callback': return callback(req, env, url);
         case '/api/mangos/me': return me(req, env);
         case '/api/mangos/logout': return req.method === 'POST' ? logout() : json({ error: 'use POST' }, 405);
+        case '/api/mangos/avatar-model': return avatarModel(req, env);
+        case '/api/save': return saves(req, env);
       }
       return json({ error: 'not found' }, 404);
     } catch (e) {
@@ -73,41 +80,92 @@ async function callback(req, env, url) {
   const d = body && (body.data || body);
   if (!r.ok || !d || !d.accessToken) { console.error('mangos: code exchange failed', r.status); return back(url, 'failed', [clearNonce]); }
 
-  const exp = Date.parse(d.accessTokenExpiresAt) || Date.now() + 15 * 60e3;
-  const maxAge = Math.max(60, Math.floor((exp - Date.now()) / 1000));
-  const sealed = await seal(env, { t: d.accessToken, u: d.userId, e: exp });
-  return back(url, 'in', [clearNonce, cookie(SESSION, sealed, maxAge, '/api')]);
-}
-
-/* who is playing: only the name and picture leave the server */
-const seen = new Map();   // short cache so we don't ask MANGOs on every page load (docs: ~60 s, successes only)
-async function me(req, env) {
-  const raw = readCookie(req, SESSION);
-  if (!raw || !configured(env)) return json({ user: null, configured: configured(env) }, 401);
-  const s = await unseal(env, raw);
-  if (!s || s.e <= Date.now()) return json({ user: null, configured: true, expired: !!s }, 401, [cookie(SESSION, '', 0, '/api')]);
-
-  const key = s.u + ':' + s.e, hit = seen.get(key);
-  if (hit && hit.until > Date.now()) return json({ user: hit.user, configured: true });
-  const r = await fetch(api(env, '/users/me'), { headers: { Authorization: 'Bearer ' + s.t } });
-  if (!r.ok) return json({ user: null, configured: true, expired: true }, 401, [cookie(SESSION, '', 0, '/api')]);
-  const U = ((await r.json()).data || {}).User || {};
-  if (s.u && U.id && U.id !== s.u) return json({ user: null, configured: true }, 401, [cookie(SESSION, '', 0, '/api')]);
+  // read who this is, once, while the token is fresh (MANGOs tokens last minutes and cannot be renewed)
+  const auth = { headers: { Authorization: 'Bearer ' + d.accessToken } };
+  const [meR, avR] = await Promise.all([fetch(api(env, '/users/me'), auth), fetch(api(env, '/avatars'), auth).catch(() => null)]);
+  if (!meR.ok) { console.error('mangos: users/me failed', meR.status); return back(url, 'failed', [clearNonce]); }
+  const U = ((await meR.json()).data || {}).User || {};
+  if (!U.id || (d.userId && U.id !== d.userId)) return back(url, 'failed', [clearNonce]);
   const user = {
     id: U.id,
     name: U.displayName || [U.firstName, U.lastName].filter(Boolean).join(' ').trim() || 'MANGOs player',
-    avatar: U.avatarImageUrl ? new URL(U.avatarImageUrl, new URL(env.MANGOS_API).origin).href : null,
+    avatar: U.avatarImageUrl ? abs(env, U.avatarImageUrl) : null,
   };
-  seen.set(key, { user, until: Date.now() + 60e3 });
-  if (seen.size > 500) seen.clear();
-  return json({ user, configured: true });
+  // their default MANGOs avatar (3D model), if they have one: remembered so the game can offer it
+  let model = null;
+  try {
+    const list = avR && avR.ok ? (((await avR.json()).data || {}).Avatars || []) : [];
+    const mine = list.filter(a => (a.avatarType || 'avatar') === 'avatar' && a.url);
+    const pick = mine.find(a => a.isDefault) || mine[0];
+    if (pick) model = { url: abs(env, pick.url), name: pick.name || null };
+  } catch (e) { }
+  if (env.SAVES) await env.SAVES.put('profile:' + user.id, JSON.stringify({ ...user, model, at: Date.now() }));
+  const sealed = await seal(env, { ...user, m: !!model, e: Date.now() + DAYS * 864e5 });
+  return back(url, 'in', [clearNonce, cookie(SESSION, sealed, DAYS * 86400, '/api')]);
 }
 
-/* leaving: forgets the login in this game only (MANGOs has no OAuth sign-out; the token just runs out) */
-function logout() { return json({ ok: true }, 200, [cookie(SESSION, '', 0, '/api')]); }
+/* the game's own login: decrypt the cookie (null if missing, tampered, from an old secret, or past 30 days) */
+async function session(req, env) {
+  const raw = readCookie(req, SESSION);
+  if (!raw || !configured(env)) return null;
+  const s = await unseal(env, raw);
+  return s && s.id && s.e > Date.now() ? s : null;
+}
+const bye = () => cookie(SESSION, '', 0, '/api');
+
+/* who is playing: only the name and picture leave the server */
+async function me(req, env) {
+  const s = await session(req, env);
+  if (!s) return json({ user: null, configured: configured(env) }, 401, readCookie(req, SESSION) ? [bye()] : []);
+  return json({ user: { id: s.id, name: s.name, avatar: s.avatar, model: !!s.m }, configured: true, saves: !!env.SAVES });
+}
+
+/* progress saved under the MANGOs user id. GET returns it; PUT replaces it ({ data: {key: string|null}, savedAt }) */
+async function saves(req, env) {
+  const s = await session(req, env);
+  if (!s) return json({ error: 'not logged in' }, 401);
+  if (!env.SAVES) return json({ error: 'saving is not set up' }, 503);
+  const k = 'save:' + s.id;
+  if (req.method === 'GET') {
+    const v = await env.SAVES.get(k);
+    return json({ user: { id: s.id, name: s.name }, save: v ? JSON.parse(v) : null });
+  }
+  if (req.method !== 'PUT') return json({ error: 'use GET or PUT' }, 405);
+  const text = await req.text();
+  if (text.length > SAVE_MAX) return json({ error: 'too big' }, 413);
+  let body; try { body = JSON.parse(text); } catch (e) { return json({ error: 'bad json' }, 400); }
+  const data = {};
+  for (const key of SAVE_KEYS) {
+    const v = body && body.data ? body.data[key] : null;
+    if (v != null && typeof v !== 'string') return json({ error: 'bad data' }, 400);
+    data[key] = v == null ? null : v;
+  }
+  const savedAt = Number.isFinite(body.savedAt) ? Math.min(body.savedAt, Date.now() + 60e3) : Date.now();
+  await env.SAVES.put(k, JSON.stringify({ data, savedAt }));
+  return json({ ok: true, savedAt });
+}
+
+/* the player's own MANGOs avatar model, passed through so the browser can load it from this site (no CORS trouble) */
+async function avatarModel(req, env) {
+  const s = await session(req, env);
+  if (!s) return json({ error: 'not logged in' }, 401);
+  const p = env.SAVES && JSON.parse(await env.SAVES.get('profile:' + s.id) || 'null');
+  if (!p || !p.model) return json({ error: 'no avatar' }, 404);
+  const u = new URL(p.model.url);
+  if (u.protocol !== 'https:' && !env.MANGOS_API.startsWith('http://127.0.0.1')) return json({ error: 'bad url' }, 400);   // plain http only for the local test server
+  const r = await fetch(u.toString(), { cf: { cacheTtl: 3600, cacheEverything: true } });
+  const len = +r.headers.get('Content-Length') || 0;
+  if (!r.ok || len > 50 * 1024 * 1024) return json({ error: 'could not fetch the avatar' }, 502);
+  const kind = /\.vrm(\?|$)/i.test(u.pathname) ? 'vrm' : /\.gltf(\?|$)/i.test(u.pathname) ? 'gltf' : 'glb';
+  return new Response(r.body, { headers: { 'Content-Type': kind === 'gltf' ? 'model/gltf+json' : 'model/gltf-binary', 'Cache-Control': 'private, max-age=3600', 'X-Avatar-Kind': kind } });
+}
+
+/* leaving: forgets the login in this game only (MANGOs has no OAuth sign-out) */
+function logout() { return json({ ok: true }, 200, [bye()]); }
 
 /* ---------- helpers ---------- */
 const api = (env, p) => env.MANGOS_API.replace(/\/$/, '') + p;
+const abs = (env, u) => new URL(u, new URL(env.MANGOS_API).origin).href;
 function back(url, status, cookies = []) {
   const to = new URL('/', url.origin); to.searchParams.set('mangos', status);
   return new Response(null, { status: 302, headers: [['Location', to.toString()], ['Cache-Control', 'no-store'], ...cookies.map(c => ['Set-Cookie', c])] });
@@ -130,7 +188,7 @@ function unb64u(s) { const b = atob(s.replace(/-/g, '+').replace(/_/g, '/') + '=
 /* the session cookie is encrypted with a key made from the client secret, so changing the secret also signs everyone out */
 async function key(env) {
   const base = await crypto.subtle.importKey('raw', enc.encode(env.MANGOS_CLIENT_SECRET), 'HKDF', false, ['deriveKey']);
-  return crypto.subtle.deriveKey({ name: 'HKDF', hash: 'SHA-256', salt: enc.encode('garden-of-almira'), info: enc.encode('session v1') },
+  return crypto.subtle.deriveKey({ name: 'HKDF', hash: 'SHA-256', salt: enc.encode('garden-of-almira'), info: enc.encode('session v2') },
     base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
 }
 async function seal(env, obj) {

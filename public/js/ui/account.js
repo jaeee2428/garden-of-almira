@@ -1,12 +1,12 @@
 /* =====================================================================
    ui/account.js - "Log in with MANGOs" (optional). The server part is src/worker.js.
-   Shows a text link on the title screen and a row in the pause menu. Hidden when the login isn't set up
+   Shows a text link on the title screen and a row in the pause menu. Saving to the account: js/cloud-save.js. Hidden when the login isn't set up
    (no secret in Cloudflare yet, or a local preview without the worker). Playing never needs it.
    ===================================================================== */
 (() => {
 const $ = id => document.getElementById(id);
 const row = $('acctrow'), btn = $('acctbtn'), who = $('acctwho'), title = $('tacct');
-let user = null;
+let user = null, saves = false;
 
 // coming back from MANGOs: say how it went, then tidy the address bar
 const u = new URL(location.href), back = u.searchParams.get('mangos');
@@ -19,13 +19,14 @@ function draw() {
   if (user && user.avatar) { const img = new Image(); img.alt = ''; img.onerror = () => img.remove(); img.src = user.avatar; who.prepend(img); }
   btn.textContent = user ? 'Log out' : 'Log in with MANGOs';
   title.innerHTML = '';
-  if (user) { const line = document.createElement('span'), b = document.createElement('b'); b.textContent = name; line.append('Maayong pag-abot, ', b); title.append(line); }
+  if (user) { const line = document.createElement('span'), b = document.createElement('b'); b.textContent = name; line.append('Maayong pag-abot, ', b); title.append(line); if (saves) { const n = document.createElement('small'); n.className = 'ok'; n.textContent = 'your progress is kept with your MANGOs account'; title.append(n); } }
   else { const a = document.createElement('button'); a.textContent = 'Log in with MANGOs'; a.onclick = go; title.append(a); title.append(' · optional'); }
   if (back && NOTE[back] && !user) { const s = document.createElement('small'); s.textContent = NOTE[back]; title.append(s); }
 }
 function go() { location.assign('/api/mangos/login'); }
 btn.onclick = async () => {
   if (!user) return go();
+  if (window.AlmiraCloud) { await window.AlmiraCloud.push(); window.AlmiraCloud.stop(); }   // last save up, then stop
   await fetch('/api/mangos/logout', { method: 'POST', credentials: 'same-origin' }).catch(() => { });
   user = null; G.mangosUser = null; draw();
 };
@@ -36,7 +37,7 @@ btn.onclick = async () => {
     if (!st.ok || !(await st.json()).configured) return;          // not set up: stay hidden
     const r = await fetch('/api/mangos/me', { credentials: 'same-origin' });
     const j = await r.json().catch(() => ({}));
-    user = j.user || null; G.mangosUser = user;
+    user = j.user || null; saves = !!j.saves; G.mangosUser = user;
     row.hidden = false; title.hidden = false; draw();
   } catch (e) { /* offline or local preview: no login, the garden is the same */ }
 })();

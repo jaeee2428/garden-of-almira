@@ -69,7 +69,7 @@ function onReady(why) {
   if (['t', 'walk', 'notitle', 'storyshot', 'cam', 'at', 'atsp', 'specimen', 'hideui', 'validate'].some(k => params.has(k))) { G.begin(true); return; }
   let saved = null; try { saved = JSON.parse(localStorage.getItem('almira.story')); } catch (e) { }
   const t = $('title'), b = $('begin'), c = $('cont');
-  if (saved && saved.met) { c.hidden = false; b.innerHTML = 'Bag-ong sugod <small>new game</small>'; b.classList.add('quiet'); c.onclick = () => G.begin(); b.onclick = () => { try { localStorage.removeItem('almira.story'); localStorage.removeItem('almira.bayong'); } catch (e) { } location.reload(); }; setTimeout(() => c.focus(), 50); }
+  if (saved && saved.met) { c.hidden = false; b.innerHTML = 'Bag-ong sugod <small>new game</small>'; b.classList.add('quiet'); c.onclick = () => G.begin(); b.onclick = () => { try { localStorage.removeItem('almira.story'); localStorage.removeItem('almira.bayong'); localStorage.setItem('almira.savedAt', String(Date.now())); } catch (e) { } if (window.AlmiraCloud) window.AlmiraCloud.push(); setTimeout(() => location.reload(), 400); }; setTimeout(() => c.focus(), 50); }
   else { b.onclick = () => G.begin(); setTimeout(() => b.focus(), 50); }
   t.classList.add('ready');
 }

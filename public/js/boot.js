@@ -37,10 +37,12 @@ if (STORY) { const only = /[?&]storymods=([^&]*)/.exec(location.search); let sm 
 { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/css/ui.css'; document.head.appendChild(l); }   // the look of every screen: always last, after story.css
 if (/[?&]validate=/.test(location.search)) MODULES.push('dev/validate');                  // ?validate=1 : model + UI checks (dev/validate.js, tools/validate.sh)
 const t = window.__t = window.__t || [];
-for (const m of MODULES) {
+// logged in with MANGOs? bring that account's save down first (cloud-save.js; at most ~2 s, nothing for guests)
+const ready = window.AlmiraCloud && !/[?&](fresh|chapter|validate)=?/.test(location.search) ? window.AlmiraCloud.pull() : Promise.resolve();
+ready.then(() => { for (const m of MODULES) {
   const s = document.createElement('script'); s.src = m.startsWith('flowers/') ? `/${m}.js` : `/js/${m}.js`; s.async = false;
   s.onload = () => t.push([m, Math.round(performance.now())]);
   s.onerror = () => { console.error('[boot] failed to load ' + m); document.getElementById('loading').textContent = 'could not load ' + m; };
   document.body.appendChild(s);
-}
+} });
 })();

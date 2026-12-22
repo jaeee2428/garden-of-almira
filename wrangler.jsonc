@@ -1,5 +1,5 @@
 // Cloudflare Workers config: the garden is served straight from public/. A small worker (src/worker.js) answers /api/* only,
-// for logging in with a MANGOs account. Everything else never touches it.
+// for logging in with a MANGOs account and keeping saves. Everything else never touches it.
 //   Deploy from GitHub: Cloudflare dashboard > Workers & Pages > the project (build command empty, deploy command: npx wrangler deploy)
 //   By hand:            npx wrangler deploy        Local preview: npx wrangler dev   (or python3 server.py, without the login)
 //   The client secret is NOT in this file: add it in Cloudflare as a secret named MANGOS_CLIENT_SECRET
@@ -20,6 +20,10 @@
     "MANGOS_API": "https://api.mangosgo.com/api/v1",
     "MANGOS_LOGIN_PAGE": "https://mangosgo.com/oauth-login"
   },
+  // saved games and player profiles, under the MANGOs user id (Cloudflare dashboard > Storage & databases > Workers KV > garden-of-almira-saves)
+  "kv_namespaces": [
+    { "binding": "SAVES", "id": "507e62d1848940f99661cc4d5043ab00" }
+  ],
   // keep these when deploying, so a secret set in the dashboard is not wiped
   "keep_vars": true
 }
