@@ -46,7 +46,7 @@ A static site: `wrangler.jsonc` serves `public/` from Cloudflare Workers, `publi
 ## Look and credits
 - UI: no boxes, lettering over the garden in cream and gold (`css/ui.css`, loaded last); menus and cards sit on a soft haze; the journal is the one paper thing. Start screen with Magsugod / Padayon, a pause menu (Esc or the ☰ button) holding time of day, sound, picture quality, camera and keys.
 - Fonts (self-hosted in `public/fonts`, SIL OFL): Cormorant Garamond, Alegreya Sans, Caveat.
-- Icon: a gumamela (`favicon.svg`, rendered to `icon-512.png` and `apple-touch-icon.png`).
+- Icon: a sampaguita, the national flower (`favicon.svg`; `icon-512.png` and `apple-touch-icon.png` are the same flower on the night-brown of the loading screen). The loading screen opens it petal by petal.
 - Ikaw: Quaternius' Ultimate Modular Women "Formal" (CC0), animated with clips from Quaternius' Universal Animation Library (CC0), retargeted in the browser (`game/avatar-glb.js`, `?oldmotion=1` for her original clips). See `assets/avatar/LICENSE.txt`.
 - Animals: iro (dog), baka (cow), kabayo (horse) from Quaternius' Ultimate Animated Animals (CC0, `assets/animals`), ducks and ducklings on the pond, a rooster, five hens and fourteen chicks (built in code). Click any of them: they answer (bark, moo, neigh, quack, crow, cluck, peep) and react.
 - The garden: shaped beds with mulch, a stone edge and low foliage; tall plants in the middle, short ones at the edge, the same kind in drifts; the lawn stays a lawn (wild weeds only at bed edges, the path and beyond).
