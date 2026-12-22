@@ -5,7 +5,7 @@
    ===================================================================== */
 (() => {
 const $ = id => document.getElementById(id);
-const row = $('acctrow'), btn = $('acctbtn'), who = $('acctwho'), title = $('tacct'), bodyRow = $('bodyrow'), bodyBtn = $('bodybtn');
+const row = $('acctrow'), btn = $('acctbtn'), who = $('acctwho'), title = $('tacct'), bodyRow = $('bodyrow'), bodyName = $('bodyname');
 let user = null, saves = false;
 
 // coming back from MANGOs: say how it went, then tidy the address bar
@@ -24,22 +24,35 @@ function draw() {
   if (back && NOTE[back] && !user) { const s = document.createElement('small'); s.textContent = NOTE[back]; title.append(s); }
 }
 function go() { location.assign('/api/mangos/login'); }
-function askBody(mine) {
+// the bodies you can walk as: Ikaw, then each of your MANGOs avatars (your MANGOs default first)
+let bodies = [];
+const bodyLabel = id => { const b = id === 'mangos' ? bodies.find(x => x.def) || bodies[1] : bodies.find(x => x.id === id); return b ? b.name : 'Ikaw'; };   // plain 'mangos' (saved before Dec 22) = the default
+function showBody() {
+  const id = (G.avatar && G.avatar.bodyId) || 'ikaw', failed = G.avatar && G.avatar.bodyFailed;
+  bodyName.textContent = bodyLabel(id) + (failed && id === 'ikaw' && failed !== 'ikaw' ? ' (' + bodyLabel(failed) + ' could not load)' : '');
+}
+function stepBody(d) {
+  const now = (G.avatar && G.avatar.bodyId) || 'ikaw', i = Math.max(0, bodies.findIndex(b => b.id === now || (now === 'mangos' && b.def))), next = bodies[(i + d + bodies.length) % bodies.length];
+  if (!next || next.id === now) return; if (G.avatar) G.avatar.bodyFailed = null;
+  bodyName.textContent = next.name + ' …'; G.setBody(next.id);                                // loads it (a second or two the first time), then she becomes it right where she stands
+}
+function askBody() {
   const el = document.createElement('div'); el.id = 'lawaspick';
-  el.innerHTML = '<div class="sheet"><small>Lawas · your body in the garden</small><h3>Kinsa ang molakaw sa hardin?</h3><p>Who walks in the garden?</p>' +
-    '<div class="opts"><button data-b="ikaw"><b>Ikaw</b><span>Lola Almira\'s granddaughter</span></button><button data-b="mangos"><b>Akong avatar</b><span>your MANGOs avatar</span></button></div>' +
-    '<p class="note">You can change this any time: Esc, then Lawas.</p></div>';
+  el.innerHTML = '<div class="sheet"><small>Lawas · your body in the garden</small><h3>Kinsa ang molakaw sa hardin?</h3><p>Who walks in the garden?</p><div class="opts"></div>' +
+    '<p class="note">You can change this any time: Esc, then Lawas ‹ ›.</p></div>';
+  const opts = el.querySelector('.opts'), now = (G.bodyChoice && G.bodyChoice()) || 'ikaw';
+  for (const b of bodies) { const bt = document.createElement('button'); bt.innerHTML = '<b></b><span></span>'; bt.querySelector('b').textContent = b.id === 'ikaw' ? 'Ikaw' : b.name;
+    bt.querySelector('span').textContent = b.id === 'ikaw' ? "Lola Almira's granddaughter" : b.def ? 'your MANGOs avatar · default' : 'your MANGOs avatar';
+    if (b.id === now) bt.classList.add('now');
+    bt.onclick = () => { el.classList.remove('on'); setTimeout(() => el.remove(), 400); if (b.id !== ((G.avatar && G.avatar.bodyId) || 'ikaw')) G.setBody(b.id); else { try { localStorage.setItem('almira.body', b.id); } catch (e) { } } };
+    opts.appendChild(bt); }
   document.body.appendChild(el); requestAnimationFrame(() => el.classList.add('on'));
-  el.querySelectorAll('button').forEach(b => { if ((b.dataset.b === 'mangos') === mine) b.classList.add('now'); b.onclick = () => {
-    const want = b.dataset.b; el.classList.remove('on'); setTimeout(() => el.remove(), 400);
-    if ((want === 'mangos') !== mine) G.setBody(want); else { try { localStorage.setItem('almira.body', want); } catch (e) { } }
-  }; });
 }
 btn.onclick = async () => {
   if (!user) return go();
   if (window.AlmiraCloud) { await window.AlmiraCloud.push(); window.AlmiraCloud.stop(); }   // last save up, then stop
   await fetch('/api/mangos/logout', { method: 'POST', credentials: 'same-origin' }).catch(() => { });
-  user = null; G.mangosUser = null; bodyRow.hidden = true; try { localStorage.removeItem('almira.body'); } catch (e) { } draw();
+  user = null; G.mangosUser = null; bodyRow.hidden = true; if (G.avatar && G.avatar.bodyId !== 'ikaw' && G.setBody) G.setBody('ikaw', { quiet: true }); try { localStorage.removeItem('almira.body'); } catch (e) { } draw();
 };
 
 (async () => {
@@ -50,14 +63,13 @@ btn.onclick = async () => {
     const j = await r.json().catch(() => ({}));
     user = j.user || null; saves = !!j.saves; G.mangosUser = user;
     row.hidden = false; title.hidden = false; draw();
-    // Lawas (body): walk as Ikaw or as your own MANGOs avatar, when you have one. Changing it reloads (progress is saved).
-    if (user && user.model && G.setBody) {
-      const mine = (() => { try { return localStorage.getItem('almira.body') === 'mangos'; } catch (e) { return false; } })();
-      bodyRow.hidden = false;
-      bodyBtn.textContent = mine ? (G.avatar && G.avatar.body === 'ikaw-fallback' ? 'Ikaw (your avatar could not load)' : 'Your MANGOs avatar') : 'Ikaw';
-      bodyBtn.onclick = () => G.setBody(mine ? 'ikaw' : 'mangos');
-      // just logged in: ask once who walks in the garden (the answer can be changed later in the menu > Lawas)
-      if (back === 'in') askBody(mine);
+    // Lawas (body): walk as Ikaw or as one of your MANGOs avatars; switching happens on the spot (no reload) and is saved with your progress
+    const models = (user && user.models) || [];
+    if (user && models.length && G.setBody) {
+      bodies = [{ id: 'ikaw', name: 'Ikaw' }, ...models.map(m => ({ id: 'mangos:' + m.id, name: m.name, def: m.def }))];
+      bodyRow.hidden = false; showBody(); G.onBodyChange(showBody);
+      $('bodyprev').onclick = () => stepBody(-1); $('bodynext').onclick = () => stepBody(1);
+      if (back === 'in') askBody();                                                         // just logged in: ask once who walks in the garden
     }
   } catch (e) { /* offline or local preview: no login, the garden is the same */ }
 })();

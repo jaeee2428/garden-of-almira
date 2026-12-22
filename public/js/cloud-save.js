@@ -7,7 +7,7 @@
    Guests: one quick 401 and nothing else happens. The server side is src/worker.js (/api/save).
    ===================================================================== */
 (() => {
-const KEYS = ['almira.story', 'almira.bayong'], AT = 'almira.savedAt', WHO = 'almira.syncUser';
+const KEYS = ['almira.story', 'almira.bayong', 'almira.body'], AT = 'almira.savedAt', WHO = 'almira.syncUser';
 const ls = {
   get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } },
   set: (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { } },

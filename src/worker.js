@@ -20,7 +20,7 @@
 
 const SESSION = 'almiraMangos';      // our own cookie names: never "accessToken"/"refreshToken" (MANGOs reserves those)
 const NONCE = 'almiraMangosNonce';
-const DAYS = 30, SAVE_MAX = 200 * 1024, SAVE_KEYS = ['almira.story', 'almira.bayong'];
+const DAYS = 30, SAVE_MAX = 200 * 1024, SAVE_KEYS = ['almira.story', 'almira.bayong', 'almira.body'];
 const enc = new TextEncoder(), dec = new TextDecoder();
 
 export default {
@@ -91,16 +91,16 @@ async function callback(req, env, url) {
     name: U.displayName || [U.firstName, U.lastName].filter(Boolean).join(' ').trim() || 'MANGOs player',
     avatar: U.avatarImageUrl ? abs(env, U.avatarImageUrl) : null,
   };
-  // their default MANGOs avatar (3D model), if they have one: remembered so the game can offer it
-  let model = null;
+  // their MANGOs avatars (3D models), remembered so the game can offer each of them; the default first
+  let models = [];
   try {
     const list = avR && avR.ok ? (((await avR.json()).data || {}).Avatars || []) : [];
-    const mine = list.filter(a => (a.avatarType || 'avatar') === 'avatar' && a.url);
-    const pick = mine.find(a => a.isDefault) || mine[0];
-    if (pick) model = { url: abs(env, pick.url), name: pick.name || null };
+    models = list.filter(a => (a.avatarType || 'avatar') === 'avatar' && a.url)
+      .sort((a, b) => (b.isDefault ? 1 : 0) - (a.isDefault ? 1 : 0))
+      .map(a => ({ id: String(a.id), url: abs(env, a.url), name: niceName(a), def: !!a.isDefault }));
   } catch (e) { }
-  if (env.SAVES) await env.SAVES.put('profile:' + user.id, JSON.stringify({ ...user, model, at: Date.now() }));
-  const sealed = await seal(env, { ...user, m: !!model, e: Date.now() + DAYS * 864e5 });
+  if (env.SAVES) await env.SAVES.put('profile:' + user.id, JSON.stringify({ ...user, models, model: models[0] || null, at: Date.now() }));
+  const sealed = await seal(env, { ...user, m: models.length, e: Date.now() + DAYS * 864e5 });
   return back(url, 'in', [clearNonce, cookie(SESSION, sealed, DAYS * 86400, '/api')]);
 }
 
@@ -117,7 +117,9 @@ const bye = () => cookie(SESSION, '', 0, '/api');
 async function me(req, env) {
   const s = await session(req, env);
   if (!s) return json({ user: null, configured: configured(env) }, 401, readCookie(req, SESSION) ? [bye()] : []);
-  return json({ user: { id: s.id, name: s.name, avatar: s.avatar, model: !!s.m }, configured: true, saves: !!env.SAVES });
+  const p = s.m && env.SAVES ? JSON.parse(await env.SAVES.get('profile:' + s.id) || 'null') : null;
+  const models = p && p.models ? p.models.map(m => ({ id: m.id, name: m.name, def: m.def })) : [];
+  return json({ user: { id: s.id, name: s.name, avatar: s.avatar, model: !!s.m, models }, configured: true, saves: !!env.SAVES });
 }
 
 /* progress saved under the MANGOs user id. GET returns it; PUT replaces it ({ data: {key: string|null}, savedAt }) */
@@ -145,19 +147,34 @@ async function saves(req, env) {
   return json({ ok: true, savedAt });
 }
 
-/* the player's own MANGOs avatar model, passed through so the browser can load it from this site (no CORS trouble) */
+/* the player's own MANGOs avatar model, passed through so the browser can load it from this site (no CORS trouble).
+   .glb and .vrm go through as they are; a .gltf with separate .bin / texture files comes back as one .gltf with those files inside it. */
 async function avatarModel(req, env) {
   const s = await session(req, env);
   if (!s) return json({ error: 'not logged in' }, 401);
   const p = env.SAVES && JSON.parse(await env.SAVES.get('profile:' + s.id) || 'null');
-  if (!p || !p.model) return json({ error: 'no avatar' }, 404);
-  const u = new URL(p.model.url);
+  const want = new URL(req.url).searchParams.get('id'), list = (p && (p.models || (p.model ? [p.model] : []))) || [];
+  const pick = (want && list.find(m => m.id === want)) || list[0];
+  if (!pick) return json({ error: 'no avatar' }, 404);
+  const u = new URL(pick.url);
   if (u.protocol !== 'https:' && !env.MANGOS_API.startsWith('http://127.0.0.1')) return json({ error: 'bad url' }, 400);   // plain http only for the local test server
   const r = await fetch(u.toString(), { cf: { cacheTtl: 3600, cacheEverything: true } });
   const len = +r.headers.get('Content-Length') || 0;
   if (!r.ok || len > 50 * 1024 * 1024) return json({ error: 'could not fetch the avatar' }, 502);
-  const kind = /\.vrm(\?|$)/i.test(u.pathname) ? 'vrm' : /\.gltf(\?|$)/i.test(u.pathname) ? 'gltf' : 'glb';
-  return new Response(r.body, { headers: { 'Content-Type': kind === 'gltf' ? 'model/gltf+json' : 'model/gltf-binary', 'Cache-Control': 'private, max-age=3600', 'X-Avatar-Kind': kind } });
+  const kind = /\.vrm$/i.test(u.pathname) ? 'vrm' : /\.gltf$/i.test(u.pathname) ? 'gltf' : 'glb';
+  const head = { 'Cache-Control': 'private, max-age=3600', 'X-Avatar-Kind': kind };
+  if (kind !== 'gltf') return new Response(r.body, { headers: { ...head, 'Content-Type': 'model/gltf-binary' } });
+  const gl = await r.json(); let total = 0;
+  const inline = async item => {
+    if (!item.uri || item.uri.startsWith('data:')) return;
+    const fu = new URL(item.uri, u); if (fu.origin !== u.origin) return;                  // only files next to the avatar, on the same server
+    const fr = await fetch(fu.toString(), { cf: { cacheTtl: 3600, cacheEverything: true } }); if (!fr.ok) return;
+    const bytes = new Uint8Array(await fr.arrayBuffer()); total += bytes.length; if (total > 50 * 1024 * 1024) throw new Error('too big');
+    let bin = ''; for (let i = 0; i < bytes.length; i += 32768) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 32768));
+    item.uri = 'data:' + (item.mimeType || fr.headers.get('Content-Type') || 'application/octet-stream') + ';base64,' + btoa(bin);
+  };
+  try { await Promise.all([...(gl.buffers || []), ...(gl.images || [])].map(inline)); } catch (e) { return json({ error: 'avatar too big' }, 413); }
+  return new Response(JSON.stringify(gl), { headers: { ...head, 'Content-Type': 'model/gltf+json' } });
 }
 
 /* leaving: forgets the login in this game only (MANGOs has no OAuth sign-out) */
@@ -165,6 +182,8 @@ function logout() { return json({ ok: true }, 200, [bye()]); }
 
 /* ---------- helpers ---------- */
 const api = (env, p) => env.MANGOS_API.replace(/\/$/, '') + p;
+// "1797925303991-1797495015419-Tawan--Nursing-Mascot.glb" -> "Tawan Nursing Mascot"
+const niceName = a => a.name || decodeURIComponent(String(a.url).split('/').pop()).replace(/\.(glb|gltf|vrm)$/i, '').replace(/^(\d{8,}-)+/, '').replace(/[-_]+/g, ' ').replace(/\(\d+\)|\s\d+\s*$/g, '').replace(/\s+/g, ' ').trim() || '3D avatar';
 const abs = (env, u) => new URL(u, new URL(env.MANGOS_API).origin).href;
 function back(url, status, cookies = []) {
   const to = new URL('/', url.origin); to.searchParams.set('mangos', status);

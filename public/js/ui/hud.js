@@ -28,7 +28,7 @@ qprev.onclick = () => { if (at > 0) setQualityChoice(ORDER[at - 1]); };
 qnext.onclick = () => { if (at < ORDER.length - 1) setQualityChoice(ORDER[at + 1]); };
 
 // every other two-way choice in the menu gets the same ‹ value › look: either arrow switches it (Pass time, Sound, Camera, Lawas)
-for (const id of ['autotime', 'sound', 'mode', 'bodybtn']) {
+for (const id of ['autotime', 'sound', 'mode']) {
   const btn = $(id); if (!btn || btn.parentElement.classList.contains('qpick')) continue;
   const wrap = document.createElement('span'); wrap.className = 'qpick'; btn.replaceWith(wrap);
   const arrow = (ch, label) => { const a = document.createElement('button'); a.textContent = ch; a.setAttribute('aria-label', label); a.onclick = () => btn.click(); return a; };
