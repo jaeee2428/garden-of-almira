@@ -210,3 +210,16 @@ body.story #hint { display: none; }
 #st-end .day img { border: 1.5px solid rgba(240,192,112,.6) !important; }
 
 @media (max-width: 760px) { :root { --edge: 14px; } #hint { display: none; } #st-keys { display: none; } }
+
+/* MANGOs login (optional): plain text like the rest */
+#tacct { margin: 14px 0 0; font: italic 15px var(--serif); color: var(--dim); text-shadow: var(--shadow); display: flex; flex-direction: column; align-items: center; gap: 4px; }
+#tacct[hidden] { display: none; }
+#tacct button { font: 600 16px var(--serif); color: var(--cream); background: none; border: 0; border-bottom: 1.5px solid rgba(240,192,112,.6); padding: 0 0 1px; cursor: pointer; text-shadow: var(--shadow); }
+#tacct button:hover { color: var(--gold); }
+#tacct b { color: var(--gold); font-weight: 600; font-style: normal; }
+#tacct small { font: 500 12px var(--sans); color: #f0b49a; font-style: normal; }
+#bar .mrow[hidden] { display: none; }
+#bar .acct { display: flex; align-items: center; gap: 10px; }
+#acctwho { display: flex; align-items: center; gap: 8px; font: italic 16px var(--serif); color: var(--gold); text-shadow: var(--shadow); }
+#acctwho[hidden] { display: none; }
+#acctwho img { width: 24px; height: 24px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 1.5px rgba(240,192,112,.7); }

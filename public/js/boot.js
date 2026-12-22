@@ -29,7 +29,7 @@ const MODULES = [
   // 5 · folk-tale lights, then the animals
   'fx/magic', 'fauna/common', 'fauna/chickens', 'fauna/birds', 'fauna/insects', 'fauna/night-glow', 'fauna/animals',
   // 6 · player, interaction, HUD, loop (starts rendering), sound, dev switches
-  'game/controls', 'game/avatar', 'game/avatar-glb', 'game/interaction', 'ui/hud', 'game/loop', 'audio/soundscape', 'dev/debug',
+  'game/controls', 'game/avatar', 'game/avatar-glb', 'game/interaction', 'ui/hud', 'ui/account', 'game/loop', 'audio/soundscape', 'dev/debug',
 ];
 // the story (Lola Almira, journal, chapters): on unless ?story=0
 if (STORY) { const only = /[?&]storymods=([^&]*)/.exec(location.search); let sm = ['story/story-data', 'story/story-poems', 'story/cine', 'story/lola', 'story/people', 'story/ikaw-story', 'story/house-story', 'story/house-interior', 'story/memories', 'story/story'];   // &storymods=a,b (dev): load only these story modules

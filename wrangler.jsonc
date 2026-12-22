@@ -1,12 +1,25 @@
-// Cloudflare Workers config: the garden is a static site, served straight from public/ (no server code).
-//   Deploy from GitHub: Cloudflare dashboard > Workers & Pages > Create > Import a repository (build command empty, deploy command: npx wrangler deploy)
-//   By hand:            npx wrangler deploy        Local preview: npx wrangler dev   (or python3 server.py)
+// Cloudflare Workers config: the garden is served straight from public/. A small worker (src/worker.js) answers /api/* only,
+// for logging in with a MANGOs account. Everything else never touches it.
+//   Deploy from GitHub: Cloudflare dashboard > Workers & Pages > the project (build command empty, deploy command: npx wrangler deploy)
+//   By hand:            npx wrangler deploy        Local preview: npx wrangler dev   (or python3 server.py, without the login)
+//   The client secret is NOT in this file: add it in Cloudflare as a secret named MANGOS_CLIENT_SECRET
+//   (dashboard > Workers & Pages > garden-of-almira > Settings > Variables and Secrets > Add > Type: Secret).
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "garden-of-almira",
+  "main": "src/worker.js",
   "compatibility_date": "2026-12-01",
   "assets": {
     "directory": "./public",
-    "not_found_handling": "404-page"
-  }
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/api/*"]
+  },
+  "vars": {
+    "MANGOS_CLIENT_ID": "25e3da00-c5d1-4d44-baed-4f36375a7942",
+    "MANGOS_API": "https://api.mangosgo.com/api/v1",
+    "MANGOS_LOGIN_PAGE": "https://mangosgo.com/oauth-login"
+  },
+  // keep these when deploying, so a secret set in the dashboard is not wiped
+  "keep_vars": true
 }

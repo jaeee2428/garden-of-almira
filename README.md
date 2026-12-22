@@ -76,3 +76,14 @@ The code is split by responsibility; see **[docs/ARCHITECTURE.md](docs/ARCHITECT
 - Weeds are flower-like and unlabeled; the 14 named flowers are the ones you can click (card + bayong).
 - Cards describe Visayan folk and herbal practice (mostly medicinal, some cultural) from public Philippine ethnobotany sources (StuartXchange, Philippine Traditional Knowledge Digital Library). They are folk uses, not medical advice, and were not checked by a Cebuano healer.
 - The text of Erlinda Alburo's "Garden of Almira" could not be found online, so the plant list is typical of Cebuano gardens, not taken from the work.
+
+## Log in with MANGOs (optional)
+
+Players can log in with their MANGOs account from the title screen or the pause menu (Esc). It is optional: the garden plays the same without it.
+`src/worker.js` handles it on Cloudflare using the MANGOs OAuth flow, because the game is not hosted on `*.mangosgo.com`.
+The code is swapped for a token on the server, and the token is kept in an encrypted HttpOnly cookie. The page only ever gets the player's name and picture.
+
+To turn it on:
+1. In the MANGOs app settings (needs maintainer access): App URL `https://garden-of-almira.jadejaena.workers.dev/`, Allowed redirect domains `garden-of-almira.jadejaena.workers.dev`.
+2. In Cloudflare: Workers & Pages > garden-of-almira > Settings > Variables and Secrets > Add, Type **Secret**, name `MANGOS_CLIENT_SECRET`, value = the client secret. Never put it in the code.
+The client ID and API addresses are in `wrangler.jsonc` under `vars`. Until the secret is added, the login link stays hidden.
