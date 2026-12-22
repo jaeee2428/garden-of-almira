@@ -96,7 +96,7 @@ function act(lines, cb) { const sp = lines.find(l => Array.isArray(l) && l[0] &&
 G.systems.add('storySub', (t, dt) => { if (cur && (subT -= dt) <= 0) next(); }, { order: 92 });
 
 function chapterCard(ch, cb) {                                // the title card over a day that passes: the light sweeps to the chapter's hour
-  card.querySelector('.n').textContent = ch.n; card.querySelector('.t').textContent = ch.title; card.querySelector('.l').textContent = '“' + ch.line[0] + '”'; card.querySelector('.e').textContent = ch.line[1];
+  card.querySelector('.n').textContent = ch.n; { const t = card.querySelector('.t'); t.textContent = ch.title; if (ch.ten && ch.ten !== ch.title) { const s2 = document.createElement('small'); s2.className = 'te'; s2.textContent = ch.ten; t.appendChild(s2); } }   // the title, and its English under it card.querySelector('.l').textContent = '“' + ch.line[0] + '”'; card.querySelector('.e').textContent = ch.line[1];
   card.querySelector('.f').textContent = ch.fresh || ''; card.classList.add('on'); G.autoTime = false;
   if (params.get('storyshot') === 'card') { G.hud.setTime(ch.u); return; }
   if (Math.abs(G.timeU - ch.u) < .02) G.hud.setTime(ch.u); else cine.timeTo(ch.u, 5.2);
@@ -109,14 +109,14 @@ const STEPS = [['Timailhan', 'clues'], ['Pahina', 'fill the page'], ['Bulak', 'f
 function stepIndex(id) { if (!id) return -1; if (st.picked[id]) return 3; if (filled(id)) return 2; const pg = page(id), f = st.found[id] || []; return f.length >= pg.clues.filter(c => c.kind !== 'lola').length ? 1 : 0; }
 function refreshGoal() {
   const id = pageId(), n = st.solved.length + 1, chId = chapter().id, C = chapter();
-  $('st-chap').innerHTML = '<span>' + esc(C.n) + '</span><b>' + esc(C.title) + '</b>' + (C.goal ? '<i>' + esc(C.goal[0]) + ' · ' + esc(C.goal[1]) + '</i>' : '');
+  $('st-chap').innerHTML = '<span>' + esc(C.n) + '</span><b>' + esc(C.title) + (C.ten && C.ten !== C.title ? ' <small>' + esc(C.ten) + '</small>' : '') + '</b>' + (C.goal ? '<i>' + esc(C.goal[0]) + ' · ' + esc(C.goal[1]) + '</i>' : '');
   steps.innerHTML = ''; const si = st.met && id ? stepIndex(id) : -1;
   if (si >= 0) STEPS.forEach(([c, e], i) => { const d = el('span', i < si ? 'done' : i === si ? 'now' : '', c); d.title = e; steps.appendChild(d); });
   if (!st.met) { goal.innerHTML = 'Adto kang Lola sa papag ilawom sa ilang-ilang · <i>go to Lola on the bamboo bench</i>'; return; }
   if (brownoutNow() && !st.lamp) { goal.innerHTML = '<b>Brownout</b> · kuhaa ang lamparilla sa balkon · <i>take the lamp from the balcony</i>'; return; }
   if (chId === 'fiesta') { goal.innerHTML = st.done ? '<b>Pagmata</b> · imo na ning hardin · <i>the garden is yours now</i>' : st.garland ? '<b>Fiesta</b> · basaha kang Lola ang libro · <i>read Lola the book</i>' : '<b>Fiesta</b> · adto kang Lola · <i>go to Lola, thread her a garland</i>'; return; }
   if (!briefed()) { steps.innerHTML = ''; goal.innerHTML = 'Adto kang Lola sa papag · <i>go to Lola, she will tell you about today</i>'; return; }
-  if (!id) { goal.innerHTML = '<b>' + esc(chapter().title) + '</b>'; return; }
+  if (!id) { goal.innerHTML = '<b>' + esc(chapter().title) + '</b>' + (chapter().ten ? ' <small>' + esc(chapter().ten) + '</small>' : ''); return; }
   const pg = page(id), pk = st.picked[id];
   const step = pk ? 'ihatod kang Lola (Enter) · <i>bring it to Lola</i>' : filled(id) ? 'pangitaa ug pupha ang bulak · <i>find the flower (hold O to smell for it)</i>' : si === 1 ? 'ablihi ang journal (J), pun-a ang pahina · <i>open the journal, fill the page</i>' : 'pangitaa ang mga timailhan · <i>follow the marker to the clues</i>';
   goal.innerHTML = '<b>Pahina ' + n + ' / 18</b>' + (pg.placeholder ? ' <span class="ph">placeholder</span>' : '') + ' · ' + step;
@@ -166,13 +166,13 @@ function renderJournal() {
   const L = jr.querySelector('.left'), R = jr.querySelector('.right'), tabs = jr.querySelector('.tabs'), id = pageId();
   tabs.innerHTML = ''; [['page', 'Pahina'], ['all', 'Tanang pahina'], ['tales', 'Mga sugilanon']].forEach(([k, n]) => { const b = el('button', jTab === k ? 'on' : '', n); b.onclick = () => { jTab = k; renderJournal(); }; tabs.appendChild(b); });
   if (jTab === 'tales') {
-    L.innerHTML = '<h4>Mga sugilanon nga akong nadungog</h4><p class="dim">Stories I heard</p>' + Object.entries(S.tales).map(([k, t]) => st.tales.includes(k) ? `<p class="tale"><b>${esc(t.title)}</b> <span class="dim">· ${t.type} · ${esc(t.src)}</span></p>` : '<p class="dim">· · · (wala pa madungog · not yet heard)</p>').join('');
+    L.innerHTML = '<h4>Mga sugilanon nga akong nadungog</h4><p class="dim">Stories I heard</p>' + Object.entries(S.tales).map(([k, t]) => st.tales.includes(k) ? `<p class="tale"><b>${esc(t.title)}</b>${t.ten ? ` <span class="ten">${esc(t.ten)}</span>` : ''} <span class="dim">· ${t.type} · ${esc(t.src)}</span></p>` : '<p class="dim">· · · (wala pa madungog · not yet heard)</p>').join('');
     R.innerHTML = st.tales.length ? st.tales.map(k => `<p class="lolahand">${S.tales[k].lines.map(l => esc(l[1])).join(' ')}</p>`).join('') : '<p class="dim">Walk past people in the garden at the right hour, or sit with them (L).</p>'; return;
   }
   if (jTab === 'all') {
     L.innerHTML = '<h4>Ang libro ni Lola</h4><p class="dim">18 pages · one per flower</p><div class="dots">' + G.FLOWER_ORDER.map(f => `<span class="${st.solved.includes(f) ? 'ok' : f === id ? 'now' : ''}" title="${st.solved.includes(f) ? esc(info(f).ceb) : '???'}">${st.solved.includes(f) ? '' : ''}</span>`).join('') + '</div>' +
       (st.solved.length ? '<p class="hd">Mga balak · poems</p>' + st.solved.map(f => { const pm = S.poemFor(f); return `<p class="lolahand"><b>${esc(info(f).ceb)}</b> · ${esc(pm.ceb[0])}</p>`; }).join('') : '');
-    R.innerHTML = S.chapters.map((c, i) => `<p class="${i === st.ch ? 'now' : ''}"><b>${esc(c.n)}</b> · ${esc(c.title)}${i <= st.ch ? ` <button class="redo" data-ch="${i}">Sugdi pag-usab · restart</button>` : ''}<br><span class="dim">${c.pages.map(p => st.solved.includes(p) ? esc(info(p).ceb) : '???').join(' · ') || '·'}</span></p>`).join('');
+    R.innerHTML = S.chapters.map((c, i) => `<p class="${i === st.ch ? 'now' : ''}"><b>${esc(c.n)}</b> · ${esc(c.title)}${c.ten && c.ten !== c.title ? ` <span class="ten">(${esc(c.ten)})</span>` : ''}${i <= st.ch ? ` <button class="redo" data-ch="${i}">Sugdi pag-usab · restart</button>` : ''}<br><span class="dim">${c.pages.map(p => st.solved.includes(p) ? esc(info(p).ceb) : '???').join(' · ') || '·'}</span></p>`).join('');
     R.querySelectorAll('.redo').forEach(b => b.onclick = () => restartChapter(+b.dataset.ch)); return;
   }
   if (!st.met || !id) { L.innerHTML = '<h4>Ang libro ni Lola</h4><p class="dim">Lola has not given you her journal yet.</p>'; R.innerHTML = ''; return; }
@@ -349,7 +349,7 @@ function ending() {
   say(lines, () => { cine.release(); G.awaken && G.awaken(); G.petalBurst && G.petalBurst(G.lola.pos().add(new V3(0, 1.4, 0)), 200); st.done = true; save(); refreshGoal(); const o = $('pit'); if (o) { o.classList.add('show'); setTimeout(() => o.classList.remove('show'), 6500); } setTimeout(showEnd, 3200); });
 }
 function showEnd() {
-  const E = FS.epilogue; endEl.querySelector('h3').textContent = E.title; endEl.querySelector('.c').textContent = '“' + E.ceb + '”'; endEl.querySelector('.e').textContent = E.en; endEl.querySelector('.note').textContent = E.note;
+  const E = FS.epilogue; endEl.querySelector('h3').textContent = E.title; if (E.ten) { const s3 = document.createElement('small'); s3.className = 'te'; s3.textContent = E.ten; endEl.querySelector('h3').appendChild(s3); } endEl.querySelector('.c').textContent = '“' + E.ceb + '”'; endEl.querySelector('.e').textContent = E.en; endEl.querySelector('.note').textContent = E.note;
   endEl.querySelector('.day').innerHTML = (st.solved.length ? st.solved : G.FLOWER_ORDER).map(p => `<img src="/flowers/${p}/photo.jpg" alt="${esc(info(p).ceb)}" title="${esc(info(p).ceb)}">`).join('');
   if (document.pointerLockElement) document.exitPointerLock(); endEl.classList.add('on');
 }

@@ -251,3 +251,9 @@ body.story #hint { display: none; }
 #lawaspick .opts button.now { border-bottom-color: var(--gold); }
 #lawaspick .note { font: 500 12px var(--sans); font-style: normal; letter-spacing: .04em; }
 body:has(#lawaspick.on) #title .plate, body:has(#lawaspick.on) #title .foot { opacity: 0; transition: opacity .4s; }
+
+/* English under the Cebuano titles */
+#st-card .t .te, #st-end h3 .te { display: block; font: italic 400 clamp(18px, 2.2vw, 26px) var(--serif); color: rgba(241,228,198,.78); letter-spacing: .01em; margin-top: .35em; }
+#st-chap b small, #st-goal small { font: italic 400 .62em var(--serif); color: var(--dim); margin-left: .35em; }
+#st-journal .ten { font-style: italic; opacity: .75; }
+#title .greet span { opacity: .75; text-transform: none; letter-spacing: .04em; font-style: italic; }
