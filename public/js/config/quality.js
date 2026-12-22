@@ -33,6 +33,7 @@ function guess(gpu) {
   if (/intel/.test(g)) return /iris|arc/.test(g) && cores >= 8 ? 1 : 0;           // HD / UHD Graphics: Lite; Iris Xe / Arc: Balanced
   if (/mali|adreno|powervr|videocore|vivante/.test(g)) return 0;
   if (/radeon/.test(g) && !/rx|pro|vii|r9|r7 [0-9]{3}x/.test(g)) return 1;           // "AMD Radeon(TM) Graphics" = laptop integrated
+  if (/apple a\d/.test(g)) return 1;                                                // phone-class Apple chips (A-series, e.g. MacBooks with an A18 Pro): Balanced
   if (/nvidia|geforce|rtx|gtx|quadro|radeon rx|apple m|apple gpu|apple/.test(g)) return cores <= 4 ? 1 : 2;
   return 1;                                                                          // unknown: the middle
 }

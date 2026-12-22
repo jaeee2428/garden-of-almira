@@ -194,6 +194,18 @@ G.swayPlants = t => {
   G.pulsing = pulsing; G.stats.drawn = drawn;
 };
 
+/* ---------- far versions of scattered patches ----------
+   Every chunk of scattered weeds, wildflowers and grass also gets a sparse twin: every Nth copy, each a little bigger, so a patch
+   far away looks just as full for a third of the triangles. G.updateCover shows the full chunk near you and the twin farther off. */
+G.FAR = G.FAR || { keep: G.QL.level === 2 ? 2 : 3 };
+G.sparseTwin = (m, arr) => {
+  const keep = G.FAR.keep, n = arr.length / 16, out = [], grow = Math.cbrt(keep) * .85;      // a bit bigger, not the full volume back
+  for (let i = 0; i < n; i += keep) for (let j = 0; j < 16; j++) out.push(j < 12 && j % 4 !== 3 ? arr[i * 16 + j] * grow : arr[i * 16 + j]);
+  if (!out.length) return null;
+  const t = m.clone(m.name + '_far'); t.thinInstanceSetBuffer('matrix', new Float32Array(out), 16, true); t.thinInstanceRefreshBoundingInfo(true); t.doNotSyncBoundingInfo = true; t.isPickable = false; t.setEnabled(false);
+  return t;
+};
+
 /* ---------- ground cover: meadow flowers and grass tufts ---------- */
 (function groundcover() {
   if (NO.includes('cover')) { G.cover = []; G.updateCover = () => { }; return; }
@@ -205,7 +217,7 @@ G.swayPlants = t => {
       const s = Rr(scMin, scMax, r);
       M4.ComposeToRef(new V3(s, s * Rr(ySq[0], ySq[1], r), s), B.Quaternion.RotationYawPitchRoll(r() * 6.28, tilt ? Rr(-tilt, tilt, r) : 0, tilt ? Rr(-tilt, tilt, r) : 0), new V3(x, hFn(x, z) - .015, z), tmp);
       const key = Math.floor(x / CELL) + ',' + Math.floor(z / CELL) + ',' + Math.floor(r() * srcs.length), arr = cells.get(key) || []; arr.push(...tmp.toArray()); cells.set(key, arr); n++; }
-    for (const [key, arr] of cells) { const [cx, cz, vi] = key.split(',').map(Number), m = new B.Mesh('cov' + key, scene); (vds.get(srcs[vi]) || (vds.set(srcs[vi], B.VertexData.ExtractFromMesh(srcs[vi])), vds.get(srcs[vi]))).applyToMesh(m); m.material = srcs[vi].material; m.isPickable = false; m.thinInstanceSetBuffer('matrix', new Float32Array(arr), 16, true); m.thinInstanceRefreshBoundingInfo(true); G.cover.push({ m, x: (cx + .5) * CELL, z: (cz + .5) * CELL }); }
+    for (const [key, arr] of cells) { const [cx, cz, vi] = key.split(',').map(Number), m = new B.Mesh('cov' + key, scene); (vds.get(srcs[vi]) || (vds.set(srcs[vi], B.VertexData.ExtractFromMesh(srcs[vi])), vds.get(srcs[vi]))).applyToMesh(m); m.material = srcs[vi].material; m.isPickable = false; m.thinInstanceSetBuffer('matrix', new Float32Array(arr), 16, true); m.thinInstanceRefreshBoundingInfo(true); G.cover.push({ m, lo: G.sparseTwin(m, arr), x: (cx + .5) * CELL, z: (cz + .5) * CELL, h: CELL / 2 }); }
   };
   if (!NO.includes('wf')) fill(wf, Math.round(5000 * Q), 46, .5, .8, 1.5, .12, [.8, 1.3], (x, z) => { const e = bedEdgeDist(x, z); return (e > 0 && e < 1.6) || G.path.dist(x, z) < 2.6 || Math.hypot(x, z) > 34; });   // along bed edges and the path, and wild past the garden
   if (!NO.includes('grass')) fill(gr, Math.round(24000 * Math.max(.6, Q)), 62, .3, .9, 2.1, 0, [.7, 1.3]);   // the lawn keeps most of its tufts even on Lite: they are cheap and they are what makes it a lawn

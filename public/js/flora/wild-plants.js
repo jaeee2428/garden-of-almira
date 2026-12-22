@@ -7,7 +7,11 @@
    ===================================================================== */
 (() => {
 const { B, V3, C3, M4, MB, basis, rgb, mixA, shade, clamp, lerp, rng, scene, hFn, geo } = G;
-const { leaf, petal, pm, sideDir, ptAt, tanAt, dirOn, AX } = geo;
+const { petal, pm, sideDir, ptAt, tanAt, dirOn, AX } = geo;
+// weeds are small and seen in their hundreds: every other leaf is left out and the rest drawn a quarter bigger, so a plant looks just as
+// leafy for about half the leaf triangles (petals are kept, so no flower gets gaps). ?fullweeds=1 builds every leaf.
+const THIN = G.params.has('fullweeds') ? 1 : 2; let thinN = 0;
+const leaf = (mb, L, W, M, c0, c1, o) => { if (THIN > 1 && (thinN++ % THIN)) return; const k = THIN > 1 ? 1.25 : 1; geo.leaf(mb, L * k, W * k, M, c0, c1, o); };
 const UP = V3.Up(), ORG = V3.Zero(), Rr = (a, b, r) => a + (b - a) * r(), Q = G.Q;
 const tmp = new B.Matrix(), vds = new Map();
 
@@ -32,26 +36,26 @@ function lantana(seed, pal) {
     mb.tube(pts, [.009, .004], 4, () => rgb('#5a6a3a'));
     for (let l = 0; l < 13; l++) { const t = .15 + l / 13 * .85, p = ptAt(pts, t), d = tanAt(pts, t), dir = d.scale(.35).add(sideDir(d, l * 2.5 + k).scale(.95)).normalize(); leaf(mb, .075, .05, basis(dir, UP, p, Rr(-.3, .3, r)), rgb('#2a5a22'), rgb('#4a8a34'), { ser: .12, base: .6, sharp: .55, fold: .35, curl: .1 }); }
     if (k < NS - 1 || r() < .5) { const tip = pts[pts.length - 1], dir = new V3(Math.sin(yaw) * .25, 1, Math.cos(yaw) * .25).normalize(), Mh = basis(dir, UP, tip.add(new V3(0, .02, 0)), Rr(0, 6, r), 1.5);
-      for (let f = 0; f < 13; f++) { const ph = Math.acos(1 - Rr(0, .9, r)), th = f * 2.4, d = new V3(Math.sin(ph) * Math.cos(th), Math.sin(ph) * Math.sin(th), Math.cos(ph)), t2 = ph / 1.2, col = mixA(mixA(c[0], c[1], clamp(t2 * 2, 0, 1)), c[2], clamp(t2 * 2 - 1, 0, 1)); flowerTiny(mb, basis(d, UP, d.scale(.03), f).multiply(Mh), [col, col, shade(col, 1.08)]); } }
+      for (let f = 0; f < 8; f++) { const ph = Math.acos(1 - Rr(0, .9, r)), th = f * 3.9, d = new V3(Math.sin(ph) * Math.cos(th), Math.sin(ph) * Math.sin(th), Math.cos(ph)), t2 = ph / 1.2, col = mixA(mixA(c[0], c[1], clamp(t2 * 2, 0, 1)), c[2], clamp(t2 * 2 - 1, 0, 1)); flowerTiny(mb, basis(d, UP, d.scale(.03), f).multiply(Mh), [col, col, shade(col, 1.08)]); } }
   }
   return [mb];
 }
 function makahiya(seed) {                                                                    // touch-me-not: fern-like leaves and pink pom-poms
   const r = rng(seed), mb = new MB();
-  for (let k = 0; k < 9; k++) {
-    const yaw = k / 9 * 6.283 + Rr(-.3, .3, r), len = Rr(.2, .4, r), pts = [ORG, new V3(Math.sin(yaw) * len * .5, .05 + Rr(0, .05, r), Math.cos(yaw) * len * .5), new V3(Math.sin(yaw) * len, .08 + Rr(0, .1, r), Math.cos(yaw) * len)];
+  for (let k = 0; k < 7; k++) {                                                              // trimmed Dec 2026: same look at its size, ~half the triangles
+    const yaw = k / 7 * 6.283 + Rr(-.3, .3, r), len = Rr(.2, .4, r), pts = [ORG, new V3(Math.sin(yaw) * len * .5, .05 + Rr(0, .05, r), Math.cos(yaw) * len * .5), new V3(Math.sin(yaw) * len, .08 + Rr(0, .1, r), Math.cos(yaw) * len)];
     mb.tube(pts, [.004, .002], 3, () => rgb('#7a6a3a'));
-    for (let l = 0; l < 3; l++) { const p = ptAt(pts, .4 + l * .25); for (let q = 0; q < 4; q++) arc(mb, p, yaw + (q - 1.5) * .55, .085, .04, .035, .03, 7, u => mixA(rgb('#2a7a34'), rgb('#6ab04a'), u), null, teeth(8, .55)); }
-    if (k % 3 === 0) { const e = pts[2], p = e.add(new V3(0, .05, 0)); mb.tube([e, p], .0015, 3, () => rgb('#7a8a3a')); puff(mb, p.add(new V3(0, .015, 0)), .02, rgb('#ff7ab8'), 7); for (let f = 0; f < 10; f++) { const a = f * .63, b = Math.sin(f * 1.7) * .6; mb.tube([p.add(new V3(0, .015, 0)), p.add(new V3(Math.cos(a) * .028, .015 + b * .02, Math.sin(a) * .028))], [.0012, .0003], 3, () => rgb('#ffb0dc')); } }
+    for (let l = 0; l < 2; l++) { const p = ptAt(pts, .45 + l * .3); for (let q = 0; q < 4; q++) arc(mb, p, yaw + (q - 1.5) * .55, .095, .045, .035, .034, 4, u => mixA(rgb('#2a7a34'), rgb('#6ab04a'), u), null, teeth(8, .55)); }
+    if (k % 3 === 0) { const e = pts[2], p = e.add(new V3(0, .05, 0)); mb.tube([e, p], .0015, 3, () => rgb('#7a8a3a')); puff(mb, p.add(new V3(0, .015, 0)), .02, rgb('#ff7ab8'), 7); for (let f = 0; f < 6; f++) { const a = f * 1.05, b = Math.sin(f * 1.7) * .6; mb.tube([p.add(new V3(0, .015, 0)), p.add(new V3(Math.cos(a) * .03, .015 + b * .02, Math.sin(a) * .03))], [.0016, .0004], 3, () => rgb('#ffb0dc')); } }
   }
   return [mb];
 }
 function ageratum(seed) {
   const r = rng(seed), mb = new MB();
-  for (let k = 0; k < 8; k++) { const yaw = k / 8 * 6.283 + Rr(-.3, .3, r), h = Rr(.28, .5, r), pts = [ORG, new V3(Math.sin(yaw) * .04, h * .55, Math.cos(yaw) * .04), new V3(Math.sin(yaw) * .08, h, Math.cos(yaw) * .08)];
+  for (let k = 0; k < 6; k++) { const yaw = k / 6 * 6.283 + Rr(-.3, .3, r), h = Rr(.28, .5, r), pts = [ORG, new V3(Math.sin(yaw) * .04, h * .55, Math.cos(yaw) * .04), new V3(Math.sin(yaw) * .08, h, Math.cos(yaw) * .08)];
     mb.tube(pts, [.004, .002], 3, () => rgb('#5a7a3a'));
     for (let l = 0; l < 5; l++) { const t = .15 + l * .16, p = ptAt(pts, t), d = tanAt(pts, t), dir = d.scale(.3).add(sideDir(d, l * 2.4 + k).scale(1)).normalize(); leaf(mb, .045, .03, basis(dir, UP, p, 0), rgb('#2a6a2a'), rgb('#4a9a3a'), { ser: .15, base: .5, sharp: .5, fold: .3, curl: .05 }); }
-    const tip = pts[2]; for (let f = 0; f < 5; f++) puff(mb, tip.add(new V3(Math.cos(f * 1.3) * .018, .012 + (f % 2) * .01, Math.sin(f * 1.3) * .018)), .015, rgb(f % 2 ? '#b6a8f0' : '#9ab0f4'), 6); }
+    const tip = pts[2]; for (let f = 0; f < 3; f++) puff(mb, tip.add(new V3(Math.cos(f * 2.1) * .016, .013 + (f % 2) * .01, Math.sin(f * 2.1) * .016)), .019, rgb(f % 2 ? '#b6a8f0' : '#9ab0f4'), 6); }
   return [mb];
 }
 function wedelia(seed) {
@@ -67,7 +71,7 @@ function cosmos(seed, pal) {
   const r = rng(seed), mb = new MB(), c = COS[pal % 3];
   for (let k = 0; k < 4; k++) { const yaw = k / 4 * 6.283 + Rr(-.5, .5, r), h = Rr(.75, 1.15, r), pts = [ORG, new V3(Math.sin(yaw) * .05, h * .5, Math.cos(yaw) * .05), new V3(Math.sin(yaw) * .12, h, Math.cos(yaw) * .12)];
     mb.tube(pts, [.005, .0025], 4, () => rgb('#5a8a3a'));
-    for (let l = 0; l < 6; l++) { const t = .12 + l * .12, p = ptAt(pts, t); for (let q = 0; q < 3; q++) arc(mb, p, yaw + q * 2.09 + l, .1, .02, .05, .006, 4, () => rgb('#4a9a3a'), () => .3 + .7 * 0); }
+    for (let l = 0; l < 4; l++) { const t = .14 + l * .17, p = ptAt(pts, t); for (let q = 0; q < 3; q++) arc(mb, p, yaw + q * 2.09 + l, .12, .02, .05, .007, 3, () => rgb('#4a9a3a'), () => .3 + .7 * 0); }
     const tip = pts[2], dir = new V3(Math.sin(yaw) * .3, 1, Math.cos(yaw) * .3).normalize(), Mh = basis(dir, UP, tip, Rr(0, 6, r), 1.1);
     for (let q = 0; q < 8; q++) petal(mb, .05, .028, pm(dirOn(1.35, q * .785), AX, ORG).multiply(Mh), [rgb(c[0]), rgb(c[0]), rgb(c[1])], { cup: .2, curl: .05, notch: .3, nu: 4, nv: 3, throat: .1, veins: .5 });
     puff(mb, tip.add(new V3(0, .006, 0)), .011, rgb('#f0b010'), 6); }
@@ -91,11 +95,11 @@ function croton(seed, pal) {
   return [mb];
 }
 function fern(seed) {
-  const r = rng(seed), mb = new MB(), NF = 15;
+  const r = rng(seed), mb = new MB(), NF = 11;
   for (let f = 0; f < NF; f++) { const yaw = f / NF * 6.283 + Rr(-.2, .2, r), len = Rr(.5, .85, r), rise = Rr(.18, .5, r), drop = Rr(.35, .6, r);
     const pts = []; for (let i = 0; i <= 6; i++) { const u = i / 6; pts.push(new V3(Math.sin(yaw) * len * u, rise * u - drop * u * u, Math.cos(yaw) * len * u)); }
     mb.tube(pts, [.006, .0015], 3, () => rgb('#5a7a2a'));
-    mb.grid(30, 2, (u, v) => { const s = v * 2 - 1, p = ptAt(pts, u), d = tanAt(pts, u), w = .075 * Math.pow(Math.sin(Math.PI * Math.pow(u, .6)), .7) * (.5 + .5 * Math.abs(Math.sin(u * 3.14159 * 16))); return [p.x + Math.cos(yaw) * s * w, p.y + Math.abs(s) * w * .22, p.z - Math.sin(yaw) * s * w]; }, (u, v) => shade(mixA(rgb('#2d7a2f'), rgb('#7cc255'), u * .8), .85 + .2 * Math.abs(v - .5)), null, u => .1 + .9 * u); }
+    mb.grid(18, 2, (u, v) => { const s = v * 2 - 1, p = ptAt(pts, u), d = tanAt(pts, u), w = .085 * Math.pow(Math.sin(Math.PI * Math.pow(u, .6)), .7) * (.55 + .45 * Math.abs(Math.sin(u * 3.14159 * 9))); return [p.x + Math.cos(yaw) * s * w, p.y + Math.abs(s) * w * .22, p.z - Math.sin(yaw) * s * w]; }, (u, v) => shade(mixA(rgb('#2d7a2f'), rgb('#7cc255'), u * .8), .85 + .2 * Math.abs(v - .5)), null, u => .1 + .9 * u); }
   return [mb];
 }
 function glory(seed) {                                                                       // beach morning glory
@@ -165,7 +169,7 @@ G.cover = G.cover || [];
 function chunks(srcMesh, mats, lim, cell = 24) {
   const cells = new Map(); for (const [x, z, m] of mats) { const key = Math.floor(x / cell) + ',' + Math.floor(z / cell), arr = cells.get(key) || []; arr.push(...m); cells.set(key, arr); }
   let vd = vds.get(srcMesh); if (!vd) { vd = B.VertexData.ExtractFromMesh(srcMesh); vds.set(srcMesh, vd); }
-  for (const [key, arr] of cells) { const [cx, cz] = key.split(',').map(Number), m = new B.Mesh('decor' + key, scene); vd.applyToMesh(m); m.material = srcMesh.material; m.isPickable = false; m.thinInstanceSetBuffer('matrix', new Float32Array(arr), 16, true); m.thinInstanceRefreshBoundingInfo(true); m.doNotSyncBoundingInfo = true; G.cover.push({ m, x: (cx + .5) * cell, z: (cz + .5) * cell, lim }); }
+  for (const [key, arr] of cells) { const [cx, cz] = key.split(',').map(Number), m = new B.Mesh('decor' + key, scene); vd.applyToMesh(m); m.material = srcMesh.material; m.isPickable = false; m.thinInstanceSetBuffer('matrix', new Float32Array(arr), 16, true); m.thinInstanceRefreshBoundingInfo(true); m.doNotSyncBoundingInfo = true; G.cover.push({ m, lo: G.sparseTwin ? G.sparseTwin(m, arr) : null, x: (cx + .5) * cell, z: (cz + .5) * cell, h: cell / 2, lim }); }
 }
 function scatter(variants, o) {                                                              // variants: [meshes]; o: { n, ok(x,z), scale:[a,b], lim, maxR }
   const r = rng(o.seed || 7), out = [], n = Math.round(o.n * Q); let tries = 0;
@@ -207,7 +211,11 @@ setTimeout(() => {}, 0);
   scatter([build(glory, M.vine, 'gloryA', 71), build(glory, M.vine, 'gloryB', 72)], { seed: 39, n: 46, maxR: 52, scale: [.9, 1.5], lim: 80, space: .45, tag: 'glory', ok: (x, z) => { const s = G.shoreX(z); return x > s + 1.9 && x < s + 6 && keep(x, z); } });   // morning glory stays above the swash run-up
   scatter([build(pandan, M.pandan, 'pandanA', 81), build(pandan, M.pandan, 'pandanB', 82)], { seed: 40, n: 24, maxR: 56, scale: [.8, 1.3], lim: 90, space: .85, solid: true, tag: 'pandan', ok: (x, z) => { const s = G.shoreX(z); return x > s + 3.5 && x < s + 9 && keep(x, z) && patch(x, z, .05, .4); } });
 })();
-G.updateCover = () => { const c = G.camera.position; for (const e of G.cover) e.m.setEnabled(Math.hypot(e.x - c.x, e.z - c.z) < (e.lim !== undefined ? e.lim * (G.QUAL.trees) : G.QUAL.grass + 14) + 12); };
+// near: the full chunk; farther: its sparse twin (G.sparseTwin, flora/garden-beds.js); beyond the limit: nothing
+G.updateCover = () => { const c = G.camera.position, near = (G.QUAL.d1 || 12) + 6;   // Lite 15 m, Balanced 22 m, Full 32 m from the patch's edge
+  for (const e of G.cover) { const d = Math.hypot(e.x - c.x, e.z - c.z), on = d < (e.lim !== undefined ? e.lim * (G.QUAL.trees) : G.QUAL.grass + 14) + 12,
+      edge = Math.hypot(Math.max(0, Math.abs(e.x - c.x) - (e.h || 0)), Math.max(0, Math.abs(e.z - c.z) - (e.h || 0))), full = !e.lo || edge < near;   // distance to the patch's nearest side, not its centre
+    e.m.setEnabled(on && full); if (e.lo) e.lo.setEnabled(on && !full); } };
 
 G.systems.add('coverLOD', () => G.updateCover(), { order: 11, every: 10 });
 })();
