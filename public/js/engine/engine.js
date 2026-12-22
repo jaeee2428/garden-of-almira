@@ -8,7 +8,9 @@ const B = BABYLON, V3 = B.Vector3, C3 = B.Color3, M4 = B.Matrix;
 const G = window.G = { B, V3, C3, M4, CONFIG: window.GARDEN_CONFIG, QL: window.GARDEN_QUALITY };
 const canvas = document.getElementById('scene');
 const engine = new B.Engine(canvas, true, { preserveDrawingBuffer: false, stencil: false, antialias: false, powerPreference: 'high-performance' }, false);
-engine.setHardwareScalingLevel(1 / Math.min(window.devicePixelRatio || 1, G.QL.maxPixelRatio));       // cap the pixel count: crisp, but cheap
+G.maxRatio = Math.min(window.devicePixelRatio || 1, G.QL.maxPixelRatio);                         // the screen's own sharpness, up to this level's cap
+G.minRatio = Math.min(G.maxRatio, G.QL.minPixelRatio || 1); G.renderRatio = G.maxRatio;              // game/loop.js lowers it only if the frame rate drops
+engine.setHardwareScalingLevel(1 / G.renderRatio);
 G_SCALE = engine.getHardwareScalingLevel();
 const scene = new B.Scene(engine);
 scene.skipPointerMovePicking = true; scene.skipPointerDownPicking = true; scene.skipPointerUpPicking = true;   // we do our own cheap picking

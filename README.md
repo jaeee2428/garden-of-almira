@@ -39,7 +39,7 @@ The game picks a level for the computer it runs on (menu > Hulagway to change it
 - **Balanced**: low-poly plants, medium density, light shadows.
 - **Full**: everything, for a dedicated GPU or Apple silicon.
 
-If the game stays slow for about 10 seconds, it turns off shadows and glow and offers a lighter version. Settings live in `config/settings.js` (`quality`); the choice is made in `config/quality.js`. Testing: `?q=lite|balanced|full`.
+Every level draws at your screen's own sharpness (Retina included, up to 2x; Lite up to 1.5x). The savings come from the low-poly plants, fewer of them and lighter shadows, not from a blurry picture. If the frame rate drops below 30, the game lowers the sharpness a little at a time (never below your screen's normal 1x) and raises it again when there is room. If it stays slow for about 10 seconds, it also turns off shadows and glow and offers a lighter version. Settings live in `config/settings.js` (`quality`); the choice is made in `config/quality.js`. Testing: `?q=lite|balanced|full`.
 
 ## Run it on your computer
 - **Just the game:** double-click `run.command`, or `python3 server.py`, then open http://localhost:8765 (Python 3 only, nothing to install). The MANGOs login is hidden here.

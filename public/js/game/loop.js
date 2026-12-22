@@ -12,7 +12,7 @@ G.applyTime(params.has('u') ? parseFloat(params.get('u')) : .45);
 
 /* ---------- quality: the level config/quality.js chose (Lite / Balanced / Full) ---------- */
 G.qLevel = G.QL.level;
-G.setQuality = l => { l = clamp(l, 0, 2); G.qLevel = l; const T = G.TIERS[l]; G.QUAL = T; engine.setHardwareScalingLevel(G.baseScale * T.scale); G.sunLight.shadowEnabled = T.shadow; G.pipe.bloomEnabled = T.bloom; G.bloomBase = G.CONFIG.render.bloom.weight * (l ? 1 : 0); G.pipe.grainEnabled = false; G.updateCover(); G.updateTrees(); };
+G.setQuality = l => { l = clamp(l, 0, 2); G.qLevel = l; const T = G.TIERS[l]; G.QUAL = T; engine.setHardwareScalingLevel(T.scale / G.renderRatio); G.sunLight.shadowEnabled = T.shadow; G.pipe.bloomEnabled = T.bloom; G.bloomBase = G.CONFIG.render.bloom.weight * (l ? 1 : 0); G.pipe.grainEnabled = false; G.updateCover(); G.updateTrees(); };
 G.setQuality(G.QL.level);
 
 /* ---------- the wind: a steady sea breeze, a slowly turning direction, and gusts that roll through now and then ---------- */
@@ -30,20 +30,27 @@ function windStep(t) {
 }
 
 /* ---------- adaptive resolution, and stepping down a quality level when the computer can't keep up ---------- */
-let fpsT = 0, lowCount = 0, resScale = 1, slowFor = 0, stepped = false;
+let fpsT = 0, lowCount = 0, highCount = 0, slowFor = 0, stepped = false;
+function setRatio(r) {
+  G.renderRatio = clamp(r, G.minRatio, G.maxRatio); engine.setHardwareScalingLevel(G.QUAL.scale / G.renderRatio);
+  G.pipe.fxaaEnabled = (G.QL.fxaa && G.renderRatio < 1.5 && G.pipe.samples < 2) || G.params.has('nomsaa');
+}
 const SLOW = G.CONFIG.quality.slowFps;
 function perfStep(dt, frame) {
   fpsT += dt; if (fpsT <= 2 || frame <= 120 || document.hidden) return; const f = engine.getFps(), base = G.baseScale * G.QUAL.scale;
   // too slow for ~10 s (and the player didn't pick this level themselves): switch off the costly effects now, start lighter next time
   if (!stepped && G.QL.source === 'auto' && G.qLevel > 0) {
     slowFor = f < SLOW ? slowFor + fpsT : Math.max(0, slowFor - fpsT);
-    if (slowFor > 10) { stepped = true; G.sunLight.shadowEnabled = false; G.pipe.bloomEnabled = false; G.pipe.samples = 1; G.pipe.fxaaEnabled = true;
+    if (slowFor > 10) { stepped = true; G.sunLight.shadowEnabled = false; G.pipe.bloomEnabled = false; G.pipe.samples = 1;
       try { localStorage.setItem('almira.quality.auto', ['lite', 'balanced', 'full'][G.qLevel - 1]); } catch (e) { }
       if (G.hud && G.hud.offerLighter) G.hud.offerLighter(); }
   }
   fpsT = 0;
-  if (f < 20) { if (++lowCount >= 2 && resScale < 1.6) { lowCount = 0; resScale += .2; engine.setHardwareScalingLevel(base * resScale); } }
-  else { lowCount = 0; if (f > 58 && resScale > 1) { resScale = Math.max(1, resScale - .1); engine.setHardwareScalingLevel(base * resScale); } }
+  // sharpness follows the frame rate: a little less when it is slow, back up when there is room, never below minRatio
+  const [lo, hi] = G.CONFIG.quality.targetFps || [30, 55];
+  if (f < lo) { highCount = 0; if (++lowCount >= 2 && G.renderRatio > G.minRatio) { lowCount = 0; setRatio(G.renderRatio - .15); } }
+  else if (f > hi) { lowCount = 0; if (++highCount >= 3 && G.renderRatio < G.maxRatio) { highCount = 0; setRatio(G.renderRatio + .1); } }
+  else { lowCount = 0; highCount = 0; }
 }
 
 let frame = 0;

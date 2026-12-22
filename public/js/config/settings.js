@@ -5,7 +5,7 @@
    ===================================================================== */
 window.GARDEN_CONFIG = {
   render: {
-    maxPixelRatio: 1.75,                // never render more than 1.75x device pixels (1.5 looked soft on retina screens)
+    maxPixelRatio: 2,                   // never render more than 2x CSS pixels (each quality level sets its own cap below)
     msaa: 4,                            // multisample anti-aliasing (geometry edges)
     fxaa: false,                        // FXAA smeared the whole picture (that was the blur); MSAA x4 handles the edges
     bloom: { threshold: .92, weight: .14, kernel: 32, scale: .4 },     // gentle: only real lights glow
@@ -63,12 +63,16 @@ window.GARDEN_CONFIG = {
   // Quality levels (config/quality.js picks one before anything is built; the player can change it in the bar).
   //   density: how many plants, leaves and ground-cover tufts are grown (1 = all) · lowPoly: build even the "near" plant meshes at the low level
   //   maxPixelRatio / msaa / shadowSize / cascades override render.* above
+  //   Sharpness comes first: the picture is drawn at the screen's own pixel density (up to maxPixelRatio) and only lowered, a little at
+  //   a time, when the frame rate really drops (game/loop.js), never below minPixelRatio. The savings come from fewer plants, low-poly
+  //   meshes and lighter shadows instead. fxaa is only used while the picture is drawn below 1.5x (above that it smears more than it helps).
   quality: {
     levels: [
-      { density: .35, lowPoly: true,  maxPixelRatio: 1,    msaa: 1, fxaa: true,  shadowSize: 1024, cascades: 1 },
-      { density: .55, lowPoly: true,  maxPixelRatio: 1.25, msaa: 2, fxaa: false, shadowSize: 1024, cascades: 2 },
-      { density: 1,   lowPoly: false, maxPixelRatio: 1.75, msaa: 4, fxaa: false, shadowSize: 2048, cascades: 3 },
+      { density: .35, lowPoly: true,  maxPixelRatio: 1.5, minPixelRatio: .85, msaa: 1, fxaa: true,  shadowSize: 1024, cascades: 1 },
+      { density: .55, lowPoly: true,  maxPixelRatio: 2,   minPixelRatio: 1,   msaa: 2, fxaa: false, shadowSize: 1024, cascades: 2 },
+      { density: 1,   lowPoly: false, maxPixelRatio: 2,   minPixelRatio: 1,   msaa: 4, fxaa: false, shadowSize: 2048, cascades: 3 },
     ],
+    targetFps: [30, 55], // below the first: draw a little less sharp; above the second: a little sharper again (the frame rate decides, not a guess)
     slowFps: 24,          // below this for ~10 s: drop to the next lighter level (remembered for the next visit)
   },
 

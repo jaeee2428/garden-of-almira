@@ -25,7 +25,7 @@ const RC = G.CONFIG.render, SC = RC.shadows;
   G.sg = sg; G.casters.forEach(m => sg.addShadowCaster(m, true));
 })();
 const pipe = new B.DefaultRenderingPipeline('pipe', true, scene, [camera]);
-pipe.samples = G.params.has('nomsaa') ? 1 : G.QL.msaa; pipe.fxaaEnabled = G.QL.fxaa || G.params.has('nomsaa'); pipe.bloomEnabled = true; pipe.bloomThreshold = RC.bloom.threshold; pipe.bloomWeight = RC.bloom.weight; pipe.bloomKernel = RC.bloom.kernel; pipe.bloomScale = RC.bloom.scale;
+pipe.samples = G.params.has('nomsaa') ? 1 : G.QL.msaa; pipe.fxaaEnabled = (G.QL.fxaa && G.renderRatio < 1.5) || G.params.has('nomsaa');   // FXAA only below 1.5x, where jagged edges show more than its blur pipe.bloomEnabled = true; pipe.bloomThreshold = RC.bloom.threshold; pipe.bloomWeight = RC.bloom.weight; pipe.bloomKernel = RC.bloom.kernel; pipe.bloomScale = RC.bloom.scale;
 pipe.imageProcessingEnabled = true; const ip = pipe.imageProcessing; ip.toneMappingEnabled = true; ip.toneMappingType = B.ImageProcessingConfiguration.TONEMAPPING_ACES; ip.contrast = RC.contrast; ip.exposure = RC.exposure;
 ip.vignetteEnabled = true; ip.vignetteWeight = RC.vignette; ip.vignetteColor = new B.Color4(.04, .03, .02, 0);
 pipe.grainEnabled = false;                                    // animated film grain made everything look like it was flickering
