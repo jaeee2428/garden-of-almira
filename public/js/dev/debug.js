@@ -12,7 +12,7 @@ const { B, V3, M4, scene, engine, canvas, camera } = G;
 const $ = id => document.getElementById(id), params = G.params, P = G.player;
 
 /* ---------- camera presets ---------- */
-if (params.has('cam')) { const c = params.get('cam').split(',').map(Number); P.mode = 'static'; camera.position.set(c[0], c[1], c[2]); camera.setTarget(new V3(c[3], c[4], c[5])); G.camFwd.set(c[3] - c[0], 0, c[5] - c[2]); }
+if (params.has('cam')) { const c = params.get('cam').split(',').map(Number); if (c.length >= 6 && c.slice(0, 6).every(Number.isFinite)) { P.mode = 'static'; camera.position.set(c[0], c[1], c[2]); camera.setTarget(new V3(c[3], c[4], c[5])); G.camFwd.set(c[3] - c[0], 0, c[5] - c[2]); } else console.warn('[cam] ?cam=x,y,z,tx,ty,tz (six numbers)'); }
 if (params.has('atplant')) { const p = G.plants[parseInt(params.get('atplant'))]; P.mode = 'static'; camera.position.set(p.x + .5, p.y + .65, p.z + .5); camera.setTarget(new V3(p.x, p.y + .45, p.z)); G.camFwd.set(-.5, 0, -.5); }
 if (params.has('atsp')) { const sp = params.get('atsp'), v = params.get('v'); let p = null, bn = 1e9; for (const q of G.plants) { if (q.sp !== sp || (v && G.kinds[q.ki].v !== v) || Math.hypot(q.x + 5, q.z) > 45) continue; let n = 0; for (const o of G.plants) if (o !== q && Math.hypot(o.x - q.x, o.z - q.z) < 2.4) n++; if (n < bn) { bn = n; p = q; } }
   if (p) { P.mode = 'static'; const d = (p.H * 1.05 + .45) * (parseFloat(params.get('near')) || 1); camera.position.set(p.x + d * .6, p.y + p.H * .5, p.z + d * .8); camera.setTarget(new V3(p.x, p.y + p.H * .5, p.z)); G.camFwd.set(-.6, 0, -.8); } }

@@ -108,7 +108,7 @@ function stepper() {
 
 /* ---------- the living mix, updated a few times a second ---------- */
 function tick() {
-  if (!ctx || ctx.state === 'suspended') return; const now = ctx.currentTime, S = G.state || {}, night = S.night || 0, day = 1 - clamp(night * 1.6, 0, 1), W = G.windState || { gain: .5 }, w = Math.min(1.8, W.gain), cam = G.camera.position;
+  if (!ctx || ctx.state === 'suspended') return; const cp = G.camera.position; if (!Number.isFinite(cp.x + cp.y + cp.z)) return;   // no camera yet (or a broken dev ?cam): skip this mix update const now = ctx.currentTime, S = G.state || {}, night = S.night || 0, day = 1 - clamp(night * 1.6, 0, 1), W = G.windState || { gain: .5 }, w = Math.min(1.8, W.gain), cam = G.camera.position;
   L.wind.g.gain.setTargetAtTime(.01 + .045 * w, now, .8); L.wind.f.frequency.setTargetAtTime(360 + 320 * w, now, 1);
   const dist = cam.x - G.shoreX(cam.z); L.sea.g.gain.setTargetAtTime(.02 + .12 * Math.max(0, 1 - dist / 75), now, 1.2);
   // leaves: louder the closer you are to palms, bamboo and big trees, and with the wind
