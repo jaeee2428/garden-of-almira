@@ -118,7 +118,7 @@ async function me(req, env) {
   const s = await session(req, env);
   if (!s) return json({ user: null, configured: configured(env) }, 401, readCookie(req, SESSION) ? [bye()] : []);
   const p = s.m && env.SAVES ? JSON.parse(await env.SAVES.get('profile:' + s.id) || 'null') : null;
-  const models = p && p.models ? p.models.map(m => ({ id: m.id, name: m.name, def: m.def })) : [];
+  const models = p && p.models ? p.models.map(m => ({ id: m.id, name: m.name, def: m.def })) : p && p.model ? [{ id: 'default', name: niceName(p.model), def: true }] : [];   // logged in before Dec 22: only the default was kept (log in again for all of them)
   return json({ user: { id: s.id, name: s.name, avatar: s.avatar, model: !!s.m, models }, configured: true, saves: !!env.SAVES });
 }
 
