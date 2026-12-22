@@ -29,3 +29,6 @@ node_modules/
 .env
 .env.*
 *.secret
+
+# local test models (never pushed)
+public/__test/

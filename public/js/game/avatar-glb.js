@@ -8,6 +8,9 @@
        (the clip's own ground speed is measured once from its foot bones)
      - plays Wave on G; crouching and sitting bend the model's own leg bones after the clips are applied
    The hand-built body in avatar.js is hidden (and its CPU cloth/hair work skipped) once this is ready. ?procavatar=1 keeps it.
+   Your own MANGOs avatar (menu > Lawas, when logged in and you have one): the same code with that model instead of Ikaw.
+     Its bones are found by their usual humanoid names (Mixamo / Ready Player Me, VRM, Unreal, Godot, Rigify), it keeps its own
+     colours, and Ikaw's motion library is retargeted onto it the same way. If it can't be loaded or its skeleton isn't humanoid, Ikaw comes back.
    ===================================================================== */
 (() => {
 const { B, V3, scene, clamp } = G; const A = G.avatar;
@@ -17,8 +20,42 @@ const holder = new B.TransformNode('ikawBody', scene); holder.parent = A.root;
 const lin = hex => B.Color3.FromHexString(hex);
 const COLOURS = { Skin: lin(C.skin), Red: lin(C.hair), LimeGreen: lin(C.dress), Gold: lin(C.trim), Brown: lin('#2a1c14') };   // Red = her hair and shoes in this model
 
-B.SceneLoader.ImportMeshAsync(null, '/assets/avatar/', 'ikaw.gltf', scene).then(res => {
-  const top = res.meshes[0]; top.parent = holder;
+// which body: Ikaw, or (chosen in the menu, logged in) the player's own MANGOs avatar. ?testavatar=/path.glb loads any same-site model (dev)
+const BODY_KEY = 'almira.body';
+const wantMine = (() => { try { return localStorage.getItem(BODY_KEY) === 'mangos'; } catch (e) { return false; } })() && window.AlmiraCloud && window.AlmiraCloud.user;
+const testPath = (G.params.get('testavatar') || '').startsWith('/') ? G.params.get('testavatar') : null;
+const ALIAS = {   // our bone name -> the names other rigs use (lower case, without "mixamorig:" style prefixes). Order matters for the spine.
+  'Hips': ['hips', 'pelvis', 'j_bip_c_hips'],
+  'Abdomen': ['spine', 'spine_01', 'spine01', 'j_bip_c_spine'],
+  'Chest': ['spine2', 'spine_03', 'spine03', 'upperchest', 'j_bip_c_upperchest', 'chest', 'j_bip_c_chest'],
+  'Torso': ['spine1', 'spine_02', 'spine02', 'chest', 'j_bip_c_chest'],
+  'Neck': ['neck', 'neck_01', 'j_bip_c_neck'], 'Head': ['head', 'j_bip_c_head'],
+};
+for (const [sd, w, u, v] of [['L', 'left', 'l', 'L'], ['R', 'right', 'r', 'R']]) Object.assign(ALIAS, {
+  ['Shoulder.' + sd]: [w + 'shoulder', 'clavicle_' + u, 'shoulder_' + u, 'j_bip_' + u + '_shoulder', 'shoulder.' + u],
+  ['UpperArm.' + sd]: [w + 'arm', w + 'upperarm', 'upperarm_' + u, 'j_bip_' + u + '_upperarm', 'upper_arm.' + u, 'upperarm.' + u],
+  ['LowerArm.' + sd]: [w + 'forearm', w + 'lowerarm', 'lowerarm_' + u, 'j_bip_' + u + '_lowerarm', 'forearm.' + u, 'lowerarm.' + u],
+  ['Wrist.' + sd]: [w + 'hand', 'hand_' + u, 'j_bip_' + u + '_hand', 'hand.' + u, 'wrist.' + u],
+  ['UpperLeg.' + sd]: [w + 'upleg', w + 'upperleg', 'thigh_' + u, 'j_bip_' + u + '_upperleg', 'thigh.' + u, 'upperleg.' + u],
+  ['LowerLeg.' + sd]: [w + 'leg', w + 'lowerleg', 'calf_' + u, 'shin_' + u, 'j_bip_' + u + '_lowerleg', 'shin.' + u, 'lowerleg.' + u],
+  ['Foot.' + sd]: [w + 'foot', 'foot_' + u, 'j_bip_' + u + '_foot', 'foot.' + u],
+});
+const loadIkaw = () => B.SceneLoader.ImportMeshAsync(null, '/assets/avatar/', 'ikaw.gltf', scene).then(res => build(res, false));
+const loadMine = () => (testPath ? B.SceneLoader.ImportMeshAsync(null, testPath.replace(/[^/]*$/, ''), testPath.split('/').pop(), scene)
+    : B.SceneLoader.ImportMeshAsync(null, '/api/mangos/', 'avatar-model', scene, null, '.glb'))
+  .then(res => { try { build(res, true); A.body = 'mangos'; } catch (e) { res.meshes.forEach(m => m.dispose()); res.transformNodes.forEach(q => q.dispose()); res.animationGroups.forEach(g => g.dispose()); throw e; } });
+(wantMine || testPath ? loadMine().catch(e => { console.warn('[ikaw] your MANGOs avatar could not be used, Ikaw instead:', e && e.message); A.body = 'ikaw-fallback'; return loadIkaw(); }) : loadIkaw())
+  .catch(e => console.warn('[ikaw] glTF body not loaded, keeping the hand-built one:', e && e.message));
+G.setBody = which => { try { localStorage.setItem(BODY_KEY, which); } catch (e) { } location.reload(); };
+
+function build(res, custom) {
+  const top = res.meshes[0], turn = new B.TransformNode('ikawTurn', scene); turn.parent = holder; top.parent = turn;
+  // custom models: find our bones by their common names first, so a non-humanoid model fails before anything is shown
+  const norm = n => n.toLowerCase().replace(/^.*[:|]/, '').replace(/\s+/g, '');
+  const byName = new Map(); res.transformNodes.forEach(q => { const k = norm(q.name); if (!byName.has(k)) byName.set(k, q); });
+  const found = {}, claimed = new Set();
+  if (custom) for (const [ours, names] of Object.entries(ALIAS)) { const q = names.map(n => byName.get(n)).find(q => q && !claimed.has(q)); if (q) { found[ours] = q; claimed.add(q); } }
+  if (custom && ['Hips', 'Head', 'UpperLeg.L', 'UpperLeg.R', 'LowerLeg.L', 'LowerLeg.R', 'UpperArm.L', 'UpperArm.R', 'LowerArm.L', 'LowerArm.R'].some(n => !found[n])) throw new Error('not a humanoid skeleton');
   res.animationGroups.forEach(g => g.stop());
   // one flat standard material per colour (matches the rest of the garden's lighting), shadows on
   const mats = {};
@@ -31,7 +68,8 @@ B.SceneLoader.ImportMeshAsync(null, '/assets/avatar/', 'ikaw.gltf', scene).then(
     Gold:      { specular: new B.Color3(.3, .27, .2), power: 48, emissive: new B.Color3(.07, .06, .04) },
     Brown:     { specular: new B.Color3(.2, .17, .14), power: 32, emissive: new B.Color3(.04, .03, .025) },
   };
-  res.meshes.forEach(m => { if (!m.material) return; const n = m.material.name, L = LOOK[n] || { specular: new B.Color3(.06, .05, .05), power: 18, emissive: new B.Color3(.07, .055, .05) };
+  if (custom) res.meshes.forEach(m => { if (!m.getTotalVertices || !m.getTotalVertices()) return; m.isPickable = false; m.receiveShadows = true; G.cast(m); m.alwaysSelectAsActiveMesh = true; });   // its own colours
+  else res.meshes.forEach(m => { if (!m.material) return; const n = m.material.name, L = LOOK[n] || { specular: new B.Color3(.06, .05, .05), power: 18, emissive: new B.Color3(.07, .055, .05) };
     const mt = mats[n] || (mats[n] = G.mat('ikaw_' + n, { diffuse: COLOURS[n] || (m.material.albedoColor ? m.material.albedoColor.toGammaSpace() : lin('#888888')), specular: L.specular, power: L.power, emissive: L.emissive }));
     if (L.rim && !mt.emissiveFresnelParameters) { const f = new B.FresnelParameters(); f.bias = L.rim[1]; f.power = L.rim[2]; f.leftColor = L.rim[0]; f.rightColor = B.Color3.Black(); mt.emissiveFresnelParameters = f; }
     if (m.material.sideOrientation !== undefined && m.material.sideOrientation !== null) mt.sideOrientation = m.material.sideOrientation;   // glTF faces wind the other way: keep the loader's setting or she renders inside-out (lit from behind)
@@ -42,9 +80,13 @@ B.SceneLoader.ImportMeshAsync(null, '/assets/avatar/', 'ikaw.gltf', scene).then(
   G.onTime.push(S => { const k = fillK(S); for (const n in mats) mats[n].emissiveColor.copyFrom(emBase[n]).scaleInPlace(k); });
   if (G.state) { const k = fillK(G.state); for (const n in mats) mats[n].emissiveColor.copyFrom(emBase[n]).scaleInPlace(k); }
   // size: bind-pose height -> her height, feet on the ground
-  const nodesOf = n => res.transformNodes.find(q => q.name === n);
+  const nodesOf = n => custom ? found[n] : res.transformNodes.find(q => q.name === n);
   const updateAll = () => { top.computeWorldMatrix(true); res.transformNodes.forEach(q => q.computeWorldMatrix(true)); res.meshes.forEach(q => q.computeWorldMatrix(true)); };
-  updateAll(); let lo = 1e9, hi = -1e9; res.meshes.forEach(m => { if (!m.getTotalVertices || !m.getTotalVertices()) return; m.refreshBoundingInfo(); const bb = m.getBoundingInfo().boundingBox; lo = Math.min(lo, bb.minimumWorld.y); hi = Math.max(hi, bb.maximumWorld.y); });
+  updateAll();
+  // facing: Ikaw's left leg is on +x in the holder (she faces +z). A model built facing the other way (VRM 0.x does) is turned round.
+  if (custom) { const inv = B.Matrix.Invert(holder.getWorldMatrix()), x = n => B.Vector3.TransformCoordinates(nodesOf(n).getAbsolutePosition(), inv).x;
+    if (x('UpperLeg.L') < x('UpperLeg.R')) { turn.rotation.y = Math.PI; updateAll(); } }
+  let lo = 1e9, hi = -1e9; res.meshes.forEach(m => { if (!m.getTotalVertices || !m.getTotalVertices()) return; m.refreshBoundingInfo(); const bb = m.getBoundingInfo().boundingBox; lo = Math.min(lo, bb.minimumWorld.y); hi = Math.max(hi, bb.maximumWorld.y); });
   const headMeshes = res.meshes.filter(m => m.getTotalVertices && m.getTotalVertices() && m.getBoundingInfo().boundingBox.minimumWorld.y > lo + .78 * (hi - lo));   // head + hair: hidden in first person
   const rs = A.root.scaling.y || 1, base = holder.getAbsolutePosition().y, s = HEIGHT / Math.max(.1, hi - lo); holder.scaling.setAll(s); holder.position.y = -(lo - base) / rs * s;
   const bone = {}; ['Hips', 'Abdomen', 'UpperLeg.L', 'UpperLeg.R', 'LowerLeg.L', 'LowerLeg.R', 'Foot.L', 'Foot.R', 'Torso', 'Chest', 'Neck', 'Head', 'Shoulder.L', 'Shoulder.R', 'UpperArm.L', 'UpperArm.R', 'LowerArm.L', 'LowerArm.R', 'Wrist.L', 'Wrist.R'].forEach(n => bone[n] = nodesOf(n));
@@ -75,6 +117,8 @@ B.SceneLoader.ImportMeshAsync(null, '/assets/avatar/', 'ikaw.gltf', scene).then(
     top.computeWorldMatrix(true); skinned.computeWorldMatrix(true);
     const meshToRoot = skinned.getWorldMatrix().multiply(B.Matrix.Invert(top.getWorldMatrix())), bindW = new Map();
     sk.bones.forEach(bn => { const tn = bn.getTransformNode && bn.getTransformNode(); if (tn) bindW.set(tn, B.Matrix.Invert(bn.getAbsoluteInverseBindMatrix()).multiply(meshToRoot)); });
+    const invTop = B.Matrix.Invert(top.getWorldMatrix());
+    const BW = q => bindW.get(q) || (custom && q ? q.computeWorldMatrix(true).multiply(invTop) : B.Matrix.Identity());   // a custom rig's non-bone parents (an "Armature" with its own turn and scale) count with their real pose
     const pairs = Object.entries(MAP).map(([a, b]) => [src(a), nodesOf(b)]).filter(([a, b]) => a && b && bindW.has(b));
     if (pairs.length < 14) { console.warn('[ikaw] motion library: bones not found'); return; }
     // the library at rest = its own T-pose clip (falls back to the file's node pose)
@@ -92,12 +136,12 @@ B.SceneLoader.ImportMeshAsync(null, '/assets/avatar/', 'ikaw.gltf', scene).then(
     const order = pairs.slice().sort((x, y) => depth(x[1]) - depth(y[1]));                 // parents first
     // her local rotation = her solved world x inverse(her parent's world); a parent that is not driven keeps its bind turn
     const parentW = (b, tw) => { const chain = []; let q = b.parent; while (q && q !== top && !tw.has(q)) { chain.push(q); q = q.parent; }
-      if (q && tw.has(q)) { let P = tw.get(q); for (let k = chain.length - 1; k >= 0; k--) { const c = chain[k], pw = bindW.get(c.parent) || B.Matrix.Identity(), lb = rot(bindW.get(c) || B.Matrix.Identity()).multiply(rot(pw).invert()); P = lb.multiply(P); } return P; }
-      return rot(bindW.get(b.parent) || B.Matrix.Identity()); };
-    const bindLocal = q => bindW.get(q).multiply(B.Matrix.Invert(bindW.get(q.parent) || B.Matrix.Identity()));
+      if (q && tw.has(q)) { let P = tw.get(q); for (let k = chain.length - 1; k >= 0; k--) { const c = chain[k], pw = BW(c.parent), lb = rot(BW(c)).multiply(rot(pw).invert()); P = lb.multiply(P); } return P; }
+      return rot(BW(b.parent)); };
+    const bindLocal = q => BW(q).multiply(B.Matrix.Invert(BW(q.parent)));
     const rotQ = M => { const q = new B.Quaternion(); M.decompose(undefined, q, undefined); return q; };
-    const bodyN = nodesOf('Body') || tHip.parent, rootN = bodyN.parent, invRootW = B.Matrix.Invert(bindW.get(rootN) || B.Matrix.Identity());
-    const feet = [['Foot.L', 'LowerLeg.L'], ['Foot.R', 'LowerLeg.R']].map(([f, sh]) => [nodesOf(f), nodesOf(sh)]).filter(([f, sh]) => f && sh && bindW.has(f) && bindW.has(sh));
+    const bodyN = custom ? tHip : (nodesOf('Body') || tHip.parent), rootN = bodyN.parent, invRootW = B.Matrix.Invert(BW(rootN));   // the hip bob goes on her Body node, or a custom rig's hips
+    const feet = [['Foot.L', 'LowerLeg.L'], ['Foot.R', 'LowerLeg.R']].map(([f, sh]) => [nodesOf(f), nodesOf(sh)]).filter(([f, sh]) => f && sh && bindW.has(f) && bindW.has(sh) && f.parent !== sh);   // only IK feet (hers); a foot under its shin follows by rotation
     const footOff = new Map(feet.map(([f, sh]) => [f, B.Vector3.TransformCoordinates(bindW.get(f).getTranslation(), B.Matrix.Invert(bindW.get(sh)))]));   // the foot joint in the shin's frame
     const made = {};
     for (const [key, name] of Object.entries(WANT)) {
@@ -110,7 +154,7 @@ B.SceneLoader.ImportMeshAsync(null, '/assets/avatar/', 'ikaw.gltf', scene).then(
         const sc = new Map(), tw = new Map(), tf = new Map();                                   // this frame: library (live), her solved turns, her full matrices
         const dy = (world(sHip, sc).getTranslation().y - sRest.get(sHip).getTranslation().y) * hipK;   // the library's hip bob, at her size
         const bodyL = bindLocal(bodyN), bodyPos = bodyL.getTranslation().add(B.Vector3.TransformNormal(new B.Vector3(0, dy, 0), invRootW));
-        tf.set(bodyN, B.Matrix.Compose(B.Vector3.One(), rotQ(bodyL), bodyPos).multiply(bindW.get(bodyN.parent)));
+        tf.set(bodyN, B.Matrix.Compose(B.Vector3.One(), rotQ(bodyL), bodyPos).multiply(BW(bodyN.parent)));
         keysP.push({ frame: i, value: bodyPos });
         for (const [a, b] of order) {
           const Ws = world(a, sc); let D = rot(sRest.get(a)).invert().multiply(rot(Ws)); if (flip) D = RY.multiply(D).multiply(RY);   // the library bone's turn away from its T-pose
@@ -118,7 +162,7 @@ B.SceneLoader.ImportMeshAsync(null, '/assets/avatar/', 'ikaw.gltf', scene).then(
           const P = parentW(b, tw), Lm = Wt.multiply(P.clone().invert()), lq = new B.Quaternion(); Lm.decompose(undefined, lq, undefined);
           tw.set(b, Wt); keysR.get(b).push({ frame: i, value: lq });
           // her full matrix (for the feet): this local turn at the bind offset, under the parent's full matrix
-          const pf = tf.get(b.parent) || bindW.get(b.parent) || B.Matrix.Identity(); tf.set(b, B.Matrix.Compose(B.Vector3.One(), lq, bindLocal(b).getTranslation()).multiply(pf));
+          const pf = tf.get(b.parent) || BW(b.parent); tf.set(b, B.Matrix.Compose(B.Vector3.One(), lq, bindLocal(b).getTranslation()).multiply(pf));
         }
         // the feet are IK bones under Root in her rig: put each one where the end of its shin is now
         for (const [foot, shin] of feet) { if (!tf.has(shin)) continue; const w = B.Vector3.TransformCoordinates(footOff.get(foot), tf.get(shin)); keysF.get(foot).push({ frame: i, value: B.Vector3.TransformCoordinates(w, invRootW) }); }
@@ -150,7 +194,8 @@ B.SceneLoader.ImportMeshAsync(null, '/assets/avatar/', 'ikaw.gltf', scene).then(
   Object.values(G_).forEach(g => { if (g) { g.start(true, 1); g.weight = 0; } }); if (G_.idle) G_.idle.weight = 1;
   // hide the hand-built body and switch
   A.glb = true; (A.procMeshes || []).forEach(m => m.setEnabled(false));
-  A.onView = v => headMeshes.forEach(m => m.setEnabled(v === 'third')); A.onView(A.view);
+  const firstHide = custom ? res.meshes.filter(m => m.getTotalVertices && m.getTotalVertices()) : headMeshes;   // a one-piece custom model can't lose just its head: in your own eyes it is hidden whole
+  A.onView = v => firstHide.forEach(m => m.setEnabled(v === 'third')); A.onView(A.view);
 
   const W = { idle: 1, walk: 0, run: 0, wave: 0, interact: 0, talk: 0, jump: 0, dance: 0, kneel: 0 }; let lastWave = 0;
   G.systems.add('ikawBody', (t, dt) => {
@@ -237,5 +282,5 @@ B.SceneLoader.ImportMeshAsync(null, '/assets/avatar/', 'ikaw.gltf', scene).then(
     else { holder._off.x *= .8; holder._off.z *= .8; }
     holder.position.x = hb.x + holder._off.x; holder.position.z = hb.z + holder._off.z;
   });
-}).catch(e => console.warn('[ikaw] glTF body not loaded, keeping the hand-built one:', e && e.message));
+}
 })();

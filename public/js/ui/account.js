@@ -5,7 +5,7 @@
    ===================================================================== */
 (() => {
 const $ = id => document.getElementById(id);
-const row = $('acctrow'), btn = $('acctbtn'), who = $('acctwho'), title = $('tacct');
+const row = $('acctrow'), btn = $('acctbtn'), who = $('acctwho'), title = $('tacct'), bodyRow = $('bodyrow'), bodyBtn = $('bodybtn');
 let user = null, saves = false;
 
 // coming back from MANGOs: say how it went, then tidy the address bar
@@ -28,7 +28,7 @@ btn.onclick = async () => {
   if (!user) return go();
   if (window.AlmiraCloud) { await window.AlmiraCloud.push(); window.AlmiraCloud.stop(); }   // last save up, then stop
   await fetch('/api/mangos/logout', { method: 'POST', credentials: 'same-origin' }).catch(() => { });
-  user = null; G.mangosUser = null; draw();
+  user = null; G.mangosUser = null; bodyRow.hidden = true; try { localStorage.removeItem('almira.body'); } catch (e) { } draw();
 };
 
 (async () => {
@@ -39,6 +39,13 @@ btn.onclick = async () => {
     const j = await r.json().catch(() => ({}));
     user = j.user || null; saves = !!j.saves; G.mangosUser = user;
     row.hidden = false; title.hidden = false; draw();
+    // Lawas (body): walk as Ikaw or as your own MANGOs avatar, when you have one. Changing it reloads (progress is saved).
+    if (user && user.model && G.setBody) {
+      const mine = (() => { try { return localStorage.getItem('almira.body') === 'mangos'; } catch (e) { return false; } })();
+      bodyRow.hidden = false;
+      bodyBtn.textContent = mine ? (G.avatar && G.avatar.body === 'ikaw-fallback' ? 'Ikaw (your avatar could not load)' : 'Your MANGOs avatar') : 'Ikaw';
+      bodyBtn.onclick = () => G.setBody(mine ? 'ikaw' : 'mangos');
+    }
   } catch (e) { /* offline or local preview: no login, the garden is the same */ }
 })();
 })();
