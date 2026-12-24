@@ -44,7 +44,7 @@ function loadAnimal(kind, home, opts = {}) {
     // size from the bones (skinned meshes' bounding boxes leave out the rig's own scale): tallest to lowest bone = the standing height
     const sk = inst.skeletons[0], bonesY = () => { holder.computeWorldMatrix(true); root.computeWorldMatrix(true); let lo = 1e9, hi = -1e9; (sk ? sk.bones : []).forEach(bn => { const tn = bn.getTransformNode && bn.getTransformNode(); if (!tn) return; tn.computeWorldMatrix(true); const y = tn.getAbsolutePosition().y; lo = Math.min(lo, y); hi = Math.max(hi, y); }); return [lo, hi]; };
     inst.animationGroups.forEach(g => g.stop()); const idle0 = inst.animationGroups.find(g => /Idle$/.test(g.name)); if (idle0) { idle0.start(false, 1); idle0.goToFrame(idle0.from); idle0.pause(); }
-    let [lo, hi] = bonesY(); const k = S.height / Math.max(1e-4, (hi - lo) * 1.08); root.scaling.scaleInPlace(k); [lo, hi] = bonesY(); root.position.y -= lo - holder.getAbsolutePosition().y - .02 * S.height;
+    let [lo, hi] = bonesY(); const k = S.height / Math.max(1e-4, (hi - lo) * 1.08); root.scaling.scaleInPlace(k); [lo] = bonesY(); root.position.y -= lo - holder.getAbsolutePosition().y - .02 * S.height;
     const clips = {}; inst.animationGroups.forEach(g => { g.stop(); const n = g.name.replace(kind + '_', '').replace(/^.*\|/, ''); clips[n] = g; });
     ['Idle', 'Idle_2', 'Eating', 'Walk', 'Gallop', 'Idle_HitReact_Left', 'Jump_ToIdle', 'Idle_Headlow'].forEach(n => { if (clips[n]) { clips[n].start(true, 1); clips[n].weight = n === 'Idle' ? 1 : 0; } });
     // how fast each gait really travels: follow the planted foot (the lowest foot target) through the clip, in the animal's own frame.

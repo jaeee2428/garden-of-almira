@@ -113,7 +113,7 @@ G.systems.add('lola', (t, dt) => {
   const A = G.avatar, cam = scene.activeCamera, px = A && A.active ? A.x : cam.position.x, pz = A && A.active ? A.z : cam.position.z;
   const dx = px - root.position.x, dz = pz - root.position.z, dist = Math.hypot(dx, dz);
   // where her voice-sense says Ikaw is (local yaw), a little off because she can't see
-  let want = 0;
+  let want;
   if (L.atTable) want = .08 * Math.sin(t * .23);                                          // at the table she looks ahead, the way someone who cannot see does
   else if (dist < 8) { want = Math.atan2(dx, dz) - yaw; want = Math.atan2(Math.sin(want), Math.cos(want)); want = G.clamp(want + (G.lolaTalk ? 0 : .14), -1.15, 1.15) * G.smooth(8, 3, dist); }   // listening a little off (she can't see); speaking, she turns right to you
   else { glanceT -= dt; if (glanceT < 0) { glance = G.R(-.5, .5); glanceT = G.R(3, 7); } want = glance * .6; }      // listening around the garden

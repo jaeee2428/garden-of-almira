@@ -3,7 +3,7 @@
    Loaded first. Every other module reads what it needs from window.G.
    ===================================================================== */
 (() => {
-let G_SCALE = 1;
+let G_SCALE;
 const B = BABYLON, V3 = B.Vector3, C3 = B.Color3, M4 = B.Matrix;
 const G = window.G = { B, V3, C3, M4, CONFIG: window.GARDEN_CONFIG, QL: window.GARDEN_QUALITY };
 const canvas = document.getElementById('scene');

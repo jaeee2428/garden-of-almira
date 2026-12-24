@@ -186,7 +186,7 @@ function stepSkirt(dt, t, ax, az, speed) {
     // (walking: follows the knee; crouching or sitting: covers the thighs like a lap and hangs from the knees - no bare knees poking through)
     // where the leg is at this ring's height (walking: the cloth follows the leg, front or back) - plus, only for a raised thigh
     // (sitting, crouching), the cloth rests on the thigh and falls from the knee, so the lap is covered
-    const legAt = knees.map(k => { let at = 0; const hy = -.03;
+    const legAt = knees.map(k => { let at; const hy = -.03;
       if (y >= Math.min(hy, k.ky)) { const q = Math.abs(k.ky - hy) > .02 ? clamp((y - hy) / (k.ky - hy), 0, 1) : 1; at = k.kz * q; }
       else { const q = Math.abs(k.ay - k.ky) > .02 ? clamp((y - k.ky) / (k.ay - k.ky), 0, 1) : 0; at = k.kz + (k.az - k.kz) * q; }
       const raised = sm(-.3, -.12, k.ky);                                            // 0 standing/walking .. 1 thigh near level
