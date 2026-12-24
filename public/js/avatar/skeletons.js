@@ -3,7 +3,7 @@
    Any model a player brings (.glb, .gltf, .vrm) goes through G.skeletons.read(res) once, when it is loaded. It answers with a `kind`:
      humanoid  hips and two legs with knees were found (arms too, when it has them): gets the whole motion library (avatar/motion.js)
      creature  a skeleton that is not a person: four legs, a bird, a snake, a fish: gets steps, wing beats or a wave along its spine (avatar/actions.js)
-     still     no skeleton (a statue, a fairy, a robot in one piece): floats, leans, hops (avatar/actions.js)
+     still     no skeleton, and not a figure on two legs either (those get one: avatar/autorig.js): floats, leans, hops (avatar/actions.js)
    How bones are found, first one that works:
      1. the file says so itself: VRM lists its humanoid bones (body.js names those '@Hips' and so on before loading)
      2. their names: Mixamo, Ready Player Me, VRoid, Unreal, Unity, Godot, Rigify, 3ds Max Biped, Character Creator, Daz, Quaternius ...

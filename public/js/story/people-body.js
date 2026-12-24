@@ -23,6 +23,7 @@ const pos = n => { n.computeWorldMatrix(true); return n.getAbsolutePosition(); }
 function turn(b, ax, ang) { if (!b || Math.abs(ang) < 1e-4) return; const P = b.parent.computeWorldMatrix(true), s = P.determinant() < 0 ? -1 : 1; P.invertToRef(_inv); V3.TransformNormalToRef(ax, _inv, _ax); _ax.normalize(); B.Quaternion.RotationAxisToRef(_ax, ang * s, _q); _q.multiplyToRef(b.rotationQuaternion, b.rotationQuaternion); b.computeWorldMatrix(true); }
 function aim(b, child, at, k) { if (!b || !child || k < .01) return; const p = pos(b).clone(); pos(child).subtractToRef(p, _d); at.subtractToRef(p, _w); if (_d.length() < 1e-5 || _w.length() < 1e-5) return; _d.normalize(); _w.normalize(); const ax = V3.Cross(_d, _w); if (ax.length() < 1e-5) return; turn(b, ax.normalize(), Math.acos(clamp(V3.Dot(_d, _w), -1, 1)) * k); }
 
+const turnHead = (b, axis, ang) => heads(b, axis, ang); let heads = () => { };                    // set for whoever is being posed
 /* one person: { file, colours, parent (their root), size (scale inside it), y, hide (the figure's meshes), clips, act(rig, t, dt) } */
 async function wear(o) {
   const res = await B.SceneLoader.ImportMeshAsync(null, '/assets/people/', o.file + '.glb', scene), top = res.meshes[0];
@@ -40,7 +41,7 @@ async function wear(o) {
     // far away they stand still (their clips are paused): nothing is hidden, it only costs less
     const c = scene.activeCamera.position, r = o.parent.getAbsolutePosition(), near = Math.hypot(c.x - r.x, c.z - r.z) < (G.qLevel ? 34 : 24); if (near !== rig.awake) { rig.awake = near; for (const k in clips) near ? clips[k].play(true) : clips[k].pause(); if (!near) return; } if (!near) return;
     const dt = Math.min(.1, scene.getEngine().getDeltaTime() / 1000); if (!o.clips) for (const [q, r0] of rest) q.rotationQuaternion.copyFrom(r0);
-    const y = o.yaw(); rig.right.set(Math.cos(y), 0, -Math.sin(y)); rig.fwd.set(Math.sin(y), 0, Math.cos(y)); o.act(rig, G.clock, dt); face.step(dt, rig.look || {});
+    const y = o.yaw(); heads = rig.turn || (rig.turn = G.actions.turner({ get yaw() { return o.yaw(); } })); rig.right.set(Math.cos(y), 0, -Math.sin(y)); rig.fwd.set(Math.sin(y), 0, Math.cos(y)); o.act(rig, G.clock, dt); if (G.headFollow) G.headFollow(rig.hf || (rig.hf = {}), rig.look && rig.look.near ? rig.look.gaze : null, turnHead, rig.bone, dt, .8); face.step(dt, rig.look || {});
     for (const k in W) clips[k].weight = W[k];
   });
   return rig;
@@ -68,12 +69,12 @@ function standing(P, name, file, colours, extra, face) {
     .then(r => { P.body = r; return r; });
 }
 const seatedLola = L => { const n = q => scene.getTransformNodeByName(q), hide = ['lolaChest', 'lolaFace', 'lolaUA-1', 'lolaUA1', 'lolaFA-1', 'lolaFA1', 'lolaMouthIn'].map(q => scene.getMeshByName(q)).filter(Boolean), torso = n('lolaTorso'), neck = n('lolaNeck'), els = [[-1, n('lolaEl-1')], [1, n('lolaEl1')]];
-  return wear({ file: 'lola', colours: { Skin: '#b5835f', Hair: '#ece8e0', Eye: '#6d6a6c', Frame: '#241c18', Blouse: '#f0ead9', Shawl: '#6b8064' }, face: { lips: '#a8665c', iris: '#6e6259', haze: .38, age: 1, blush: .5, smile: .5, lashes: .0005, flick: 0, eyes: .92, open: .8, full: .8, brow: '#cfc8bc', lash: '#6b5a50', glasses: '#2c2019' }, parent: L.root, size: .84, y: -.745, z: -.095, hide, yaw: () => { L.root.computeWorldMatrix(true); return L.root.rotation.y; },
+  return wear({ file: 'lola', colours: { Skin: '#b5835f', Hair: '#ece8e0', Eye: '#6d6a6c', Frame: '#241c18', Blouse: '#f0ead9', Shawl: '#6b8064' }, face: { lips: '#a8665c', iris: '#6e6259', haze: .24, age: .85, blush: .6, smile: .7, kind: .1, lashes: .0005, flick: 0, eyes: .92, open: .8, full: .8, brow: '#cfc8bc', lash: '#6b5a50', glasses: '#2c2019' }, parent: L.root, size: .84, y: -.745, z: -.095, hide, yaw: () => { L.root.computeWorldMatrix(true); return L.root.rotation.y; },
     act(R) { back(R, torso, neck, L.head); for (const [sx, el] of els) arm(R, sx, el, new V3(-sx * .06, -.045, .19), 1); } }).then(r => { L.body = r; return r; }); };
 
 const P = G.people, all = [
-  standing(P.iday, 'Nang Iday', 'iday', { Skin: '#a97752', Hair: '#291b15', Eye: '#1c120c', Dress: '#6787ad', Sole: '#33598c', Towel: '#ede7d6' }, { size: .845, phase: 0 }, { lips: '#a4574c', iris: '#4a2a14', age: .3, blush: .45, smile: .3, lashes: .0009, eyes: .95, full: 1.05, studs: '#e0b04a' }),
-  standing(P.bebe, 'Bebe', 'bebe', { Skin: '#b98460', Hair: '#2a1b15', Eye: '#1c120c', Shirt: '#ecc14a', Shorts: '#b23a35', Sole: '#d8566a' }, { size: .8, phase: .4, head: 1.38 }, { lips: '#bd6a62', iris: '#4a2a14', kid: 1, scalp: '#2a1b15', blush: 1, smile: .6, lashes: .0007, flick: .6, eyes: 1.1, mouth: .9, browW: .0028, wide: 1.03 })];
+  standing(P.iday, 'Nang Iday', 'iday', { Skin: '#a97752', Hair: '#291b15', Eye: '#1c120c', Dress: '#6787ad', Sole: '#33598c', Towel: '#ede7d6' }, { size: .902, phase: 0 }, { lips: '#a4574c', iris: '#4a2a14', age: .25, blush: .45, smile: .55, kind: .08, lashes: .0009, eyes: .95, full: 1.05, studs: '#e0b04a' }),
+  standing(P.bebe, 'Bebe', 'bebe', { Skin: '#b98460', Hair: '#2a1b15', Eye: '#1c120c', Shirt: '#ecc14a', Shorts: '#b23a35', Sole: '#d8566a' }, { size: .872, phase: .4, head: 1.38 }, { lips: '#bd6a62', iris: '#4a2a14', kid: 1, kind: .06, scalp: '#2a1b15', blush: 1, smile: .75, lashes: .0007, flick: .6, eyes: 1.1, mouth: .9, browW: .0028, wide: 1.03 })];
 if (G.lola) all.push(seatedLola(G.lola));
 G.people.bodies = Promise.allSettled(all).then(r => { r.filter(x => x.status === 'rejected').forEach(x => console.warn('[people] a body could not be loaded, the simple figure stays:', x.reason && x.reason.message)); return r.map(x => x.value || null); });
 })();

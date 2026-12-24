@@ -41,6 +41,7 @@ body:not(.playing) #touch *, body.cine #touch *, body.menu #touch *, body.st-jop
 #touch .sit.on, #touch .mata.on { opacity: 1; pointer-events: auto; }
 #touch .mata { right: calc(16px + var(--sr)); bottom: calc(18px + var(--t) + 8px + var(--sb)); }
 #touch .wave { right: calc(16px + var(--sr)); bottom: calc(18px + (var(--t) + 8px) * 2 + var(--sb)); opacity: .8; }
+#touch .duck { right: calc(16px + var(--t) * 2.28 + 14px + var(--sr)); bottom: calc(18px + var(--sb)); } #touch .duck.held { color: var(--gold); } #touch .duck.off { opacity: 0; pointer-events: none; }
 #touch .sit { right: calc(16px + var(--t) * 2.28 + 14px + var(--sr)); bottom: calc(18px + var(--sb)); }
 #touch .sit span, #touch .mata span { position: absolute; bottom: 4px; font: 600 12px var(--sans); letter-spacing: .04em; color: var(--cream); text-shadow: var(--shadow); }
 #touch .sit svg, #touch .mata svg { transform: translateY(-5px); }
@@ -72,10 +73,12 @@ body.touch:has(#st-sub.on) #touch { opacity: 0; } body.touch:has(#st-sub.on) #to
   .touch #st-journal { inset: calc(8px + var(--st)) calc(6vw + var(--sr)) calc(44px + var(--sb)) calc(6vw + var(--sl)) !important; } .touch #st-journal .book { font-size: 14px; } .touch #st-journal .pg { overflow-y: auto; touch-action: pan-y; }
   .touch #st-poem .verse .ln { margin: .15em 0 !important; font-size: 16px; line-height: 1.15; }
   .touch #st-poem .sheet, .touch #st-end .sheet, .touch #st-tell .box, .touch #st-garland .box { padding: 16px 34px !important; } .touch #st-poem .done { display: none; }
-  .touch #lawaspick h3 { font-size: 28px; margin: 4px 0; } .touch #lawaspick .opts { margin: 12px 0; }
+  #lawaspick .head { top: 8px; } #lawaspick h3 { font-size: 22px; } #lawaspick p { display: none; } #lawaspick .row { left: auto; right: 0; top: 0; bottom: 0; width: 210px; flex-wrap: wrap; align-content: safe center; overflow: hidden auto; gap: 6px; padding: 10px calc(8px + var(--sr, 0px)) 10px 8px; touch-action: pan-y; } #lawaspick .card { width: 90px; } #lawaspick .card img, #lawaspick .card i { width: 90px; height: 92px; }
+  #lawaspick .who { bottom: 62px; right: 210px; } #lawaspick .who b { font-size: 24px; } #lawaspick .foot { right: 210px; bottom: 10px; } #lawaspick .prev { left: 12%; } #lawaspick .next { right: calc(210px + 8%); }
 }
 /* a phone held upright: little width */
 @media (max-width: 600px) and (orientation: portrait) {
+  #lawaspick h3 { font-size: 26px; } #lawaspick .prev { left: 0; } #lawaspick .next { right: 0; } #lawaspick .foot { flex-direction: row; gap: 26px; bottom: calc(14px + var(--sb)); }
   .touch #title .greet { font-size: 11px; letter-spacing: .2em; } .touch #title .start { gap: 30px; }
   .touch #st-hud { max-width: calc(100vw - 32px) !important; top: calc(60px + var(--st)) !important; } .touch #st-goal { max-width: 78vw !important; font-size: 16px !important; }
   .touch #st-sub { padding-left: 24px !important; padding-right: 24px !important; padding-bottom: calc(40px + var(--sb)) !important; }

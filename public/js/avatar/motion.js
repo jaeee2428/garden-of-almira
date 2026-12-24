@@ -82,7 +82,7 @@ async function retarget({ res, top, node, own = false, clips = Object.keys(CLIPS
       if (STANCE[key] !== undefined) {                                                          // draw the legs in under the hips, then set the body back down on its feet
         const drop = [];
         for (const s of ['.L', '.R']) { let was = 0, now = 0; for (const [a, b] of [['UpperLeg', 'LowerLeg'], ['LowerLeg', 'Foot']]) { if (!of(a + s) || !of(b + s)) continue; const n = of(a + s)[1];
-            const d0 = B.Vector3.TransformNormal(posT(b + s).subtract(posT(a + s)), rot(bindW.get(n)).invert()), d = B.Vector3.TransformNormal(d0, W.get(n)), e = d.clone(); e.x *= STANCE[key]; e.scaleInPlace(d.length() / Math.max(1e-6, e.length()));
+            const d0 = B.Vector3.TransformNormal(posT(b + s).subtract(posT(a + s)), rot(bindW.get(n)).invert()), d = B.Vector3.TransformNormal(d0, W.get(n)), e = d.clone(); e.x *= STANCE[key]; e.z *= .55; e.scaleInPlace(d.length() / Math.max(1e-6, e.length()));
             W.set(n, W.get(n).multiply(between(d, e))); was += d.y; now += e.y; }
           drop.push(was - now); }                                                               // the feet keep their own turn: soles stay flat
         dy += Math.max(...drop); }

@@ -3,6 +3,7 @@
    Left thumb: the joystick waits at the bottom left and comes to the thumb wherever it lands on the left half (a little = walk slowly, all the way = run).
    Right thumb: hold ‹ or › to turn, or drag to look around, tap something to meet it, two fingers to zoom.
    Prefer buttons? Menu > Lakaw changes the joystick into four arrows: walk, turn left, turn right, step back (hold "walk" and she starts to run).
+   Tap the down arrow to crouch, tap it again to stand.
    Buttons at the right: the big one does whatever is in reach (talk, pick, take: the same prompt as Enter / I), then jump, sit when a
    seat is near, wave, and hold "Mata" to smell for flowers.
    It turns on by itself: on a touch screen, or at the first touch on a laptop that has both. ?touch=1 turns it on for testing.
@@ -27,11 +28,12 @@ function build() {
     <button class="act" data-key="" aria-label="talk, pick or take">${icon('<path d="M8 13V6.5a1.5 1.5 0 0 1 3 0V11m0-1V5a1.5 1.5 0 0 1 3 0v6m0-4a1.5 1.5 0 0 1 3 0v6.5c0 3.6-2.2 6-5.4 6-2.6 0-3.9-1.1-5.1-3.2L4.7 13a1.5 1.5 0 0 1 2.5-1.6L8 13"/>')}<span></span></button>
     <button class="jump" aria-label="jump">${icon('<path d="M12 19V6M6.5 11.5 12 6l5.5 5.5"/>')}</button>
     <button class="sit" aria-label="sit down or stand up">${icon('<path d="M7 4v9h9M16 13v7M7 13v7M7 13h9"/>')}<span></span></button>
+    <button class="duck" aria-label="crouch">${icon('<path d="M12 4v9M7.5 9 12 13.5 16.5 9M5 19h14"/>')}</button>
     <button class="wave" aria-label="wave">${icon('<path d="M7 20c-2-2.4-3-4.6-3-6.5L5 7m4 8L8 5m5 8V4m4 10 1-8M7 20h7c3 0 4-2.5 4-6"/>')}</button>
     <button class="mata" aria-label="hold to smell for flowers">${icon('<path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6z"/><circle cx="12" cy="12" r="2.6"/>')}<span>Mata</span></button>`;
   document.body.appendChild(ui); stick = ui.querySelector('.stick'); knob = stick.firstChild;
   const tap = (sel, fn, up) => { const b = ui.querySelector(sel); b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); b.classList.add('down'); fn(b); }); for (const n of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(n, e => { e.stopPropagation(); if (b.classList.contains('down')) { b.classList.remove('down'); if (up) up(b); } }); };
-  tap('.act', b => { if (b.dataset.key) press(b.dataset.key); }); tap('.jump', () => { if (P.mode === 'walk' && !P.fly) P.jump = true; }); tap('.sit', () => press('KeyL'));
+  tap('.act', b => { if (b.dataset.key) press(b.dataset.key); }); tap('.jump', () => { if (P.mode === 'walk' && !P.fly) P.jump = true; }); tap('.sit', () => press('KeyL')); tap('.duck', b => { const on = !P.keys.KeyC; key('KeyC', on ? 'keydown' : 'keyup'); b.classList.toggle('held', on); });
   const spin = d => () => { T.spin = d; if (P.mode === 'tour') G.controls.setMode('walk'); ui.classList.add('looked'); }, stop = () => { T.spin = 0; };
   for (const [s, d] of [['.tl', -1], ['.tr', 1], ['.pl', -1], ['.pr', 1]]) tap(s, spin(d), stop);
   const go = y => () => { T.x = 0; T.y = y; T.active = true; ui.classList.add('walked'); if (P.mode === 'tour') G.controls.setMode('walk'); if (y > 0) go.t = setTimeout(() => { T.run = true; }, 1600); }, halt = () => { clearTimeout(go.t); T.y = 0; T.active = T.run = false; };
@@ -75,7 +77,7 @@ for (const n of ['gesturestart', 'contextmenu', 'dblclick']) document.addEventLi
 G.systems.add('touchUi', () => {
   if (!T.on || !ui) return; const act = ui.querySelector('.act'), pr = $('st-prompt'), b = pr && pr.classList.contains('on') ? pr.querySelector('b').textContent : '', A = G.avatar;
   const k = b === 'Enter' ? 'Enter' : b === 'I' ? 'KeyI' : ''; if (act.dataset.key !== k) { act.dataset.key = k; act.classList.toggle('on', !!k); } if (k) { const full = pr.querySelector('span').textContent, [ceb, en] = full.split(' · '), want = (ceb || '') + '|' + (en || ''); if (act.dataset.lbl !== want) { act.dataset.lbl = want; const s = act.querySelector('span'); s.textContent = ceb; const i = document.createElement('i'); i.textContent = en || ''; s.appendChild(i); } }
-  const seat = A && A.active && (A.seat || (G.seats || []).some(s => Math.hypot(s.x - A.x, s.z - A.z) < (s.r || 1.4) && Math.abs((s.y || 0) - A.y) < 1.6)), sb = ui.querySelector('.sit'); sb.classList.toggle('on', !!seat); const w = A && A.seat ? 'barog' : 'lingkod'; if (sb.lastChild.textContent !== w) sb.lastChild.textContent = w;
+  const seat = A && A.active && (A.seat || (G.seats || []).some(s => Math.hypot(s.x - A.x, s.z - A.z) < (s.r || 1.4) && Math.abs((s.y || 0) - A.y) < 1.6)), sb = ui.querySelector('.sit'); sb.classList.toggle('on', !!seat); ui.querySelector('.duck').classList.toggle('off', !!seat); const w = A && A.seat ? 'barog' : 'lingkod'; if (sb.lastChild.textContent !== w) sb.lastChild.textContent = w;
   ui.querySelector('.mata').classList.toggle('on', document.body.classList.contains('story'));
 }, { order: 96, every: 6 });
 

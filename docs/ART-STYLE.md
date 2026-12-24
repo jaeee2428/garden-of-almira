@@ -6,7 +6,7 @@ One look: **a storybook garden in warm Cebuano light: rounded, smooth people and
 - Living things are smooth: soft skin, rounded hair in clear strands, normals that run over the whole form (`scripts/assets/smooth.mjs`). Plants, rocks and buildings keep their simple facets. One colour per part. No photo textures, no realistic skin or cloth, no anime outlines. Hero flowers may be finer than props, never noisier.
 - People come from one family: Quaternius' Ultimate Modular pack (CC0), the pack Ikaw is from, 18,000 to 21,000 triangles each after rounding, no more than 7 colours. Build new ones with `scripts/assets/build-people.mjs`; do not mix in people from other packs. Animals go through `scripts/assets/build-animals.mjs`.
 - Faces are our own, sculpted in `avatar/face.js`: a small set of numbers per person (eyes, lips, blush, age). Never model a face on a film or game character, or on a real person.
-- True sizes in metres: Ikaw 1.58, Nang Iday 1.58, Bebe 1.15, dog .68, cow 1.45, horse 1.75 to the ears, hen .48, rooster .6, chick .19. Nothing floats, nothing sinks into anything.
+- True sizes in metres: Ikaw 1.58, Nang Iday 1.58, Bebe 1.25, dog .68, cow 1.45, horse 1.75 to the ears, hen .48, rooster .6, chick .19. Nothing floats, nothing sinks into anything.
 - Only CC0 or our own work. The licence goes in a `LICENSE.txt` beside the file.
 
 **Colour**

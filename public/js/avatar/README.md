@@ -5,6 +5,7 @@ Everything about moving, steering and animating the player's body, in load order
 | File | What it does |
 |---|---|
 | `skeletons.js` | Looks at any model once and says what it is: a **humanoid**, a **creature** or a **still** model, and which bone is which. By the file's own list (VRM), by names (Mixamo, Ready Player Me, VRoid, Unreal, Unity, Rigify, 3ds Max Biped, Character Creator, Daz ...), or by shape when the names mean nothing. |
+| `autorig.js`, `rig-worker.js` | A figure without a skeleton gets one: the shape is filled with small cubes, the joints are found, and every point learns which bones it follows. Runs in a worker. |
 | `motion.js` | The motion library (idle, talk, walk, run, jump, dance, kneel, pick up), put onto any humanoid skeleton. Straightens A-poses, scales to leg length, keeps the feet under the hips. |
 | `actions.js` | The table of what each kind of body does for each action, and the motion of creatures (steps, wings, a wave along the back) and still models (float, lean, stretch). |
 | `controls.js` | Navigation: keyboard, mouse, gamepad, the camera tour, flying, zoom, collisions. |

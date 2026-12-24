@@ -20,9 +20,10 @@ const problems = [];
 const walk = (d, out = []) => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); if (e.isDirectory()) walk(p, out); else out.push(p); } return out; };
 
 // 1. parse
-const gameJs = [...walk(path.join(ROOT, 'public/js')), ...walk(path.join(ROOT, 'public/flowers'))].filter(f => f.endsWith('.js'));
+const isModule = f => /rig-worker\.js$/.test(f);                                                // runs beside the game as an ES module (avatar/autorig.js starts it)
+const gameJs = [...walk(path.join(ROOT, 'public/js')), ...walk(path.join(ROOT, 'public/flowers'))].filter(f => f.endsWith('.js') && !isModule(f));
 for (const f of gameJs) { try { new vm.Script(fs.readFileSync(f, 'utf8'), { filename: f }); } catch (e) { problems.push(`${rel(f)}: does not parse: ${e.message}`); } }
-const workerJs = walk(path.join(ROOT, 'src')).filter(f => f.endsWith('.js'));
+const workerJs = [...walk(path.join(ROOT, 'src')).filter(f => f.endsWith('.js')), ...walk(path.join(ROOT, 'public/js')).filter(isModule)];
 const toolJs = [...walk(path.join(ROOT, 'tests')), ...walk(path.join(ROOT, 'scripts'))].filter(f => /\.m?js$/.test(f));
 for (const f of toolJs) { try { execSync(`node --check ${JSON.stringify(f)}`, { stdio: ['pipe', 'pipe', 'pipe'] }); } catch (e) { problems.push(`${rel(f)}: does not parse: ${String(e.stderr || e.message).split('\n').find(l => /Error/.test(l)) || 'syntax error'}`); } }
 for (const f of workerJs) { try { execSync(`node --check --input-type=module`, { input: fs.readFileSync(f), stdio: ['pipe', 'pipe', 'pipe'] }); } catch (e) { problems.push(`${rel(f)}: does not parse: ${String(e.stderr || e.message).split('\n').find(l => /Error/.test(l)) || 'syntax error'}`); } }
@@ -51,7 +52,7 @@ const extra = [...boot.matchAll(/MODULES\.push\('([a-z0-9/_.-]+)'\)/gi)].map(m =
 for (const m of [...listed, ...extra]) if (!fs.existsSync(path.join(ROOT, 'public/js', m + '.js'))) problems.push(`public/js/boot.js lists '${m}' but public/js/${m}.js does not exist`);
 const flowers = (boot.match(/const FLOWERS = \[(.*?)\];/) || ['', ''])[1].match(/'([a-z]+)'/g)?.map(s => s.slice(1, -1)) || [];
 for (const id of flowers) for (const part of ['card.js', 'model.js']) if (!fs.existsSync(path.join(ROOT, 'public/flowers', id, part))) problems.push(`flower '${id}' is listed in boot.js but public/flowers/${id}/${part} is missing`);
-const loadedElsewhere = new Set(['boot', 'cloud-save']);                                       // loaded straight from index.html
+const loadedElsewhere = new Set(['boot', 'cloud-save', 'avatar/rig-worker']);                                       // loaded straight from index.html
 for (const f of walk(path.join(ROOT, 'public/js')).filter(f => f.endsWith('.js'))) {
   const id = rel(f).replace(/^public\/js\//, '').replace(/\.js$/, '');
   if (!listed.includes(id) && !extra.includes(id) && !loadedElsewhere.has(id) && !boot.includes(`'${id}'`)) problems.push(`public/js/${id}.js is never loaded (add it to MODULES in public/js/boot.js, or delete it)`);

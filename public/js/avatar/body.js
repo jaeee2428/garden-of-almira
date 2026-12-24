@@ -15,7 +15,7 @@ const { B, V3, scene, clamp } = G; const A = G.avatar;
 if (!A || G.params.has('procavatar') || !B.SceneLoader) return;
 const C = G.CONFIG.avatar, HEIGHT = 1.58 * (C.scale || 1) * (G.params.get('story') === '1' ? (C.storyScale || 1) : 1), sm = G.smooth, PH = G.physics;
 const lin = hex => B.Color3.FromHexString(hex);
-const COLOURS = { Skin: lin(C.skin), Red: lin(C.hair), LimeGreen: lin(C.dress), Gold: lin(C.trim), Brown: lin('#2a1c14') };   // Red = her hair and shoes in this model
+const COLOURS = { Skin: lin(C.skin), Red: lin(C.hair), LimeGreen: lin(C.dress), Gold: lin(C.trim), Brown: lin('#2a1c14'), Shoes: lin(C.shoes) };   // Red = her hair and shoes in this model
 
 // which body: 'ikaw', or 'mangos:<avatar id>' (one of the player's MANGOs avatars; plain 'mangos' = their default). Saved in
 // localStorage almira.body, which cloud-save.js keeps with the account. ?testavatar=/path.glb loads any same-site model (dev).
@@ -56,8 +56,8 @@ function loadBody(id) {
   if (loading.has(id)) return loading.get(id);
   const pr = (id === 'ikaw'
     ? B.SceneLoader.ImportMeshAsync(null, '/assets/avatar/', 'ikaw.glb', scene).then(res => build(res, false, id))
-    : fetchMine(id).then(f => B.SceneLoader.ImportMeshAsync(null, '', f.data, scene, null, f.ext)).then(res => {
-        try { return build(res, true, id); } catch (e) { res.meshes.forEach(m => m.dispose()); res.transformNodes.forEach(q => q.dispose()); res.animationGroups.forEach(g => g.dispose()); throw e; } }))
+    : fetchMine(id).then(f => B.SceneLoader.ImportMeshAsync(null, '', f.data, scene, null, f.ext)).then(async res => {
+        try { const made = G.autorig ? await G.autorig(res, res.meshes[0]) : null, b = build(res, true, id); b.made = !!made; return b; } catch (e) { res.meshes.forEach(m => m.dispose()); res.transformNodes.forEach(q => q.dispose()); res.animationGroups.forEach(g => g.dispose()); throw e; } }))
     .then(body => { BODIES.set(id, body); loading.delete(id); return body; }, e => { loading.delete(id); throw e; });
   loading.set(id, pr); return pr;
 }
@@ -74,7 +74,7 @@ G.setBody = (which, opts = {}) => {
   if (!opts.quiet && window.AlmiraCloud) window.AlmiraCloud.push();
   return loadBody(which).then(activate, e => { console.warn('[ikaw] that avatar could not be used, Ikaw instead:', e && e.message); A.bodyFailed = which; return loadBody('ikaw').then(activate); });
 };
-G.bodyChoice = choice;
+G.bodyChoice = choice; G.bodyOf = id => BODIES.get(id) || null; G.loadBody = loadBody;
 G.bodyInfo = () => { const b = BODIES.get(A.bodyId); return Promise.resolve(b ? { id: b.id, kind: b.kind, how: b.how } : null); };   // what kind of body it is (tests, support)
 loadBody(choice()).then(activate, e => { console.warn('[ikaw] your MANGOs avatar could not be used, Ikaw instead:', e && e.message); A.bodyFailed = choice(); return loadBody('ikaw').then(activate); })
   .catch(e => console.warn('[ikaw] glTF body not loaded, keeping the hand-built one:', e && e.message));
@@ -94,12 +94,13 @@ function build(res, custom, id) {
   const LOOK = {
     Skin:      { specular: new B.Color3(.085, .07, .06), power: 28, emissive: new B.Color3(.16, .105, .075), rim: [new B.Color3(1, 1, 1), .4, 2, .62] },
     Red:       { specular: new B.Color3(.38, .33, .3), power: 60, emissive: new B.Color3(.075, .05, .04), rim: [new B.Color3(1, 1, 1), .35, 3, .45] },
+    Shoes:     { specular: new B.Color3(.3, .24, .22), power: 44, emissive: new B.Color3(.1, .045, .04) },
     LimeGreen: { specular: new B.Color3(.05, .045, .04), power: 14, emissive: new B.Color3(.08, .06, .055) },
     Gold:      { specular: new B.Color3(.3, .27, .2), power: 48, emissive: new B.Color3(.07, .06, .04) },
     Brown:     { specular: new B.Color3(.2, .17, .14), power: 32, emissive: new B.Color3(.04, .03, .025) },
   };
   if (custom) res.meshes.forEach(m => { if (!m.getTotalVertices || !m.getTotalVertices()) return; m.isPickable = false; m.receiveShadows = true; G.cast(m); m.alwaysSelectAsActiveMesh = true; });   // its own colours
-  else res.meshes.forEach(m => { if (!m.material) return; const n = m.material.name, L = LOOK[n] || { specular: new B.Color3(.06, .05, .05), power: 18, emissive: new B.Color3(.07, .055, .05) };
+  else res.meshes.forEach(m => { if (!m.material) return; const n = m.material.name === 'Red' && /Feet/.test(m.name + (m.parent ? m.parent.name : '')) ? 'Shoes' : m.material.name, L = LOOK[n] || { specular: new B.Color3(.06, .05, .05), power: 18, emissive: new B.Color3(.07, .055, .05) };
     const mt = mats[n] || (mats[n] = G.mat('ikaw_' + n, { diffuse: COLOURS[n] || (m.material.albedoColor ? m.material.albedoColor.toGammaSpace() : lin('#888888')), specular: L.specular, power: L.power, emissive: L.emissive }));
     if (L.rim && !mt.emissiveFresnelParameters) { const f = new B.FresnelParameters(); f.bias = L.rim[1]; f.power = L.rim[2]; f.leftColor = L.rim[0]; f.rightColor = L.rim[3] ? new B.Color3(L.rim[3], L.rim[3], L.rim[3]) : B.Color3.Black(); mt.emissiveFresnelParameters = f; }
     if (m.material.sideOrientation !== undefined && m.material.sideOrientation !== null) mt.sideOrientation = m.material.sideOrientation;   // glTF faces wind the other way: keep the loader's setting or she renders inside-out (lit from behind)
@@ -128,6 +129,7 @@ function build(res, custom, id) {
   const rs = A.root.scaling.y || 1, base = holder.getAbsolutePosition().y, s = HEIGHT / Math.max(.1, hi - lo); holder.scaling.setAll(s); holder.position.y = -(lo - base) / rs * s;
   const bone = {}; ['Hips', 'Abdomen', 'UpperLeg.L', 'UpperLeg.R', 'LowerLeg.L', 'LowerLeg.R', 'Foot.L', 'Foot.R', 'Torso', 'Chest', 'Neck', 'Head', 'Shoulder.L', 'Shoulder.R', 'UpperArm.L', 'UpperArm.R', 'LowerArm.L', 'LowerArm.R', 'Wrist.L', 'Wrist.R'].forEach(n => bone[n] = nodesOf(n));
   const body = { id, holder, bone, face, facing: turn.metadata && turn.metadata.facing, kind: sk0 ? sk0.kind : 'humanoid', how: sk0 ? sk0.how : 'own' };                                                     // for props (a bayong, the journal, a lamp) and poses layered on by story/ikaw-story.js
+  if (custom && bone['Foot.L'] && bone['Foot.R']) { updateAll(); const g0 = A.root.getAbsolutePosition().y; body.soles = {}; for (const sd of ['L', 'R']) body.soles[sd] = clamp(bone['Foot.' + sd].getAbsolutePosition().y - g0, 0, .22); }   // heels, boots, paws
   // clips
   const clip = n => res.animationGroups.find(g => g.name === n);
   const G_ = { idle: clip('Idle_Neutral') || clip('Idle'), walk: clip('Walk'), run: clip('Run'), wave: clip('Wave'), interact: clip('Interact') };
@@ -174,6 +176,7 @@ function build(res, custom, id) {
   // arm guard: her body is an ellipse in her own frame (wider than deep) from the hips to the chest; if an elbow, the middle of a forearm or a
   // wrist ends up inside it (the clips, the walk swing or a story pose), the upper arm is turned out from the shoulder a step at a time until it clears
   const Zx = new V3(0, 0, 1), qg = new B.Quaternion(), CHAIN = ['Hips', 'Abdomen', 'Torso', 'Chest'], guardSign = {}, _p = new V3();
+  const updLegs = () => ['Hips', 'UpperLeg.L', 'UpperLeg.R', 'LowerLeg.L', 'LowerLeg.R'].forEach(n => bone[n] && bone[n].computeWorldMatrix(true));
   const upd = names => names.forEach(n => bone[n] && bone[n].computeWorldMatrix(true));
   const turnOut = (b, ang) => { B.Quaternion.RotationAxisToRef(Zx, ang, qg); b.rotationQuaternion.multiplyInPlace(qg); };
   const armInside = body.armInside = s => { if (!bone['Chest'] || !bone['LowerArm.' + s] || !bone['Wrist.' + s]) return 0;                                                                       // how deep the arm is inside the body ellipse (0 = clear)
@@ -212,21 +215,29 @@ function build(res, custom, id) {
   // crouch and sit: bend the model's own leg bones after the clips have posed it (eased by avatar.js: A.crouch, A.sitK)
   const qx = new B.Quaternion(), X = new V3(1, 0, 0);
   const bend = (n, ang) => { const b = bone[n]; if (!b || !b.rotationQuaternion || Math.abs(ang) < 1e-4) return; B.Quaternion.RotationAxisToRef(X, ang, qx); b.rotationQuaternion.multiplyInPlace(qx); };
-  const tr = body.turn = G.actions.turner(A); let waveK = 0;
+  const tr = body.turn = G.actions.turner(A); let waveK = 0, v0 = 0, yaw0 = 0; const push = PH.spring(0), sway = PH.spring(0);
   const K = { thigh: G.params.has('ikawflip') ? 1 : -1 };                                     // bend direction of the leg bones (dev switch to flip)
   scene.onAfterAnimationsObservable.add(() => {
     if (!A.glb || !A.active || !live()) return;
     const ck = G.ease.inOutSine(clamp(A.crouch || 0, 0, 1)), sk = A.seat ? G.ease.inOutSine(clamp(A.sitK || 0, 0, 1)) : 0;
-    const lounge = A.seat && A.seat.lounge, th = (.95 * ck) * (1 - sk) + (lounge ? 1.75 : 1.5) * sk, kn = (1.7 * ck) * (1 - sk) + (lounge ? .22 : 1.5) * sk, ft = (.75 * ck) * (1 - sk);   // in the duyan the legs lie out along the cloth
+    const lounge = A.seat && A.seat.lounge, th = (lounge ? 1.75 : 1.5) * sk, kn = (lounge ? .22 : 1.5) * sk, ft = 0;   // in the duyan the legs lie out along the cloth
+    if (!body.shins && bone['Foot.L']) { body.shins = { L: 0, R: 0 }; if (G.learnShins) G.learnShins(bone); }
+    if (sk > .01 && G.carryFeet && body.shins) for (const sd of ['L', 'R']) body.shins[sd] = V3.Distance(bone['LowerLeg.' + sd].getAbsolutePosition(), bone['Foot.' + sd].getAbsolutePosition());
+    // weight: setting off she leans into it, stopping she rocks back and settles, in a turn she leans to the inside; the chest breathes
+    { const dt = Math.min(.1, scene.getEngine().getDeltaTime() / 1000) || .016, hv = A.speed || 0, dy = Math.atan2(Math.sin(A.yaw - yaw0), Math.cos(A.yaw - yaw0)) / dt; yaw0 = A.yaw; PH.stepSpring(push, clamp((hv - v0) / dt * .022, -.16, .16) + .012 * hv, 9, .5, dt); v0 = hv; PH.stepSpring(sway, clamp(-dy * hv * .018, -.14, .14), 7, .6, dt);
+      const w = 1 - sk, br = Math.sin(G.clock * 1.7) * .012; tr(bone['Abdomen'], 'pitch', push.x * .5 * w); tr(bone['Chest'], 'pitch', push.x * .5 * w - br); tr(bone['Abdomen'], 'roll', sway.x * w); tr(bone['Head'], 'pitch', -push.x * .6 * w + br); tr(bone['Head'], 'roll', -sway.x * .6 * w); }
+    if (ck > .01) { tr(bone['Abdomen'], 'pitch', .22 * ck); tr(bone['Chest'], 'pitch', .16 * ck); tr(bone['Head'], 'pitch', -.26 * ck); }        // going down: the back curls a little, the eyes stay up
     if (custom) { for (const sd of ['L', 'R']) { tr(bone['UpperLeg.' + sd], 'pitch', -th); tr(bone['LowerLeg.' + sd], 'pitch', kn); tr(bone['Foot.' + sd], 'pitch', -ft); }   // in the body's own frame: any rig's bone axes will do
       waveK = PH.damp(waveK, (A.waveT || 0) > 0 && !G_.wave ? 1 : 0, 8, Math.min(.1, scene.getEngine().getDeltaTime() / 1000));                      // no Wave clip: the right arm is raised and the forearm swings
       if (waveK > .01 && bone['UpperArm.R'] && bone['LowerArm.R'] && bone['Wrist.R']) { G.actions.point(A, bone['UpperArm.R'], bone['LowerArm.R'], .8, .15, .35, waveK); G.actions.point(A, bone['LowerArm.R'], bone['Wrist.R'], .15 + .45 * Math.sin(G.clock * 9), 1, .15, waveK); } }
     else for (const sd of ['L', 'R']) { bend('UpperLeg.' + sd, K.thigh * th); bend('LowerLeg.' + sd, -K.thigh * kn); bend('Foot.' + sd, K.thigh * ft); }
+    if (sk > .01 && G.carryFeet) { updLegs(); G.carryFeet(bone, body.shins); }
     if (A.afterPose) A.afterPose(bone, bend, custom ? tr : null);                                                 // poses layered on top of the clips by other modules (reading the journal, looking at Lola)
-    if (face || ownFace) { const q = A.faceQ || {}, dtF = Math.min(.1, scene.getEngine().getDeltaTime() / 1000); q.near = A.view === 'third'; if (face) face.step(dtF, q); else ownFace.step(dtF, q, A); }   // eyes, lids, lips (what to look at and say: story/ikaw-story.js, avatar/life.js)
+    if (found['Wing.L']) { for (const n of ['Wing.L', 'Wing.R']) found[n].rotationQuaternion.set(0, 0, 0, 1); const f = Math.sin(G.clock * (3 + 9 * Math.max(A.gm || 0, A.grounded ? 0 : 1))) * (.12 + .3 * Math.max((A.gm || 0) * .5, A.grounded ? 0 : 1)); tr(found['Wing.L'], 'yaw', f); tr(found['Wing.R'], 'yaw', -f); }   // wings beat slowly at rest, fast in the air
+    if (face || ownFace) { const q = A.faceQ || {}, dtF = Math.min(.1, scene.getEngine().getDeltaTime() / 1000); q.near = A.view === 'third'; if (face && G.headFollow) G.headFollow(body.hf || (body.hf = {}), q.near && !(A.crouch > .3) ? q.gaze : null, tr, bone, dtF, A.speed > 2 ? .4 : 1); if (face) face.step(dtF, q); else ownFace.step(dtF, q, A); }   // eyes, lids, lips (what to look at and say: story/ikaw-story.js, avatar/life.js)
     armGuard();                                                                               // last: no hand or forearm inside her body, whatever the clips and poses did
     // lower the body: crouch ~26 cm; seated, the hips come down onto the seat
-    let drop = .26 * ck * (1 - sk);
+    let drop = 0;                                                                              // crouching is done with the feet planted, at the end (footing)
     if (sk > 0) { const st = A.seat, gy = A.y, hipH = .93 * HEIGHT / 1.58; drop = (hipH - (st.y - gy) - .02) * sk; }   // first guess from the standing hip height
     holder._offY = holder._offY || 0;
     holder.position.y = (holder._baseY ?? (holder._baseY = holder.position.y)) - drop / (A.root.scaling.y || 1) + holder._offY;
@@ -244,7 +255,7 @@ function build(res, custom, id) {
     else { holder._off.x *= .8; holder._off.z *= .8; }
     holder.position.x = hb.x + holder._off.x; holder.position.z = hb.z + holder._off.z;
     // feet on the ground they are over (avatar/life.js)
-    if (G.footing) G.footing('you', bone, A.y, (x, z) => (G.walkH ? G.walkH(x, z, A.y) : G.hFn(x, z)), A.grounded && !A.seat && !(A.wade > .2) ? 1 - ck * .5 : 0, Math.min(.1, scene.getEngine().getDeltaTime() / 1000), d => { holder.position.y += d / (A.root.scaling.y || 1); holder.computeWorldMatrix(true); });
+    if (G.footing) G.footing('you', bone, A.y, (x, z) => (G.walkH ? G.walkH(x, z, A.y) : G.hFn(x, z)), A.grounded && !A.seat && !(A.wade > .2) ? 1 : 0, Math.min(.1, scene.getEngine().getDeltaTime() / 1000), d => { holder.position.y += d / (A.root.scaling.y || 1); holder.computeWorldMatrix(true); }, (.34 * ck + .1 * clamp(A.land || 0, 0, 1)) * (1 - sk) * HEIGHT / 1.58, body.soles);
   });
   return body;
 }

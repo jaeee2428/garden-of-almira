@@ -12,7 +12,7 @@
 (() => {
 const { B, V3, scene, clamp } = G, PH = G.physics, hex = h => { const c = B.Color3.FromHexString(h); return [c.r, c.g, c.b]; };
 const C0 = [0, 1.685, .055], HEAD0 = [0, 1.587, .043], sm = (a, b, x) => { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); }, ga = (x, s) => Math.exp(-(x * x) / (s * s));
-const EYE = { x: .0345, y: .004, r: .0212 };
+const EYE = { x: .0352, y: .003, r: .0232 };
 
 /* ---------- the skull: a direction -> a point, in the head's own space (0,0,0 = between the ears) ---------- */
 function skull(L) {
@@ -20,13 +20,13 @@ function skull(L) {
   return (ph, th) => {
     const st = Math.sin(th), dx = st * Math.sin(ph), dy = Math.cos(th), dz = st * Math.cos(ph), a = .0845 * wide, b = dy > 0 ? .117 : .131 - .012 * kid, c = dz > 0 ? .103 : .1, p = 2.25;
     const r = 1 / Math.pow(Math.pow(Math.abs(dx / a), p) + Math.pow(Math.abs(dy / b), p) + Math.pow(Math.abs(dz / c), p), 1 / p); let x = dx * r, y = dy * r, z = dz * r;
-    const low = sm(-.005, -.125, y); x *= 1 - (.36 - .1 * kid) * low; if (z > 0) z *= 1 - .1 * low; else z *= 1 - .5 * low;                 // the jaw narrows to the chin, the back of the head runs into the neck
+    const low = sm(-.005, -.125, y); x *= 1 - (.3 - .1 * kid) * low; if (z > 0) z *= 1 - .1 * low; else z *= 1 - .5 * low;                 // the jaw narrows to the chin, the back of the head runs into the neck
     const f = sm(-.02, .05, z); if (f > 0) { const ax = Math.abs(x);
-      let d = -.0085 * ga(ax - EYE.x, .021) * ga(y - EYE.y - .002, .0155);                                          // eye sockets
+      let d = -.0085 * ga(ax - EYE.x, .0235) * ga(y - EYE.y - .002, .0175);                                          // eye sockets
       d += .0035 * ga(ax - .03, .024) * ga(y - .035, .009);                                                         // brow
-      d += (.0075 - .004 * kid) * ga(x, .0085) * sm(-.045, -.02, y) * sm(.034, .008, y);                              // bridge of the nose
-      d += (.0205 - .006 * kid) * ga(x, .0125) * ga(y + .0325, .0125) + .0075 * ga(ax - .0105, .0068) * ga(y + .037, .0075);   // tip and wings
-      d += (.0065 + .004 * kid - .002 * age) * ga(ax - .043, .022) * ga(y + .03, .022);                               // cheeks
+      d += (.0052 - .003 * kid) * ga(x, .0095) * sm(-.045, -.02, y) * sm(.034, .008, y);                              // bridge of the nose
+      d += (.0165 - .005 * kid) * ga(x, .0125) * ga(y + .0325, .0125) + .0062 * ga(ax - .0105, .0072) * ga(y + .037, .008);   // tip and wings
+      d += (.0088 + .004 * kid - .002 * age) * ga(ax - .044, .025) * ga(y + .032, .024);                               // cheeks
       d += .005 * ga(x, .026) * ga(y + .064, .016) - .003 * ga(ax - .0275, .006) * ga(y + .064, .008);                // the mouth sits on a soft rise, dimples at its corners
       d += .008 * ga(x, .02) * ga(y + .104, .015) - .0025 * ga(x, .022) * ga(y + .084, .006);                         // chin, and the fold under the lip
       if (age) d -= age * (.0032 * ga(ax - .03 - .35 * Math.max(0, -.036 - y), .0035) * sm(-.03, -.042, y) * sm(-.078, -.062, y) + .0022 * ga(ax - .034, .018) * ga(y + .024, .0035));   // laugh lines, a fold under each eye

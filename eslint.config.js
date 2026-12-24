@@ -15,6 +15,7 @@ export default [
   js.configs.recommended,
   // the game: every module unpacks the shared kit (const { B, V3, ... } = G), so unused names there are normal, not mistakes
   { files: ['public/**/*.js'], languageOptions: { ecmaVersion: 2023, sourceType: 'script', globals: { ...globals.browser, G: 'writable', BABYLON: 'readonly', AlmiraCloud: 'readonly' } }, rules: { ...mistakes, 'no-unused-vars': 'off' } },
+  { files: ['public/js/avatar/rig-worker.js'], languageOptions: { ecmaVersion: 2023, sourceType: 'module', globals: { ...globals.worker } }, rules: mistakes },
   { files: ['src/**/*.js'], languageOptions: { ecmaVersion: 2023, sourceType: 'module', globals: { ...globals.serviceworker } }, rules: mistakes },
   { files: ['tests/**/*.mjs', 'scripts/**/*.mjs', 'eslint.config.js'], languageOptions: { ecmaVersion: 2023, sourceType: 'module', globals: { ...globals.node, ...globals.browser, G: 'readonly', BABYLON: 'readonly', AlmiraCloud: 'readonly' } }, rules: mistakes },
 ];

@@ -22,5 +22,5 @@ export const RIGS = {   // name -> [make, expected kind, note]
   noarms: [() => person(n => (/Arm|Hand|Shoulder/.test(n) ? 'thing' + n.length + n.slice(-1) + n.charCodeAt(0) : n)), 'humanoid'],
   horse: [() => animal('kabayo.glb'), 'creature'],
   namelesscow: [() => animal('baka.glb', true), 'creature'],
-  statue: [() => { const g = glb('people/iday.glb'); delete g.js.skins; g.js.nodes.forEach(n => { delete n.skin; }); g.js.meshes.forEach(m => m.primitives.forEach(p => { delete p.attributes.JOINTS_0; delete p.attributes.WEIGHTS_0; })); return pack(g); }, 'still'],
+  statue: [() => { const g = glb('people/iday.glb'); delete g.js.skins; g.js.nodes.forEach(n => { delete n.skin; }); g.js.meshes.forEach(m => m.primitives.forEach(p => { delete p.attributes.JOINTS_0; delete p.attributes.WEIGHTS_0; })); return pack(g); }, 'humanoid'],
 };

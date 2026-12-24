@@ -46,10 +46,10 @@ window.GARDEN_CONFIG = {
 
   // The avatar (avatar/ikaw.js): a ~1.60 m young woman in a sundress. Speeds in m/s (a real walk is ~1.4, a jog ~3, a run ~5).
   avatar: {
-    face: { iris: '#5a3418', blush: .75, lashes: .0013, full: 1.05, studs: '#e0b04a', smile: .4 },            // Ikaw's face (avatar/face.js reads all of these)
+    face: { iris: '#5a3418', blush: .75, lashes: .0013, full: 1.05, studs: '#e0b04a', smile: .62, kind: .1 },            // Ikaw's face (avatar/face.js reads all of these)
     scale: 1.12, storyScale: .88, walk: 1.7, run: 4.2, accel: 9, decel: 12, airControl: .25, jump: 3.4, windup: .14, gravity: 9.81, radius: .3,
     eye: 1.5, third: { dist: 2.9, height: .3, lag: 10 }, wadeSlow: .6, maxWade: .8,
-    skin: '#c4916c', hair: '#2a1b15', dress: '#ee9c8a', trim: '#fbf6ee', sandal: '#c39466', lips: '#b9605e',   // morena skin, black hair, blush-coral sundress
+    skin: '#c4916c', hair: '#2a1b15', dress: '#ee9c8a', trim: '#fbf6ee', sandal: '#c39466', shoes: '#b8463c', lips: '#b9605e',   // morena skin, black hair, blush-coral sundress
   },
 
   // Level of detail: how far each detail level reaches (metres), what is culled. One tier per quality level (config/quality.js).

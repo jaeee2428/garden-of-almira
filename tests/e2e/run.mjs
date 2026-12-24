@@ -155,6 +155,27 @@ test('faces', 'everyone has a face that blinks, looks and shapes the words; feet
   return errors;
 });
 
+test('statue', 'a figure without a skeleton is given one: it walks and crouches like everyone, and a vase stays a vase', async ({ browser, base }) => {
+  const { page, errors } = await open(browser, base, 'nomusic=1&hideui&walk&q=lite&u=.25&x=-26&z=-2');
+  const o = await page.evaluate(async () => { const B = BABYLON, scene = G.scene, figure = person => { const top = new B.Mesh('__root__', scene), cap = (a, b, r) => { const m = B.MeshBuilder.CreateCapsule('c', { radius: r, height: B.Vector3.Distance(a, b) + 2 * r, tessellation: 12 }, scene), d = b.subtract(a).normalize(); m.position = a.add(b).scale(.5); m.rotationQuaternion = B.Quaternion.FromUnitVectorsToRef(B.Vector3.Up(), d, new B.Quaternion()); return m; }, v = (x, y, z = 0) => new B.Vector3(x, y, z);
+      const L = person ? [cap(v(.1, .9), v(.14, .08), .06), cap(v(-.1, .9), v(-.14, .08), .06), cap(v(.14, .04), v(.14, .04, .14), .04), cap(v(-.14, .04), v(-.14, .04, .14), .04), cap(v(0, .95), v(0, 1.35), .14), cap(v(0, 1.4), v(0, 1.5), .05), cap(v(0, 1.6), v(0, 1.68), .1), cap(v(.18, 1.38), v(.55, 1.36), .045), cap(v(-.18, 1.38), v(-.55, 1.36), .045)] : [cap(v(0, .3), v(0, 1.2), .3)];
+      const m = B.Mesh.MergeMeshes(L, true, true); m.material = new B.StandardMaterial('m', scene); m.parent = top; return { top, res: { meshes: [top, m], skeletons: [], animationGroups: [], transformNodes: [] } }; };
+    const a = figure(true), note = await G.autorig(a.res, a.top), sk = G.skeletons.read(a.res, a.top), clips = note ? await G.motion.retarget({ res: a.res, top: a.top, node: n => sk.bones[n], clips: ['idle', 'walk'], name: 't' }) : {}, b = figure(false), vase = await G.autorig(b.res, b.top);
+    let swing = 0; if (clips.walk) { const g = clips.walk, q = sk.bones['Foot.L'], ys = []; g.start(true); g.pause(); for (let i = 0; i <= 12; i++) { g.goToFrame(g.from + (g.to - g.from) * i / 12); a.top.getChildTransformNodes(false).forEach(n => n.computeWorldMatrix(true)); ys.push(q.getAbsolutePosition().z); } swing = Math.max(...ys) - Math.min(...ys); }
+    return { kind: sk.kind, arms: sk.has('LowerArm.L') && sk.has('LowerArm.R'), clips: Object.keys(clips), swing, vase }; });
+  if (o.kind !== 'humanoid') throw new Error('the figure got no skeleton: ' + JSON.stringify(o)); if (!o.arms) throw new Error('its arms were not found'); if (!(o.swing > .2)) throw new Error('its feet do not step: ' + o.swing); if (o.vase) throw new Error('a vase was given legs');
+  return errors;
+});
+
+test('crouch', 'going down keeps the feet planted and joined; the chooser shows the body and lets you go back', async ({ browser, base }) => {
+  const { page, errors } = await open(browser, base, 'nomusic=1&walk&q=lite&u=.25&x=-26&z=-2'); await page.waitForFunction('G.avatar.motion', { timeout: 60000 });
+  const read = () => page.evaluate(() => { const b = G.avatar.glbBone, V = BABYLON.Vector3, at = n => b[n].getAbsolutePosition(); return { hip: at('Hips').y - G.avatar.y, foot: ['L', 'R'].map(s => at('Foot.' + s).y - G.hFn(at('Foot.' + s).x, at('Foot.' + s).z)), shin: ['L', 'R'].map(s => V.Distance(at('LowerLeg.' + s), at('Foot.' + s)) / V.Distance(at('UpperLeg.' + s), at('LowerLeg.' + s))) }; });
+  await wait(1500); const up = await read(); await page.evaluate(() => { G.player.keys.KeyC = true; }); await page.waitForFunction('G.avatar.crouch > .97', { timeout: 60000 }); await wait(1200); const dn = await read(); await page.evaluate(() => { G.player.keys.KeyC = false; });
+  if (up.hip - dn.hip < .2) throw new Error(`she does not go down (${up.hip} -> ${dn.hip})`); for (const f of [...dn.foot, ...up.foot]) if (f < -.06 || f > .2) throw new Error('a foot is off the ground: ' + f); dn.shin.forEach((k, i) => { if (Math.abs(k - up.shin[i]) > .12) throw new Error('a foot came away from its leg: ' + dn.shin); });
+  await page.evaluate(() => G.wardrobe.open([{ id: 'ikaw', name: 'Ikaw' }, { id: 'mangos:x', name: 'Someone' }])); await wait(2500); if ((await page.$$('#lawaspick .card')).length !== 2) throw new Error('the chooser does not list the bodies');
+  await page.click('#lawaspick .go'); await wait(900); if (!(await page.evaluate(() => !G.wardrobe.isOpen() && G.player.mode === 'walk'))) throw new Error('you cannot leave the chooser'); return errors;
+});
+
 test('physics', 'loose things fall, roll, float, tip and stop; people and animals are solid and react', async ({ browser, base }) => {
   const { page, errors } = await open(browser, base, 'nomusic=1&hideui&walk&q=lite&u=.25&x=-15&z=0');
   const o = await page.evaluate(async () => {
