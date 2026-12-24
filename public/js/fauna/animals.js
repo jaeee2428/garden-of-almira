@@ -53,7 +53,7 @@ function loadAnimal(kind, home, opts = {}) {
     const measure = g => { if (!g || feet.length < 2) return 0; const ws = {}; for (const n in clips) { ws[n] = clips[n].weight; clips[n].weight = 0; } g.weight = 1;
       const f0 = g.from, f1 = g.to, fps = (g.targetedAnimations[0] && g.targetedAnimations[0].animation.framePerSecond) || 30, N = 60; let dist = 0, time = 0, last = null;
       g.start(true, 1); g.pause();
-      for (let i = 0; i <= N; i++) { g.goToFrame(f0 + (f1 - f0) * i / N); scene.render && 0; holder.computeWorldMatrix(true); root.computeWorldMatrix(true); feet.forEach(q => { let p0 = q.parent; const ch = []; while (p0) { ch.push(p0); p0 = p0.parent; } ch.reverse().forEach(c => c.computeWorldMatrix(true)); q.computeWorldMatrix(true); });
+      for (let i = 0; i <= N; i++) { g.goToFrame(f0 + (f1 - f0) * i / N); holder.computeWorldMatrix(true); root.computeWorldMatrix(true); feet.forEach(q => { let p0 = q.parent; const ch = []; while (p0) { ch.push(p0); p0 = p0.parent; } ch.reverse().forEach(c => c.computeWorldMatrix(true)); q.computeWorldMatrix(true); });
         const inv = B.Matrix.Invert(holder.getWorldMatrix()), P = feet.map(q => B.Vector3.TransformCoordinates(q.getAbsolutePosition(), inv)); let lo = 0; P.forEach((v, k) => { if (v.y < P[lo].y) lo = k; });
         if (last && last.lo === lo) { dist += Math.abs(P[lo].z - last.z); time += (f1 - f0) / N / fps; } last = { lo, z: P[lo].z }; }
       g.play(true); for (const n in clips) clips[n].weight = ws[n]; return time > 0 ? dist / time : 0; };
@@ -66,7 +66,7 @@ function loadAnimal(kind, home, opts = {}) {
     // its body, for the player to bump into: a box along its spine that turns with it
     const BODY = { iro: [.17, .42], baka: [.42, 1.0], kabayo: [.36, 1.08] }[kind];
     if (BODY && G.bodies) G.bodies.push({ box: true, hw: BODY[0], hd: BODY[1], get x() { return a.x; }, get z() { return a.z; }, get yaw() { return a.yaw; }, off: () => !a.holder.isEnabled(), tag: kind });
-    G.animals.push(a); con.removeAllFromScene && 0; return a;
+    G.animals.push(a); return a;
   }).catch(e => console.warn('[animals] ' + kind + ' not loaded', e));
 }
 

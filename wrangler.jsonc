@@ -1,13 +1,13 @@
 // Cloudflare Workers config: the garden is served straight from public/. A small worker (src/worker.js) answers /api/* only,
 // for logging in with a MANGOs account and keeping saves. Everything else never touches it.
 //   Deploy from GitHub: Cloudflare dashboard > Workers & Pages > the project (build command empty, deploy command: npx wrangler deploy)
-//   By hand:            npx wrangler deploy        Local preview: npx wrangler dev   (or python3 server.py, without the login)
+//   By hand:            npx wrangler deploy        Local preview: npx wrangler dev   (or python3 scripts/server.py, without the login)
 //   The client secret is NOT in this file: add it in Cloudflare as a secret named MANGOS_CLIENT_SECRET
 //   (dashboard > Workers & Pages > garden-of-almira > Settings > Variables and Secrets > Add > Type: Secret).
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "garden-of-almira",
-  "main": "src/worker.js",
+  "main": "src/worker/index.js",
   "compatibility_date": "2026-12-01",
   "assets": {
     "directory": "./public",

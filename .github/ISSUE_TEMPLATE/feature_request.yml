@@ -1,0 +1,21 @@
+name: Idea
+description: A new scene, mini-game, flower, story, person or improvement
+labels: [idea]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: The idea
+      description: What it is and where it fits in the story (which chapter, which person, which place in Cebu).
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why it matters
+      description: What a player learns or feels: the story, the culture, the healing plants, the people.
+  - type: textarea
+    id: sources
+    attributes:
+      label: Sources (for culture, language and herbal content)
+      description: Where the facts come from, and who checked the Cebuano. Herbal content stays as tradition, never as medical advice.

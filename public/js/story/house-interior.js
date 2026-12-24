@@ -406,7 +406,7 @@ G.INFO_OTHER.in_cat.ceb = 'Mingming';
 { const p = Hw(RK.x, 0, RK.z); G.seats.push({ x: p.x, z: p.z, y: HY + FLOOR + .44, yaw: H.yaw - .5, r: 1.1, kind: 'bench', rocker: true, out: .8 }); }
 const chairSeats = CH.filter(ch => !ch.lola).map(ch => { const p = Hw(ch.x + Math.sin(ch.a) * .07, 0, ch.z + Math.cos(ch.a) * .07), st = { x: p.x, z: p.z, y: HY + FLOOR + .47, yaw: H.yaw + ch.a, outYaw: H.yaw + ch.a + Math.PI - .9, out: .72, r: .8, kind: 'bench' }; G.seats.push(st); return st; });   // stand up behind and to the side of the chair, never into the table
 // where to stand up: each seat in the house tries directions (behind-to-the-side first, then sideways, forward last) and keeps the first
-// spot that is clear of every upper-floor obstacle with room for her body (the same test tools/validate.sh runs)
+// spot that is clear of every upper-floor obstacle with room for her body (the same test scripts/mac/validate.sh runs)
 const clearAt = (x, z) => !G.obstacles.some(o => (o.yMin === undefined || UP + .5 >= o.yMin) && (o.yMax === undefined || UP + .5 <= o.yMax) && (o.box
   ? (() => { const c2 = Math.cos(o.yaw), s2 = Math.sin(o.yaw), dx = x - o.x, dz = z - o.z; return Math.abs(dx * c2 - dz * s2) < o.hw + .22 && Math.abs(dx * s2 + dz * c2) < o.hd + .22; })()
   : Math.hypot(x - o.x, z - o.z) < o.r + .22));

@@ -1,0 +1,9 @@
+{
+  "_about": "Most a frame may cost at each quality level (the worst of three fixed views), and the most a player downloads. About 8-10% above the numbers on 2026-12-24 (Lite 1.83M triangles, Balanced 3.41M, Full 18.7M). Raise a limit only on purpose, in the same commit as the change, and say why. Measure: npm run perf -- --record",
+  "levels": {
+    "lite":     { "triangles": 2000000,  "drawCalls": 420, "activeMeshes": 520 },
+    "balanced": { "triangles": 3700000,  "drawCalls": 660, "activeMeshes": 610 },
+    "full":     { "triangles": 20500000, "drawCalls": 900, "activeMeshes": 780 }
+  },
+  "download": { "totalMB": 20, "scriptsKB": 11000, "modelsMB": 8 }
+}

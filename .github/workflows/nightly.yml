@@ -1,0 +1,44 @@
+# Every night (and by hand from the Actions tab): every story chapter, the performance budget, and a look at the live site.
+name: Nightly
+
+on:
+  schedule:
+    - cron: '17 19 * * *'        # 02:17 in the Philippines
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  full:
+    name: Every chapter + performance budget
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run test:game:full
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+      - run: npm run perf
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+
+  live:
+    name: Live site is up
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: The game, its files and the MANGOs login answer
+        run: |
+          set -e
+          SITE=https://garden-of-almira.jadejaena.workers.dev
+          for p in / /js/boot.js /favicon.svg /assets/avatar/ikaw.gltf; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' "$SITE$p"); echo "$p -> $code"; [ "$code" = 200 ]
+          done
+          status=$(curl -s "$SITE/api/mangos/status"); echo "login: $status"
+          echo "$status" | grep -q '"configured":true' || { echo "::error::The MANGOs login is not set up on the live site (is MANGOS_CLIENT_SECRET still in Cloudflare?)"; exit 1; }

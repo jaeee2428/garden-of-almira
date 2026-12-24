@@ -1,7 +1,7 @@
 #!/bin/bash
 # Model + UI checks inside the real scene (public/js/dev/validate.js), headless. Run after EVERY model or UI change.
-#   tools/validate.sh            story, chapter I, walking at the gate
-#   tools/validate.sh "<extra query>"   e.g. "chapter=5" or "storyshot=journal"
+#   scripts/mac/validate.sh            story, chapter I, walking at the gate
+#   scripts/mac/validate.sh "<extra query>"   e.g. "chapter=5" or "storyshot=journal"
 # Prints the VALIDATE lines; exits 1 when any check warns. One headless Chrome at a time (pkill stale ones first).
 cd "$(dirname "$0")" || exit 1
 pkill -f "headless=new" 2>/dev/null

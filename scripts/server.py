@@ -2,12 +2,12 @@
 """
 The Garden of Almira - a tiny local web server (Python 3 standard library only).
 
-    python3 server.py        then open  http://localhost:8765
+    python3 scripts/server.py        then open  http://localhost:8765
 """
 import mimetypes, os
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 
-PUBLIC = os.path.join(os.path.dirname(os.path.abspath(__file__)), "public")
+PUBLIC = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "public")   # the repo root, one folder up from scripts/
 PORT = int(os.environ.get("PORT", "8765"))
 
 

@@ -1,6 +1,6 @@
 #!/bin/bash
-# Headless screenshot of the running garden (start the server first: python3 server.py)
-#   tools/shot.sh out.png "hideui=1&nomusic=1&u=.45" [real_ms=150000] [W,H=1280,800]
+# Headless screenshot of the running garden (start the server first: python3 scripts/server.py)
+#   scripts/mac/shot.sh out.png "hideui=1&nomusic=1&u=.45" [real_ms=150000] [W,H=1280,800]
 # Software GL (SwiftShader) is slow: one shot can take a few minutes. Add &log=1&showlog=1 to see the console.
 # Headless Chrome sometimes never exits after writing the image, so this script stops it itself.
 OUT=$1; Q=$2; B=${3:-150000}; WH=${4:-1280,800}

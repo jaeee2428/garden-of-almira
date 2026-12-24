@@ -96,7 +96,7 @@ function act(lines, cb) { const sp = lines.find(l => Array.isArray(l) && l[0] &&
 G.systems.add('storySub', (t, dt) => { if (cur && (subT -= dt) <= 0) next(); }, { order: 92 });
 
 function chapterCard(ch, cb) {                                // the title card over a day that passes: the light sweeps to the chapter's hour
-  card.querySelector('.n').textContent = ch.n; { const t = card.querySelector('.t'); t.textContent = ch.title; if (ch.ten && ch.ten !== ch.title) { const s2 = document.createElement('small'); s2.className = 'te'; s2.textContent = ch.ten; t.appendChild(s2); } }   // the title, and its English under it card.querySelector('.l').textContent = '“' + ch.line[0] + '”'; card.querySelector('.e').textContent = ch.line[1];
+  card.querySelector('.n').textContent = ch.n; { const t = card.querySelector('.t'); t.textContent = ch.title; if (ch.ten && ch.ten !== ch.title) { const s2 = document.createElement('small'); s2.className = 'te'; s2.textContent = ch.ten; t.appendChild(s2); } } /* the title, and its English under it */ card.querySelector('.l').textContent = '“' + ch.line[0] + '”'; card.querySelector('.e').textContent = ch.line[1];
   card.querySelector('.f').textContent = ch.fresh || ''; card.classList.add('on'); G.autoTime = false;
   if (params.get('storyshot') === 'card') { G.hud.setTime(ch.u); return; }
   if (Math.abs(G.timeU - ch.u) < .02) G.hud.setTime(ch.u); else cine.timeTo(ch.u, 5.2);

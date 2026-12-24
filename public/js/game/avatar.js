@@ -169,7 +169,7 @@ const skirt = (() => {
   const mb = new MB(); mb.grid(SK.seg, SK.rings, (u, v) => { const a = u * 6.283, r = SK.r0 + (SK.r1 - SK.r0) * Math.pow(v, .9); return [Math.sin(a) * r, SK.top + (SK.hem - SK.top) * v, Math.cos(a) * r * .88]; },
     (u, v) => v > .93 ? TRIM : print(u, v));
   const m = mb.build('av_skirt', G.vc.clone('skirtMat')); m.material.backFaceCulling = false; m.material.twoSidedLighting = true;   // two-sided cloth: no see-through gap when it folds over a lap
-  m.material = m.material; m.parent = pelvis; m.isPickable = false; G.cast(m); meshes.push(m);
+  m.parent = pelvis; m.isPickable = false; G.cast(m); meshes.push(m);
   const pos = m.getVerticesData(B.VertexBuffer.PositionKind); m.markVerticesDataAsUpdatable(B.VertexBuffer.PositionKind, true); m.markVerticesDataAsUpdatable(B.VertexBuffer.NormalKind, true);
   return { m, pos: Float32Array.from(pos), idx: m.getIndices(), nrm: [] };
 })();

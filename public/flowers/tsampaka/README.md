@@ -18,4 +18,4 @@ Sources: stuartxchange.com/TsampakangPula
 - `card.js` — the guide card (loaded by `js/boot.js` into `G.INFO['tsampaka']`)
 - `model.js` — the 3D model (registers its builder on `G.geo`)
 - `renders/before-*.png` — the model before the Oct 2026 realism pass · `renders/after-*.png` — after
-- Re-render: `tools/flower-archive.sh <label> tsampaka` (studio view: `?specimen=tsampaka`, add `&close=1` for a close-up)
+- Re-render: `scripts/mac/flower-archive.sh <label> tsampaka` (studio view: `?specimen=tsampaka`, add `&close=1` for a close-up)

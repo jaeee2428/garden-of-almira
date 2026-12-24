@@ -1,6 +1,6 @@
 #!/bin/bash
 # Print the page's console (log / warn / error / uncaught) from a headless run.
-#   tools/console.sh "nomusic=1&u=.3&debug=1" [real_ms=60000]
+#   scripts/mac/console.sh "nomusic=1&u=.3&debug=1" [real_ms=60000]
 # Works through ?log=1 (js/boot.js mirrors the console into <pre id="__log">).
 Q=$1; B=${2:-60000}
 CHROME="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"

@@ -1,0 +1,14 @@
+#!/bin/sh
+# Runs before every commit on your computer (turn on once with: npm run hooks). A few seconds.
+# Stops the commit if a check fails; skip once in an emergency with: git commit --no-verify
+cd "$(git rev-parse --show-toplevel)" || exit 1
+for f in .dev.vars .env; do
+  if git diff --cached --name-only | grep -qx "$f"; then echo "✗ $f holds secrets and must not be committed (git restore --staged $f)"; exit 1; fi
+done
+node scripts/check-code.mjs || exit 1
+if [ -d node_modules ]; then
+  npx --no-install eslint --quiet . || { echo "✗ lint found a mistake (npx eslint . to see it)"; exit 1; }
+  npm test --silent >/dev/null 2>&1 || { echo "✗ the server tests fail (npm test to see why)"; exit 1; }
+else
+  echo "(run npm install once to also lint and test before each commit)"
+fi

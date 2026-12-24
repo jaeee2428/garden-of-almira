@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Play the game
+    url: https://garden-of-almira.jadejaena.workers.dev/
+    about: The live version (updates a minute after each change to main)

@@ -1,0 +1,17 @@
+# Keeps the dev tools (wrangler, eslint, puppeteer-core) and the GitHub Actions up to date, as small pull requests
+# that the checks run on. Babylon.js lives in public/vendor and is updated by hand (see docs/MAINTENANCE.md).
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: saturday
+    groups:
+      dev-tools:
+        patterns: ['*']
+    open-pull-requests-limit: 3
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly

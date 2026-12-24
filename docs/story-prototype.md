@@ -3,7 +3,7 @@
 A playable placeholder of the game flow and story from `docs/proposal/game-flow.html`.
 It is **on by default**: the plain address plays it (`?story=0` opens the garden alone). The address bar is not rewritten.
 
-Run: `python3 server.py`, then open http://localhost:8765/ (add `?fresh=1` to start over)
+Run: `python3 scripts/server.py`, then open http://localhost:8765/ (add `?fresh=1` to start over)
 
 ## What you can play
 - **Pag-uli (prologue):** you arrive at the gate in third person. Walk to Lola Almira on the papag under the ilang-ilang. The camera eases over your shoulder onto her face while she greets you; she lifts her book from her lap and hands it to you (it appears under your arm).
@@ -57,4 +57,4 @@ Anyone who speaks is on screen: the camera frames them over Ikaw's shoulder (Lol
 Journal (J) → **Tanang pahina**: every day you have reached has *Sugdi pag-usab · restart*. It undoes that day and every later day (pages, clues, picked flowers, the day's side story) and reloads at the start of that day; earlier days stay solved. Restarting the prologue starts the whole story over.
 
 ## Checks
-`tools/validate.sh` (and `tools/validate.sh "chapter=5"`) runs `public/js/dev/validate.js` in the real scene: HUD overlap / off-screen / overflow, NaN transforms, Nang Iday and Bebe on the ground and not inside anything, Ikaw's hands outside her body, the bayong clear of her, story meshes above the ground. Run it after every model or UI change (skill `model-validator`). In a browser: `&validate=1&log=1&showlog=1`.
+`scripts/mac/validate.sh` (and `scripts/mac/validate.sh "chapter=5"`) runs `public/js/dev/validate.js` in the real scene: HUD overlap / off-screen / overflow, NaN transforms, Nang Iday and Bebe on the ground and not inside anything, Ikaw's hands outside her body, the bayong clear of her, story meshes above the ground. Run it after every model or UI change (skill `model-validator`). In a browser: `&validate=1&log=1&showlog=1`.

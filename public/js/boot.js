@@ -35,7 +35,7 @@ const MODULES = [
 if (STORY) { const only = /[?&]storymods=([^&]*)/.exec(location.search); let sm = ['story/story-data', 'story/story-poems', 'story/cine', 'story/lola', 'story/people', 'story/ikaw-story', 'story/house-story', 'story/house-interior', 'story/memories', 'story/story'];   // &storymods=a,b (dev): load only these story modules
   if (only) sm = sm.filter(m => only[1].split(',').includes(m.split('/')[1])); MODULES.push(...sm); const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/css/story.css'; document.head.appendChild(l); }
 { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/css/ui.css'; document.head.appendChild(l); }   // the look of every screen: always last, after story.css
-if (/[?&]validate=/.test(location.search)) MODULES.push('dev/validate');                  // ?validate=1 : model + UI checks (dev/validate.js, tools/validate.sh)
+if (/[?&]validate=/.test(location.search)) MODULES.push('dev/validate');                  // ?validate=1 : model + UI checks (dev/validate.js, scripts/mac/validate.sh)
 const t = window.__t = window.__t || [];
 // logged in with MANGOs? bring that account's save down first (cloud-save.js; at most ~2 s, nothing for guests)
 const ready = window.AlmiraCloud && !/[?&](fresh|chapter|validate)=?/.test(location.search) ? window.AlmiraCloud.pull() : Promise.resolve();

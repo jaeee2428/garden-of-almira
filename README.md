@@ -4,7 +4,7 @@ A quiet 3D garden in old Sugbo (Cebu), played in the browser. You come home to L
 
 **Play: https://garden-of-almira.jadejaena.workers.dev/**
 
-Made by Princess Jaena ([@jaeee2428](https://github.com/jaeee2428)).
+Made by **Princess Jaena Marie O. De La Pena** ([@jaeee2428](https://github.com/jaeee2428)).
 
 Inspired by the title *Garden of Almira* by Erlinda K. Alburo.
 
@@ -44,15 +44,31 @@ The game picks a level for the computer it runs on (menu > Hulagway to change it
 Every level draws at your screen's own sharpness (Retina included, up to 2x; Lite up to 1.5x). The savings come from the low-poly plants, fewer of them and lighter shadows, not from a blurry picture. If the frame rate drops below 30, the game lowers the sharpness a little at a time (never below your screen's normal 1x) and raises it again when there is room. If it stays slow for about 10 seconds, it also turns off shadows and glow and offers a lighter version. Settings live in `config/settings.js` (`quality`); the choice is made in `config/quality.js`. Testing: `?q=lite|balanced|full`.
 
 ## Run it on your computer
-- **Just the game:** double-click `run.command`, or `python3 server.py`, then open http://localhost:8765 (Python 3 only, nothing to install). The MANGOs login is hidden here.
-- **With the login and saves:** `npx wrangler dev`, with the client secret in `.dev.vars` (copy `.dev.vars.example`; git ignores it).
+- **Just the game:** double-click `scripts/run.command` (Mac), or `python3 scripts/server.py`, then open http://localhost:8765 (Python 3 only, nothing to install). The MANGOs login is hidden here.
+- **With the login and saves:** `npm install` once, copy `.dev.vars.example` to `.dev.vars` and put the client secret in it (git ignores it), then `npm run dev`.
+
+## Checks (every commit and every push)
+Run them yourself with one word each, after `npm install` once:
+
+| Command | What it checks | Time |
+| --- | --- | --- |
+| `npm run check` | every script parses, no code hidden after a `//` comment, every module in `boot.js` exists, no secrets in the repo, file sizes, lint | seconds |
+| `npm test` | the server: login, saves, avatars (a fake MANGOs, no browser) | seconds |
+| `npm run test:game` | the game in headless Chrome: boot, chapters I · III · VI with the game's own checks, solid animals, the menu, switching bodies | ~5 min |
+| `npm run test:game:full` | the same with every chapter | ~10 min |
+| `npm run perf` | triangles, draw calls and download size per quality level, against `tests/perf-budget.json` | ~5 min |
+| `npm run verify` | all of the above | |
+
+- **Before each commit** on your computer: `npm run hooks` once turns on `scripts/hooks/pre-commit` (code checks, lint, server tests).
+- **On GitHub**, every push and pull request runs the **Checks** workflow (code, game in Chrome, performance budget), and the **Nightly** workflow runs every chapter and checks the live site. Results are in the repo's **Actions** tab, with a summary table.
+- How to work, release, rotate the secret, and what to do when a check fails: **[docs/MAINTENANCE.md](docs/MAINTENANCE.md)**. What changed: **[CHANGELOG.md](CHANGELOG.md)**.
 
 ## How it's hosted (Cloudflare)
-- `wrangler.jsonc`: Cloudflare Workers serves `public/` as static files. A small worker, `src/worker.js`, answers `/api/*` only.
+- `wrangler.jsonc`: Cloudflare Workers serves `public/` as static files. A small worker, `src/worker/`, answers `/api/*` only.
 - **Every push to `main` deploys** (Cloudflare's GitHub integration: build command empty, deploy command `npx wrangler deploy`).
 - `public/_headers` sets caching; `public/404.html` is the not-found page.
 
-### The MANGOs login (`src/worker.js`)
+### The MANGOs login (`src/worker/`)
 The game is not on `*.mangosgo.com`, so it uses MANGOs' OAuth flow:
 1. `/api/mangos/login` makes a one-time nonce and sends the player to the MANGOs login page.
 2. MANGOs returns to `/api/mangos/callback`. The worker checks the nonce and swaps the code for a token on the server, using the client secret.
@@ -76,17 +92,29 @@ Setup:
 Wind bends every plant on the GPU. Every plant is built at 3 levels of detail and drawn by distance; plants behind you or far away are skipped; grass is split into chunks that are culled; shadows are redrawn every few frames; lights that are off cost nothing; the pixel ratio is capped per quality level.
 
 ## Files
-The code is split by responsibility; **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)** has the full map and the rules for adding to it.
-- `wrangler.jsonc` Cloudflare config · `src/worker.js` login and saves · `public/_headers` caching
-- `server.py` tiny local web server · `run.command` double-click launcher
-- `public/js/boot.js` the load order (one manifest) · `public/js/cloud-save.js` saves with your MANGOs account · `public/js/config/settings.js` every tunable number
-- `public/js/engine/` engine core: namespace, system registry, GPU wind, pendulum physics, mesh builder, rendering, time of day
-- `public/js/data/` the flower and lore cards (content only)
-- `public/js/world/` terrain, sky, sea, layout, house, arch, pergola, shrine, boats, props
-- `public/js/flora/` plant geometry library, garden beds and trees, wild plants
-- `public/js/fauna/` chickens, ducks, the dog, cow and horse, birds, butterflies and moths, night glow
-- `public/js/fx/` fireflies and petals, parols, orbs, fairy ring, shooting stars
-- `public/js/game/` controls, Ikaw (body and motion), interaction (picking, cards, bayong), the frame loop
-- `public/js/story/` Lola Almira, the journal, the chapters, the fiesta
-- `public/js/ui/` the menu and the MANGOs login · `public/js/audio/soundscape.js` · `public/js/dev/` debug and validation
-- `tools/` headless Chrome screenshot, console and validation helpers · `docs/` architecture, proposal, concept note, screenshots · `archive/` the first prototype (not loaded)
+The game's code is split by responsibility; **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)** has the full map and the rules for adding to it.
+
+```
+public/              the game exactly as served (paths here are the web addresses)
+  index.html           markup · css/ the look · fonts/ · favicon.svg (the sampaguita)
+  js/boot.js           the load order (one list) · js/cloud-save.js saves with your MANGOs account
+  js/config/           every tunable number, quality levels
+  js/engine/ world/ flora/ fauna/ fx/ game/ story/ ui/ audio/ data/ dev/    the game, by job
+  flowers/<id>/        each hero flower: its card, its 3D model, its notes and studio renders
+  assets/              Ikaw, the animals (3D models and their licences)
+  vendor/              Babylon.js (updated by hand)
+src/worker/          the server on Cloudflare: index (routes) · mangos (login, avatars) · saves · session (the cookie) · lib
+tests/
+  unit/                server tests (npm test)
+  e2e/                 the game in Chrome (npm run test:game) and the performance budget (npm run perf)
+  lib/                 serving the game and opening Chrome for the tests
+  perf-budget.json     the limits
+scripts/
+  check-code.mjs       the fast code checks (npm run check)
+  hooks/pre-commit     the check before each commit (npm run hooks)
+  server.py · run.command    run the game locally without Node
+  mac/                 older Mac-only helpers: screenshots, console, flower studio renders
+docs/                architecture, maintenance guide, proposal, concept note, story notes, screenshots, renders, the first prototype
+.github/             the Checks and Nightly workflows, bug and idea forms, pull request checklist, dependency updates
+wrangler.jsonc       Cloudflare config · package.json the commands · eslint.config.js lint rules
+```

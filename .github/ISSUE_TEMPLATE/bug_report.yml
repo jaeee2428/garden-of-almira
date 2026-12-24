@@ -1,0 +1,42 @@
+name: Bug report
+description: Something in the game is broken, looks wrong or is slow
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you saw, and what you expected instead. A screenshot helps a lot.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How to make it happen
+      placeholder: |
+        1. Open the game, press Magsugod
+        2. Walk to the pond
+        3. ...
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: Where in the story
+      placeholder: e.g. Chapter III (Lim-aw ug baybayon), or the garden on its own (?story=0)
+  - type: input
+    id: fps
+    attributes:
+      label: The counter at the bottom right
+      description: Copy what it says, e.g. "38 fps · Balanced · 1.85×"
+  - type: dropdown
+    id: device
+    attributes:
+      label: Computer and browser
+      multiple: true
+      options: [Mac (Apple chip), Mac (Intel), Windows laptop, Windows desktop, Chromebook, Phone or tablet, Chrome, Safari, Firefox, Edge]
+  - type: dropdown
+    id: login
+    attributes:
+      label: Logged in with MANGOs?
+      options: ['No', 'Yes, as Ikaw', 'Yes, with my MANGOs avatar']

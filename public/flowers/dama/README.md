@@ -18,4 +18,4 @@ Sources: StuartXchange (Philippine medicinal plants), PTKDL
 - `card.js` — the guide card (loaded by `js/boot.js` into `G.INFO['dama']`)
 - `model.js` — the 3D model (registers its builder on `G.geo`)
 - `renders/before-*.png` — the model before the Oct 2026 realism pass · `renders/after-*.png` — after
-- Re-render: `tools/flower-archive.sh <label> dama` (studio view: `?specimen=dama`, add `&close=1` for a close-up)
+- Re-render: `scripts/mac/flower-archive.sh <label> dama` (studio view: `?specimen=dama`, add `&close=1` for a close-up)

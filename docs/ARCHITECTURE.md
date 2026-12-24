@@ -1,13 +1,14 @@
 # Architecture — The Garden of Almira
 
 Babylon.js 9.29 (local copy in `public/vendor/`), plain browser JavaScript, no build step.
-`python3 server.py` serves `public/` at http://localhost:8765.
+`python3 scripts/server.py` serves `public/` at http://localhost:8765.
 
 ## Folder layout
 
 ```
-wrangler.jsonc            Cloudflare: public/ as static files, src/worker.js for /api/* only, KV namespace SAVES
-src/worker.js             the only server code: MANGOs login (OAuth), the 30-day game session, /api/save, the avatar pass-through
+wrangler.jsonc            Cloudflare: public/ as static files, src/worker/ for /api/* only, KV namespace SAVES
+src/worker/               the only server code: index.js (routes), mangos.js (OAuth login, who is playing, the avatar pass-through),
+                          saves.js (/api/save), session.js (the 30-day encrypted cookie), lib.js (helpers)
 public/
   index.html              markup only (loading flower, title, HUD, menu, card, bayong)
   css/garden.css          base page/HUD styles · css/ui.css the look of every screen (loaded last) · css/story.css
@@ -41,9 +42,10 @@ public/
     ui/hud.js             the pause menu (time, sound, quality, camera, keys) · ui/account.js the MANGOs login link and Lawas (body) choice
     audio/soundscape.js   procedural environmental sound
     dev/debug.js          URL switches for screenshots and tests (inert without them)
-tools/                    check.sh (syntax, via macOS jsc), shot.sh + console.sh (headless Chrome)
-docs/                     this file, screens/ (README pictures), proposal and concept note
-archive/                  the first stylised prototype, for reference only (not loaded)
+tests/                    unit/ (server), e2e/ (the game in headless Chrome + the performance budget), lib/, perf-budget.json
+scripts/                  check-code.mjs (fast checks), hooks/pre-commit, server.py + run.command (local, no Node), mac/ (older Mac helpers)
+docs/                     this file, MAINTENANCE.md, screens/ + renders/ (pictures), proposal, concept note, archive/ (the first prototype, not loaded)
+.github/                  workflows/ (Checks on every push, Nightly), issue forms, PR checklist, dependabot
 ```
 
 ## Rules of the road
@@ -99,9 +101,12 @@ archive/                  the first stylised prototype, for reference only (not 
 ## Testing (no GPU needed)
 
 ```
-tools/check.sh                                              # syntax of every module (seconds)
-python3 server.py &
-tools/shot.sh out.png "hideui=1&nomusic=1&u=.45"           # screenshot
+npm run check                 # parse, code hidden after // comments, boot.js manifest, secrets, sizes, lint (seconds)
+npm test                      # the server (seconds)
+npm run test:game             # the game in headless Chrome: boot, chapters, animals, menu, bodies (minutes)
+npm run perf                  # triangles / draw calls / download size against tests/perf-budget.json (minutes)
+python3 scripts/server.py &   # then, on a Mac, the older helpers:
+scripts/mac/shot.sh out.png "hideui=1&nomusic=1&u=.45"           # screenshot
 # console on screen: add &log=1&showlog=1 to any shot (&audit=1 lists overlapping footprints)
 ```
 See the header of `js/dev/debug.js` for camera presets (`?cam=`, `?atsp=`, `?at=hen`, `?walk=1`).
@@ -117,5 +122,5 @@ public/flowers/index.html    local gallery of every card and render (http://loca
 ```
 boot.js lists the ids once (FLOWERS) and loads every card after data/flowers, every model after flora/plant-geometry.
 To add a flower: make the folder (card.js + model.js), add its id to FLOWERS in boot.js and to G.FLOWER_ORDER, add a kind in
-flora/garden-beds.js. Studio view: `?specimen=<id>[&close=1]`; batch: `tools/flower-archive.sh <label> [ids...]`.
+flora/garden-beds.js. Studio view: `?specimen=<id>[&close=1]`; batch: `scripts/mac/flower-archive.sh <label> [ids...]`.
 Leaves/petals get a shared vein texture (LeafDetailPlugin in engine/wind.js) via UVs tagged x+2 by geo.leaf / geo.petal.

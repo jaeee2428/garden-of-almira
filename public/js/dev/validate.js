@@ -1,7 +1,7 @@
 /* =====================================================================
    dev/validate.js - model and UI checks, run inside the real scene (only with ?validate=1)
    Prints one line per check: "VALIDATE PASS <what>" or "VALIDATE WARN <what>: <details>", then a summary line.
-   tools/validate.sh runs it headless (add &showlog=1 to see it on screen in a normal browser).
+   scripts/mac/validate.sh runs it headless (add &showlog=1 to see it on screen in a normal browser).
      UI   : visible HUD pieces never overlap each other, never leave the screen, text never overflows its box
      3D   : no NaN transforms; people stand on the ground and not inside solid things; Ikaw's hands and forearms
             are outside her body; the bayong hangs clear of her; story props are not sunk under the ground

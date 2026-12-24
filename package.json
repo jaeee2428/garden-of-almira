@@ -1,0 +1,28 @@
+{
+  "name": "garden-of-almira",
+  "private": true,
+  "description": "The Garden of Almira (Ang Hardin ni Almira): a quiet 3D garden in old Cebu, played in the browser.",
+  "author": "Princess Jaena Marie O. De La Pena (https://github.com/jaeee2428)",
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "dev": "wrangler dev",
+    "serve": "python3 scripts/server.py",
+    "check": "node scripts/check-code.mjs && eslint .",
+    "lint": "eslint .",
+    "test": "node --test \"tests/unit/**/*.test.mjs\"",
+    "test:game": "node tests/e2e/run.mjs",
+    "test:game:full": "node tests/e2e/run.mjs --full",
+    "perf": "node tests/e2e/perf-budget.mjs",
+    "verify": "npm run check && npm test && npm run test:game && npm run perf",
+    "hooks": "git config core.hooksPath scripts/hooks",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.17.0",
+    "eslint": "^9.17.0",
+    "globals": "^15.14.0",
+    "puppeteer-core": "^23.11.0",
+    "wrangler": "^4.0.0"
+  }
+}
