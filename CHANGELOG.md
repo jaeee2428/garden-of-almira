@@ -3,6 +3,10 @@
 What a player (or the person keeping the game running) will notice. Newest first.
 
 ## 2026-12-24
+- **Lighter on phones:** a low-poly garden of their own (a third fewer triangles, a quarter fewer draw calls, about half the processor work per frame). It draws nearer or farther by itself to stay smooth, and remembers.
+- **Controls on phones:** the joystick is always in view, hold ‹ or › to turn, and Menu > Lakaw changes the joystick into four arrows.
+- **Tap the fps number** for a table of how the game runs on your device, with a button to copy it.
+- Talk and pick labels no longer run into other buttons; menu rows line up.
 - **Real faces:** Ikaw, Nang Iday, Bebe and Lola Almira have smooth skin and hair, eyes that blink and look around, brows, and lips that shape the Cebuano line they are saying. MANGOs avatars use the face shapes in their own file, if it has any.
 - **Everything has weight:** a rattan ball, fallen coconuts and mangoes, a pail and clay pots that roll, bounce, float, rock and tip over. Click one to nudge it, or to set a pot upright.
 - **Everyone notices everything:** the dog chases the ball and noses it back to you, Bebe kicks it, hens peck fallen mangoes and jump away from what rolls at them, heads and eyes follow the speaker or whatever moves.

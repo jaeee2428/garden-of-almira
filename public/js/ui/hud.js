@@ -40,7 +40,7 @@ const fpsEl = $('fps'); let fpsAcc = 0, fpsN = 0, fpsLast = performance.now();
 G.systems.add('fpsCounter', () => {
   const now = performance.now(); fpsN++; if (now - fpsLast < 500) return;
   const f = Math.round(fpsN * 1000 / (now - fpsLast)); fpsN = 0; fpsLast = now;
-  fpsEl.textContent = f + ' fps · ' + QN[G.QL.name] + ' · ' + G.renderRatio.toFixed(2).replace(/\.?0+$/, '') + '×';
+  fpsEl.textContent = document.documentElement.classList.contains('touch') ? f + ' fps' : f + ' fps · ' + QN[G.QL.name] + ' · ' + G.renderRatio.toFixed(2).replace(/\.?0+$/, '') + '×';
   fpsEl.className = f >= 50 ? 'good' : f >= 30 ? 'ok' : 'slow';
 }, { order: 99 });
 const toast = $('qtoast');

@@ -26,8 +26,9 @@ G.hFn = (x, z) => {
 
 /* ---------- ground ---------- */
 (function ground() {
-  const g = B.MeshBuilder.CreateGround('ground', { width: 270, height: 270, subdivisions: 200, updatable: true }, scene);
-  const p = g.getVerticesData(B.VertexBuffer.PositionKind), n = p.length / 3, col = new Float32Array(n * 4), sm = G.smooth;
+  const g = B.MeshBuilder.CreateGround('ground', { width: 270, height: 270, subdivisions: G.QL.low ? 112 : 200, updatable: true }, scene);
+  const p = g.getVerticesData(B.VertexBuffer.PositionKind); if (G.QL.low) for (let i = 0; i < p.length; i++) if (i % 3 !== 1) p[i] = Math.sign(p[i]) * 135 * Math.pow(Math.abs(p[i]) / 135, 1.45);   // a phone: a third of the land's triangles, most of them where you walk
+  const n = p.length / 3, col = new Float32Array(n * 4), sm = G.smooth;
   const grass = [G.rgb('#4a7a2a'), G.rgb('#5f8f33'), G.rgb('#3f6b27'), G.rgb('#7aa23c')], dry = G.rgb('#a2944a'), sand = G.rgb('#e6d3a3'), wet = G.rgb('#b9a77e'), soil = G.rgb('#7a5a3a'), forestDark = G.rgb('#21401b'), forestLight = G.rgb('#3c6a2b'), cogon = G.rgb('#8e9552'), earth = G.rgb('#6f6450');
   for (let i = 0; i < n; i++) {
     const x = p[i * 3], z = p[i * 3 + 2], y = G.hFn(x, z); p[i * 3 + 1] = y;

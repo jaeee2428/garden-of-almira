@@ -235,7 +235,15 @@ body.story #hint { display: none; }
 /* frames per second, bottom right */
 #fps { position: fixed; right: var(--edge); bottom: 18px; z-index: 14; font: 500 12px var(--sans); letter-spacing: .06em; color: var(--dim); text-shadow: var(--shadow); pointer-events: none; font-variant-numeric: tabular-nums; }
 #fps.good { color: #b9d79a; } #fps.ok { color: var(--gold); } #fps.slow { color: #f0a08a; }
-.noui #fps, body.cine #fps { display: none; }
+#fps { cursor: pointer; } body.playing #fps { pointer-events: auto; }
+#steerrow { display: none; }
+/* how it runs on this device (ui/perf-card.js) */
+#perfcard { position: fixed; right: var(--edge); bottom: 44px; z-index: 40; display: none; padding: 22px 30px 16px; color: var(--cream); font-family: var(--sans); background: radial-gradient(ellipse at center, rgba(16,9,4,.9) 0%, rgba(16,9,4,.82) 60%, rgba(16,9,4,0) 100%); text-shadow: var(--shadow); }
+#perfcard.on { display: block; } #perfcard > b { font: 600 23px var(--serif); } #perfcard small { font: italic 400 14px var(--serif); color: var(--cream-2); }
+#perfcard dl { display: grid; grid-template-columns: auto auto; gap: 5px 22px; margin: 10px 0 8px; font-size: 13.5px; } #perfcard dt { color: var(--cream-2); } #perfcard dd { margin: 0; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+#perfcard .good { color: #b9d79a; } #perfcard .ok { color: var(--gold); } #perfcard .slow { color: #f0a08a; }
+#perfcard .row { display: flex; gap: 26px; justify-content: center; } #perfcard button { background: none; border: 0; border-bottom: 1px solid var(--gold); color: var(--cream); font: 600 18px var(--serif); padding: 6px 4px; min-height: 40px; cursor: pointer; }
+.noui #perfcard, .noui #fps, body.cine #fps { display: none; }
 
 /* after logging in: Ikaw or your own MANGOs avatar */
 #lawaspick { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; background: var(--haze); opacity: 0; transition: opacity .4s; }

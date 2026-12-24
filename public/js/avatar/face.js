@@ -106,11 +106,11 @@ function attach({ head, neck, bindOf, look: L, side, size = 1 }) {
   if (L.studs) { const g = new M(), c = hex(L.studs); for (const sx of [-1, 1]) g.grid(8, 6, (u, v) => { const a = -u * 6.2832, t = v * Math.PI; return [sx * .0915 + .0042 * Math.sin(t) * Math.sin(a), -.03 + .0042 * Math.cos(t), .004 + .0042 * Math.sin(t) * Math.cos(a)]; }, c); put(g.build('face_studs', mat)); }
 
   /* ---------- alive ---------- */
-  const gx = PH.spring(0), gy = PH.spring(0), op = PH.spring(0), rd = PH.spring(0), sl = PH.spring(.3), bu = PH.spring(0), bf = PH.spring(0), R1 = (a, b) => a + Math.random() * (b - a); let bt = R1(1, 4), bk = 0, twice = false, sacT = 0, sx0 = 0, sy0 = 0, wasTalk = false;
+  const gx = PH.spring(0), gy = PH.spring(0), op = PH.spring(0), rd = PH.spring(0), sl = PH.spring(.3), bu = PH.spring(0), bf = PH.spring(0), R1 = (a, b) => a + Math.random() * (b - a); let bt = R1(1, 4), bk = 0, twice = false, sacT = 0, sx0 = 0, sy0 = 0, wasTalk = false, shown = true;
   const VOW = { a: [.95, 0, .15], e: [.55, 0, .5], i: [.35, 0, .7], o: [.62, .8, -.1], u: [.38, 1, -.2], m: [0, .1, 0], b: [0, .1, 0], p: [0, .1, 0] };
   const F = { node: o, parts, eye, mouth, brows, blinkNow: () => { bk = 1e-3; }, setOn: v => parts.forEach(m => m.setEnabled(v)),
     step(dt, q = {}) {
-      if (q.near === false) return; const t = G.clock;
+      if (G.QL.low) { const c = G.camera.position, w = o.getWorldMatrix().m, close = (c.x - w[12]) ** 2 + (c.z - w[14]) ** 2 < 49; if (close !== shown && parts[0].isEnabled()) { shown = close; for (const m of parts) if (!/head|neck|eye/.test(m.name)) m.isVisible = close; } } if (q.near === false) return; const t = G.clock;   // a phone: lids, brows and lips only within 7 m
       // blink: a quick close, a slower open; now and then twice; always when the eyes jump far
       if ((bt -= dt) <= 0) { bk = 1e-3; bt = twice ? R1(2.4, 5.5) : Math.random() < .18 ? .28 : R1(2.4, 5.5); twice = !twice && bt < .3; } let shut = 0; if (bk > 0) { bk += dt; shut = bk < .07 ? bk / .07 : bk < .11 ? 1 : 1 - (bk - .11) / .15; if (bk > .26) { bk = 0; shut = 0; } shut = shut * shut * (3 - 2 * shut); }
       // gaze: where it is told to look, with the small jumps real eyes make

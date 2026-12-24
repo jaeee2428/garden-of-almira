@@ -79,8 +79,8 @@ void main(){ vec2 p=vW.xz; vec3 V=normalize(camPos-vW); float d=p.x-shoreX(p.y),
 const seaMat = new B.ShaderMaterial('seaMat', scene, { vertex: 'sea', fragment: 'sea' }, { attributes: ['position'], uniforms: ['viewProjection', 'camPos', 'sunDir', 'sunCol', 'deepCol', 'shallowCol', 'skyCol', 'fogCol', 'time', 'nightK', 'fogD', 'uAmp'], needAlphaBlending: true });
 seaMat.backFaceCulling = false;
 (function seaMesh() {                                                  // dense across the surf zone, coarser out to the horizon
-  const xs = [], zp = [0]; let x = -30, dx = .7; while (x > -1700) { xs.push(x); x -= dx; if (x < -66) dx = Math.min(dx * 1.06, 120); }   // 0.7 m cells across the surf zone
-  let z = 0, dz = 1.3; while (z < 1100) { z += dz; dz = Math.min(dz * 1.05, 120); zp.push(z); }
+  const xs = [], zp = [0]; const lk = G.QL.low ? 2 : 1; let x = -30, dx = .7 * lk; while (x > -1700) { xs.push(x); x -= dx; if (x < -66) dx = Math.min(dx * (lk > 1 ? 1.12 : 1.06), 120); }   // 0.7 m cells across the surf zone
+  let z = 0, dz = 1.3 * lk; while (z < 1100) { z += dz; dz = Math.min(dz * (lk > 1 ? 1.09 : 1.05), 120); zp.push(z); }
   const zs = [...zp.slice(1).reverse().map(v => -v), ...zp], pos = [], idx = [], nx = xs.length;
   for (let i = 0; i < zs.length; i++) for (let j = 0; j < nx; j++) pos.push(xs[j], G.SEA_Y, zs[i]);
   for (let i = 0; i < zs.length - 1; i++) for (let j = 0; j < nx - 1; j++) { const a = i * nx + j, b = a + 1, c = a + nx, d = c + 1; idx.push(a, c, b, b, c, d); }

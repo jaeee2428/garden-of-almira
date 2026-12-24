@@ -171,7 +171,8 @@ function chunks(srcMesh, mats, lim, cell = 24) {
   let vd = vds.get(srcMesh); if (!vd) { vd = B.VertexData.ExtractFromMesh(srcMesh); vds.set(srcMesh, vd); }
   for (const [key, arr] of cells) { const [cx, cz] = key.split(',').map(Number), m = new B.Mesh('decor' + key, scene); vd.applyToMesh(m); m.material = srcMesh.material; m.isPickable = false; m.thinInstanceSetBuffer('matrix', new Float32Array(arr), 16, true); m.thinInstanceRefreshBoundingInfo(true); m.doNotSyncBoundingInfo = true; G.cover.push({ m, lo: G.sparseTwin ? G.sparseTwin(m, arr) : null, x: (cx + .5) * cell, z: (cz + .5) * cell, h: cell / 2, lim }); }
 }
-function scatter(variants, o) {                                                              // variants: [meshes]; o: { n, ok(x,z), scale:[a,b], lim, maxR }
+function scatter(variants, o) { if (G.QL.low) variants = variants.slice(0, Math.ceil(variants.length / 2));   // a phone: fewer kinds, so fewer things to draw one by one
+                                                               // variants: [meshes]; o: { n, ok(x,z), scale:[a,b], lim, maxR }
   const r = rng(o.seed || 7), out = [], n = Math.round(o.n * Q); let tries = 0;
   while (out.length < n && tries++ < n * 40) { const a = r() * 6.283, rr = Math.sqrt(r()) * (o.maxR || 60), x = (o.cx || 0) + Math.cos(a) * rr, z = (o.cz || 0) + Math.sin(a) * rr; if (!o.ok(x, z, r)) continue;
     if (o.space && !G.isFree(x, z, o.space)) continue;

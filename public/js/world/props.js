@@ -78,7 +78,7 @@ function rockMesh(seed, name) {
       const a = r() * 6.283, d = Math.sqrt(r()) * 1.3, bx = cx + Math.cos(a) * d, bz = cz + Math.sin(a) * d, H = Rr(7, 11, r), out = Rr(.8, 2.0, r), ya = a + Rr(-.5, .5, r), pts = [];
       for (let i = 0; i <= 26; i++) { const t = i / 26; pts.push(new V3(bx + Math.cos(ya) * out * t * t, y0 + H * t, bz + Math.sin(ya) * out * t * t)); }
       culms.tube(pts, t => (.062 - .034 * t) * (1 + .22 * Math.exp(-Math.pow(((t * H / .38) % 1 - .5) * 2 + .0, 8) * 20)), 10, (t, an) => { const f = (t * H / .38) % 1, ring = f < .06 ? .62 : 1; return shade(mixA(rgb('#8aa238'), rgb('#c9c35a'), .45 + .45 * Math.sin(an * 6.283 + k)), ring * (.88 + .15 * t)); });
-      for (let i = 0; i < Math.round(34 * Math.max(.4, G.Q)); i++) { const t = Rr(.4, 1, r), p = pts[Math.min(26, Math.floor(t * 26))], s = Rr(1, 1.6, r) * (G.Q < .5 ? 1.35 : 1); M4.ComposeToRef(new V3(s, s, s), B.Quaternion.RotationYawPitchRoll(r() * 6.28, Rr(-.5, .5, r), Rr(-.6, .6, r)), p, tmp); sb.push(...tmp.toArray()); }
+      for (let i = 0; i < Math.round(34 * (G.QL.low ? .3 : Math.max(.4, G.Q))); i++) { const t = Rr(.4, 1, r), p = pts[Math.min(26, Math.floor(t * 26))], s = Rr(1, 1.6, r) * (G.Q < .5 ? 1.35 : 1); M4.ComposeToRef(new V3(s, s, s), B.Quaternion.RotationYawPitchRoll(r() * 6.28, Rr(-.5, .5, r), Rr(-.6, .6, r)), p, tmp); sb.push(...tmp.toArray()); }
     }
     G.obstacles.push({ x: cx, z: cz, r: 1.5 }); addHot(cx, y0 + 3, cz, 2.8, 'kawayan');
   }

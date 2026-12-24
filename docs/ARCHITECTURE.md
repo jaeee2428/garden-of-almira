@@ -88,6 +88,7 @@ docs/                     this file, MAINTENANCE.md, screens/ + renders/ (pictur
 - **Everything with weight (game/world-physics.js):** still things (`G.obstacles`), movers (you, the neighbours, every animal, each with a real mass: a
   hen gives way to a cow) and loose things (ball, coconuts, mangoes, pail, clay pots) that fall, bounce, roll, float, rock and tip over in fixed 1/120 s
   steps. Things at rest sleep. The dog chases the ball, Bebe kicks it, hens peck at fallen mangoes and jump out of the way of whatever rolls.
+- **Frame cost (engine/frame-cost.js, docs/PERFORMANCE.md):** what is looked at each frame, and the phone's own low-poly garden (`G.QL.low`).
 - **You (avatar/ikaw.js):** acceleration/deceleration, slower uphill, wading slows you and deep water turns you back,
   gravity + jump + landing that bends the knees, inelastic stop with a thud when you walk into something solid. The gait
   phase advances with distance travelled (no foot sliding); every footfall plays the sound of the surface under that foot.

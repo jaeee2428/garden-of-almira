@@ -3,7 +3,7 @@
    Every petal, leaf, trunk and feather in the garden is built with this.
    ===================================================================== */
 (() => {
-const { B, V3, C3, M4, scene } = G;
+const { B, V3, C3, M4, scene } = G; if (G.QL.low) G.LODV = 2;                                   // a phone: everything is built from its simplest shape
 /* ---------- MB: a tiny mesh builder so every petal/leaf/trunk is real geometry ---------- */
 const _t = new V3();
 class MB {

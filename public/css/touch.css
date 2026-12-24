@@ -4,17 +4,25 @@ html.touch, html.touch body { overscroll-behavior: none; -webkit-user-select: no
 html.touch #scene { width: 100vw; height: 100dvh; }
 html.touch { --sl: env(safe-area-inset-left, 0px); --sr: env(safe-area-inset-right, 0px); --st: env(safe-area-inset-top, 0px); --sb: env(safe-area-inset-bottom, 0px); --t: clamp(52px, 13vmin, 66px); }
 #touch { position: fixed; inset: 0; z-index: 13; pointer-events: none; transition: opacity .35s; font-family: var(--serif); }
-body:not(.playing) #touch, .noui #touch, body.cine #touch, body.menu #touch, body.st-jopen #touch, body:has(#st-tell.on, #st-poem.on, #st-garland.on, #st-end.on, #st-card.on, #st-book.on, #lawaspick.on, #card.show) #touch { opacity: 0; }
-body:not(.playing) #touch *, body.cine #touch *, body.menu #touch *, body.st-jopen #touch *, body:has(#st-tell.on, #st-poem.on, #st-garland.on, #st-end.on, #st-card.on, #lawaspick.on) #touch * { pointer-events: none !important; }
+body:not(.playing) #touch, .noui #touch, body.cine #touch, body.menu #touch, body.st-jopen #touch, body:has(#st-tell.on, #st-poem.on, #st-garland.on, #st-end.on, #st-card.on, #st-book.on, #lawaspick.on, #card.show, #perfcard.on) #touch { opacity: 0; }
+body:not(.playing) #touch *, body.cine #touch *, body.menu #touch *, body.st-jopen #touch *, body:has(#st-tell.on, #st-poem.on, #st-garland.on, #st-end.on, #st-card.on, #lawaspick.on, #perfcard.on) #touch * { pointer-events: none !important; }
 
-/* the joystick: a thin ring under the thumb */
-#touch .stick { position: absolute; left: 0; top: 0; width: 0; height: 0; opacity: 0; transition: opacity .15s; }
+/* the joystick: a thin ring that waits at the bottom left and goes to the thumb */
+#touch { --sx: calc(82px + var(--sl)); --sy: calc(100dvh - 86px - var(--sb)); }
+#touch .stick { position: absolute; left: 0; top: 0; width: 0; height: 0; opacity: .62; transform: translate(var(--sx), var(--sy)); transition: opacity .15s; }
 #touch .stick.on { opacity: 1; }
 #touch .stick::before { content: ''; position: absolute; left: -58px; top: -58px; width: 116px; height: 116px; border-radius: 50%; border: 1.5px solid rgba(251,241,220,.45); background: radial-gradient(circle, rgba(16,9,4,.28), rgba(16,9,4,.05) 70%); transition: border-color .2s; }
 #touch .stick.run::before { border-color: var(--gold); }
 #touch .stick i { position: absolute; left: -23px; top: -23px; width: 46px; height: 46px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, rgba(251,241,220,.95), rgba(240,192,112,.75)); box-shadow: 0 2px 12px rgba(0,0,0,.45); }
-#touch .hintl, #touch .hintr { position: absolute; bottom: calc(26% + var(--sb)); font: italic 600 18px var(--serif); color: var(--cream); text-shadow: var(--shadow); opacity: .85; transition: opacity 1s; }
-#touch .hintl { left: calc(14% + var(--sl)); } #touch .hintr { right: calc(30% + var(--sr)); }
+#touch.pad .stick { display: none; }
+/* arrows: ‹ › turn you; with "Arrows" chosen in the menu, all four stand where the joystick was */
+#touch .turn { right: calc(var(--t) + 30px + var(--sr)); bottom: calc(30px + var(--t) * 1.28 + 44px + var(--sb)); } #touch .tl { margin-right: calc(var(--t) + 10px); }
+#touch .turn svg, #touch .dpad svg { width: 56%; height: 56%; stroke-width: 2.2; }
+#touch .dpad { display: none; position: absolute; left: calc(14px + var(--sl)); bottom: calc(16px + var(--sb)); width: calc(var(--t) * 3); height: calc(var(--t) * 2 + 8px); }
+#touch.pad .dpad { display: block; } #touch.pad .turn { display: none; }
+#touch .dpad button { left: 0; bottom: 0; } #touch .dpad .pd { left: var(--t); } #touch .dpad .pr { left: calc(var(--t) * 2); } #touch .dpad .pu { left: var(--t); bottom: calc(var(--t) + 8px); }
+#touch .hintl, #touch .hintr { position: absolute; bottom: calc(152px + var(--sb)); font: italic 600 18px var(--serif); color: var(--cream); text-shadow: var(--shadow); opacity: .85; transition: opacity 1s; }
+#touch .hintl { left: calc(34px + var(--sl)); } #touch .hintr { right: calc(var(--t) + 40px + var(--sr)); bottom: calc(30px + var(--t) * 2.28 + 50px + var(--sb)); }
 #touch.walked .hintl, #touch.looked .hintr { opacity: 0; }
 
 /* buttons: an icon in a soft shade, the word beside it when it has something to say */
@@ -27,7 +35,7 @@ body:not(.playing) #touch *, body.cine #touch *, body.menu #touch *, body.st-jop
 #touch .act.on { opacity: 1; pointer-events: auto; animation: actin .35s cubic-bezier(.2,1.4,.4,1); }
 #touch .act::before { content: ''; position: absolute; inset: 9%; border-radius: 50%; border: 1.5px solid rgba(240,192,112,.8); }
 @keyframes actin { from { transform: scale(.7); } }
-#touch .act span { position: absolute; right: 50%; transform: translateX(50%); bottom: calc(100% - 4px); width: max-content; max-width: 46vw; text-align: center; font: 600 18px/1.1 var(--serif); color: var(--cream); text-shadow: var(--shadow); }
+#touch .act span { position: absolute; right: 4px; bottom: calc(100% - 2px); width: max-content; max-width: min(46vw, 260px); text-align: right; font: 600 18px/1.1 var(--serif); color: var(--cream); text-shadow: var(--shadow); }
 #touch .act span i { display: block; font: italic 400 14px var(--serif); color: var(--cream-2); }
 #touch .sit, #touch .mata { opacity: 0; pointer-events: none; }
 #touch .sit.on, #touch .mata.on { opacity: 1; pointer-events: auto; }
@@ -39,14 +47,15 @@ body:not(.playing) #touch *, body.cine #touch *, body.menu #touch *, body.st-jop
 
 /* the rest of the screen, for thumbs */
 .touch #st-prompt, .touch #st-keys, .touch #reticle, .touch #title .hint-start, .touch #tip { display: none !important; }
-.touch #bar .mrow:has(#keybtn) { display: none; }
+.touch #bar .mrow:has(#keybtn) { display: none; } .touch #steerrow { display: flex; }
 .touch #corner { right: calc(12px + var(--sr)); top: calc(10px + var(--st)); gap: 6px; } .touch #corner button { width: 44px; height: 44px; }
 .touch #st-hud { left: calc(16px + var(--sl)) !important; top: calc(14px + var(--st)) !important; max-width: calc(100vw - 190px) !important; }
-.touch #fps { right: auto; left: calc(16px + var(--sl)); bottom: calc(8px + var(--sb)); opacity: .7; }
+.touch #fps { right: calc(12px + var(--sr)); left: auto; bottom: auto; top: calc(52px + var(--st)); padding: 6px 8px; opacity: .8; }
+.touch #perfcard { left: 50%; right: auto; top: 50%; bottom: auto; transform: translate(-50%, -50%); width: max-content; max-width: 94vw; }
 .touch #st-sub { padding: 70px calc(16% + var(--sr)) calc(26px + var(--sb)) calc(16% + var(--sl)) !important; }
 .touch #st-sub::after { content: 'tap to go on'; display: block; font: 500 11px var(--sans); letter-spacing: .12em; color: var(--dim); margin-top: 6px; }
 body.touch:has(#st-sub.on) #touch { opacity: 0; } body.touch:has(#st-sub.on) #touch button { pointer-events: none !important; }
-.touch #bar .mrow { padding: 7px 0 !important; } .touch #bar .mrow .qpick button { min-width: 44px; min-height: 40px; } .touch #bar input[type=range] { width: 120px !important; height: 3px !important; } .touch #bar input[type=range]::-webkit-slider-thumb { width: 24px !important; height: 24px !important; }
+.touch #bar .mrow { padding: 7px 0 !important; } .touch #bar .mrow .qpick button { min-width: 44px; min-height: 40px; } .touch #bar .mrow .k { width: 92px; text-align: right; } .touch #bar .mrow > .qpick { width: 218px; justify-content: space-between; } .touch #bar .mrow > .qpick > :nth-child(2) { flex: 1; min-width: 0; padding-left: 0; padding-right: 0; text-align: center; } .touch #bar input[type=range] { width: 120px !important; height: 3px !important; } .touch #bar input[type=range]::-webkit-slider-thumb { width: 24px !important; height: 24px !important; }
 .touch #bar.open { overflow-y: auto; align-content: safe center; padding: calc(12px + var(--st)) 0 calc(12px + var(--sb)) !important; }
 .touch #st-tell .chips button, .touch #st-garland .chips button, .touch #st-journal .bank button, .touch #st-sub .opts button { min-height: 40px; }
 .touch #st-tell .box, .touch #st-garland .box, .touch #st-poem .sheet, .touch #st-end .sheet, .touch #card { max-height: 92dvh; overflow-y: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y; }
@@ -59,8 +68,7 @@ body.touch:has(#st-sub.on) #touch { opacity: 0; } body.touch:has(#st-sub.on) #to
   .touch #st-chap b { font-size: 21px !important; } .touch #st-goal { font-size: 15px !important; max-width: 52vw !important; } .touch #st-steps { display: none !important; }
   .touch #st-sub .ceb { font-size: 21px !important; } .touch #st-sub .en { font-size: 15px !important; } .touch #st-sub { padding-top: 46px !important; padding-bottom: calc(12px + var(--sb)) !important; }
   .touch #bar .mhead { display: none; } .touch #bar .mrow { padding: 3px 0 !important; } .touch #bar .big { margin: 0 0 4px; }
-  .touch #touch .wave { right: calc(16px + var(--t) + 10px + var(--sr)); bottom: calc(18px + (var(--t) + 8px) * 2 + var(--sb)); }
-  .touch #touch .wave { display: none; }
+  .touch #touch .wave { display: none; } .touch #perfcard { padding: 12px 40px 8px; } .touch #perfcard dl { margin: 4px 0; gap: 2px 22px; font-size: 12.5px; }
   .touch #st-journal { inset: calc(8px + var(--st)) calc(6vw + var(--sr)) calc(44px + var(--sb)) calc(6vw + var(--sl)) !important; } .touch #st-journal .book { font-size: 14px; } .touch #st-journal .pg { overflow-y: auto; touch-action: pan-y; }
   .touch #st-poem .verse .ln { margin: .15em 0 !important; font-size: 16px; line-height: 1.15; }
   .touch #st-poem .sheet, .touch #st-end .sheet, .touch #st-tell .box, .touch #st-garland .box { padding: 16px 34px !important; } .touch #st-poem .done { display: none; }
@@ -75,7 +83,7 @@ body.touch:has(#st-sub.on) #touch { opacity: 0; } body.touch:has(#st-sub.on) #to
   .touch #st-journal .book { width: 100% !important; height: 100% !important; flex-direction: column; display: flex; overflow-y: auto; touch-action: pan-y; } .touch #st-journal .pg { width: auto !important; flex: none; overflow: visible !important; height: auto !important; }
   .touch #st-tell .box, .touch #st-garland .box, .touch #st-poem .sheet, .touch #st-end .sheet { padding: 26px 24px !important; width: auto !important; }
   .touch #card { left: 0 !important; right: 0 !important; width: auto !important; max-width: none !important; bottom: 0; padding: 26px 24px calc(26px + var(--sb)) !important; }
-  .touch #bar .mrow .k { min-width: 74px; }
+  .touch #touch .turn { bottom: calc(30px + var(--t) * 1.28 + 64px + var(--sb)); } .touch #touch .hintr { bottom: calc(30px + var(--t) * 2.28 + 70px + var(--sb)); }
 }
 .touch #st-journal .x .k { display: none; }
 .touch #st-journal .x, .touch #st-journal .tabs button { min-height: 40px; }

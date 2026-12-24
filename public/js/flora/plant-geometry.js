@@ -8,7 +8,7 @@ const { B, V3, C3, M4, MB, basis, rgb, mixA, shade, clamp, lerp, rng } = G;
 const UP = V3.Up(), ORG = V3.Zero();
 const Rr = (a, b, r) => a + (b - a) * r();
 // Lite quality (config/quality.js): nothing is ever built at the full level, the medium level is the most detailed there is
-const LOD_MIN = G.QL && G.QL.lowPoly ? 1 : 0;
+const LOD_MIN = G.QL && G.QL.low ? 2 : G.QL && G.QL.lowPoly ? 1 : 0;
 let LOD = LOD_MIN; const K = () => LOD === 0 ? 1 : LOD === 1 ? .78 : .58; G.setLOD = v => { LOD = Math.max(v, LOD_MIN); G.LODV = LOD; };
 
 /* ---------- primitives ---------- */
@@ -17,7 +17,7 @@ let LOD = LOD_MIN; const K = () => LOD === 0 ? 1 : LOD === 1 ? .78 : .58; G.setL
 function tagUV(mb, from, row) { const uv = mb.uv; for (let i = from; i < uv.length; i += 2) { uv[i] = 2 + uv[i] / (mb.su || 1); uv[i + 1] = row + .46 * (uv[i + 1] / (mb.sv || 1)); } }
 function leaf(mb, L, W, M, c0, c1, o = {}) {
   const uv0 = mb.uv.length;
-  const nu = LOD ? Math.max(2, Math.round((o.nu || 6) * (LOD === 1 ? .6 : .4))) : Math.round((o.nu || 6) * 1.5), nv = LOD ? Math.min(o.nv || 4, 2) : Math.max(4, (o.nv || 4) + 2), fold = o.fold ?? .25, curl = o.curl ?? .12, base = o.base ?? .75, sharp = o.sharp ?? .8, ser = o.ser || 0, rib = o.rib || shade(c1, 1.3);
+  const nu = LOD ? Math.max(2, Math.round((o.nu || 6) * (LOD === 1 ? .6 : .4))) : Math.round((o.nu || 6) * 1.5), nv = G.QL.low ? 1 : LOD ? Math.min(o.nv || 4, 2) : Math.max(4, (o.nv || 4) + 2), fold = o.fold ?? .25, curl = o.curl ?? .12, base = o.base ?? .75, sharp = o.sharp ?? .8, ser = o.ser || 0, rib = o.rib || shade(c1, 1.3);
   mb.grid(nu, nv, (u, v) => {
     const s = v * 2 - 1, prof = Math.pow(Math.max(0, Math.sin(Math.PI * Math.pow(u, base))), sharp), wob = 1 + ser * Math.sin(u * 44);
     return [s * W * .5 * prof * wob, fold * Math.abs(s) * prof * W * .5 + curl * u * u * L, u * L];

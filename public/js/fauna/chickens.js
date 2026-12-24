@@ -95,7 +95,7 @@ const chicken = [];
 function updateChicken(t, dt, cam) {
   const you = { rad: .3, x: G.avatar ? G.avatar.x : 0, z: G.avatar ? G.avatar.z : 0 };   // the player, as one more body to keep clear of
   for (const a of chicken) {
-    const dxc = a.x - cam.x, dzc = a.z - cam.z, far = dxc * dxc + dzc * dzc > 55 * 55; a.root.setEnabled(!far); if (far) continue;
+    const dxc = a.x - cam.x, dzc = a.z - cam.z, lim = G.QUAL.life || 55, far = dxc * dxc + dzc * dzc > lim * lim; a.root.setEnabled(!far); if (far) continue;
     a.timer -= dt; const chick = a.kind === 'chick';
     const av = G.avatar; if (av && av.active && a.state !== 'flee') {                       // you come too close (closer still if you walk slowly): they scatter
       const dx = a.x - av.x, dz = a.z - av.z, d = Math.hypot(dx, dz), reach = .9 + .45 * av.speed;

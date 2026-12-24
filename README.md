@@ -61,7 +61,7 @@ Run them yourself with one word each, after `npm install` once:
 
 - **Before each commit** on your computer: `npm run hooks` once turns on `scripts/hooks/pre-commit` (code checks, lint, server tests).
 - **On GitHub**, every push and pull request runs the **Checks** workflow (code, game in Chrome, performance budget), and the **Nightly** workflow runs every chapter and checks the live site. Results are in the repo's **Actions** tab, with a summary table.
-- How to work, release, rotate the secret, and what to do when a check fails: **[docs/MAINTENANCE.md](docs/MAINTENANCE.md)**. What changed: **[CHANGELOG.md](CHANGELOG.md)**.
+- How to work, release, rotate the secret, and what to do when a check fails: **[docs/MAINTENANCE.md](docs/MAINTENANCE.md)**. Speed on phones and laptops: **[docs/PERFORMANCE.md](docs/PERFORMANCE.md)**. What changed: **[CHANGELOG.md](CHANGELOG.md)**.
 
 ## How it's hosted (Cloudflare)
 - `wrangler.jsonc`: Cloudflare Workers serves `public/` as static files. A small worker, `src/worker/`, answers `/api/*` only.

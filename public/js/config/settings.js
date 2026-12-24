@@ -73,9 +73,17 @@ window.GARDEN_CONFIG = {
       { density: .55, lowPoly: true,  maxPixelRatio: 2,   minPixelRatio: 1,   msaa: 2, fxaa: false, shadowSize: 1024, cascades: 2 },
       { density: 1,   lowPoly: false, maxPixelRatio: 2,   minPixelRatio: 1,   msaa: 4, fxaa: false, shadowSize: 2048, cascades: 3 },
     ],
-    // Lite on a phone or tablet (?phone=1 to try it on a computer): fewer plants, a shorter reach, at most 1.5 x sharpness (a phone's 3 x is 4 times the work)
-    phone: { density: .2, maxPixelRatio: 1.5, minPixelRatio: .75 }, phoneTier: { d1: 4, cull: 30, grass: 15, trees: .3 },
+    // Lite on a phone or tablet (?phone=1 to try it on a computer): its own low-poly garden (low: the simplest model of every plant, coarser land and sea,
+    // half the butterflies), at most 1.5 x sharpness (a phone's 3 x is 4 times the work) and no smoothing pass
+    phone: { low: true, density: .2, maxPixelRatio: 1.5, minPixelRatio: .75, fxaa: false },
+    // how far a phone draws. It starts at the middle step and moves by itself with the frame rate (game/loop.js); `ratio` is its sharpest picture
+    phoneSteps: [
+      { name: 'Near', d1: 0, cull: 17, grass: 5,  trees: .2, life: 14, ratio: 1 },
+      { name: 'Mid',  d1: 0, cull: 26, grass: 12, trees: .3, life: 22, ratio: 1.5 },
+      { name: 'Far',  d1: 0, cull: 40, grass: 24, trees: .5, life: 34, ratio: 2 },
+    ],
     targetFps: [30, 55], // below the first: draw a little less sharp; above the second: a little sharper again (the frame rate decides, not a guess)
+    phoneFps: [40, 55],   // the same two on a phone, where it starts lighter and has further to go
     slowFps: 24,          // below this for ~10 s: drop to the next lighter level (remembered for the next visit)
   },
 

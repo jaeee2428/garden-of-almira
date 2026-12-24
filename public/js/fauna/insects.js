@@ -24,15 +24,15 @@ const flyers = [];
 (function makeFlyers() {
   const wingsSrc = SPEC.map((s, i) => part(wingMesh(s))), body = part(bodyMesh('#2a2018')), mWing = part(wingMesh(MOTH)), mBody = part(bodyMesh('#6a5a44'));
   const mk = (wsrc, bsrc, size, o) => { const root = new B.TransformNode('fly', scene), f = { root, wL: wsrc.createInstance('wl'), wR: wsrc.createInstance('wr'), body: bsrc.createInstance('bd'), size, ...o, ph: rand() * 6.28, flapHz: R(9, 14), timer: R(1, 4), state: 'visit' }; f.wL.parent = f.wR.parent = f.body.parent = root; f.wR.scaling.x = -1; [f.wL, f.wR, f.body].forEach(m => m.isPickable = false); root.scaling.setAll(size * 1.9); f.hot = { pos: new V3(), r: .45, kind: o.moth ? 'gamugamo' : 'alibangbang', ref: f }; G.hot.push(f.hot); flyers.push(f); return f; };
-  for (let i = 0; i < 30; i++) { const sp = i % SPEC.length, f = mk(wingsSrc[sp], body, SPEC[sp].size, {}); const pl = G.plants[Math.floor(rand() * G.plants.length)] || { x: 0, z: 0, y: 0, H: 1 }; f.px = pl.x; f.pz = pl.z; f.py = pl.y + pl.H * .75; f.x = pl.x + Rr(-2, 2, rand); f.z = pl.z + Rr(-2, 2, rand); f.y = f.py + 1; f.tx = f.px; f.ty = f.py; f.tz = f.pz; }
-  const lamp = G.houseLocalToWorld(-1.5, 4.72, -4.35); for (let i = 0; i < 9; i++) { const f = mk(mWing, mBody, MOTH.size, { moth: true }); f.cx = lamp.x; f.cy = lamp.y; f.cz = lamp.z; f.rad = R(.4, 1.2); f.sp = R(1.2, 2.6) * (i % 2 ? 1 : -1); f.flapHz = R(18, 26); f.x = f.cx; f.y = f.cy; f.z = f.cz; }
+  for (let i = 0; i < (G.QL.low ? 14 : 30); i++) { const sp = i % (G.QL.low ? 4 : SPEC.length), f = mk(wingsSrc[sp], body, SPEC[sp].size, {}); const pl = G.plants[Math.floor(rand() * G.plants.length)] || { x: 0, z: 0, y: 0, H: 1 }; f.px = pl.x; f.pz = pl.z; f.py = pl.y + pl.H * .75; f.x = pl.x + Rr(-2, 2, rand); f.z = pl.z + Rr(-2, 2, rand); f.y = f.py + 1; f.tx = f.px; f.ty = f.py; f.tz = f.pz; }
+  const lamp = G.houseLocalToWorld(-1.5, 4.72, -4.35); for (let i = 0; i < (G.QL.low ? 4 : 9); i++) { const f = mk(mWing, mBody, MOTH.size, { moth: true }); f.cx = lamp.x; f.cy = lamp.y; f.cz = lamp.z; f.rad = R(.4, 1.2); f.sp = R(1.2, 2.6) * (i % 2 ? 1 : -1); f.flapHz = R(18, 26); f.x = f.cx; f.y = f.cy; f.z = f.cz; }
   G.flyers = flyers;
 })();
 function updateFlyers(t, dt, cam, S, day) {
   const wd = G.windState;
   for (const f of flyers) {
     const show = f.moth ? S.night > .35 : day; f.root.setEnabled(show); if (!show) continue;
-    const dxc = f.x - cam.x, dzc = f.z - cam.z; if (dxc * dxc + dzc * dzc > 70 * 70) { f.root.setEnabled(false); continue; }
+    const dxc = f.x - cam.x, dzc = f.z - cam.z; const far = G.QUAL.life || 70; if (dxc * dxc + dzc * dzc > far * far) { f.root.setEnabled(false); continue; }
     let flap = 1, slow = 1;
     if (f.moth) { const a = t * f.sp + f.ph, jit = Math.sin(t * 3.3 + f.ph) * .25; f.x = f.cx + Math.cos(a) * (f.rad + jit); f.z = f.cz + Math.sin(a) * (f.rad + jit); f.y = f.cy + Math.sin(t * 1.9 + f.ph) * .4 + Math.sin(a * 2) * .15; }
     else {

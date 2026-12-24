@@ -41,13 +41,13 @@ function treeType(kind, seed, lite) {
   G.setLOD(0);
   return mb;
 }
-const TYPES = [['broad', 501], ['broad', 502], ['tall', 503], ['bush', 504], ['umbrella', 505]];
-const SECTORS = 12;
+const TYPES = G.QL.low ? [['broad', 501], ['tall', 503], ['bush', 504]] : [['broad', 501], ['broad', 502], ['tall', 503], ['bush', 504], ['umbrella', 505]];
+const SECTORS = G.QL.low ? 6 : 12;
 
 (function plant() {
   const r = rng(1611), bufs = TYPES.map(() => Array.from({ length: SECTORS }, () => [])), cols = TYPES.map(() => Array.from({ length: SECTORS }, () => []));
   const tmp = new M4(), q = new B.Quaternion(); let n = 0, tries = 0;
-  const N = Math.round(2300 * G.Q);
+  const N = Math.round(2300 * G.Q * (G.QL.low ? .75 : 1));
   while (n < N && tries++ < N * 30) {
     const a = r() * 6.283, rad = 56 + Math.sqrt(r()) * 72, x = Math.cos(a) * rad, z = Math.sin(a) * rad;
     if (x < -26 || Math.abs(x) > 133 || Math.abs(z) > 133) continue;                                  // inland only, on the ground mesh
@@ -57,7 +57,7 @@ const SECTORS = 12;
     const dens = G.vnoise(x * .05 + 3, z * .05 - 7) * .7 + G.vnoise(x * .17, z * .17) * .3;          // clumps and clearings
     if (dens < .4 + .25 * G.smooth(.55, .9, G.vnoise(x * .045 + 9, z * .045)) || r() > .35 + dens) continue;   // grassy (cogon) tops stay open
     if (rad < 92 && !G.isFree(x, z, .6)) continue;                                                     // never on another asset
-    const ti = r() < .1 ? 2 : r() < .12 ? 4 : r() < .3 ? 3 : r() < .5 ? 1 : 0, s = Rr(.75, 1.3, r);
+    const ti = G.QL.low ? (r() < .15 ? 1 : r() < .3 ? 2 : 0) : r() < .1 ? 2 : r() < .12 ? 4 : r() < .3 ? 3 : r() < .5 ? 1 : 0, s = Rr(.75, 1.3, r) * (G.QL.low ? 1.2 : 1);
     B.Quaternion.RotationYawPitchRollToRef(r() * 6.283, Rr(-.04, .04, r), Rr(-.04, .04, r), q);
     M4.ComposeToRef(new V3(s, s * Rr(.9, 1.15, r), s), q, new V3(x, y - .05, z), tmp);
     const sec = Math.floor(((Math.atan2(z, x) + Math.PI) / 6.2832) * SECTORS) % SECTORS;
@@ -77,7 +77,7 @@ const SECTORS = 12;
       m.thinInstanceSetBuffer('matrix', new Float32Array(arr), 16, true); m.thinInstanceSetBuffer('color', new Float32Array(cols[ti][si]), 4, true); m.thinInstanceRefreshBoundingInfo(true); m.freezeWorldMatrix(); m.setEnabled(lite);   // frustum-culled per sector
       sectors[si][lite ? 'far' : 'near'].push(m); });
   }));
-  const NEAR = 70;
+  const NEAR = G.QL.low ? 0 : 70;
   G.systems.add('hillForestLOD', () => { const c = G.camera.position; for (const S of sectors) { const near = Math.hypot(S.cx - c.x, S.cz - c.z) < NEAR; S.near.forEach(m => m.setEnabled(near)); S.far.forEach(m => m.setEnabled(!near)); } }, { order: 13, every: 15 });
   G.hillTrees = n;
 })();

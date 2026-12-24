@@ -131,7 +131,7 @@ G.potSpots = [];
   }
   const sb = [], tmp = new B.Matrix(), r = rng(515);
   for (const b of beds) {
-    const per = Math.PI * (3 * (b.rx + b.rz) - Math.sqrt((3 * b.rx + b.rz) * (b.rx + 3 * b.rz))), N = Math.round(per / .46);
+    const per = Math.PI * (3 * (b.rx + b.rz) - Math.sqrt((3 * b.rx + b.rz) * (b.rx + 3 * b.rz))), N = Math.round(per / (G.QL.low ? .7 : .46));
     for (let i = 0; i < N; i++) { const a = i / N * 6.283; let lo = .2, hi = 2.5; const c = Math.cos(b.rot), sn = Math.sin(b.rot);
       for (let it = 0; it < 18; it++) { const m = (lo + hi) / 2, u = Math.cos(a) * m * b.rx, v = Math.sin(a) * m * b.rz; if (bedQp(b, b.x + u * c + v * sn, b.z - u * sn + v * c) < 1) lo = m; else hi = m; }
       const m = lo + .03, u = Math.cos(a) * m * b.rx, v = Math.sin(a) * m * b.rz, x = b.x + u * c + v * sn, z = b.z - u * sn + v * c;
@@ -145,7 +145,7 @@ G.potSpots = [];
     const mesh = m.build(name, G.mats.shrub); mesh.isPickable = false; return mesh; };
   const fill = [clump('clumpGreen', rgb('#244d1c'), rgb('#4f8a34'), 9, .34, .11), clump('clumpDeep', rgb('#1c3d18'), rgb('#3c7330'), 7, .44, .15), clump('clumpOyster', rgb('#4a2148'), rgb('#6b8a3e'), 8, .3, .09)];
   const fb = fill.map(() => []);
-  for (const b of beds) { const n = Math.round(b.area * 5.2 * Math.max(.75, Q)), c = Math.cos(b.rot), sn = Math.sin(b.rot);
+  for (const b of beds) { const n = Math.round(b.area * 5.2 * (G.QL.low ? .45 : Math.max(.75, Q))), c = Math.cos(b.rot), sn = Math.sin(b.rot);
     for (let i = 0; i < n; i++) { const a = r() * 6.283, rr = Math.sqrt(r()), u = Math.cos(a) * rr * b.rx, v = Math.sin(a) * rr * b.rz, x = b.x + u * c + v * sn, z = b.z - u * sn + v * c;
       const q = bedQp(b, x, z); if (q > .97 || blocked(x, z, 1.3)) continue;
       const s = Rr(.95, 1.7, r) * (q > .75 ? .85 : 1.25), vi = q > .7 && r() < .5 ? 2 : r() < .55 ? 0 : 1;
@@ -181,10 +181,13 @@ G.swayPlants = t => {
   if (!(G.pulsing || moved || turned || _fr % 6 === 0)) return;
   _lx = cam.x; _lz = cam.z; _lyaw = yaw; let pulsing = false;
   const Qd = G.QUAL, d0 = Qd.d0 * Qd.d0, d1 = Qd.d1 * Qd.d1, cull = Qd.cull * Qd.cull, fl = Math.hypot(G.camFwd.x, G.camFwd.z) || 1, fx = G.camFwd.x / fl, fz = G.camFwd.z / fl; let drawn = 0;
+  // no shadows to miss: what is outside the picture is not drawn either (a little margin, as this runs every few frames)
+  const wide = Math.max(G.camera.fov, .9), half = Math.atan(Math.tan(wide / 2) * Math.max(.5, G.engine.getAspectRatio(G.camera))) + .28, cosH = !Qd.shadow && half < 1.5 ? Math.cos(half) : -2;
   for (const g of groups) { const L = g.lod; if (!L) continue; L[0].n = L[1].n = L[2].n = 0; const list = g.list;
     for (let i = 0; i < list.length; i++) {
       const p = list[i], dx = p.x - cam.x, dz = p.z - cam.z, d2 = dx * dx + dz * dz; if (d2 > cull) continue;
       if (d2 > 25 && dx * fx + dz * fz < -9) continue;                     // well behind you: not drawn at all
+      if (d2 > 30 && cosH > -1 && dx * fx + dz * fz + 1.2 < cosH * Math.sqrt(d2)) continue;
       const lv = d2 < d0 ? 0 : d2 < d1 ? 1 : 2, l = L[lv];
       if (p.pulse > 0) { p.pulse = Math.max(0, p.pulse - .035); pulsing = true; } const sc = p.s * (1 + (p.pulse || 0) * .16);
       B.Quaternion.RotationYawPitchRollToRef(p.yaw, p.lx, p.lz, _q); _s.set(sc, sc, sc); _p.set(p.x, p.y, p.z); M4.ComposeToRef(_s, _q, _p, _m); _m.copyToArray(l.buf, (l.n++) * 16); drawn++;
@@ -220,7 +223,7 @@ G.sparseTwin = (m, arr) => {
     for (const [key, arr] of cells) { const [cx, cz, vi] = key.split(',').map(Number), m = new B.Mesh('cov' + key, scene); (vds.get(srcs[vi]) || (vds.set(srcs[vi], B.VertexData.ExtractFromMesh(srcs[vi])), vds.get(srcs[vi]))).applyToMesh(m); m.material = srcs[vi].material; m.isPickable = false; m.thinInstanceSetBuffer('matrix', new Float32Array(arr), 16, true); m.thinInstanceRefreshBoundingInfo(true); G.cover.push({ m, lo: G.sparseTwin(m, arr), x: (cx + .5) * CELL, z: (cz + .5) * CELL, h: CELL / 2 }); }
   };
   if (!NO.includes('wf')) fill(wf, Math.round(5000 * Q), 46, .5, .8, 1.5, .12, [.8, 1.3], (x, z) => { const e = bedEdgeDist(x, z); return (e > 0 && e < 1.6) || G.path.dist(x, z) < 2.6 || Math.hypot(x, z) > 34; });   // along bed edges and the path, and wild past the garden
-  if (!NO.includes('grass')) fill(gr, Math.round(24000 * Math.max(.6, Q)), 62, .3, .9, 2.1, 0, [.7, 1.3]);   // the lawn keeps most of its tufts even on Lite: they are cheap and they are what makes it a lawn
+  if (!NO.includes('grass')) fill(gr, Math.round(24000 * (G.QL.low ? .36 : Math.max(.6, Q))), 62, .3, .9, 2.1, 0, [.7, 1.3]);   // the lawn keeps most of its tufts even on Lite: they are cheap and they are what makes it a lawn
   let k = 0; G.updateCover = () => { const c = G.camera.position, lim = G.QUAL.grass + 14; for (const e of G.cover) e.m.setEnabled(Math.hypot(e.x - c.x, e.z - c.z) < lim); };
 })();
 

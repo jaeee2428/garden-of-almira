@@ -109,6 +109,7 @@ function walkStep(dt) {
     let fwd = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0), strafe = (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0);
     if (g && (g.mx || g.my)) { fwd = g.my; strafe = g.mx; }                                  // analog: a gentle push walks slowly
     const th = G.touch && G.touch.active ? G.touch : null; if (th) { fwd = th.y; strafe = th.x; }   // a thumb on the glass (avatar/touch.js)
+    if (G.touch && G.touch.spin) { P.yaw += G.touch.spin * 2 * dt; P.lastLook = performance.now(); }      // the ‹ › arrows on the glass
     const runPad = (g ? Math.hypot(g.mx, g.my) > .92 : false) || !!(th && th.run);
     // the camera swings in behind her while she walks forward and you are not looking around yourself (easy steering with WASD alone)
     if (G.avatar.view === 'third' && fwd > .1 && G.avatar.speed > .4 && performance.now() - (P.lastLook || 0) > 1200) { let d = G.avatar.yaw - P.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); P.yaw += d * (1 - Math.exp(-dt * 1.1)); }

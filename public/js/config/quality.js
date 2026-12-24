@@ -44,6 +44,6 @@ let level = parse(params.get('q')), source = 'url', gpu = gpuName();
 if (level < 0) { level = parse(ls('almira.quality')); source = 'chosen'; }
 if (level < 0) { const a = parse(ls('almira.quality.auto')), g = guess(gpu); level = a >= 0 ? Math.min(a, g) : g; source = 'auto'; }
 window.GARDEN_QUALITY = Object.assign({ level, name: NAMES[level], source, gpu, phone: mobile }, QC.levels[level], mobile && level === 0 ? QC.phone : null);
-if (mobile && level === 0) Object.assign(window.GARDEN_CONFIG.lodTiers[0], QC.phoneTier);     // a phone's Lite: the same garden, drawn a little nearer and sparser
+if (mobile && level === 0) Object.assign(window.GARDEN_CONFIG.lodTiers[0], QC.phoneSteps[1], { name: 'Lite' });     // a phone's Lite: the same garden, drawn a little nearer and sparser
 document.documentElement.dataset.quality = NAMES[level];
 })();
