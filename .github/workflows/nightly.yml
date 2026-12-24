@@ -29,10 +29,16 @@ jobs:
           CHROME_PATH: /usr/bin/google-chrome
 
   live:
-    name: Live site is up
+    name: Live site is up and playable
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 20
     steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
       - name: The game, its files and the MANGOs login answer
         run: |
           set -e
@@ -42,3 +48,13 @@ jobs:
           done
           status=$(curl -s "$SITE/api/mangos/status"); echo "login: $status"
           echo "$status" | grep -q '"configured":true' || { echo "::error::The MANGOs login is not set up on the live site (is MANGOS_CLIENT_SECRET still in Cloudflare?)"; exit 1; }
+      - name: The live game opens on a computer and on a phone
+        run: mkdir -p live && node tests/e2e/live.mjs https://garden-of-almira.jadejaena.workers.dev live
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: live-screens
+          path: live
+          if-no-files-found: ignore
