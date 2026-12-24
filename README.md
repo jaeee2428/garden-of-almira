@@ -4,6 +4,8 @@ A quiet 3D garden in old Sugbo (Cebu), played in the browser. You come home to L
 
 **Play: https://garden-of-almira.jadejaena.workers.dev/**
 
+Made by Princess Jaena ([@jaeee2428](https://github.com/jaeee2428)).
+
 Inspired by the title *Garden of Almira* by Erlinda K. Alburo.
 
 | | |
