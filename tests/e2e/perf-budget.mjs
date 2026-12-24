@@ -23,13 +23,16 @@ for (const level of ['lite', 'balanced', 'full']) {
     await page.evaluate((turn, up) => { G.applyTime(.45); const A = G.avatar; G.player.mode = 'static'; A.setView('third'); const y = G.hFn(A.x, A.z), yaw = A.yaw + turn, fx = Math.sin(yaw), fz = Math.cos(yaw);
       G.camera.position.set(A.x - fx * 3, y + 1.7 + up, A.z - fz * 3); G.camera.setTarget(new BABYLON.Vector3(A.x + fx * 8, y + 1, A.z + fz * 8)); G.updateCover && G.updateCover();
       if (!G.__inst) { G.__inst = new BABYLON.SceneInstrumentation(G.scene); G.__inst.captureFrameTime = false; } }, turn, up);
-    await wait(2500);
-    per.push(await page.evaluate(() => ({ tris: Math.round(G.scene.getActiveIndices() / 3), draws: G.__inst.drawCallsCounter.current, meshes: G.scene.getActiveMeshes().length })));
+    await wait(3500);
+    per.push(await page.evaluate(() => ({ tris: Math.round(G.scene.getActiveIndices() / 3), draws: G.__inst.drawCallsCounter.current, meshes: G.scene.getActiveMeshes().length,
+      casters: G.sg && G.sunLight.shadowEnabled ? G.sg.getShadowMap().renderList.length : 0 })));
   }
   await page.close();
   if (errors.length) problems.push(`${level}: errors while measuring: ${errors[0]}`);
   const max = k => Math.max(...per.map(p => p[k]));
-  got.levels[level] = { triangles: max('tris'), drawCalls: max('draws'), activeMeshes: max('meshes') };
+  // enforced: what is the same on any machine. Draw calls are shown too, but not enforced: how many shadow passes a test machine
+  // gets through depends on its speed (without a GPU, Full manages a frame every few seconds and its shadow cascades settle late).
+  got.levels[level] = { triangles: max('tris'), activeMeshes: max('meshes'), shadowCasters: max('casters'), drawCalls_info: max('draws') };
 }
 
 // what a player downloads (the game, not docs or flower studio renders)
@@ -40,7 +43,7 @@ await browser.close(); server.close();
 
 const rows = [];
 for (const [level, m] of Object.entries(got.levels)) for (const [k, v] of Object.entries(m)) {
-  const lim = budget.levels?.[level]?.[k]; rows.push([level + ' ' + k, v, lim]);
+  const lim = k.endsWith('_info') ? undefined : budget.levels?.[level]?.[k]; rows.push([level + ' ' + k.replace('_info', ' (info)'), v, lim]);
   if (!RECORD && lim !== undefined && v > lim) problems.push(`${level}: ${k} ${v.toLocaleString()} is over the budget of ${lim.toLocaleString()}`);
 }
 for (const [k, v] of Object.entries(got.download)) { const lim = budget.download?.[k]; rows.push(['download ' + k, v, lim]); if (!RECORD && lim !== undefined && v > lim) problems.push(`download: ${k} ${v} is over the budget of ${lim}`); }
