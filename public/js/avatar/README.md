@@ -10,6 +10,8 @@ Everything about moving, steering and animating the player's body, in load order
 | `controls.js` | Navigation: keyboard, mouse, gamepad, the camera tour, flying, zoom, collisions. |
 | `touch.js` | Navigation by thumbs on a phone or tablet (`../../css/touch.css`). |
 | `ikaw.js` | The physics of walking (speed, slope, water, jumping, sitting, bumping) and Ikaw's hand-built body, the fallback. |
+| `face.js` | Faces: a smooth sculpted head, eyes that turn, lids, brows and lips that shape the vowels of the line. A MANGOs avatar keeps its own face; if its file has blink, mouth or smile shapes, or eye bones, they are used. |
+| `life.js` | Where everyone looks, whose mouth moves, turning to an animal you touch, and feet that find the ground on a slope. |
 | `body.js` | Loads Ikaw's model or a MANGOs avatar, picks clips by speed, bends the legs to sit and crouch, waves, keeps arms out of the body, switches bodies live. |
 
 ## When an avatar does not move right

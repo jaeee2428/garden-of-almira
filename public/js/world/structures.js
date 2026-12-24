@@ -218,7 +218,7 @@ function rgb2c(h) { return C3.FromHexString(h); }
 (function jars() {
   const mb = new MB(), prof = [[0, 0], [.13, 0], [.22, .07], [.29, .22], [.31, .36], [.26, .52], [.17, .62], [.14, .68], [.18, .74], [.19, .76]];
   const jar = (x, z, s, tone) => { const y = hFn(x, z) - .02, n = prof.length - 1; mb.grid(22, n * 3, (u, v) => { const f = v * n, i = Math.min(n - 1, Math.floor(f)), t = f - i, r = lerp(prof[i][0], prof[i + 1][0], t) * s, yy = lerp(prof[i][1], prof[i + 1][1], t) * s; return [x + Math.cos(u * 6.283) * r, y + yy, z + Math.sin(u * 6.283) * r]; },
-    (u, v) => shade(mixA(rgb('#9a5430'), rgb('#c07a46'), .5 + .5 * Math.sin(u * 40 + v * 9)), v > .55 && v < .62 ? .65 : .9 + .15 * v)); G.obstacles.push({ x, z, r: .35 * s }); };
+    (u, v) => shade(mixA(rgb('#9a5430'), rgb('#c07a46'), .5 + .5 * Math.sin(u * 40 + v * 9)), v > .55 && v < .62 ? .65 : .9 + .15 * v)); G.obstacles.push({ x, z, r: .35 * s, tag: 'tapayan' }); };
   for (const [lx, lz, s] of [[-.4, -6.4, 1.5], [-4, -6.2, 1.2], [.9, -6.3, .9], [-4.9, -5.9, 1.0]]) { const p = G.houseLocalToWorld(lx, 0, lz); jar(p.x, p.z, s); }
   G.cast(mb.build('tapayan'));
 })();

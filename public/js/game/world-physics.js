@@ -1,0 +1,119 @@
+/* =====================================================================
+   game/world-physics.js - everything in the garden that has weight, in one place
+   Three kinds of thing:
+     still    G.obstacles: walls, trunks, rocks, the well, furniture. They never move.
+     movers   whoever walks: you, the neighbours, the dog, cow, horse, chickens, ducks. Their own code decides where they go; here they are
+              kept out of each other by weight (a hen gives way to a cow, never the other way round) and told when something bumped them.
+     loose    G.world.props: a rattan ball, fallen coconuts and mangoes (they roll), clay pots and a pail (they rock, tip over and roll).
+              Gravity and slopes, bounce, spin with friction at the contact, rolling resistance, foliage that slows them, water that floats them.
+   Steps are fixed at 1/120 s, so it behaves the same at 20 or 120 frames a second. A thing at rest sleeps and costs nothing.
+     G.world.addMover({ tag, mass, r, h, len, at() -> {x,z,y,yaw}, shift(dx,dz), hit(by, speed, nx, nz) })     len: a long body = three circles along its back
+     G.world.addProp({ kind, r, mass, x, z, ... })      G.world.loud(x, z, r) -> the fastest loose thing near a spot
+   ===================================================================== */
+(() => {
+const { B, V3, MB, scene, hFn, clamp } = G, STEP = 1 / 120, GR = 9.81, P0 = G.POND, sm = G.smooth, rgb = h => { const c = B.Color3.FromHexString(h); return [c.r, c.g, c.b]; }, mixA = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k), R = (a, b) => a + Math.random() * (b - a);
+const W = G.world = { movers: [], props: [], contacts: 0 };
+
+/* ---------- still things, in a 4 m grid so a rolling ball only asks about its neighbours ---------- */
+const CELL = 4, grid = new Map(); let gridN = -1; const ck = (i, j) => (i + 200) * 1000 + j + 200;
+function still(x, z) { if (gridN !== G.obstacles.length) { gridN = G.obstacles.length; grid.clear(); for (const o of G.obstacles) { const e = o.box ? Math.hypot(o.hw, o.hd) : o.r, a = Math.floor((o.x - e - .5) / CELL), b = Math.floor((o.x + e + .5) / CELL), c = Math.floor((o.z - e - .5) / CELL), d = Math.floor((o.z + e + .5) / CELL); for (let i = a; i <= b; i++) for (let j = c; j <= d; j++) { const k = ck(i, j); if (!grid.has(k)) grid.set(k, []); grid.get(k).push(o); } } }
+  return grid.get(ck(Math.floor(x / CELL), Math.floor(z / CELL))) || []; }
+// how far (x, z) with radius r is inside a still thing, and which way is out
+const _o = { nx: 0, nz: 0, d: 0 };
+function inside(o, x, z, r) { if (o.box) { const c = Math.cos(o.yaw), s = Math.sin(o.yaw), dx = x - o.x, dz = z - o.z, lx = dx * c - dz * s, lz = dx * s + dz * c, qx = Math.abs(lx) - o.hw, qz = Math.abs(lz) - o.hd; let nx, nz, d;
+    if (qx > 0 && qz > 0) { d = Math.hypot(qx, qz); if (d > r) return null; nx = Math.sign(lx) * qx / d; nz = Math.sign(lz) * qz / d; d = r - d; } else if (qx > qz) { d = r - qx; nx = Math.sign(lx) || 1; nz = 0; } else { d = r - qz; nx = 0; nz = Math.sign(lz) || 1; } if (d <= 0) return null; _o.nx = nx * c + nz * s; _o.nz = -nx * s + nz * c; _o.d = d; return _o; }
+  const dx = x - o.x, dz = z - o.z, d = Math.hypot(dx, dz), m = o.r + r; if (d >= m) return null; _o.nx = d > 1e-4 ? dx / d : 1; _o.nz = d > 1e-4 ? dz / d : 0; _o.d = m - d; return _o; }
+const waterAt = (x, z, t) => (Math.hypot(x - P0.x, z - P0.z) < P0.r + .3 ? -.2 : x < G.shoreX(z) + 2 ? G.SEA_Y + G.waveAt(x, z, t, waterAt.o).h : -1e9); waterAt.o = {};
+const ground = (x, z, y) => (G.walkH ? G.walkH(x, z, y) : hFn(x, z));
+
+/* ---------- movers ---------- */
+W.addMover = m => { m.vx = m.vz = 0; m.c = []; m.px = null; m.hitT = 0; W.movers.push(m); return m; };
+function placeMover(m, dt) { const p = m.at(); m.x = p.x; m.z = p.z; m.y = p.y; m.away = p.away; if (m.away) { m.px = null; return; } const yaw = p.yaw || 0, n = m.len ? 3 : 1; for (let i = 0; i < n; i++) { const k = m.len ? (i - 1) * m.len : 0, q = m.c[i] || (m.c[i] = { x: 0, z: 0 }); q.x = p.x + Math.sin(yaw) * k; q.z = p.z + Math.cos(yaw) * k; }
+  if (m.px !== null && dt > 0) { const vx = (m.x - m.px) / dt, vz = (m.z - m.pz) / dt, s = Math.hypot(vx, vz); if (s < 9) { const k = 1 - Math.exp(-dt * 25); m.vx += (vx - m.vx) * k; m.vz += (vz - m.vz) * k; } else m.vx = m.vz = 0; } m.px = m.x; m.pz = m.z; m.hitT = Math.max(0, m.hitT - dt); }
+function moversApart(dt) {                                        // two bodies never share a place: the lighter one is moved more
+  const L = W.movers.filter(m => !m.away), cam = scene.activeCamera.position; W.contacts = 0;
+  for (let i = 0; i < L.length; i++) { const a = L[i]; if (Math.hypot(a.x - cam.x, a.z - cam.z) > 55) continue;
+    for (let j = i + 1; j < L.length; j++) { const b = L[j]; if (Math.abs(a.x - b.x) > 3 || Math.abs(a.z - b.z) > 3 || Math.abs((a.y || 0) - (b.y || 0)) > 1.2 || (a.crowd && a.crowd === b.crowd)) continue;
+      let best = 0, nx = 0, nz = 0; for (const p of a.c) for (const q of b.c) { const dx = p.x - q.x, dz = p.z - q.z, d = Math.hypot(dx, dz), o = a.r + b.r - d; if (o > best) { best = o; nx = d > 1e-4 ? dx / d : 1; nz = d > 1e-4 ? dz / d : 0; } } if (best <= 0) continue; W.contacts++;
+      const ia = a.shift ? 1 / a.mass : 0, ib = b.shift ? 1 / b.mass : 0, s = ia + ib, k = Math.min(1, dt * 14); if (s > 0) { if (ia) a.shift(nx * best * ia / s * k, nz * best * ia / s * k); if (ib) b.shift(-nx * best * ib / s * k, -nz * best * ib / s * k); }
+      const v = Math.hypot(a.vx - b.vx, a.vz - b.vz); if (v > .25) { if (a.hit && a.hitT <= 0) { a.hitT = 1.2; a.hit(b, v, nx, nz); } if (b.hit && b.hitT <= 0) { b.hitT = 1.2; b.hit(a, v, -nx, -nz); } } } } }
+// for steering: everyone near who is not part of its own flock (rad = how wide they are)
+W.around = (a, reach = 4) => W.movers.filter(m => !m.away && m.ref !== a && Math.abs(m.x - a.x) < reach && Math.abs(m.z - a.z) < reach).flatMap(m => m.c.map(q => ({ x: q.x, z: q.z, rad: m.r })));
+
+/* ---------- loose things ---------- */
+const KIND = {   // e bounce · mu grip · roll rolling resistance · float: how much of its weight water carries (over 1 it floats)
+  bola:   { r: .115, mass: .35, e: .62, mu: .55, roll: .022, float: 5,   ceb: 'Bola nga uway', sci: 'a woven rattan ball', color: '#d9a85a', fact: 'Woven from strips of uway (rattan), like the ball of sipa, the old Philippine kicking game. Walk into it and it rolls; run into it and it flies. The dog knows this game, and so does Bebe.', fill: (u, v) => { const a = Math.sin(u * 37.7 + v * 18.8) * Math.sin(u * 37.7 - v * 18.8), b = Math.abs(a); return mixA(rgb('#6b4320'), rgb('#e3b768'), sm(.05, .4, b)); } },
+  lubi:   { r: .12,  mass: 1.4, e: .28, mu: .7,  roll: .05,  float: 1.5, ceb: 'Lubi', sci: 'a fallen coconut', color: '#8a6a3a', fact: 'Every part is used: the water for thirst, the milk for cooking, the oil (lana) for hilot, the husk for scrubbing floors. It floats, which is how coconuts crossed the sea.', fill: (u, v) => mixA(rgb('#5a4424'), rgb('#94733f'), .5 + .5 * Math.sin(u * 60 + Math.sin(v * 9) * 2)), long: 1.18 },
+  mangga2: { r: .052, mass: .25, e: .2,  mu: .8,  roll: .09,  float: 1.02, ceb: 'Mangga nga nahulog', sci: 'a windfall mango', color: '#ffc23a', fact: 'Fallen overnight, and sweet. If you do not take it, the hens will.', fill: (u, v) => mixA(rgb('#f2b52c'), rgb('#c9c23e'), sm(.55, .95, v)), long: 1.3 },
+  kolon:  { r: .15,  mass: 3,   e: .15, mu: .7,  roll: .06,  float: .6, up: true, h: .25, tip: .62, ceb: 'Kolon', sci: 'a clay cooking pot', color: '#b5673a', fact: 'Rice cooked in a kolon over wood tastes of smoke and clay. Bump it and it rocks; bump it hard and it goes over. Click it to set it upright.' },
+  balde:  { r: .14,  mass: 1.1, e: .3,  mu: .55, roll: .05,  float: 1.6, up: true, h: .27, tip: .5, ceb: 'Balde', sci: 'the pail by the well', color: '#8aa0a8', fact: 'For the plants, the dishes and the laundry. Click it to set it upright again.' },
+};
+const src = {}; function shape(kind) { if (src[kind]) return src[kind]; const K = KIND[kind], mb = new MB(), lite = G.qLevel === 0;
+  if (kind === 'kolon') { const pr = [[0, 0], [.09, .004], [.14, .05], [.152, .1], [.135, .16], [.1, .19], [.108, .225], [.118, .235], [.106, .232], [.092, .19], [.12, .12], [.0, .02]]; mb.grid(lite ? 14 : 22, pr.length - 1, (u, v) => { const k = Math.min(pr.length - 1, Math.round(v * (pr.length - 1))), a = u * 6.2832; return [Math.sin(a) * pr[k][0], pr[k][1] - .115, Math.cos(a) * pr[k][0]]; }, (u, v) => mixA(rgb('#6a3a22'), rgb('#b9703f'), sm(0, .5, v) * (.85 + .15 * Math.sin(u * 40)))); }
+  else if (kind === 'balde') { const pr = [[0, 0], [.1, 0], [.112, .08], [.13, .2], [.137, .25], [.142, .252], [.134, .245], [.122, .19], [.096, .015], [0, .012]]; mb.grid(lite ? 14 : 22, pr.length - 1, (u, v) => { const k = Math.min(pr.length - 1, Math.round(v * (pr.length - 1))), a = u * 6.2832; return [Math.sin(a) * pr[k][0], pr[k][1] - .125, Math.cos(a) * pr[k][0]]; }, (u, v) => (v > .4 && v < .6 ? rgb('#5f7f92') : rgb('#a9b8bd'))); const arc = []; for (let i = 0; i <= 10; i++) { const a = i / 10 * Math.PI; arc.push(new V3(Math.cos(a) * .138, .12 + Math.sin(a) * .035, Math.sin(a) * .1)); } mb.tube(arc, .004, 5, () => rgb('#6b777b')); }
+  else mb.ellipsoid(0, 0, 0, K.r, K.r * (K.long || 1), K.r, lite ? 14 : 22, lite ? 10 : 16, K.fill);
+  const m = src[kind] = mb.build('loose_' + kind); m.setEnabled(false); m.isPickable = false; return m; }
+W.addProp = o => { const K = KIND[o.kind], m = shape(o.kind).createInstance('loose'), y = hFn(o.x, o.z), p = { K, m, kind: o.kind, x: o.x, z: o.z, y: y + (K.up ? K.h / 2 : K.r), vx: 0, vy: 0, vz: 0, wx: 0, wy: 0, wz: 0, tx: 0, tz: 0, ttx: 0, ttz: 0, still: 0, sleep: true, down: false, home: { x: o.x, z: o.z }, hitT: 0 };
+  m.rotationQuaternion = B.Quaternion.RotationYawPitchRoll(R(0, 6.28), K.up ? 0 : R(-1.5, 1.5), 0); m.isPickable = false; m.setEnabled(true); if (K.r > .08) G.cast(m); p.hot = { pos: new V3(o.x, p.y, o.z), r: Math.max(.18, K.r * 1.7), kind: 'loose_' + o.kind, ref: p }; G.hot.push(p.hot);
+  p.react = () => { if (K.up && p.down) { p.down = false; p.sleep = false; p.up = 1e-3; p.q0 = m.rotationQuaternion.clone(); p.vx = p.vz = p.wx = p.wy = p.wz = 0; } else W.shove(p, R(-1, 1) * .8, 1.1, R(-1, 1) * .8); }; W.props.push(p); show(p); return p; };
+for (const k in KIND) (G.INFO_OTHER = G.INFO_OTHER || {})['loose_' + k] = { ceb: KIND[k].ceb, sci: KIND[k].sci, fact: KIND[k].fact, color: KIND[k].color };
+W.shove = (p, vx, vy, vz) => { p.vx += vx; p.vy += vy; p.vz += vz; p.sleep = false; p.still = 0; if (p.K.up && !p.down) { p.ttx += vx * 3; p.ttz += vz * 3; } };
+const show = p => { p.m.position.set(p.x, p.y, p.z); p.hot.pos.set(p.x, p.y, p.z); };
+const _q = new B.Quaternion(), _ax = new V3(); const spin = (p, h) => { const w = Math.hypot(p.wx, p.wy, p.wz); if (w * h < 1e-5) return; _ax.set(p.wx / w, p.wy / w, p.wz / w); B.Quaternion.RotationAxisToRef(_ax, w * h, _q); _q.multiplyToRef(p.m.rotationQuaternion, p.m.rotationQuaternion); p.m.rotationQuaternion.normalize(); };
+const knock = (p, v) => { if (v < .45 || p.hitT > 0) return; p.hitT = .12; const c = scene.activeCamera.position, d = Math.hypot(p.x - c.x, p.z - c.z); if (d < 16) G.sfx && G.sfx.thud(clamp(v / 6 * Math.sqrt(p.K.mass) * (1 - d / 18), .05, .8)); };
+// a touch along n (from the other thing to the prop): closing speed vn < 0 turned round by the bounce, and grip that turns sliding into spin
+function touch(p, nx, ny, nz, ovx, ovy, ovz, e, mu, share = 1) { const r = p.K.r, rx = -nx * r, ry = -ny * r, rz = -nz * r, sx = p.vx - ovx + (p.wy * rz - p.wz * ry), sy = p.vy - ovy + (p.wz * rx - p.wx * rz), sz = p.vz - ovz + (p.wx * ry - p.wy * rx), vn = (p.vx - ovx) * nx + (p.vy - ovy) * ny + (p.vz - ovz) * nz; if (vn >= 0) return 0;
+  const j = -(1 + (vn < -.35 ? e : 0)) * vn * share; p.vx += j * nx; p.vy += j * ny; p.vz += j * nz; const st = sx * nx + sy * ny + sz * nz, tx = sx - st * nx, ty = sy - st * ny, tz = sz - st * nz, s = Math.hypot(tx, ty, tz); if (s > 1e-4) { const jt = Math.min(mu * j, s * 2 / 7), ix = -tx / s * jt, iy = -ty / s * jt, iz = -tz / s * jt; p.vx += ix; p.vy += iy; p.vz += iz; const I = 2.5 / (r * r); p.wx += (ry * iz - rz * iy) * I; p.wy += (rz * ix - rx * iz) * I; p.wz += (rx * iy - ry * ix) * I; } return -vn; }
+
+function stepLoose(p, h, t) { const K = p.K, r = K.r, wl = waterAt(p.x, p.z, t);
+  p.vy -= GR * h; if (p.y - r < wl) { const sub = clamp((wl - (p.y - r)) / (2 * r), 0, 1); p.vy += GR * K.float * sub * h; const d = Math.exp(-h * 2.6 * sub); p.vx *= d; p.vz *= d; p.vy *= Math.exp(-h * 5 * sub); p.wx *= d; p.wy *= d; p.wz *= d; if (!p.wet && p.vy < -.8 && G.splash) G.splash(p.x, wl, p.z, 26); p.wet = true; p.still = 0; } else p.wet = false;
+  const air = Math.exp(-h * .12); p.vx *= air; p.vz *= air; p.x += p.vx * h; p.y += p.vy * h; p.z += p.vz * h;
+  const gy = ground(p.x, p.z, p.y), on = p.y - r - gy; p.ground = on < .015; if (on < 0) { const e = .12, a = (ground(p.x + e, p.z, p.y) - ground(p.x - e, p.z, p.y)) / (2 * e), b = (ground(p.x, p.z + e, p.y) - ground(p.x, p.z - e, p.y)) / (2 * e), l = Math.hypot(a, 1, b), nx = -clamp(a, -1.5, 1.5) / l, ny = 1 / l, nz = -clamp(b, -1.5, 1.5) / l; p.y = gy + r; knock(p, touch(p, nx, ny, nz, 0, 0, 0, K.e, K.mu)); 
+    const v = Math.hypot(p.vx, p.vz), dv = K.roll * GR * h * (G.path && G.path.dist(p.x, p.z) < 1 ? .6 : 1.3); if (v > 0) { const k = Math.max(0, 1 - dv / v); p.vx *= k; p.vz *= k; } p.wy *= Math.exp(-h * 3); const wr = Math.exp(-h * .6); p.wx *= wr; p.wz *= wr; }
+  if (p.leafy) { const k = Math.exp(-h * 1.9 * p.leafy); p.vx *= k; p.vz *= k; }                         // through a bed: the leaves take the speed
+  for (const o of still(p.x, p.z)) { if ((o.yMax !== undefined && p.y > o.yMax) || (o.yMin !== undefined && p.y < o.yMin)) continue; const c = inside(o, p.x, p.z, r); if (!c) continue; const nx = c.nx, nz = c.nz; p.x += nx * c.d; p.z += nz * c.d; knock(p, touch(p, nx, 0, nz, 0, 0, 0, K.e, K.mu * .6)); } }
+
+function stepUpright(p, h) {                                       // a pot on its base: rocks like a weighted toy; past its edge it goes over
+  const K = p.K, w = 9; if (p.up) { p.up += h; const k = G.ease.outBack(clamp(p.up / .55, 0, 1), .9); B.Quaternion.SlerpToRef(p.q0, B.Quaternion.Identity(), clamp(k, 0, 1), p.m.rotationQuaternion); p.y += (ground(p.x, p.z, p.y) + K.h / 2 - p.y) * Math.min(1, h * 12); if (p.up > .6) { p.up = 0; p.tx = p.tz = p.ttx = p.ttz = 0; } return; }
+  p.ttx += (-w * w * p.tx - 2.4 * p.ttx) * h; p.ttz += (-w * w * p.tz - 2.4 * p.ttz) * h; p.tx += p.ttx * h; p.tz += p.ttz * h; const v = Math.hypot(p.vx, p.vz), k = v > 0 ? Math.max(0, 1 - K.mu * GR * h / v) : 0; p.vx *= k; p.vz *= k; p.x += p.vx * h; p.z += p.vz * h;
+  for (const o of still(p.x, p.z)) { const c = inside(o, p.x, p.z, K.r); if (c) { p.x += c.nx * c.d; p.z += c.nz * c.d; } } const T = Math.hypot(p.tx, p.tz); p.y = ground(p.x, p.z, p.y) + K.h / 2 * Math.cos(T) + Math.sin(Math.min(T, 1)) * K.r * .5; _ax.set(p.tz, 0, -p.tx); if (T > 1e-3) { _ax.scaleInPlace(1 / T); B.Quaternion.RotationAxisToRef(_ax, T, p.m.rotationQuaternion); } else p.m.rotationQuaternion.set(0, 0, 0, 1);
+  if (T > K.tip) { p.down = true; const s = 2.4; p.vx += p.tx / T * .7; p.vz += p.tz / T * .7; p.wx = p.tz / T * s * 3; p.wz = -p.tx / T * s * 3; p.layT = 0; knock(p, 3); } }
+
+function hitByMovers(p, list) { const K = p.K; for (const m of list) { if (p.y - K.r > (m.y || 0) + m.h || p.y + K.r < (m.y || 0) - .1) continue; for (const q of m.c) { const dx = p.x - q.x, dz = p.z - q.z, d = Math.hypot(dx, dz), o = m.r * .82 + K.r - d; if (o <= 0) continue; const nx = d > 1e-4 ? dx / d : 1, nz = d > 1e-4 ? dz / d : 0; p.x += nx * o; p.z += nz * o; const mv = m.vx * nx + m.vz * nz, close = mv - (p.vx * nx + p.vz * nz); p.sleep = false; p.still = 0;
+      const heavy = m.mass / (m.mass + K.mass); if (K.up && !p.down) { const f = Math.max(0, close) * heavy; p.ttx += nx * f * 3.4; p.ttz += nz * f * 3.4; p.vx += nx * f * .55; p.vz += nz * f * .55; }
+      else { const got = touch(p, nx, 0, nz, m.vx, 0, m.vz, .25 + K.e * .6, K.mu * .5, heavy); if (got > .9 && m.kick) { p.vy += Math.min(2.6, got * .42 * m.kick); p.vx += nx * got * .25 * m.kick; p.vz += nz * got * .25 * m.kick; } if (got > .3) knock(p, got); }
+      if (m.hit && close < -.9 && m.hitT <= 0) { m.hitT = 1.2; m.hit({ tag: 'loose', prop: p }, -close, -nx, -nz); } p.by = m; p.byT = G.clock; } } }
+
+const _pair = []; let acc = 0;
+G.systems.add('worldPhysics', (t, dt) => { if (G.freezeFauna) return; const cam = scene.activeCamera.position; for (const m of W.movers) placeMover(m, dt); moversApart(dt);
+  const near = W.movers.filter(m => !m.away), act = W.props.filter(p => { p.hitT = Math.max(0, p.hitT - dt); if (!p.sleep) return true; return near.some(m => Math.abs(m.x - p.x) < 1.6 && Math.abs(m.z - p.z) < 1.6 && m.c.some(q => Math.hypot(q.x - p.x, q.z - p.z) < m.r + p.K.r)); }); acc = Math.min(acc + dt, .1); let n = Math.floor(acc / STEP); acc -= n * STEP; if (!act.length) return;
+  for (const p of act) { p.leafy = G.faunaKit && !G.faunaKit.freeFor(p.x, p.z, .02) && still(p.x, p.z).every(o => !inside(o, p.x, p.z, .05)) && Math.hypot(p.x - P0.x, p.z - P0.z) > P0.r + 1 && p.x > G.shoreX(p.z) + 3 ? 1 : 0; if (p.leafy && !p.wasLeafy && Math.hypot(p.vx, p.vz) > .6) { G.poke(p.x, p.z, .35); } p.wasLeafy = p.leafy; }
+  while (n-- > 0) for (const p of act) { if (p.K.up && !p.down) stepUpright(p, STEP); else { stepLoose(p, STEP, t); spin(p, STEP); if (p.K.up) layDown(p, STEP); } }
+  for (const p of act) hitByMovers(p, near.filter(m => Math.abs(m.x - p.x) < 3 && Math.abs(m.z - p.z) < 3));
+  _pair.length = 0; for (const a of act) for (const b of W.props) { if (a === b || (act.includes(b) && a.m.uniqueId > b.m.uniqueId)) continue; const dx = a.x - b.x, dy = a.y - b.y, dz = a.z - b.z, d = Math.hypot(dx, dy, dz), o = a.K.r + b.K.r - d; if (o <= 0 || d < 1e-4) continue; const nx = dx / d, ny = dy / d, nz = dz / d, ma = 1 / a.K.mass, mb = 1 / b.K.mass, s = ma + mb, vn = (a.vx - b.vx) * nx + (a.vy - b.vy) * ny + (a.vz - b.vz) * nz; a.x += nx * o * ma / s; a.z += nz * o * ma / s; b.x -= nx * o * mb / s; b.z -= nz * o * mb / s; if (vn < 0) { const j = -(1 + Math.min(a.K.e, b.K.e)) * vn / s; W.shove(a, nx * j * ma, ny * j * ma, nz * j * ma); W.shove(b, -nx * j * mb, -ny * j * mb, -nz * j * mb); knock(a, -vn); } }
+  for (const p of act) { const v = Math.hypot(p.vx, p.vy, p.vz), rock = p.K.up && !p.down ? Math.hypot(p.tx, p.tz) + Math.hypot(p.ttx, p.ttz) * .1 : 0; p.speed = Math.hypot(p.vx, p.vz); p.still = v < .07 && rock < .012 && !p.wet && !p.up ? p.still + dt : 0; if (p.still > .5) { p.sleep = true; p.vx = p.vy = p.vz = p.wx = p.wy = p.wz = 0; p.speed = 0; }
+    const away = Math.hypot(p.x, p.z) > 88 || p.y < -6 || !Number.isFinite(p.x + p.y + p.z); if (away || (p.wet && p.x < G.shoreX(p.z) - 7 && Math.hypot(p.x - cam.x, p.z - cam.z) > 14)) { p.x = p.home.x; p.z = p.home.z; p.y = hFn(p.x, p.z) + p.K.r; p.vx = p.vy = p.vz = p.wx = p.wy = p.wz = 0; p.down = false; p.tx = p.tz = p.ttx = p.ttz = 0; if (p.K.up) p.y = hFn(p.x, p.z) + p.K.h / 2; }   // rolled out to sea: the tide brings it back when nobody is looking
+    show(p); } }, { order: 64 });
+// a fallen pot lies on its side: its axis settles level, and it rolls about that axis
+const _u = new V3(); function layDown(p, h) { V3.Up().rotateByQuaternionToRef(p.m.rotationQuaternion, _u); const s = clamp(_u.y, -1, 1), hx = Math.hypot(_u.x, _u.z) || 1; _ax.set(_u.z / hx, 0, -_u.x / hx); if (p.ground) { B.Quaternion.RotationAxisToRef(_ax, s * Math.min(1, h * 9), _q); _q.multiplyToRef(p.m.rotationQuaternion, p.m.rotationQuaternion); const ax = _u.x / hx, az = _u.z / hx, al = p.vx * ax + p.vz * az, k = Math.min(1, h * 6); p.vx -= al * ax * k; p.vz -= al * az * k; } }
+W.loud = (x, z, reach, min = .8) => { let b = null, s = min; for (const p of W.props) if (!p.sleep && p.speed > s && Math.hypot(p.x - x, p.z - z) < reach) { s = p.speed; b = p; } return b; };
+W.nearest = (x, z, reach, kind) => { let b = null, d = reach; for (const p of W.props) if (!kind || p.kind === kind) { const q = Math.hypot(p.x - x, p.z - z); if (q < d) { d = q; b = p; } } return b; };
+
+/* ---------- who has weight ---------- */
+const slide = (o, r) => (dx, dz) => { const p = G.faunaKit.avoid(o, o.x + dx, o.z + dz, r); o.x = p[0]; o.z = p[1]; };
+if (G.avatar) { const A = G.avatar; W.you = W.addMover({ tag: 'you', ref: A, mass: 52, r: .26, h: 1.5, kick: 1, at: () => ({ x: A.x, z: A.z, y: A.y, yaw: A.yaw, away: !A.active || !!A.seat }), hit: (b, v) => { A.bump = Math.max(A.bump || 0, Math.min(.45, v * .12)); } }); }
+for (const a of G.chicken || []) { const s = a.kind === 'chick'; W.addMover({ tag: a.kind, ref: a, crowd: 'manok', mass: s ? .15 : 2, r: s ? .06 : .15, h: s ? .12 : .4, at: () => ({ x: a.x, z: a.z, y: hFn(a.x, a.z), yaw: a.yaw, away: !a.root.isEnabled() }), shift: slide(a, s ? .1 : .2),
+  hit: (b, v, nx, nz) => { if (a.state === 'flee' || b.crowd === 'manok') return; a.state = 'flee'; a.timer = R(.8, 1.4); a.fleeYaw = Math.atan2(nx, nz) + R(-.4, .4); a.spd = Math.max(a.spd, .8); if (!s) a.flap = .9; G.animalSfx && G.animalSfx[s ? 'peep' : 'cluck'](a.x, .3, a.z); } }); }
+const BODY = { iro: { mass: 14, r: .17, len: .24, h: .5 }, baka: { mass: 420, r: .42, len: .6, h: 1.4 }, kabayo: { mass: 380, r: .36, len: .7, h: 1.5 } };
+const join = a => { const K = BODY[a.kind]; if (!K || a.mover) return; a.mover = W.addMover({ tag: a.kind, ref: a, ...K, kick: a.kind === 'iro' ? .7 : .4, at: () => ({ x: a.x, z: a.z, y: hFn(a.x, a.z), yaw: a.yaw, away: !a.holder.isEnabled() }), shift: slide(a, a.rad), hit: (b, v) => { if (b.tag === 'loose' && a.state !== 'react' && a.kind !== 'iro' && v > 1.4) a.react(); else if (a.kind === 'iro' && b.mass > 100 && a.state !== 'react') { a.state = 'idle'; a.timer = .4; } } }); };
+G.systems.add('worldJoin', () => { (G.animals || []).forEach(join); if (G.ducks && !W.ducks) { W.ducks = true; G.ducks.forEach(a => W.addMover({ tag: 'itik', ref: a, crowd: 'itik', mass: a.small ? .2 : 2.5, r: a.small ? .09 : .17, h: .3, at: () => ({ x: a.x, z: a.z, y: -.2, yaw: a.yaw, away: !a.m.isEnabled() }), shift: (dx, dz) => { a.x += dx; a.z += dz; }, hit: () => { a.burst = 1.2; } })); } }, { order: 59, every: 30 });
+// people (story/people.js): solid to you, and they feel it when they are bumped
+W.addPerson = (P, o) => { G.bodies.push({ r: o.r, get x() { return P.x; }, get z() { return P.z; }, off: () => !P.root.isEnabled() || Math.abs(P.root.position.y - ((G.avatar && G.avatar.y) || 0)) > 1.2, tag: P.id }); return W.addMover({ tag: P.id, ref: P, mass: o.mass, r: o.r, h: o.h, kick: .8, at: () => ({ x: P.x, z: P.z, y: P.root.position.y, yaw: P.yaw }), hit: (b, v, nx, nz) => P.bumped && P.bumped(b, v, nx, nz) }); };
+
+/* ---------- what lies about ---------- */
+const put = (kind, x, z, n = 1, spread = 1.2) => { for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, d = n > 1 ? R(.6, spread) : 0, K = KIND[kind], f = G.findFree(x + Math.cos(a) * d, z + Math.sin(a) * d, K.r + .06, (u, v) => u > G.shoreX(v) + 3 && Math.hypot(u - P0.x, v - P0.z) > P0.r + 1.2, 3); W.addProp({ kind, x: f[0], z: f[1] }); } };
+const palms = G.obstacles.filter(o => o.tag === 'palm').sort((a, b) => Math.hypot(a.x + 15, a.z) - Math.hypot(b.x + 15, b.z)).slice(0, 5); palms.forEach((o, i) => put('lubi', o.x + 1.1, o.z + .4, i % 2 ? 1 : 2, 1.4));
+const mg = G.L.mango.slice().sort((a, b) => Math.hypot(...a) - Math.hypot(...b)).slice(0, 3); mg.forEach(([x, z]) => put('mangga2', x, z, 3, 2.6)); put('mangga2', G.chickenHome ? G.chickenHome.x : 8, G.chickenHome ? G.chickenHome.z : 10, 2, 1.6);
+put('bola', G.L.well.x - 3.6, G.L.well.z - 1.6); put('balde', G.L.well.x - 1.9, G.L.well.z + .9); put('kolon', G.L.kubo.x + 3.4, G.L.kubo.z + .6); put('kolon', G.L.kubo.x + 3.8, G.L.kubo.z + 1.1);
+W.ball = W.props.find(p => p.kind === 'bola');
+})();

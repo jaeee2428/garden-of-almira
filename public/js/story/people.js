@@ -91,6 +91,15 @@ G.people = { iday, bebe, spot: k => SPOT[k], at: () => idayAt,
 
 /* ---------- per frame ---------- */
 const all = [iday, bebe];
+// they have weight too (game/world-physics.js): you cannot walk through them, and they feel a bump
+iday.name = 'Nang Iday'; bebe.name = 'Bebe';
+if (G.world) { G.world.addPerson(iday, { r: .22, mass: 60, h: 1.5 }); G.world.addPerson(bebe, { r: .17, mass: 21, h: 1.1 }); }
+for (const P of all) P.bumped = (b, v) => { P.startle = .9; P.lean.v -= Math.min(1.6, v * .5); P.nod.v += .8; if (P === bebe) { P.hop.v += 2.4; if (b.prop && b.prop.kind === 'bola') bebe.kickT = Math.min(bebe.kickT ?? 2, .5); } };
+// Bebe and the ball: when it comes near she kicks it, to you if you are close, else a little way off to run after with her eyes
+function playBall(t, dt, px, pz) { const ball = G.world && G.world.ball; if (!ball || bebe.held || bebe.sit) return; bebe.kickT = (bebe.kickT ?? 2) - dt; const dx = ball.x - bebe.x, dz = ball.z - bebe.z, d = Math.hypot(dx, dz);
+  if (d < 1.15 && bebe.kickT <= 0 && !ball.wet) { bebe.kickT = 2.2 + Math.random() * 2; const you = Math.hypot(px - bebe.x, pz - bebe.z), a = you < 9 ? Math.atan2(px - ball.x, pz - ball.z) : Math.random() * 6.283, k = you < 9 ? Math.min(3.6, 1.4 + you * .3) : 1.4; ball.vx = ball.vz = 0; G.world.shove(ball, Math.sin(a) * k, 1.5, Math.cos(a) * k); bebe.hop.v += 3.4; bebe.gest.v += 3; bebe.kick = .35; }
+  // it got lost and nobody is looking: she has fetched it
+  if (d > 14 && ball.sleep && Math.hypot(px - ball.x, pz - ball.z) > 16 && Math.hypot(px - bebe.x, pz - bebe.z) > 16) { const f = G.findFree(bebe.x + .9, bebe.z + .5, .15, () => true, 2); ball.x = f[0]; ball.z = f[1]; ball.y = hFn(f[0], f[1]) + ball.K.r; ball.home.x = f[0]; ball.home.z = f[1]; G.world.shove(ball, 0, .2, 0); } }
 G.systems.add('people', (t, dt) => {
   const [px, pz] = ikawXZ();
   for (const P of [iday, bebe]) if (P.held && P.held.release && P.held.release()) { P.held = null; put(P, SPOT[idayAt], P === bebe ? 1.1 : 0); if (P === bebe) bebe.chore = 'play'; }   // a scene let them go (Ikaw is out of sight of them)
@@ -98,10 +107,12 @@ G.systems.add('people', (t, dt) => {
   if (!iday.held && want !== idayAt) { const a = SPOT[idayAt], b = SPOT[want]; if (Math.hypot(a.x - px, a.z - pz) > 14 && Math.hypot(b.x - px, b.z - pz) > 14) { idayAt = want; put(iday, b); if (bebeMode === 'mother') { put(bebe, b, 1.1); bebe.chore = 'play'; } } }
   if (!bebe.held && bebeMode === 'lola' && !bebe.sit) { const ls = lolaSeat(); bebe.place(ls.x, ls.z, ls.yaw); bebe.sit = 1; }
   if (!bebe.held && bebeMode === 'mother' && bebe.sit) { bebe.sit = 0; put(bebe, SPOT[idayAt], 1.1); bebe.chore = 'play'; }
+  playBall(t, dt, px, pz);
   const TL = G.talkLine;
   for (const P of all) {
     const dx = px - P.x, dz = pz - P.z, d = Math.hypot(dx, dz), name = P === iday ? 'Nang Iday' : 'Bebe', talking = G.talkName === name, lineT = TL && TL.who === name ? t - TL.t0 : 99;
     let want = 0; if (d < 7) { want = Math.atan2(dx, dz) - P.yaw; want = Math.atan2(Math.sin(want), Math.cos(want)); want = clamp(want, -1.2, 1.2) * G.smooth(7, 3, d); }
+    const rolls = !talking && G.world && G.world.loud(P.x, P.z, 6); if (rolls) { const w = Math.atan2(rolls.x - P.x, rolls.z - P.z) - P.yaw; want = clamp(Math.atan2(Math.sin(w), Math.cos(w)), -1.2, 1.2); }   // something rolls by
     PH.stepSpring(P.look, want, 6, .8, dt);
     const emph = talking ? Math.max(0, Math.sin(t * 19 + P.ph) * Math.sin(t * 7.1)) : 0;
     PH.stepSpring(P.nod, (talking ? .04 + emph * .05 : 0), 13, .55, dt); PH.stepSpring(P.gest, talking && lineT < 1.7 ? 1 : 0, 6.5, .7, dt);

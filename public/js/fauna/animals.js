@@ -22,7 +22,7 @@ function spotNear(x0, z0, rad, need) {
 
 /* ---------- the glTF animals ---------- */
 const SPEC = {
-  iro:    { file: 'iro.glb',    height: .55, colours: { Main: '#a8743a', Main_Light: '#e3c79c', Black: '#2a1c14' }, walk: 1.0, run: 3.6, rad: .35, sound: 'bark' },
+  iro:    { file: 'iro.glb',    height: .68, colours: { Main: '#a8743a', Main_Light: '#e3c79c', Black: '#2a1c14' }, walk: 1.0, run: 3.6, rad: .35, sound: 'bark' },
   baka:   { file: 'baka.glb',   height: 1.45, colours: { Main: '#8a5a34', Main_Light: '#e2d2b6', Muzzle: '#d9a7a0', Horns: '#e9dfc8', Hooves: '#3a2a20' }, walk: .55, run: 2.2, rad: .8, sound: 'moo' },
   kabayo: { file: 'kabayo.glb', height: 1.75, colours: { Main: '#7a4a2a', Main_Dark: '#4a2a18', Hair: '#22160e', Main_Light: '#d8c0a0', Muzzle: '#3a2a22', Hooves: '#2a201a' }, walk: .8, run: 3.2, rad: .8, sound: 'neigh' },
 };
@@ -86,6 +86,11 @@ function stepAnimal(a, t, dt) {
       if (freeFor(x, z, a.rad) && !(G.inBeds && G.inBeds(x, z))) { a.state = 'zoom'; a.tx = x; a.tz = z; a.timer = 1.8; SFX('bark', { x: a.x, y: .5, z: a.z }); break; } } }
   }
   else if (dog && a.state !== 'zoom' && dAv < 9 && dAv > 2 && avSpd > .2) { a.state = 'follow'; }   // the dog comes along when you walk by
+  // the ball: the dog sees it roll, runs after it and noses it back to you; big animals look at whatever rolls by
+  const ball = dog && G.world && G.world.ball; a.ballT = Math.max(0, (a.ballT || 0) - dt);
+  if (ball && a.ballT <= 0 && a.state !== 'react' && a.state !== 'ball' && !ball.wet && ball.speed > .7 && Math.hypot(ball.x - a.x, ball.z - a.z) < 11) { a.state = 'ball'; a.timer = 6; SFX('bark', { x: a.x, y: .5, z: a.z }); }
+  if (a.state === 'ball') { const bx = ball.x - a.x, bz = ball.z - a.z, bd = Math.hypot(bx, bz); a.tx = ball.x + ball.vx * .25; a.tz = ball.z + ball.vz * .25;
+    if (bd < .5 + ball.K.r) { const you2 = av && av.active && dAv < 14 ? Math.atan2(av.x - ball.x, av.z - ball.z) : a.yaw, k = Math.min(3.2, 1.2 + dAv * .28); ball.vx = ball.vz = 0; G.world.shove(ball, Math.sin(you2) * k, 1, Math.cos(you2) * k); a.ballT = 3.5; a.greetT = Math.max(a.greetT, 6); a.state = 'follow'; SFX('bark', { x: a.x, y: .5, z: a.z }); } else if (a.timer <= 0 || ball.wet) { a.state = 'follow'; a.ballT = 4; } }
   if (a.state === 'zoom' && a.timer <= 0) { a.state = 'follow'; }
   if (a.state === 'follow') { if (dAv > 12 || (dAv < 1.9 && (!av || av.speed < .2))) { a.state = 'idle'; a.timer = R(2, 5); } else if (avSpd > 2.5) { a.tx = av.x + Math.sin((av.yaw || 0) + .9) * 1.5; a.tz = av.z + Math.cos((av.yaw || 0) + .9) * 1.5; }   // you run: it runs at your side
     else { a.tx = av.x - Math.sin(av.yaw || 0) * 1.4; a.tz = av.z - Math.cos(av.yaw || 0) * 1.4; } }
@@ -96,16 +101,16 @@ function stepAnimal(a, t, dt) {
     if (a.state === 'idle') a.timer = R(1, 3); }
   if ((a.state === 'eat' || a.state === 'rest') && a.timer <= 0) { a.state = 'idle'; a.timer = R(.5, 2); }
   let target = 0;
-  if (a.state === 'walk' || a.state === 'follow' || a.state === 'zoom') { const dx = a.tx - a.x, dz = a.tz - a.z, d = Math.hypot(dx, dz);
+  if (a.state === 'walk' || a.state === 'follow' || a.state === 'zoom' || a.state === 'ball') { const dx = a.tx - a.x, dz = a.tz - a.z, d = Math.hypot(dx, dz);
     if (d < .4 || (a.state === 'walk' && a.timer <= 0)) { if (a.state === 'walk') { a.state = 'idle'; a.timer = R(1, 4); } }
-    else { const dy = wrap(Math.atan2(dx, dz) - a.yaw); a.yaw += dy * Math.min(1, dt * (a.kind === 'iro' ? 5 : a.kind === 'baka' ? 1.5 : 2.1)); /* a cow comes round slowly, a dog in a moment */ const sw = a.vWalk, sr = a.kind === 'iro' ? S.run : a.vRun; target = a.state === 'zoom' ? sr : a.state === 'follow' && avSpd > 2.5 ? clamp(avSpd * 1.05 + (d > 2 ? .6 : 0), sw, sr) : a.state === 'follow' && d > 4 ? sr * .85 : sw * (a.state === 'follow' ? 1.15 : a.pace);
+    else { const dy = wrap(Math.atan2(dx, dz) - a.yaw); a.yaw += dy * Math.min(1, dt * (a.kind === 'iro' ? 5 : a.kind === 'baka' ? 1.5 : 2.1)); /* a cow comes round slowly, a dog in a moment */ const sw = a.vWalk, sr = a.kind === 'iro' ? S.run : a.vRun; target = a.state === 'zoom' ? sr : a.state === 'ball' ? sr * .92 : a.state === 'follow' && avSpd > 2.5 ? clamp(avSpd * 1.05 + (d > 2 ? .6 : 0), sw, sr) : a.state === 'follow' && d > 4 ? sr * .85 : sw * (a.state === 'follow' ? 1.15 : a.pace);
       if (a.state === 'walk' && d < 1.2) target *= .45 + .55 * d / 1.2;                       // slows down coming up to where it was going
       target *= .35 + .65 * Math.max(0, Math.cos(dy)); } }                                    // and while still turning round to it
   // you are in its way: it stops and waits rather than walking into you (the dog only slows: it is right beside you on purpose)
   if (target > 0 && dAv < a.rad + 1.15) { const hx = Math.sin(a.yaw), hz = Math.cos(a.yaw), into = (hx * (av.x - a.x) + hz * (av.z - a.z)) / Math.max(.01, dAv);
     if (into > .45) { if (dog) target = Math.min(target, .2); else { target = 0; if (a.state === 'walk') a.timer = Math.max(a.timer, .8); } } }
   a.spd += (target - a.spd) * Math.min(1, dt * (a.kind === 'iro' ? (target > a.spd ? 5 : 6) : target > a.spd ? 1.8 : 2.6));             // a big animal gets going gently and stops a little quicker
-  if (a.spd > .02) steer(a, dt, a.rad, av && av.active ? G.animals.concat(you) : G.animals);   // keeps clear of the others and of you
+  if (a.spd > .02) steer(a, dt, a.rad, G.world ? G.world.around(a) : av && av.active ? G.animals.concat(you) : G.animals);   // keeps clear of the others and of you
   // clips: walk / gallop by speed, eat, rest, idle; weights ease so nothing snaps
   if (a.state !== 'react') want = a.spd > (a.vWalk + a.vRun) / 2 ? 'Gallop' : a.spd > .08 ? 'Walk' : a.state === 'eat' ? 'Eating' : a.state === 'rest' ? (a.clips.Idle_2 ? 'Idle_2' : 'Idle') : 'Idle';
   for (const n in a.clips) { const g = a.clips[n], w = a.W[n] = PH.damp(a.W[n] || 0, n === want ? 1 : 0, 6, dt); g.weight = w; }
@@ -115,8 +120,9 @@ function stepAnimal(a, t, dt) {
   const L = S.height * .55, hx = Math.sin(a.yaw), hz = Math.cos(a.yaw), slope = Math.atan2(hFn(a.x + hx * L, a.z + hz * L) - hFn(a.x - hx * L, a.z - hz * L), 2 * L);
   a.pitch = PH.damp(a.pitch, clamp(slope, -.35, .35), 5, dt); a.holder.rotation.x = -a.pitch;
   // it turns its head to look at you when you are close and it isn't busy (eating, walking off, playing)
-  const lookOK = dAv < (a.kind === 'iro' ? 7 : 6) && (a.state === 'idle' || a.state === 'rest' || (a.state === 'follow' && a.spd < .3)) && av && av.active;
-  const want2 = lookOK ? clamp(wrap(Math.atan2(av.x - a.x, av.z - a.z) - a.yaw), -1.1, 1.1) : 0;
+  const rolls = G.world && G.world.loud(a.x, a.z, 6), eyeX = rolls ? rolls.x : av ? av.x : 0, eyeZ = rolls ? rolls.z : av ? av.z : 0;   // something rolling past is worth a look
+  const lookOK = rolls || dAv < (a.kind === 'iro' ? 7 : 6) && (a.state === 'idle' || a.state === 'rest' || (a.state === 'follow' && a.spd < .3)) && (rolls || (av && av.active));
+  const want2 = lookOK ? clamp(wrap(Math.atan2(eyeX - a.x, eyeZ - a.z) - a.yaw), -1.1, 1.1) : 0;
   a.look = PH.damp(a.look, want2, lookOK ? 4 : 2.5, dt);
   a.hot.pos.set(a.x, gy + S.height * .6, a.z);
   if ((a.nextVoice -= dt) <= 0) { a.nextVoice = R(30, 75); if (a.kind !== 'iro' || a.state === 'follow' || rand() < .3) SFX(S.sound, { x: a.x, y: gy + S.height, z: a.z }); }

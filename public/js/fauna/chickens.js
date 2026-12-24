@@ -16,7 +16,7 @@ const CH = {
 // Dec 2026: rebuilt as clean, rounded low-poly shapes (like the dog and cow models): an egg body, a smooth hackle cape,
 // folded wings, a proper comb and wattles, sickle tail feathers on the rooster. Same pivots as before, so the motion code is unchanged.
 function chickenParts(v) {
-  const c = CH[v], roo = c.rooster, S = roo ? 1.25 : 1, r = rng(v.length * 91 + 3), P0 = new V3(0, 0, 0);
+  const c = CH[v], roo = c.rooster, S = roo ? 1.1 : .9, r = rng(v.length * 91 + 3), P0 = new V3(0, 0, 0);
   const body = new MB(), head = new MB(), legL = new MB(), tail = new MB(), wing = new MB();
   const two = (top, under, k = 2) => (u, vv) => mixA(rgb(top), rgb(under), clamp((vv - .55) * k, 0, 1));                 // darker back, lighter underside
   const speck = c.speckle ? (u, vv) => shade(two(c.body, c.belly)(u, vv), hash(Math.floor(u * 18), Math.floor(vv * 10)) > .8 ? 1.35 : 1) : two(c.body, c.belly);
@@ -101,12 +101,15 @@ function updateChicken(t, dt, cam) {
       const dx = a.x - av.x, dz = a.z - av.z, d = Math.hypot(dx, dz), reach = .9 + .45 * av.speed;
       if (d < reach && av.speed > .35) { a.state = 'flee'; a.timer = R(.9, 1.6); a.fleeYaw = Math.atan2(dx, dz) + R(-.5, .5); if (!chick) a.flap = .7; }
     }
+    const rolls = G.world && a.state !== 'flee' && G.world.loud(a.x, a.z, 1.3, 1);           // something rolls at them: they jump out of its way
+    if (rolls) { a.state = 'flee'; a.timer = R(.6, 1.1); a.fleeYaw = Math.atan2(a.x - rolls.x, a.z - rolls.z) + R(-.4, .4); if (!chick) a.flap = .8; }
+    if (a.state === 'idle' && a.timer <= 0 && G.world && rand() < .35) { const f = G.world.nearest(a.x, a.z, 5, 'mangga2'); if (f && f.sleep) { const d = Math.hypot(f.x - a.x, f.z - a.z), out = (chick ? .12 : .3) + f.K.r; if (d < out + .12) { a.state = 'peck'; a.timer = R(2, 4); a.yaw = Math.atan2(f.x - a.x, f.z - a.z); if (!chick && rand() < .5) G.world.shove(f, Math.sin(a.yaw) * .35, .3, Math.cos(a.yaw) * .35); } else { a.state = 'walk'; a.tx = f.x - (f.x - a.x) / d * out; a.tz = f.z - (f.z - a.z) / d * out; a.timer = 6; } } }   // a fallen mango: they come and peck at it, and it rolls
     if (a.state === 'idle') { a.spd += (0 - a.spd) * Math.min(1, dt * 6); if (a.timer <= 0) { const q = rand(); if (chick && a.leader) { a.state = 'walk'; a.tx = a.leader.x + Rr(-1, 1, rand); a.tz = a.leader.z + Rr(-1, 1, rand); a.timer = R(1, 2.5); } else if (q < .45) { a.state = rand() < .4 && !chick ? 'scratch' : 'peck'; a.timer = R(1.4, 3.2); a.peckT = R(.1, .5); } else { for (let k = 0; k < 10; k++) { const ang = rand() * 6.283, d = R(2, 6), x = (a.leader ? a.leader.x : a.x) + Math.cos(ang) * d, z = (a.leader ? a.leader.z : a.z) + Math.sin(ang) * d; if (Math.hypot(x - G.chickenHome.x, z - G.chickenHome.z) < 18 && !G.blocked(x, z, 0) && G.faunaKit.freeFor(x, z, .25)) { a.tx = x; a.tz = z; a.state = 'walk'; a.timer = R(3, 7); break; } } if (a.state !== 'walk') a.timer = 1; } if (a.kind === 'rooster' && rand() < .22) { a.state = 'crow'; a.timer = 1.6; } if (a.kind === 'hen' && rand() < .06) { a.flap = 1.2; } } }
     else if (a.state === 'peck' || a.state === 'scratch') { a.spd += (0 - a.spd) * Math.min(1, dt * 6); if (a.timer <= 0) { a.state = a.state === 'scratch' ? 'peck' : 'idle'; a.timer = a.state === 'peck' ? R(.8, 1.6) : R(.5, 2); if (a.state === 'peck') { a.yaw -= Math.PI * .9 + R(-.3, .3); } } }   // scratch the ground, turn round, peck at what came up
     else if (a.state === 'flee') { let dy = a.fleeYaw - a.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); a.yaw += dy * Math.min(1, dt * 10); a.spd += ((chick ? 1.5 : 2.1) - a.spd) * Math.min(1, dt * 6); if (a.timer <= 0) { a.state = 'idle'; a.timer = R(.8, 2); } }
     else if (a.state === 'crow') { a.spd = 0; if (a.timer <= 0) { a.state = 'idle'; a.timer = R(3, 8); } }
     else if (a.state === 'walk') { const dx = a.tx - a.x, dz = a.tz - a.z, d = Math.hypot(dx, dz); if (d < .25 || a.timer <= 0) { a.state = 'idle'; a.timer = R(.6, 2.5); } else { const want = Math.atan2(dx, dz); let dy = want - a.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); a.yaw += dy * Math.min(1, dt * 5); a.spd += ((chick ? .85 : .55) - a.spd) * Math.min(1, dt * 4); } }
-    if (a.spd > .01) { a.rad = chick ? .1 : .2; G.faunaKit.steer(a, dt, a.rad, av && av.active ? chicken.concat(you) : chicken);   // they keep clear of each other and of you
+    if (a.spd > .01) { a.rad = chick ? .1 : .2; G.faunaKit.steer(a, dt, a.rad, G.world ? chicken.concat(G.world.around(a).filter(q => q.rad > .16 || q.rad < .05)) : av && av.active ? chicken.concat(you) : chicken);   // they keep clear of each other and of you
       a.stuck = a.state === 'walk' && a.moved < a.spd * .35 ? (a.stuck || 0) + dt : 0;            // walking but hardly getting anywhere: choose somewhere else
       if (a.stuck > 1.2) { a.stuck = 0; a.state = 'idle'; a.timer = R(.3, .9); } }
     // gait: one stride per so many centimetres actually walked, so faster means quicker steps and the feet never slide

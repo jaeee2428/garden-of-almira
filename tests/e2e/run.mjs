@@ -139,6 +139,43 @@ test('people', 'Nang Iday, Bebe and Lola wear their bodies, stand on the ground 
   return errors;
 });
 
+test('faces', 'everyone has a face that blinks, looks and shapes the words; feet stay joined to the legs', async ({ browser, base }) => {
+  const { page, errors } = await open(browser, base, 'nomusic=1&hideui&walk&q=lite&u=.25');
+  const o = await page.evaluate(async () => {
+    await G.people.bodies; const F = { ikaw: G.avatar.face, iday: G.people.iday.body.face, bebe: G.people.bebe.body.face, lola: G.lola.body.face }, res = {}; G.freezeFauna = true;
+    for (const [who, f] of Object.entries(F)) { if (!f) { res[who] = null; continue; }
+      const gap = (line, talk) => { for (let i = 0; i < 40; i++) f.step(1 / 60, { talk, line, t0: G.clock, gaze: [0, 0] }); const P = f.mouth.q.getVerticesData('position'), n = P.length / 3, w = n / 13, mid = Math.floor(w / 2); return P[(3 * w + mid) * 3 + 1] - P[(4 * w + mid) * 3 + 1]; };
+      const shut = gap('', false), a = gap('a'.repeat(99), true), look = g => { for (let i = 0; i < 90; i++) f.step(1 / 60, { gaze: g }); return f.eye[0].ball.rotation.y; };
+      let lid = -9; f.blinkNow(); for (let i = 0; i < 10; i++) { f.step(1 / 60, {}); lid = Math.max(lid, f.eye[0].up.rotation.x); }
+      res[who] = { shut, a, turn: look([.5, 0]) - look([-.5, 0]), lid, parts: f.parts.length }; }
+    const b = G.avatar.glbBone, V = BABYLON.Vector3, at = n => b[n].getAbsolutePosition(), leg = ['L', 'R'].map(k => V.Distance(at('LowerLeg.' + k), at('Foot.' + k)) / V.Distance(at('UpperLeg.' + k), at('LowerLeg.' + k)));
+    return { res, leg }; });
+  for (const [who, f] of Object.entries(o.res)) { if (!f) throw new Error(who + ' has no face'); if (f.a - f.shut < .004) throw new Error(`${who}'s mouth does not open to speak (${f.shut} -> ${f.a})`); if (f.turn < (who === 'lola' ? .12 : .4)) throw new Error(`${who}'s eyes do not turn (${f.turn})`); if (f.lid < 0) throw new Error(`${who} does not blink`); }
+  if (o.leg.some(k => k < .9 || k > 1.4)) throw new Error('a foot came away from its leg: ' + o.leg);
+  return errors;
+});
+
+test('physics', 'loose things fall, roll, float, tip and stop; people and animals are solid and react', async ({ browser, base }) => {
+  const { page, errors } = await open(browser, base, 'nomusic=1&hideui&walk&q=lite&u=.25&x=-15&z=0');
+  const o = await page.evaluate(async () => {
+    await G.people.bodies; await new Promise(ok => { const w = () => (G.animals.length >= 3 ? ok() : setTimeout(w, 200)); w(); });
+    const W = G.world, A = G.avatar, o = {}, names = ['worldJoin', 'chickens', 'animals', 'ducks', 'people', 'worldPhysics'], run = (sec, only) => { for (let i = 0; i < sec * 30; i++) { for (const n of only || names) { if (n === 'worldJoin' && i % 30) continue; const q = G.systems.get(n); if (q) q.fn(G.clock, 1 / 30, i); } G.clock += 1 / 30; } };
+    const near = (x, z) => { A.x = x + 4; A.z = z; G.camera.position.set(x + 5, 2, z); }, put = (p, x, z, up = 0) => { p.x = x; p.z = z; p.y = G.hFn(x, z) + (p.K.up ? p.K.h / 2 : p.K.r) + up; p.vx = p.vy = p.vz = p.wx = p.wy = p.wz = 0; p.sleep = false; p.still = 0; }, loose = ['worldPhysics'];
+    run(1); const ball = W.ball, pot = W.props.find(p => p.kind === 'kolon');
+    put(ball, -15, 2, 1.5); W.shove(ball, 2, 0, 0); let up = 0; for (let i = 0; i < 20; i++) { run(.1, loose); if (i > 5) up = Math.max(up, ball.y - ball.K.r - G.hFn(ball.x, ball.z)); } o.bounce = up; o.rolled = ball.x + 15; run(12, loose); o.rest = ball.sleep;
+    near(pot.x, pot.z); W.shove(pot, .4, 0, 0); run(1, loose); o.rocked = !pot.down; W.shove(pot, 3, 0, 0); run(3, loose); o.tipped = pot.down; pot.react(); run(1, loose); o.righted = !pot.down;
+    put(ball, G.POND.x + 1, G.POND.z, 1.5); run(6, loose); o.floats = ball.y; ball.wet = false;
+    const tree = G.obstacles.find(q => q.tag === 'palm'); put(ball, tree.x + 2, tree.z); ball.vx = -5; let min = 9; for (let i = 0; i < 30; i++) { run(1 / 30, loose); min = Math.min(min, Math.hypot(ball.x - tree.x, ball.z - tree.z) - tree.r - ball.K.r); } o.throughTree = min;
+    const cow = G.animals.find(a => a.kind === 'baka'), hen = G.chicken.find(a => a.kind === 'hen'), cx = cow.x, cz = cow.z; near(cx, cz); cow.state = 'idle'; cow.timer = 9; hen.x = cx + .1; hen.z = cz; run(2); o.henOut = Math.hypot(hen.x - cow.x, hen.z - cow.z); o.cowMoved = Math.hypot(cow.x - cx, cow.z - cz);
+    const dog = G.animals.find(a => a.kind === 'iro'); near(dog.x, dog.z); dog.state = 'idle'; dog.timer = 9; dog.ballT = 0; put(ball, dog.x + 1.6, dog.z + 1); ball.vx = 2; o.chased = false; for (let i = 0; i < 40; i++) { run(.1); if (dog.state === 'ball') o.chased = true; }
+    const bebe = G.people.bebe; near(bebe.x, bebe.z); bebe.kickT = 0; put(ball, bebe.x + .8, bebe.z); run(1.5); o.kicked = Math.hypot(ball.x - bebe.x, ball.z - bebe.z);
+    o.solid = ['iday', 'bebe', 'iro', 'baka', 'kabayo', 'hen'].filter(k => !G.bodies.some(q => q.tag === k)); return o; });
+  const bad = []; const need = (ok, what) => { if (!ok) bad.push(what); };
+  need(o.bounce > .15 && o.bounce < 1.2, 'the ball does not bounce right: ' + o.bounce); need(o.rolled > 1, 'the ball does not roll'); need(o.rest, 'the ball never comes to rest'); need(o.rocked, 'a small push knocks the pot over'); need(o.tipped, 'a hard push does not tip the pot'); need(o.righted, 'the pot cannot be set upright');
+  need(o.floats > -.4 && o.floats < .1, 'the ball does not float in the pond: ' + o.floats); need(o.throughTree > -.06, 'the ball went into a palm: ' + o.throughTree); need(o.henOut > .45, 'a hen stands inside the cow'); need(o.cowMoved < .3, 'a hen moved the cow'); need(o.chased, 'the dog ignores the ball'); need(o.kicked > 1.2, 'Bebe does not kick the ball'); need(!o.solid.length, 'you can walk through: ' + o.solid);
+  if (bad.length) throw new Error(bad.join('; ')); return errors;
+});
+
 test('touch', 'on a phone: a thumb walks and runs, the other looks around, buttons and dialogue work', async ({ browser, base }) => {
   const page = await browser.newPage(), errors = []; page.on('pageerror', e => errors.push('page error: ' + e.message));
   await page.setViewport({ width: 844, height: 390, isMobile: true, hasTouch: true, deviceScaleFactor: 1 });

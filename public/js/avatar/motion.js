@@ -35,6 +35,9 @@ const rot = M => { const q = new B.Quaternion(); M.decompose(undefined, q, undef
 const quat = M => { const q = new B.Quaternion(); M.decompose(undefined, q, undefined); return q; };
 const between = (a, b) => { const u = a.normalizeToNew(), v = b.normalizeToNew(), d = B.Vector3.Dot(u, v), ax = B.Vector3.Cross(u, v); return ax.length() < 1e-5 ? B.Matrix.Identity() : B.Matrix.RotationAxis(ax.normalize(), Math.acos(Math.max(-1, Math.min(1, d)))); };
 
+// a bone's place at rest (its skin's bind pose) in the model's own glTF space
+function restOf(top) { return n => { const up = q => { if (q.parent) up(q.parent); q.computeWorldMatrix(true); }; up(n); return n.getWorldMatrix().multiply(B.Matrix.Invert(top.getWorldMatrix())); }; }   // the same, read from the nodes as they were loaded (files saved in their T-pose)
+function bindOf(res, top) { const up = n => { if (n.parent) up(n.parent); n.computeWorldMatrix(true); }; up(top); res.meshes.forEach(up); const inv = B.Matrix.Invert(top.getWorldMatrix()), m = new Map(); for (const sk of res.skeletons) { const mesh = res.meshes.find(q => q.skeleton === sk); if (!mesh) continue; const R = mesh.computeWorldMatrix(true).multiply(inv); sk.bones.forEach(b => { const n = b.getTransformNode && b.getTransformNode(); if (n && !m.has(n)) m.set(n, B.Matrix.Invert(b.getAbsoluteInverseBindMatrix()).multiply(R)); }); } return n => m.get(n); }
 /** res: a loaded model · top: its glTF __root__ · node(ours) -> its bone · own: it is Ikaw's own file (hip bob on its Body node) · clips: which ones */
 async function retarget({ res, top, node, own = false, clips = Object.keys(CLIPS), name = '' }) {
   const { con, src, world, T } = await library(), custom = !own;
@@ -102,5 +105,5 @@ async function retarget({ res, top, node, own = false, clips = Object.keys(CLIPS
   if (G.params.has('perf')) console.log(`MOTION ${name}: ${Object.keys(made).join(', ')} · ${pairs.length} bones · rests ${(bent * 57.3).toFixed(0)}° from a T-pose${flip ? ' · faces the other way' : ''}${scaleOf(tHip) > 2 ? ' · scaled rig' : ''}`);
   return made;
 }
-G.motion = { retarget, library, CLIPS };
+G.motion = { retarget, library, bindOf, restOf, CLIPS };
 })();

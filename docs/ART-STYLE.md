@@ -1,11 +1,12 @@
 # Art style: what every new model, screen and animation has to match
 
-One look: **a flat-shaded, low-poly storybook garden in warm Cebuano light**. Before adding anything, hold it next to Ikaw, a gumamela and the house.
+One look: **a storybook garden in warm Cebuano light: rounded, smooth people and animals in a simple low-poly landscape**. Before adding anything, hold it next to Ikaw, a gumamela and the house.
 
 **Models**
-- Clear facets, one flat colour per part. No photo textures, no realistic skin or cloth, no anime outlines. Hero flowers may be finer than props, never noisier.
-- People come from one family: Quaternius' Ultimate Modular pack (CC0), the pack Ikaw is from, about 6,000 triangles each, no more than 7 colours. Build new ones with `scripts/assets/build-people.mjs`; do not mix in people from other packs.
-- True sizes in metres: Ikaw 1.58, Nang Iday 1.58, Bebe 1.15. Nothing floats, nothing sinks into anything.
+- Living things are smooth: soft skin, rounded hair in clear strands, normals that run over the whole form (`scripts/assets/smooth.mjs`). Plants, rocks and buildings keep their simple facets. One colour per part. No photo textures, no realistic skin or cloth, no anime outlines. Hero flowers may be finer than props, never noisier.
+- People come from one family: Quaternius' Ultimate Modular pack (CC0), the pack Ikaw is from, 18,000 to 21,000 triangles each after rounding, no more than 7 colours. Build new ones with `scripts/assets/build-people.mjs`; do not mix in people from other packs. Animals go through `scripts/assets/build-animals.mjs`.
+- Faces are our own, sculpted in `avatar/face.js`: a small set of numbers per person (eyes, lips, blush, age). Never model a face on a film or game character, or on a real person.
+- True sizes in metres: Ikaw 1.58, Nang Iday 1.58, Bebe 1.15, dog .68, cow 1.45, horse 1.75 to the ears, hen .48, rooster .6, chick .19. Nothing floats, nothing sinks into anything.
 - Only CC0 or our own work. The licence goes in a `LICENSE.txt` beside the file.
 
 **Colour**
@@ -14,7 +15,8 @@ One look: **a flat-shaded, low-poly storybook garden in warm Cebuano light**. Be
 
 **Movement**
 - Springs and easing, never straight-line motion: a breath, a small wind-up, follow-through. Clips from the one motion library, with small procedural touches on top. No stretching of people.
-- Everyone alive does something small when nothing is happening: breathes, looks at you, shifts weight.
+- Everyone alive does something small when nothing is happening: breathes, blinks, looks at you, shifts weight. Eyes move first and the head follows (`avatar/life.js`).
+- Things have weight (`game/world-physics.js`): give a new loose object a real mass, bounce and grip in `KIND`, and the light always gives way to the heavy.
 
 **Words on screen**
 - No boxes and no emojis: cream and gold lettering over the garden, with a soft shade behind it. Cormorant Garamond, Alegreya Sans, and Caveat for handwriting. Cebuano first, English under it.

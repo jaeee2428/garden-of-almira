@@ -219,7 +219,7 @@ const dropTex = (() => { const t = new B.DynamicTexture('dropTex', { width: 32, 
 const drops = new B.ParticleSystem('splash', 260, scene); drops.particleTexture = dropTex; drops.emitter = new V3(); drops.minEmitBox = new V3(-.08, 0, -.08); drops.maxEmitBox = new V3(.08, .02, .08);
 drops.direction1 = new V3(-.9, 1.6, -.9); drops.direction2 = new V3(.9, 2.6, .9); drops.minEmitPower = .5; drops.maxEmitPower = 1.3; drops.gravity = new V3(0, -9.81, 0);
 drops.minLifeTime = .3; drops.maxLifeTime = .6; drops.minSize = .02; drops.maxSize = .05; drops.emitRate = 0; drops.color1 = new B.Color4(.92, .96, 1, .85); drops.color2 = new B.Color4(.8, .9, 1, .7); drops.colorDead = new B.Color4(.8, .9, 1, 0); drops.start();
-const splashAt = (x, y, z, n) => { drops.emitter.set(x, y, z); drops.manualEmitCount = n; };
+const splashAt = (x, y, z, n) => { drops.emitter.set(x, y, z); drops.manualEmitCount = n; }; G.splash = splashAt;
 
 /* ---------- the world under your feet ---------- */
 const P = G.POND, _w = {};

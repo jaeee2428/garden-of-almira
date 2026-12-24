@@ -63,7 +63,7 @@ function loadBody(id) {
 }
 function activate(body) {
   for (const b of BODIES.values()) b.holder.setEnabled(b === body);
-  Object.assign(A, { glb: true, bodyId: body.id, body: body.id === 'ikaw' ? 'ikaw' : 'mangos', glbBone: body.bone, glbHolder: body.holder, glbClips: body.clips,
+  Object.assign(A, { glb: true, face: body.face || null, bodyId: body.id, body: body.id === 'ikaw' ? 'ikaw' : 'mangos', glbBone: body.bone, glbHolder: body.holder, glbClips: body.clips,
     interact: body.interact, swing: body.swing, armInside: body.armInside, onView: body.onView, motion: body.motion, customFacing: body.facing });
   (A.procMeshes || []).forEach(m => m.setEnabled(false)); A.onView(A.view);
   changed.forEach(fn => { try { fn(body.id); } catch (e) { } });
@@ -92,8 +92,8 @@ function build(res, custom, id) {
   // per surface: skin with a soft sheen and a warm rim (light scattering through the edges of the face and arms), glossy black hair,
   // matte cotton for the dress, a little shine on the gold and the sandals
   const LOOK = {
-    Skin:      { specular: new B.Color3(.16, .12, .1), power: 40, emissive: new B.Color3(.1, .06, .045), rim: [new B.Color3(.42, .25, .17), .5, 2.4] },
-    Red:       { specular: new B.Color3(.38, .33, .3), power: 96, emissive: new B.Color3(.025, .02, .02), rim: [new B.Color3(.16, .14, .13), .35, 3] },
+    Skin:      { specular: new B.Color3(.085, .07, .06), power: 28, emissive: new B.Color3(.16, .105, .075), rim: [new B.Color3(1, 1, 1), .4, 2, .62] },
+    Red:       { specular: new B.Color3(.38, .33, .3), power: 60, emissive: new B.Color3(.075, .05, .04), rim: [new B.Color3(1, 1, 1), .35, 3, .45] },
     LimeGreen: { specular: new B.Color3(.05, .045, .04), power: 14, emissive: new B.Color3(.08, .06, .055) },
     Gold:      { specular: new B.Color3(.3, .27, .2), power: 48, emissive: new B.Color3(.07, .06, .04) },
     Brown:     { specular: new B.Color3(.2, .17, .14), power: 32, emissive: new B.Color3(.04, .03, .025) },
@@ -101,7 +101,7 @@ function build(res, custom, id) {
   if (custom) res.meshes.forEach(m => { if (!m.getTotalVertices || !m.getTotalVertices()) return; m.isPickable = false; m.receiveShadows = true; G.cast(m); m.alwaysSelectAsActiveMesh = true; });   // its own colours
   else res.meshes.forEach(m => { if (!m.material) return; const n = m.material.name, L = LOOK[n] || { specular: new B.Color3(.06, .05, .05), power: 18, emissive: new B.Color3(.07, .055, .05) };
     const mt = mats[n] || (mats[n] = G.mat('ikaw_' + n, { diffuse: COLOURS[n] || (m.material.albedoColor ? m.material.albedoColor.toGammaSpace() : lin('#888888')), specular: L.specular, power: L.power, emissive: L.emissive }));
-    if (L.rim && !mt.emissiveFresnelParameters) { const f = new B.FresnelParameters(); f.bias = L.rim[1]; f.power = L.rim[2]; f.leftColor = L.rim[0]; f.rightColor = B.Color3.Black(); mt.emissiveFresnelParameters = f; }
+    if (L.rim && !mt.emissiveFresnelParameters) { const f = new B.FresnelParameters(); f.bias = L.rim[1]; f.power = L.rim[2]; f.leftColor = L.rim[0]; f.rightColor = L.rim[3] ? new B.Color3(L.rim[3], L.rim[3], L.rim[3]) : B.Color3.Black(); mt.emissiveFresnelParameters = f; }
     if (m.material.sideOrientation !== undefined && m.material.sideOrientation !== null) mt.sideOrientation = m.material.sideOrientation;   // glTF faces wind the other way: keep the loader's setting or she renders inside-out (lit from behind)
     m.material = mt; m.isPickable = false; m.receiveShadows = true; G.cast(m); m.alwaysSelectAsActiveMesh = true; });
   // her own soft fill: a warm glow on her surfaces that follows the time of day (a real extra light would recompile every material in the garden)
@@ -122,10 +122,12 @@ function build(res, custom, id) {
     turn.metadata = { facing: fwd };
     if (fwd < 0) { turn.rotation.y = Math.PI; updateAll(); } }
   let lo = 1e9, hi = -1e9; res.meshes.forEach(m => { if (!m.getTotalVertices || !m.getTotalVertices()) return; if (custom && m.skeleton) { m.skeleton.prepare(true); m.refreshBoundingInfo({ applySkeleton: true }); } else m.refreshBoundingInfo(); const bb = m.getBoundingInfo().boundingBox; lo = Math.min(lo, bb.minimumWorld.y); hi = Math.max(hi, bb.maximumWorld.y); });
-  const headMeshes = res.meshes.filter(m => m.getTotalVertices && m.getTotalVertices() && m.getBoundingInfo().boundingBox.minimumWorld.y > lo + .78 * (hi - lo));   // head + hair: hidden in first person
+  // her face (avatar/face.js), or whatever face the player's own avatar came with
+  const C_ = G.CONFIG.avatar, face = custom ? null : G.face.attach({ head: nodesOf('Head'), neck: nodesOf('Neck'), bindOf: G.motion.bindOf(res, top), side: Object.values(mats)[0] && Object.values(mats)[0].sideOrientation, look: { ...C_.face, skin: C_.skin, hair: C_.hair, lips: C_.lips } }), ownFace = custom ? G.face.borrow(res) : null;
+  const headMeshes = (face ? face.parts : []).concat(res.meshes.filter(m => m.getTotalVertices && m.getTotalVertices() && m.getBoundingInfo().boundingBox.minimumWorld.y > lo + .78 * (hi - lo)));   // head + hair: hidden in first person
   const rs = A.root.scaling.y || 1, base = holder.getAbsolutePosition().y, s = HEIGHT / Math.max(.1, hi - lo); holder.scaling.setAll(s); holder.position.y = -(lo - base) / rs * s;
   const bone = {}; ['Hips', 'Abdomen', 'UpperLeg.L', 'UpperLeg.R', 'LowerLeg.L', 'LowerLeg.R', 'Foot.L', 'Foot.R', 'Torso', 'Chest', 'Neck', 'Head', 'Shoulder.L', 'Shoulder.R', 'UpperArm.L', 'UpperArm.R', 'LowerArm.L', 'LowerArm.R', 'Wrist.L', 'Wrist.R'].forEach(n => bone[n] = nodesOf(n));
-  const body = { id, holder, bone, facing: turn.metadata && turn.metadata.facing, kind: sk0 ? sk0.kind : 'humanoid', how: sk0 ? sk0.how : 'own' };                                                     // for props (a bayong, the journal, a lamp) and poses layered on by story/ikaw-story.js
+  const body = { id, holder, bone, face, facing: turn.metadata && turn.metadata.facing, kind: sk0 ? sk0.kind : 'humanoid', how: sk0 ? sk0.how : 'own' };                                                     // for props (a bayong, the journal, a lamp) and poses layered on by story/ikaw-story.js
   // clips
   const clip = n => res.animationGroups.find(g => g.name === n);
   const G_ = { idle: clip('Idle_Neutral') || clip('Idle'), walk: clip('Walk'), run: clip('Run'), wave: clip('Wave'), interact: clip('Interact') };
@@ -221,6 +223,7 @@ function build(res, custom, id) {
       if (waveK > .01 && bone['UpperArm.R'] && bone['LowerArm.R'] && bone['Wrist.R']) { G.actions.point(A, bone['UpperArm.R'], bone['LowerArm.R'], .8, .15, .35, waveK); G.actions.point(A, bone['LowerArm.R'], bone['Wrist.R'], .15 + .45 * Math.sin(G.clock * 9), 1, .15, waveK); } }
     else for (const sd of ['L', 'R']) { bend('UpperLeg.' + sd, K.thigh * th); bend('LowerLeg.' + sd, -K.thigh * kn); bend('Foot.' + sd, K.thigh * ft); }
     if (A.afterPose) A.afterPose(bone, bend, custom ? tr : null);                                                 // poses layered on top of the clips by other modules (reading the journal, looking at Lola)
+    if (face || ownFace) { const q = A.faceQ || {}, dtF = Math.min(.1, scene.getEngine().getDeltaTime() / 1000); q.near = A.view === 'third'; if (face) face.step(dtF, q); else ownFace.step(dtF, q, A); }   // eyes, lids, lips (what to look at and say: story/ikaw-story.js, avatar/life.js)
     armGuard();                                                                               // last: no hand or forearm inside her body, whatever the clips and poses did
     // lower the body: crouch ~26 cm; seated, the hips come down onto the seat
     let drop = .26 * ck * (1 - sk);
@@ -240,6 +243,8 @@ function build(res, custom, id) {
       holder._off.x += (dx * cy - dz * sy) / rs * .5; holder._off.z += (dx * sy + dz * cy) / rs * .5; }
     else { holder._off.x *= .8; holder._off.z *= .8; }
     holder.position.x = hb.x + holder._off.x; holder.position.z = hb.z + holder._off.z;
+    // feet on the ground they are over (avatar/life.js)
+    if (G.footing) G.footing('you', bone, A.y, (x, z) => (G.walkH ? G.walkH(x, z, A.y) : G.hFn(x, z)), A.grounded && !A.seat && !(A.wade > .2) ? 1 - ck * .5 : 0, Math.min(.1, scene.getEngine().getDeltaTime() / 1000), d => { holder.position.y += d / (A.root.scaling.y || 1); holder.computeWorldMatrix(true); });
   });
   return body;
 }

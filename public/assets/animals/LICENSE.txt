@@ -1,4 +1,4 @@
 iro.glb (ShibaInu), baka.glb (Cow), kabayo.glb (Horse): from the Ultimate Animated Animal Pack by Quaternius
 (https://quaternius.com/packs/ultimateanimatedanimals.html), CC0 1.0 Universal (public domain).
-Trimmed to the animations the garden uses; recoloured in code (fauna/animals.js).
+Trimmed to the animations the garden uses; recoloured in code (fauna/animals.js) and rounded with scripts/assets/build-animals.mjs.
 The ducks (itik) are built in code like the chickens.

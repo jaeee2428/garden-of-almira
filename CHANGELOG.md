@@ -3,6 +3,12 @@
 What a player (or the person keeping the game running) will notice. Newest first.
 
 ## 2026-12-24
+- **Real faces:** Ikaw, Nang Iday, Bebe and Lola Almira have smooth skin and hair, eyes that blink and look around, brows, and lips that shape the Cebuano line they are saying. MANGOs avatars use the face shapes in their own file, if it has any.
+- **Everything has weight:** a rattan ball, fallen coconuts and mangoes, a pail and clay pots that roll, bounce, float, rock and tip over. Click one to nudge it, or to set a pot upright.
+- **Everyone notices everything:** the dog chases the ball and noses it back to you, Bebe kicks it, hens peck fallen mangoes and jump away from what rolls at them, heads and eyes follow the speaker or whatever moves.
+- You can no longer walk through Nang Iday and Bebe, and animals of different kinds no longer stand inside each other. Bump someone and they feel it.
+- Click an animal beside you and you turn to it and reach out. Feet follow the ground on a slope.
+- The dog, cow and horse are rounded to match the people; the dog is bigger and the chickens smaller, closer to life.
 - **Phones and tablets:** walk with the left thumb, look with the right, tap to pick and talk, buttons for jump, sit, wave and Mata; screens laid out for a phone held either way; its own lighter picture; can be added to the home screen.
 - **Nang Iday, Bebe and Lola Almira have real bodies** in Ikaw's art style, that breathe, talk with their hands and do their chores.
 - **Any avatar can move:** skeletons are recognised by the file's list, by many naming styles, or by shape. Animals step, birds beat their wings, statues float. All of them jump, sit, crouch and wave in their own way.

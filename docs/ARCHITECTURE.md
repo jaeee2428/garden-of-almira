@@ -37,7 +37,7 @@ public/
     fauna/                animals: common.js chickens.js birds.js insects.js night-glow.js
     fx/                   particles.js (fireflies, petals), magic.js (parols, orbs, fairy ring, shooting stars)
     avatar/               your body: which skeleton it has, its clips, actions, steering by keys, pad or thumbs (own README.md)
-    game/                 interaction.js (picking, card, bayong), loop.js
+    game/                 interaction.js (picking, card, bayong), world-physics.js (weight), loop.js
     story/                Lola Almira, the journal, chapters, people (people-body.js: their models), the house, the fiesta
     ui/hud.js             the pause menu (time, sound, quality, camera, keys) · ui/account.js the MANGOs login link and Lawas (body) choice
     audio/soundscape.js   procedural environmental sound
@@ -85,6 +85,9 @@ docs/                     this file, MAINTENANCE.md, screens/ + renders/ (pictur
   is thin over the real sand height. Night surf glows faintly (bioluminescence).
 - **Boats:** ride the same wave function the sea shader uses (`G.waveAt`). The beached bangka rests on its keel along
   the real slope of the sand, bow to the sea.
+- **Everything with weight (game/world-physics.js):** still things (`G.obstacles`), movers (you, the neighbours, every animal, each with a real mass: a
+  hen gives way to a cow) and loose things (ball, coconuts, mangoes, pail, clay pots) that fall, bounce, roll, float, rock and tip over in fixed 1/120 s
+  steps. Things at rest sleep. The dog chases the ball, Bebe kicks it, hens peck at fallen mangoes and jump out of the way of whatever rolls.
 - **You (avatar/ikaw.js):** acceleration/deceleration, slower uphill, wading slows you and deep water turns you back,
   gravity + jump + landing that bends the knees, inelastic stop with a thud when you walk into something solid. The gait
   phase advances with distance travelled (no foot sliding); every footfall plays the sound of the surface under that foot.

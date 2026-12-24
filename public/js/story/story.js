@@ -84,7 +84,7 @@ function showLine() {
   if (!cur) return; lastWho = cur[0] || lastWho;
   const [who, ceb, en, opts] = cur; G.lolaTalk = who === 'Lola Almira'; G.ikawTalk = who === 'Ikaw'; G.talkName = who;
   // the talk beat: who speaks, when the line began, a seed for the rhythm and a gesture picked for this line (the characters act it out)
-  const seed = [...ceb].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 9973, 7); G.talkLine = { who, t0: G.clock, seed, gesture: /[?]/.test(ceb) ? 0 : seed % 4, len: ceb.length };
+  const seed = [...ceb].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 9973, 7); G.talkLine = { who, t0: G.clock, seed, gesture: /[?]/.test(ceb) ? 0 : seed % 4, len: ceb.length, text: ceb };
   sub.querySelector('.who').textContent = who; sub.querySelector('.ceb').innerHTML = ceb.split(' ').map((w, i) => `<span style="animation-delay:${(i * .11).toFixed(2)}s">${esc(w)}</span>`).join(' '); sub.querySelector('.en').textContent = en || '';
   const o = sub.querySelector('.opts'); o.innerHTML = ''; if (opts) opts.forEach(([label, fn]) => { const b = el('button', null, esc(label)); b.onclick = e => { e.stopPropagation(); fn(); next(); }; o.appendChild(b); });
   sub.classList.add('on'); subT = opts ? 1e9 : 2.2 + (ceb.length + (en || '').length * .4) * .045;

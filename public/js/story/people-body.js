@@ -11,7 +11,7 @@ const { B, V3, scene, clamp } = G, PH = G.physics;
 if (!G.people || !G.skeletons || G.params.has('oldpeople')) return;
 const hex = h => B.Color3.FromHexString(h), flat = {};
 // one flat material per colour, lit like Ikaw's: soft skin, matte cotton, a little light of their own that follows the day
-const LOOK = { Skin: [.08, 36, .055], Hair: [.28, 80, .03], Sole: [.12, 24, .04], Eye: [.5, 120, .02], Frame: [.4, 90, .02] };
+const LOOK = { Skin: [.08, 30, .13], Hair: [.24, 46, .24], Sole: [.12, 24, .04], Eye: [.5, 120, .02], Frame: [.4, 90, .02] };
 function mat(name, colour) { const k = name + colour; if (flat[k]) return flat[k]; const [sp, pw, em] = LOOK[name] || [.04, 14, .075], c = hex(colour);
   const m = flat[k] = G.mat('people_' + k, { diffuse: c, specular: new B.Color3(sp, sp * .9, sp * .8), power: pw, emissive: c.scale(em * 1.6) }); m._em = m.emissiveColor.clone(); return m; }
 const glow = S => { const k = .5 + .9 * (1 - (S.night || 0)); for (const n in flat) flat[n].emissiveColor.copyFrom(flat[n]._em).scaleInPlace(k); };
@@ -31,16 +31,16 @@ async function wear(o) {
   res.meshes.forEach(m => { if (!m.getTotalVertices || !m.getTotalVertices() || !m.material) return; const side = m.material.sideOrientation, mt = mat(m.material.name, o.colours[m.material.name] || '#ff00ff'); if (side !== undefined && side !== null) mt.sideOrientation = side; m.material = mt; m.isPickable = false; m.receiveShadows = true; G.cast(m); m.alwaysSelectAsActiveMesh = false;
     m.refreshBoundingInfo({ applySkeleton: true }); });
   if (G.state) glow(G.state);
-  const bone = G.skeletons.byNames(res.transformNodes); res.transformNodes.forEach(q => { if (!q.rotationQuaternion) q.rotationQuaternion = B.Quaternion.FromEulerVector(q.rotation); });
+  const bone = G.skeletons.byNames(res.transformNodes), skinM = res.meshes.find(m => m.material && /Skin/.test(m.material.name)), face = G.face.attach({ head: bone.Head, neck: bone.Neck, bindOf: G.motion.restOf(top), side: skinM.material.sideOrientation, size: o.head || 1, look: { skin: o.colours.Skin, hair: o.colours.Hair, ...o.face } }); res.transformNodes.forEach(q => { if (!q.rotationQuaternion) q.rotationQuaternion = B.Quaternion.FromEulerVector(q.rotation); });
   const clips = o.clips ? await G.motion.retarget({ res, top, node: n => bone[n], clips: o.clips, name: o.file }) : {}, rest = new Map(Object.values(bone).map(q => [q, q.rotationQuaternion.clone()])), W = {};
   for (const k in clips) { clips[k].start(true, 1); clips[k].goToFrame(clips[k].from + (clips[k].to - clips[k].from) * (o.phase || 0)); clips[k].weight = W[k] = k === 'idle' ? 1 : 0; }
-  const rig = { o, holder, bone, clips, W, awake: true, right: new V3(1, 0, 0), fwd: new V3(0, 0, 1), up: V3.Up() };
+  const rig = { o, holder, face, bone, clips, W, awake: true, right: new V3(1, 0, 0), fwd: new V3(0, 0, 1), up: V3.Up() };
   (o.hide || []).forEach(m => m.setEnabled(false)); holder.setEnabled(true);
   scene.onAfterAnimationsObservable.add(() => {
     // far away they stand still (their clips are paused): nothing is hidden, it only costs less
     const c = scene.activeCamera.position, r = o.parent.getAbsolutePosition(), near = Math.hypot(c.x - r.x, c.z - r.z) < (G.qLevel ? 34 : 24); if (near !== rig.awake) { rig.awake = near; for (const k in clips) near ? clips[k].play(true) : clips[k].pause(); if (!near) return; } if (!near) return;
     const dt = Math.min(.1, scene.getEngine().getDeltaTime() / 1000); if (!o.clips) for (const [q, r0] of rest) q.rotationQuaternion.copyFrom(r0);
-    const y = o.yaw(); rig.right.set(Math.cos(y), 0, -Math.sin(y)); rig.fwd.set(Math.sin(y), 0, Math.cos(y)); o.act(rig, G.clock, dt);
+    const y = o.yaw(); rig.right.set(Math.cos(y), 0, -Math.sin(y)); rig.fwd.set(Math.sin(y), 0, Math.cos(y)); o.act(rig, G.clock, dt); face.step(dt, rig.look || {});
     for (const k in W) clips[k].weight = W[k];
   });
   return rig;
@@ -56,23 +56,24 @@ function arm(R, side, el, hand, k) { const s = side < 0 ? 'L' : 'R', b = R.bone;
 
 /* ---------- Nang Iday and Bebe: standing, on idle and talking clips; their chores and gestures take the arms over when they happen ---------- */
 const HAND = new V3(0, -.25, .025);
-function standing(P, name, file, colours, extra) {
+function standing(P, name, file, colours, extra, face) {
   let ka = 0; const meshes = P.root.getChildMeshes(false).slice();
-  return wear({ file, colours, parent: P.root, size: extra.size, hide: meshes, clips: ['idle', 'talk', 'jump'], phase: extra.phase, yaw: () => P.yaw,
+  return wear({ file, colours, face, head: extra.head, parent: P.root, size: extra.size, hide: meshes, clips: ['idle', 'talk', 'jump'], phase: extra.phase, yaw: () => P.yaw,
     act(R, t, dt) {
       const talking = G.talkName === name, busy = P.arms.some(a => Math.abs(a.sh.rotation.x) > .14 || Math.abs(a.el.rotation.x) > .2) || Math.abs(P.gest.x) > .05, hop = clamp(P.hips.position.y - .82, 0, .3);
       ka = PH.damp(ka, busy ? 1 : 0, 7, dt); const k = G.ease.inOutSine(clamp(ka, 0, 1));
       R.W.talk = PH.damp(R.W.talk || 0, talking ? .9 * (1 - k) : 0, 5, dt); if (R.clips.jump) R.W.jump = PH.damp(R.W.jump || 0, hop > .01 ? .5 : 0, 12, dt); R.W.idle = 1 - R.W.talk - (R.W.jump || 0);
-      R.holder.position.y = hop; back(R, P.torso, P.neck, P.head); for (const a of P.arms) arm(R, a.sx, a.el, HAND, k); } })
+      R.holder.position.y = hop; back(R, P.torso, P.neck, P.head); for (const a of P.arms) arm(R, a.sx, a.el, HAND, k);
+      const gy = P.root.position.y + .02; if (!P.held) G.footing(file, R.bone, gy, G.hFn, hop > .01 ? 0 : 1, dt, d => { R.holder.position.y += d / P.root.scaling.y; R.holder.computeWorldMatrix(true); }); } })
     .then(r => { P.body = r; return r; });
 }
 const seatedLola = L => { const n = q => scene.getTransformNodeByName(q), hide = ['lolaChest', 'lolaFace', 'lolaUA-1', 'lolaUA1', 'lolaFA-1', 'lolaFA1', 'lolaMouthIn'].map(q => scene.getMeshByName(q)).filter(Boolean), torso = n('lolaTorso'), neck = n('lolaNeck'), els = [[-1, n('lolaEl-1')], [1, n('lolaEl1')]];
-  return wear({ file: 'lola', colours: { Skin: '#b5835f', Hair: '#ece8e0', Eye: '#6d6a6c', Frame: '#241c18', Blouse: '#f0ead9', Shawl: '#6b8064' }, parent: L.root, size: .84, y: -.745, z: -.095, hide, yaw: () => { L.root.computeWorldMatrix(true); return L.root.rotation.y; },
+  return wear({ file: 'lola', colours: { Skin: '#b5835f', Hair: '#ece8e0', Eye: '#6d6a6c', Frame: '#241c18', Blouse: '#f0ead9', Shawl: '#6b8064' }, face: { lips: '#a8665c', iris: '#6e6259', haze: .38, age: 1, blush: .5, smile: .5, lashes: .0005, flick: 0, eyes: .92, open: .8, full: .8, brow: '#cfc8bc', lash: '#6b5a50', glasses: '#2c2019' }, parent: L.root, size: .84, y: -.745, z: -.095, hide, yaw: () => { L.root.computeWorldMatrix(true); return L.root.rotation.y; },
     act(R) { back(R, torso, neck, L.head); for (const [sx, el] of els) arm(R, sx, el, new V3(-sx * .06, -.045, .19), 1); } }).then(r => { L.body = r; return r; }); };
 
 const P = G.people, all = [
-  standing(P.iday, 'Nang Iday', 'iday', { Skin: '#a97752', Hair: '#1f1713', Eye: '#1c120c', Dress: '#6787ad', Sole: '#33598c', Towel: '#ede7d6' }, { size: .845, phase: 0 }),
-  standing(P.bebe, 'Bebe', 'bebe', { Skin: '#b98460', Hair: '#17100d', Eye: '#1c120c', Shirt: '#ecc14a', Shorts: '#b23a35', Sole: '#d8566a' }, { size: .8, phase: .4 })];
+  standing(P.iday, 'Nang Iday', 'iday', { Skin: '#a97752', Hair: '#291b15', Eye: '#1c120c', Dress: '#6787ad', Sole: '#33598c', Towel: '#ede7d6' }, { size: .845, phase: 0 }, { lips: '#a4574c', iris: '#4a2a14', age: .3, blush: .45, smile: .3, lashes: .0009, eyes: .95, full: 1.05, studs: '#e0b04a' }),
+  standing(P.bebe, 'Bebe', 'bebe', { Skin: '#b98460', Hair: '#2a1b15', Eye: '#1c120c', Shirt: '#ecc14a', Shorts: '#b23a35', Sole: '#d8566a' }, { size: .8, phase: .4, head: 1.38 }, { lips: '#bd6a62', iris: '#4a2a14', kid: 1, scalp: '#2a1b15', blush: 1, smile: .6, lashes: .0007, flick: .6, eyes: 1.1, mouth: .9, browW: .0028, wide: 1.03 })];
 if (G.lola) all.push(seatedLola(G.lola));
 G.people.bodies = Promise.allSettled(all).then(r => { r.filter(x => x.status === 'rejected').forEach(x => console.warn('[people] a body could not be loaded, the simple figure stays:', x.reason && x.reason.message)); return r.map(x => x.value || null); });
 })();
