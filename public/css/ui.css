@@ -151,9 +151,10 @@ body.story #hint { display: none; }
 #st-toast { font: italic 20px var(--serif) !important; padding: 0 !important; top: 15% !important; background: none !important; border: 0 !important; box-shadow: none !important; color: var(--cream) !important; text-shadow: var(--shadow) !important; }
 #st-toast b { color: var(--gold) !important; font-style: normal; }
 #st-way { font: 600 14px var(--sans) !important; letter-spacing: .06em; text-shadow: var(--shadow); }
+#st-way .arr svg { width: 26px; height: 26px; display: block; margin: -8px 0 0 -8px; }
 #st-way .lbl { color: var(--cream); background: none; border: 0; padding: 0; }
 #st-way .dist { font: 12px var(--sans); color: var(--dim); }
-#st-way .arr, #st-way:not(.off) .arr { width: 10px !important; height: 10px !important; background: var(--gold) !important; border: 0 !important; border-radius: 0 !important; transform: rotate(45deg); box-shadow: 0 0 10px rgba(240,192,112,.85) !important; clip-path: none !important; animation: none; }
+#st-way .arr, #st-way:not(.off) .arr { width: 10px !important; height: 10px !important; background: none !important; color: var(--gold); border: 0 !important; box-shadow: none !important; clip-path: none !important; filter: drop-shadow(0 0 6px rgba(240,192,112,.7)) drop-shadow(0 1px 2px rgba(0,0,0,.8)); animation: none; }
 
 /* ---------- dialogue: a soft dark band at the bottom, the speaker's name in gold above the line ---------- */
 #st-sub { left: 0 !important; right: 0 !important; width: auto !important; bottom: 0 !important; padding: 90px 14% 48px !important; background: linear-gradient(to top, rgba(14,8,3,.75), rgba(14,8,3,.45) 55%, rgba(14,8,3,0)); transform: translateY(10px) !important; }

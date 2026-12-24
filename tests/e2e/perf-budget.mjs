@@ -16,8 +16,8 @@ const VIEWS = [[0, 0], [.6, 1.5], [3.1, 0]];                                    
 const server = await serve(), browser = await launch({ width: 640, height: 400 });
 const got = { levels: {}, download: {} }, problems = [];
 
-for (const level of ['lite', 'balanced', 'full']) {
-  const { page, errors } = await open(browser, server.url, `story=0&walk&hideui&nomusic=1&q=${level}`);
+for (const level of ['phone', 'lite', 'balanced', 'full']) {
+  const { page, errors } = await open(browser, server.url, `story=0&walk&hideui&nomusic=1&q=${level === 'phone' ? 'lite&phone=1' : level}`);
   const per = [];
   for (const [turn, up] of VIEWS) {
     await page.evaluate((turn, up) => { G.applyTime(.45); const A = G.avatar; G.player.mode = 'static'; A.setView('third'); const y = G.hFn(A.x, A.z), yaw = A.yaw + turn, fx = Math.sin(yaw), fz = Math.cos(yaw);

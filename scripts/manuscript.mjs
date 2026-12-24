@@ -1,0 +1,73 @@
+#!/usr/bin/env node
+/* The manuscript: every line spoken, narrated or shown as a title in the story, Cebuano beside English, in play order.
+   It is READ FROM THE GAME'S OWN FILES, so it is always what the player sees.
+     npm run manuscript            writes docs/manuscript/manuscript.md (to read) and manuscript-check.csv (to verify, opens in Sheets / Excel)
+     npm run manuscript -- --check fails when they are out of date, or when a line has no English (part of npm run check)
+   Whoever checks the Cebuano fills the last three columns of the csv: ok (yes / no), correction, checked by. They are kept when the
+   manuscript is written again, for as long as the Cebuano of that line stays the same: change a line and it must be checked again. */
+import fs from 'node:fs';
+import path from 'node:path';
+import vm from 'node:vm';
+
+const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..'), DIR = path.join(ROOT, 'docs/manuscript');
+const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
+const G = { INFO: {}, INFO_OTHER: {}, params: new URLSearchParams() }, ctx = vm.createContext({ G, window: {}, console });
+for (const f of ['story-data', 'story-poems']) vm.runInContext(read(`public/js/story/${f}.js`), ctx);
+const cards = {}; vm.runInContext('G.flowerCard = c => { G.CARDS = G.CARDS || {}; G.CARDS[c.id] = c; }', ctx);
+for (const d of fs.readdirSync(path.join(ROOT, 'public/flowers'))) { const f = `public/flowers/${d}/card.js`; if (fs.existsSync(path.join(ROOT, f))) vm.runInContext(read(f), ctx); }
+Object.assign(cards, G.CARDS);
+const S = G.STORY, GL = JSON.parse(read('docs/manuscript/glossary.json')), out = [];
+
+let section = '', n = 0;
+const sec = t => { section = t; n = 0; out.push({ section: t }); };
+const add = (who, ceb, en, kind = 'spoken') => { if (!ceb && !en) return; out.push({ id: section.split(' · ')[0].replace(/\W+/g, '-').toLowerCase() + '-' + String(++n).padStart(3, '0'), who, kind, ceb: ceb || '', en: en || '' }); };
+const lines = a => (a || []).forEach(l => Array.isArray(l) && typeof l[1] === 'string' && add(l[0] || 'Narration', l[1], l[2], l[0] ? 'spoken' : 'narration'));
+
+// lines written directly in the code: ['Who', 'Cebuano', 'English'] (house, memories, small talk, the lamp)
+const WHO = '(?:Lola Almira|Ikaw|Nang Iday|Bebe|Radyo)', STR = `('(?:[^'\\\\]|\\\\.)*'|"(?:[^"\\\\]|\\\\.)*")`;
+const inCode = f => { const src = read(`public/js/story/${f}.js`), re = new RegExp(`\\['(${WHO})',\\s*${STR},\\s*${STR}\\]`, 'g'), a = []; let m; while ((m = re.exec(src))) a.push([m[1], vm.runInNewContext(m[2]), vm.runInNewContext(m[3])]); return a; };
+
+sec('Titles · what each day is called');
+for (const c of S.chapters) { add('Title', c.title, c.ten, 'title'); if (c.line) add('Title', c.line[0], c.line[1], 'title'); if (c.goal) add('Goal', c.goal[0], c.goal[1], 'title'); }
+sec('Meeting · Ikaw comes home'); lines(S.prologue);
+for (const c of S.chapters) {
+  sec(`${c.id === 'prologue' ? 'Prologue' : c.id === 'fiesta' ? 'Fiesta' : 'Chapter ' + c.id} · ${c.title} · ${c.ten || ''}`);
+  lines(c.intro); if (c.memAt !== undefined) lines(inCode('memories')); if (c.door) lines([c.door]);
+  for (const id of c.pages) {
+    const pg = S.pages[id], name = cards[id] ? cards[id].ceb : id; if (!pg) continue;
+    if (pg.note) add(`Lola's page (${name})`, pg.note[0], pg.note[1], 'written');
+    if (pg.tigmo) add(`Riddle (${name})`, pg.tigmo[0], pg.tigmo[1], 'written');
+    for (const [k, a] of pg.blanks || []) add(`Blank (${name}: ${k})`, a, '(answer to fill in)', 'word');
+    for (const cl of pg.clues || []) if (cl.ceb) add(cl.who || 'Ikaw', cl.ceb, cl.en);
+    if (pg.traits) { add(`Details, true (${name})`, pg.traits.yes.join(' / '), '(what you may tell Lola)', 'word'); add(`Details, false (${name})`, pg.traits.no.join(' / '), '(wrong choices)', 'word'); }
+    for (const a of Object.values(pg.ask || {})) add('Lola Almira', a[0], a[1]);
+    const pm = S.POEMS && S.POEMS[id]; if (pm) pm.ceb.forEach((l, i) => add(`Poem (${name}, placeholder)`, l, pm.en[i], 'poem'));
+    lines(pg.after);
+  }
+  lines(c.outro);
+}
+for (const [k, t] of Object.entries(S.tales || {})) { sec(`Tale ${k} · ${t.title} · ${t.ten || t.type}`); lines(t.lines); }
+{ const F = S.fiesta || {}; sec('Fiesta scenes · garland, the book, the ending');
+  const walk = o => { if (Array.isArray(o)) { if (typeof o[0] === 'string') { if (o.length === 3) add(o[0] || 'Narration', o[1], o[2], o[0] ? 'spoken' : 'narration'); else if (o.length === 2) add('Lola Almira', o[0], o[1]); } else o.forEach(walk); } else if (o && typeof o === 'object') { if (typeof o.ceb === 'string') add('Epilogue', o.ceb, o.en, 'narration'); if (typeof o.title === 'string') add('Title', o.title, o.ten, 'title'); Object.values(o).forEach(v => typeof v === 'object' && walk(v)); } };
+  walk(F); }   // S.ending is the older, unused ending
+sec('Small talk · said around the garden and the house');
+for (const f of fs.readdirSync(path.join(ROOT, 'public/js/story')).filter(f => !/story-data|story-poems|memories/.test(f)).sort()) lines(inCode(f.replace('.js', '')));
+
+/* ---------- the csv: keep what the checker wrote, for lines whose Cebuano did not change ---------- */
+const parseCsv = t => { const rows = [[]]; let c = '', q = false; for (let i = 0; i < t.length; i++) { const ch = t[i]; if (q) { if (ch === '"' && t[i + 1] === '"') { c += '"'; i++; } else if (ch === '"') q = false; else c += ch; } else if (ch === '"') q = true; else if (ch === ',') { rows.at(-1).push(c); c = ''; } else if (ch === '\n') { rows.at(-1).push(c); c = ''; rows.push([]); } else if (ch !== '\r') c += ch; } if (c || rows.at(-1).length) rows.at(-1).push(c); return rows.filter(r => r.length > 1); };
+const csvFile = path.join(DIR, 'manuscript-check.csv'), old = new Map();
+if (fs.existsSync(csvFile)) { const [h, ...rows] = parseCsv(fs.readFileSync(csvFile, 'utf8').replace(/^\uFEFF/, '')); const at = k => h.indexOf(k); for (const r of rows) old.set(r[at('who')] + '|' + r[at('Cebuano')], [r[at('ok')], r[at('correction')], r[at('checked by')]]); }
+const question = ceb => Object.entries(GL.ask).filter(([w]) => new RegExp(`(^|[^\\p{L}-])${w}($|[^\\p{L}-])`, 'iu').test(ceb)).map(([, q]) => q).join(' ');
+const cell = v => /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v, all = out.filter(l => l.id); let checked = 0, fixes = 0;
+const csv = ['\uFEFFid,scene,who,kind,Cebuano,English,question,ok,correction,checked by']; let sc = '';
+for (const l of out) { if (l.section) { sc = l.section; continue; } const k = old.get(l.who + '|' + l.ceb) || ['', '', '']; l.ok = k[0]; if (/^y/i.test(k[0])) checked++; if (k[1]) fixes++; csv.push([l.id, sc, l.who, l.kind, l.ceb, l.en, question(l.ceb), ...k].map(v => cell(v || '')).join(',')); }
+const md = [`# The Garden of Almira · manuscript`, '', `Every line the player hears or reads in the story, in play order. Written by \`npm run manuscript\` from the game's files: change the game, not this page.`, '',
+  `**${all.length} lines · ${checked} checked by a Cebuano speaker.** The Cebuano is a draft until each line is marked ok in \`manuscript-check.csv\`. The poems are placeholders, not Erlinda K. Alburo's.`, ''];
+for (const l of out) { if (l.section) { md.push('', `## ${l.section.replace(/ · $/, '')}`, ''); continue; } md.push(`**${l.who}**${/^y/i.test(l.ok) ? ' ✓' : ''}: ${l.ceb}  \n*${l.en}*`, ''); }
+
+const files = [[path.join(DIR, 'manuscript.md'), md.join('\n').replace(/\n{3,}/g, '\n\n') + '\n'], [csvFile, csv.join('\n') + '\n']];
+const noEn = all.filter(l => l.ceb && !l.en && l.kind !== 'title' && !l.ceb.startsWith('(')), stale = files.filter(([f, t]) => !fs.existsSync(f) || fs.readFileSync(f, 'utf8').replace(/\r\n/g, '\n') !== t).map(([f]) => path.basename(f));
+if (process.argv.includes('--check')) {
+  noEn.forEach(l => console.error(`✗ no English subtitle: ${l.who}: ${l.ceb}`)); if (stale.length) console.error(`✗ the manuscript is out of date (${stale.join(', ')}): run npm run manuscript`);
+  if (noEn.length || stale.length) process.exit(1); console.log(`✓ manuscript is up to date (${all.length} lines, ${checked} checked by a Cebuano speaker${fixes ? ', ' + fixes + ' corrections waiting' : ''})`);
+} else { files.forEach(([f, t]) => fs.writeFileSync(f, t)); console.log(`${all.length} lines · ${all.filter(l => question(l.ceb)).length} with a question · ${noEn.length} without English`); noEn.forEach(l => console.log('  no English:', l.who, l.ceb)); }

@@ -50,7 +50,7 @@ function models() {
         if (low.size) chk.push(n + ' has vertices within 3 mm of the lace runner'); }
       const L2 = G.lola; if (L2 && L2.atTable) { const lap = L2.pos().y + .21, apron = top - .14; if (lap > apron - .02) chk.push("Lola's lap " + ((lap - apron) * 100).toFixed(1) + ' cm into the apron'); }
       log(!chk.length, 'Models: the dining table (layers, chairs, Lola at the table)', chk.join('; ')); } }
-  // every seat has a clear place to stand up into (the same spot game/avatar.js uses), on its own level
+  // every seat has a clear place to stand up into (the same spot avatar/ikaw.js uses), on its own level
   { const bad = []; for (const st of G.seats || []) { const out = st.out ?? (st.kind === 'hammock' ? .9 : 1.25), oy = st.outYaw ?? st.yaw, x = st.x + Math.sin(oy) * out, z = st.z + Math.cos(oy) * out, y = st.y - .3;
       const hit = (G.obstacles || []).find(o => lvl(o, y) && (o.box ? (() => { const c2 = Math.cos(o.yaw), s2 = Math.sin(o.yaw), dx = x - o.x, dz = z - o.z; return Math.abs(dx * c2 - dz * s2) < o.hw + .2 && Math.abs(dx * s2 + dz * c2) < o.hd + .2; })() : Math.hypot(x - o.x, z - o.z) < o.r + .2));
       if (hit) bad.push((st.kind || 'seat') + ' at ' + st.x.toFixed(1) + ',' + st.z.toFixed(1) + ' -> ' + (hit.tag || (hit.box ? 'box' : 'round'))); }

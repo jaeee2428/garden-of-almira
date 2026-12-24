@@ -9,6 +9,7 @@
    ===================================================================== */
 import fs from 'node:fs';
 import { serve, launch, open, wait } from '../lib/browser.mjs';
+import { RIGS } from '../lib/rigs.mjs';
 
 const args = process.argv.slice(2), FULL = args.includes('--full'), ONLY = args.filter(a => !a.startsWith('--'));
 const tests = [];
@@ -99,6 +100,57 @@ test('bodies', 'a MANGOs-style avatar without a skeleton loads, walks, and you c
   if (page.url() !== url) throw new Error('switching body reloaded the page');
   const back = await page.evaluate(() => G.setBody('mangos:test', { quiet: true }).then(() => G.avatar.bodyId));
   if (back !== 'mangos:test') throw new Error('switching back to the avatar failed');
+  return errors;
+});
+
+// ---------------------------------------------------------------------------------------------------------------
+// every kind of skeleton must be recognised and really move: tests/lib/rigs.mjs makes the avatars
+const RIG_SET = FULL ? Object.keys(RIGS) : ['mixamo', 'nameless', 'namelesscow', 'statue'];
+for (const r of RIG_SET) test('rig-' + r, `avatar with a "${r}" skeleton walks, waves and crouches`, async ({ browser, base }) => {
+  const { page, errors } = await open(browser, base, `story=0&walk&hideui&nomusic=1&q=lite&u=.25&x=-30&z=0&testavatar=/__rigs/${r}.glb`, { readyWhen: 'window.G && G.avatar && G.avatar.bodyId && document.getElementById("loading").classList.contains("hide")' });
+  const o = await page.evaluate(async () => {
+    const A = G.avatar, K = G.player.keys, w = ms => new Promise(ok => setTimeout(ok, ms)), until = async (f, ms) => { const t = performance.now(); while (performance.now() - t < ms) { if (f()) return true; await w(60); } return false; };
+    A.setView('third'); await until(() => A.motion === 'ual' || A.motion === 'own', 20000); await w(800);
+    const at = n => { const b = A.glbBone[n]; if (!b) return null; b.computeWorldMatrix(true); const p = b.getAbsolutePosition(), dx = p.x - A.x, dz = p.z - A.z; return { y: p.y - A.y, f: dx * Math.sin(A.yaw) + dz * Math.cos(A.yaw) }; };
+    const body = A.glbHolder, pose = () => { let s = 0; body.getChildTransformNodes(false).forEach(n => { const q = n.rotationQuaternion; if (q) s += q.x * 3 + q.y * 5 + q.z * 7; s += n.position.y; }); return s; };
+    const out = { id: A.bodyId, kind: (await G.bodyInfo()).kind, failed: A.bodyFailed || '', stride: 0, moved: 0 }, still = at('Wrist.R'), hip = at('Hips'), x0 = A.x, z0 = A.z, seen = new Set();
+    K.KeyW = true; let lo = 9, hi = -9; await until(() => { const l = at('Foot.L'), q = at('Foot.R'); if (l && q) { lo = Math.min(lo, l.f - q.f); hi = Math.max(hi, l.f - q.f); } seen.add(pose().toFixed(2)); return false; }, 5000); K.KeyW = false;
+    out.stride = hi - lo; out.poses = seen.size; out.moved = Math.hypot(A.x - x0, A.z - z0); await w(1200);
+    K.KeyG = true; await w(150); K.KeyG = false; let top = 0; const p0 = pose(); let rocked = 0; await until(() => { const q = at('Wrist.R'); if (q) top = Math.max(top, q.y); rocked = Math.max(rocked, Math.abs(pose() - p0)); return false; }, 2200); out.wave = still ? top - still.y : 0; out.rocked = rocked;
+    await w(1500); K.KeyC = true; const y0 = pose(); await w(2500); const h2 = at('Hips'); out.sink = hip && h2 ? hip.y - h2.y : 0; out.crouched = Math.abs(pose() - y0); K.KeyC = false; return out; });
+  if (o.failed) throw new Error('the avatar was refused: ' + o.failed); if (o.kind !== RIGS[r][1]) throw new Error(`taken for a ${o.kind}, expected ${RIGS[r][1]}`); if (o.moved < 1) throw new Error('it did not go anywhere');
+  if (o.kind === 'humanoid') { if (o.stride < .5) throw new Error('its feet do not step: ' + o.stride.toFixed(2) + ' m'); if (o.wave < .4) throw new Error('its hand did not go up to wave: ' + o.wave.toFixed(2)); if (o.sink < .1) throw new Error('it did not crouch: ' + o.sink.toFixed(2)); }
+  else { if (o.poses < 5) throw new Error('it slides along without moving'); if (o.rocked < .02) throw new Error('it did not wave in its own way'); if (o.crouched < .02) throw new Error('it did not crouch in its own way'); }
+  return errors;
+});
+
+test('people', 'Nang Iday, Bebe and Lola wear their bodies, stand on the ground and talk with their hands', async ({ browser, base }) => {
+  const { page, errors } = await open(browser, base, 'nomusic=1&hideui&walk&q=lite&u=.25');
+  const o = await page.evaluate(async () => {
+    const w = ms => new Promise(ok => setTimeout(ok, ms)), rigs = await G.people.bodies, y = n => { n.computeWorldMatrix(true); return n.getAbsolutePosition().y; }; if (rigs.some(r => !r)) return { missing: rigs.map(r => !!r) };
+    G.player.mode = 'static'; const res = []; for (const r of rigs) { const p = r.o.parent.getAbsolutePosition(); G.camera.position.set(p.x + 2, p.y + 1.5, p.z + 2); await w(1500); const b = r.bone, root = p.y;
+      res.push({ who: r.o.file, head: +(y(b.Head) - root).toFixed(2), hand: +(y(b['Wrist.R']) - root).toFixed(2), foot: r.o.file === 'lola' ? 0 : +(Math.min(y(b['Foot.L']), y(b['Foot.R'])) - root).toFixed(2), old: scene_old(r) }); }
+    function scene_old(r) { return (r.o.hide || []).filter(m => m.isEnabled()).length; } return { res }; });
+  if (o.missing) throw new Error('a body did not load: ' + o.missing); const [i, b, l] = o.res;
+  for (const p of o.res) { if (p.old) throw new Error(p.who + ': the simple figure still shows under the body'); if (p.hand > p.head) throw new Error(p.who + ': arms are up in the air'); }
+  if (i.head < 1.2 || i.head > 1.6) throw new Error('Nang Iday is the wrong height: ' + i.head); if (b.head < .8 || b.head > 1.15) throw new Error('Bebe is the wrong height: ' + b.head); if (l.head < .5 || l.head > .9) throw new Error('Lola does not sit at the right height: ' + l.head);
+  for (const p of [i, b]) if (p.foot < -.05 || p.foot > .2) throw new Error(p.who + ' does not stand on the ground: foot at ' + p.foot);
+  return errors;
+});
+
+test('touch', 'on a phone: a thumb walks and runs, the other looks around, buttons and dialogue work', async ({ browser, base }) => {
+  const page = await browser.newPage(), errors = []; page.on('pageerror', e => errors.push('page error: ' + e.message));
+  await page.setViewport({ width: 844, height: 390, isMobile: true, hasTouch: true, deviceScaleFactor: 1 });
+  await page.goto(base + '/?nomusic=1&fresh=1&phone=1&q=lite', { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction('window.G && G.avatar && G.avatar.motion === "ual" && document.getElementById("loading").classList.contains("hide")', { timeout: 300000, polling: 1000 });
+  await page.tap('#begin'); await page.waitForFunction('G.began && !G.cine.active && !document.querySelector("#st-card.on") && G.player.mode === "walk"', { timeout: 200000, polling: 500 }); await wait(1500);
+  const st = () => page.evaluate(() => ({ x: G.avatar.x, z: G.avatar.z, yaw: G.player.yaw, speed: G.avatar.speed, on: G.touch.on, run: G.touch.run })), a = await st(); if (!a.on) throw new Error('touch controls did not turn on');
+  const t1 = await page.touchscreen.touchStart(150, 280); await t1.move(150, 190); await wait(3000); const b = await st(); if (Math.hypot(b.x - a.x, b.z - a.z) < .8) throw new Error('the joystick does not walk'); if (!b.run) throw new Error('pushing all the way does not run');
+  const t2 = await page.touchscreen.touchStart(560, 200); await t2.move(700, 200); await wait(500); await t2.end(); const c = await st(); if (Math.abs(c.yaw - b.yaw) < .15) throw new Error('dragging does not look around'); await t1.end(); await wait(2500);
+  if ((await st()).speed > .5) throw new Error('she keeps walking after the thumb is lifted');
+  await page.evaluate(() => { const l = G.lola.pos(), y = G.lola.root.rotation.y; G.avatar.enter(l.x + Math.sin(y) * 1.9, l.z + Math.cos(y) * 1.9, y + Math.PI); G.player.yaw = y + Math.PI; });
+  await page.waitForFunction('document.querySelector("#st-sub.on")', { timeout: 60000 }); const line = await page.$eval('#st-sub .ceb', e => e.textContent); await wait(400); await page.tap('#st-sub'); await wait(1500);
+  if (line === await page.$eval('#st-sub .ceb', e => e.textContent)) throw new Error('tapping the dialogue does not go on');
   return errors;
 });
 

@@ -2,11 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
 <title>The Garden of Almira</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="theme-color" content="#17120d">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Almira">
+<link rel="manifest" href="/manifest.webmanifest">
 <link rel="stylesheet" href="/fonts/fonts.css">
 <link rel="stylesheet" href="/css/garden.css">
 <style>/* the loading screen, here so it is centred and sized from the very first frame */ #loading { position: fixed; inset: 0; z-index: 30; display: flex; align-items: center; justify-content: center; transition: opacity 1.2s ease; } #loading.hide { opacity: 0; pointer-events: none; } #loading { flex-direction: column; gap: 16px; background: radial-gradient(ellipse at center, #2a1a0e, #150c06) !important; color: #f1e4c6; font: italic 24px "Cormorant Garamond", Georgia, serif; } /* the sampaguita opens once (leaves, outer petals, inner petals), then only breathes while the garden loads */ #loading .bloom { width: 72px; height: 72px; overflow: visible; animation: breathe 3.6s ease-in-out 2.2s infinite; filter: drop-shadow(0 0 14px rgba(255,246,214,.22)); } #loading .bloom .leaves { opacity: 0; animation: fadein .7s ease-out .1s forwards; } #loading .bloom .ring path { transform-box: fill-box; transform-origin: 50% 100%; transform: scale(.15, .05); opacity: 0; animation: petal .7s cubic-bezier(.2,.8,.25,1) var(--d) forwards; } #loading .bloom circle { opacity: 0; animation: fadein .5s ease-out 1.7s forwards; } @keyframes petal { to { transform: none; opacity: 1; } } @keyframes fadein { to { opacity: 1; } } @keyframes breathe { 0%, 100% { filter: drop-shadow(0 0 10px rgba(255,246,214,.16)); } 50% { filter: drop-shadow(0 0 22px rgba(255,246,214,.42)); } } #loading span i { font-style: normal; animation: dot 1.5s ease-in-out infinite; opacity: .2; } #loading span i:nth-child(2) { animation-delay: .25s; } #loading span i:nth-child(3) { animation-delay: .5s; } @keyframes dot { 50% { opacity: 1; } } @media (prefers-reduced-motion: reduce) { #loading .bloom, #loading .bloom * { animation: none !important; opacity: 1 !important; transform: none !important; } } #loading span { opacity: 0; animation: fadein .6s ease-out .5s forwards; }</style>

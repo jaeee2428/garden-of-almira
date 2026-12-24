@@ -1,5 +1,5 @@
 /* =====================================================================
-   game/avatar.js - "Ikaw": you, a young Cebuana in a coral sundress and sandals
+   avatar/ikaw.js - "Ikaw": you, a young Cebuana in a coral sundress and sandals
    A properly proportioned 1.58 m human with a jointed skeleton (hips, knees, ankles,
    shoulders, elbows, neck), driven by human physics and a procedural gait:
      physics : acceleration / inertia, slower uphill, wading slows you (deep water stops you), gravity,
@@ -13,7 +13,7 @@
      contact : footsteps that sound like what you step on (grass, sand, stone, water), splashes, a thud when you
                bump into things, leaves that rustle and part around you, hens and butterflies that get out of the way
    Views: first person (camera in the eyes, steps bob it naturally) or third person (a follow camera). Tab switches.
-   game/controls.js calls G.avatar.step(dt, input) while walking (not while flying, not in the tour).
+   avatar/controls.js calls G.avatar.step(dt, input) while walking (not while flying, not in the tour).
    ===================================================================== */
 (() => {
 const { B, V3, MB, rgb, mixA, shade, clamp, scene, hFn, camera } = G;
@@ -245,7 +245,7 @@ function collide(x, z, r) {                                            // slide 
 /* ---------- enter / leave ---------- */
 A.enter = (x, z, yaw) => { A.x = x; A.z = z; A.y = gH(x, z); A.vx = A.vz = A.vy = 0; A.yaw = yaw; A.grounded = true; A.active = true; root.setEnabled(true); A.setView(A.view); };
 A.exit = () => { A.active = false; root.setEnabled(false); hot.r = 0; G.windState.contact = 0; };
-A.procMeshes = meshes;                                                              // the hand-built body; hidden once the glTF body (game/avatar-glb.js) is ready
+A.procMeshes = meshes;                                                              // the hand-built body; hidden once the glTF body (avatar/body.js) is ready
 A.setView = v => { A.view = v; headParts.forEach(m => m.setEnabled(v === 'third' && !A.glb)); if (A.onView) A.onView(v); hot.r = v === 'third' ? .5 : 0; G.windState.playerR = 1.3; };
 
 /* ---------- physics + gait, once per frame while walking ---------- */

@@ -3,7 +3,7 @@
    Nothing in world/structures.js changes; this adds:
      walking : the front stairs are a ramp you simply walk up and down, the balcony and the upper floor are floors
                (G.walkH), the house's ground-floor block only stops you at ground level, and the upper floor has its own walls,
-               rails and furniture as obstacles (yMin / yMax levels in game/avatar.js)
+               rails and furniture as obstacles (yMin / yMax levels in avatar/ikaw.js)
      the door: walk to the front door from the balcony and the screen dips to black and you are inside; walk back to it and
                you are out on the balcony again (no extra keys)
      inside  : narra plank floor and a beamed ceiling, the capiz windows lit from outside, the door, a partition with a curtain,
@@ -235,8 +235,8 @@ G.interior.breakfast = cb => {                                                  
   const seat = chairSeats[0];                                                                  // Ikaw at Lola's right hand
   A.y = HY + FLOOR; A.enter(seat.x, seat.z, seat.yaw); A.setView('third'); A.seat = seat; seat.leaving = false; A.sitFrom = { x: seat.x, z: seat.z }; A.sitK = 1; P.yaw = seat.yaw; P.pitch = .15;
   if (G.ikaw) { G.ikaw.eating = true; G.ikaw.watchLola = true; }                                // she looks at Lola the whole time they talk
-  // from the front corner of the room: the two of them at the table (the picture fades up on this, wordless)
-  if (G.cine) { const cpos = Hw(TX + 1.6, FLOOR + 1.45, TZ - 1.9), look = Hw(TX - .55, T + .15, TZ - .2); G.cine.shot(cpos, look, { dur: .01, hold: Infinity }); setTimeout(() => { if (cb) cb(); }, 6400); } else if (cb) cb();   // it holds until the talk shot takes over (no ease back to the follow camera in between)
+  // from across the table, so neither head hides the other: the two of them at breakfast (the picture fades up on this, wordless)
+  if (G.cine) { const cpos = Hw(TX + 1.08, FLOOR + 1.43, TZ + 1.2), look = Hw(TX - .67, FLOOR + 1, TZ - .3); G.cine.shot(cpos, look, { dur: .01, hold: Infinity }); setTimeout(() => { if (cb) cb(); }, 6400); } else if (cb) cb();   // it holds until the talk shot takes over (no ease back to the follow camera in between)
 };
 G.interior.talkShot = () => {                                                                 // the conversation: one steady shot from the far end of the table, both faces three-quarter on, a slow ease in
   if (!G.cine) return; const cpos = Hw(TX + .55, FLOOR + 1.28, TZ - .15), look = Hw(TX - .85, T + .3, TZ - .42); G.cine.shot(cpos, look, { dur: G.params.has('memnow') ? .01 : 2.6, hold: Infinity });

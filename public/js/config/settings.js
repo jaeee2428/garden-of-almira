@@ -44,7 +44,7 @@ window.GARDEN_CONFIG = {
   // Sound mix (audio/soundscape.js): ambience = sea, wind, leaves; animals = birds, hens, frogs; effects = your steps, splashes, rustling
   audio: { ambience: .45, animals: .7, effects: 1.6 },
 
-  // The avatar (game/avatar.js): a ~1.60 m young woman in a sundress. Speeds in m/s (a real walk is ~1.4, a jog ~3, a run ~5).
+  // The avatar (avatar/ikaw.js): a ~1.60 m young woman in a sundress. Speeds in m/s (a real walk is ~1.4, a jog ~3, a run ~5).
   avatar: {
     scale: 1.12, storyScale: .88, walk: 1.7, run: 4.2, accel: 9, decel: 12, airControl: .25, jump: 3.4, windup: .14, gravity: 9.81, radius: .3,
     eye: 1.5, third: { dist: 2.9, height: .3, lag: 10 }, wadeSlow: .6, maxWade: .8,
@@ -72,6 +72,8 @@ window.GARDEN_CONFIG = {
       { density: .55, lowPoly: true,  maxPixelRatio: 2,   minPixelRatio: 1,   msaa: 2, fxaa: false, shadowSize: 1024, cascades: 2 },
       { density: 1,   lowPoly: false, maxPixelRatio: 2,   minPixelRatio: 1,   msaa: 4, fxaa: false, shadowSize: 2048, cascades: 3 },
     ],
+    // Lite on a phone or tablet (?phone=1 to try it on a computer): fewer plants, a shorter reach, at most 1.5 x sharpness (a phone's 3 x is 4 times the work)
+    phone: { density: .2, maxPixelRatio: 1.5, minPixelRatio: .75 }, phoneTier: { d1: 4, cull: 30, grass: 15, trees: .3 },
     targetFps: [30, 55], // below the first: draw a little less sharp; above the second: a little sharper again (the frame rate decides, not a guess)
     slowFps: 24,          // below this for ~10 s: drop to the next lighter level (remembered for the next visit)
   },

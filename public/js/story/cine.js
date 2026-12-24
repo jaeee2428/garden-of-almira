@@ -17,7 +17,7 @@ const { V3, scene, canvas, camera, hFn, clamp } = G, P = G.player, E = G.ease;
 const C = G.cine = { active: false, prevMode: 'walk' };
 let shot = null, tw = null;
 const fwdLook = () => camera.position.add(camera.getForwardRay().direction.scale(4));
-function thirdCam() {                                                  // where the follow camera would be right now (game/avatar.js:placeCamera)
+function thirdCam() {                                                  // where the follow camera would be right now (avatar/ikaw.js:placeCamera)
   const A = G.avatar, T = G.CONFIG.avatar.third, p = clamp(P.pitch, -.55, 1.0), yaw = P.yaw, tx = A.x, ty = A.y + 1.45, tz = A.z;
   const x = tx - Math.sin(yaw) * Math.cos(p) * T.dist, z = tz - Math.cos(yaw) * Math.cos(p) * T.dist, y = Math.max(ty + Math.sin(p) * T.dist + T.height, hFn(x, z) + .35);
   return { pos: new V3(x, y, z), look: new V3(tx, ty, tz) };
@@ -83,6 +83,6 @@ C.houseShot = (o = {}) => {                                              // from
 C.timeTo = (u, dur = 7, cb) => { tw = { u0: G.timeU, u1: u <= G.timeU + .01 ? u + 1 : u, dur, k: 0, cb }; };
 C.timeBusy = () => !!tw;
 C.project = v => { const w = canvas.clientWidth, h = canvas.clientHeight, s = V3.Project(v, G.M4.Identity(), scene.getTransformMatrix(), camera.viewport.toGlobal(w, h)); return { x: s.x, y: s.y, z: s.z, w, h }; };
-// while a shot runs, keys that would move the camera or re-enter walking are swallowed (capture phase: before game/controls.js sees them)
+// while a shot runs, keys that would move the camera or re-enter walking are swallowed (capture phase: before avatar/controls.js sees them)
 addEventListener('keydown', e => { if (C.active && ['Tab', 'KeyF', 'KeyT', 'KeyR', 'KeyL', 'Space'].includes(e.code)) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
 })();

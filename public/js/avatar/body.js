@@ -1,18 +1,14 @@
 /* =====================================================================
-   game/avatar-glb.js - Ikaw's body from a ready-made model, driven by our own movement code
-   Model: "Formal" (a girl in a sundress) from Quaternius' Ultimate Modular Women pack, CC0
-   (public/assets/avatar/ikaw.gltf + LICENSE.txt). It is rigged and comes with Idle / Walk / Run / Wave clips.
-   game/avatar.js still does everything that moves her (physics, facing, lean, sitting, the duyan); this file
+   avatar/body.js - the body you walk in: Ikaw's ready-made model, or one of your own MANGOs avatars
+   Model: "Formal" (a girl in a sundress) from Quaternius' Ultimate Modular Women pack, CC0 (public/assets/avatar/ikaw.glb + LICENSE.txt).
+   avatar/ikaw.js still does everything that moves her (physics, facing, lean, sitting, the duyan); this file
      - puts the model on her root node at her height (1.58 m x CONFIG.avatar.scale), recoloured to her config colours
-     - blends Idle / Walk / Run by speed, and plays each clip at the speed that keeps the planted foot still
-       (the clip's own ground speed is measured once from its foot bones)
-     - plays Wave on G; crouching and sitting bend the model's own leg bones after the clips are applied
-   The hand-built body in avatar.js is hidden (and its CPU cloth/hair work skipped) once this is ready. ?procavatar=1 keeps it.
-   Your own MANGOs avatar (menu > Lawas, when logged in and you have one): the same code with that model instead of Ikaw.
-     Any of your MANGOs avatars (.glb, .gltf or .vrm). A humanoid's bones come from the VRM bone list when the file has one, else by their
-     usual names (Mixamo / Ready Player Me, VRoid, Unreal, Godot, Rigify), and Ikaw's motion library is retargeted onto it. A model
-     without a humanoid skeleton (a fairy, an animal, a statue) is used as it is: its own clips if it has any, else a gentle float and sway.
-     It keeps its own colours. Bodies are kept once loaded, so switching (G.setBody) is instant: no reload, the game goes on.
+     - asks avatar/skeletons.js what kind of body it is, and avatar/motion.js for clips made for that skeleton
+     - blends idle / walk / run by speed, and plays each clip at the speed that keeps the planted foot still
+     - crouching, sitting and waving turn its own bones after the clips are applied
+   The hand-built body in avatar/ikaw.js is hidden (and its CPU cloth/hair work skipped) once this is ready. ?procavatar=1 keeps it.
+   Any MANGOs avatar works (.glb, .gltf or .vrm): a person gets the whole motion library, a creature or a statue moves its own way
+   (avatar/actions.js has the table). It keeps its own colours. Bodies are kept once loaded, so switching (G.setBody) is instant.
    ===================================================================== */
 (() => {
 const { B, V3, scene, clamp } = G; const A = G.avatar;
@@ -26,22 +22,6 @@ const COLOURS = { Skin: lin(C.skin), Red: lin(C.hair), LimeGreen: lin(C.dress), 
 const BODY_KEY = 'almira.body';
 const testPath = (G.params.get('testavatar') || '').startsWith('/') ? G.params.get('testavatar') : null;
 const choice = () => { if (testPath) return 'mangos:test'; let c = null; try { c = localStorage.getItem(BODY_KEY); } catch (e) { } return c && c.startsWith('mangos') && window.AlmiraCloud && window.AlmiraCloud.user ? c : 'ikaw'; };
-const ALIAS = {   // our bone name -> the names other rigs use (lower case, without "mixamorig:" style prefixes). Order matters for the spine.
-  'Hips': ['hips', 'pelvis', 'j_bip_c_hips'],
-  'Abdomen': ['spine', 'spine_01', 'spine01', 'j_bip_c_spine'],
-  'Chest': ['spine2', 'spine_03', 'spine03', 'upperchest', 'j_bip_c_upperchest', 'chest', 'j_bip_c_chest'],
-  'Torso': ['spine1', 'spine_02', 'spine02', 'chest', 'j_bip_c_chest'],
-  'Neck': ['neck', 'neck_01', 'j_bip_c_neck'], 'Head': ['head', 'j_bip_c_head'],
-};
-for (const [sd, w, u, v] of [['L', 'left', 'l', 'L'], ['R', 'right', 'r', 'R']]) Object.assign(ALIAS, {
-  ['Shoulder.' + sd]: [w + 'shoulder', 'clavicle_' + u, 'shoulder_' + u, 'j_bip_' + u + '_shoulder', 'shoulder.' + u],
-  ['UpperArm.' + sd]: [w + 'arm', w + 'upperarm', 'upperarm_' + u, 'j_bip_' + u + '_upperarm', 'upper_arm.' + u, 'upperarm.' + u],
-  ['LowerArm.' + sd]: [w + 'forearm', w + 'lowerarm', 'lowerarm_' + u, 'j_bip_' + u + '_lowerarm', 'forearm.' + u, 'lowerarm.' + u],
-  ['Wrist.' + sd]: [w + 'hand', 'hand_' + u, 'j_bip_' + u + '_hand', 'hand.' + u, 'wrist.' + u],
-  ['UpperLeg.' + sd]: [w + 'upleg', w + 'upperleg', 'thigh_' + u, 'j_bip_' + u + '_upperleg', 'thigh.' + u, 'upperleg.' + u],
-  ['LowerLeg.' + sd]: [w + 'leg', w + 'lowerleg', 'calf_' + u, 'shin_' + u, 'j_bip_' + u + '_lowerleg', 'shin.' + u, 'lowerleg.' + u],
-  ['Foot.' + sd]: [w + 'foot', 'foot_' + u, 'j_bip_' + u + '_foot', 'foot.' + u],
-});
 const BODIES = new Map(), loading = new Map(), changed = [];
 A.bodyId = null; G.onBodyChange = fn => changed.push(fn);
 // a MANGOs avatar's file, made ready for the loader: VRM bone list -> node names we can find; unsupported required extensions dropped
@@ -75,7 +55,7 @@ function loadBody(id) {
   if (BODIES.has(id)) return Promise.resolve(BODIES.get(id));
   if (loading.has(id)) return loading.get(id);
   const pr = (id === 'ikaw'
-    ? B.SceneLoader.ImportMeshAsync(null, '/assets/avatar/', 'ikaw.gltf', scene).then(res => build(res, false, id))
+    ? B.SceneLoader.ImportMeshAsync(null, '/assets/avatar/', 'ikaw.glb', scene).then(res => build(res, false, id))
     : fetchMine(id).then(f => B.SceneLoader.ImportMeshAsync(null, '', f.data, scene, null, f.ext)).then(res => {
         try { return build(res, true, id); } catch (e) { res.meshes.forEach(m => m.dispose()); res.transformNodes.forEach(q => q.dispose()); res.animationGroups.forEach(g => g.dispose()); throw e; } }))
     .then(body => { BODIES.set(id, body); loading.delete(id); return body; }, e => { loading.delete(id); throw e; });
@@ -95,6 +75,7 @@ G.setBody = (which, opts = {}) => {
   return loadBody(which).then(activate, e => { console.warn('[ikaw] that avatar could not be used, Ikaw instead:', e && e.message); A.bodyFailed = which; return loadBody('ikaw').then(activate); });
 };
 G.bodyChoice = choice;
+G.bodyInfo = () => { const b = BODIES.get(A.bodyId); return Promise.resolve(b ? { id: b.id, kind: b.kind, how: b.how } : null); };   // what kind of body it is (tests, support)
 loadBody(choice()).then(activate, e => { console.warn('[ikaw] your MANGOs avatar could not be used, Ikaw instead:', e && e.message); A.bodyFailed = choice(); return loadBody('ikaw').then(activate); })
   .catch(e => console.warn('[ikaw] glTF body not loaded, keeping the hand-built one:', e && e.message));
 
@@ -102,12 +83,9 @@ function build(res, custom, id) {
   const holder = new B.TransformNode('body_' + id, scene); holder.parent = A.root; holder.setEnabled(false);
   const top = res.meshes[0], turn = new B.TransformNode('turn_' + id, scene); turn.parent = holder; top.parent = turn;
   const live = () => A.bodyId === id;                                                       // only the body in use runs its per-frame work
-  // custom models: find our bones by their common names first, so a non-humanoid model fails before anything is shown
-  const norm = n => n.toLowerCase().replace(/^.*[:|]/, '').replace(/\s+/g, '');
-  const byName = new Map(); res.transformNodes.forEach(q => { const k = norm(q.name); if (!byName.has(k)) byName.set(k, q); });
-  const found = {}, claimed = new Set();
-  if (custom) for (const [ours, names] of Object.entries(ALIAS)) { const q = ['@' + ours.toLowerCase(), ...names].map(n => byName.get(n)).find(q => q && !claimed.has(q)); if (q) { found[ours] = q; claimed.add(q); } }
-  if (custom && ['Hips', 'Head', 'UpperLeg.L', 'UpperLeg.R', 'LowerLeg.L', 'LowerLeg.R', 'UpperArm.L', 'UpperArm.R', 'LowerArm.L', 'LowerArm.R'].some(n => !found[n])) return buildStatic(res, id, holder, turn, top);
+  // custom models: what kind of body is it? Anything that is not a person is moved its own way (avatar/actions.js)
+  const sk0 = custom ? G.skeletons.read(res, holder) : null, found = sk0 ? sk0.bones : {}; if (custom) console.log('[body] ' + id + ': ' + sk0.kind + ' (' + sk0.how + ')' + (sk0.kind === 'humanoid' && !sk0.has('UpperArm.L') ? ', no arms' : ''));
+  if (custom && sk0.kind !== 'humanoid') return buildFree(res, id, holder, turn, top, sk0);
   res.animationGroups.forEach(g => g.stop());
   // one flat standard material per colour (matches the rest of the garden's lighting), shadows on
   const mats = {};
@@ -139,105 +117,26 @@ function build(res, custom, id) {
   // read from where its toes point (a foot's child bone), whatever its bones are called; without toes, from its knees' bend.
   if (custom) { const inv = B.Matrix.Invert(holder.getWorldMatrix()), at = q => B.Vector3.TransformCoordinates(q.getAbsolutePosition(), inv);
     let fwd = 0;
-    for (const sd of ['L', 'R']) { const foot = nodesOf('Foot.' + sd), toe = byName.get('@toe.' + sd.toLowerCase()) || (foot && res.transformNodes.find(q => q.parent === foot)); if (toe) fwd += at(toe).z - at(foot).z; }
+    for (const sd of ['L', 'R']) { const foot = nodesOf('Foot.' + sd), toe = found['Toe.' + sd] || (foot && res.transformNodes.find(q => q.parent === foot)); if (toe) fwd += at(toe).z - at(foot).z; }
     if (!fwd) for (const sd of ['L', 'R']) { const th = nodesOf('UpperLeg.' + sd), kn = nodesOf('LowerLeg.' + sd), ft = nodesOf('Foot.' + sd); if (th && kn && ft) fwd += at(kn).z - (at(th).z + at(ft).z) / 2; }   // knees bend forward
     turn.metadata = { facing: fwd };
     if (fwd < 0) { turn.rotation.y = Math.PI; updateAll(); } }
-  let lo = 1e9, hi = -1e9; res.meshes.forEach(m => { if (!m.getTotalVertices || !m.getTotalVertices()) return; m.refreshBoundingInfo(); const bb = m.getBoundingInfo().boundingBox; lo = Math.min(lo, bb.minimumWorld.y); hi = Math.max(hi, bb.maximumWorld.y); });
+  let lo = 1e9, hi = -1e9; res.meshes.forEach(m => { if (!m.getTotalVertices || !m.getTotalVertices()) return; if (custom && m.skeleton) { m.skeleton.prepare(true); m.refreshBoundingInfo({ applySkeleton: true }); } else m.refreshBoundingInfo(); const bb = m.getBoundingInfo().boundingBox; lo = Math.min(lo, bb.minimumWorld.y); hi = Math.max(hi, bb.maximumWorld.y); });
   const headMeshes = res.meshes.filter(m => m.getTotalVertices && m.getTotalVertices() && m.getBoundingInfo().boundingBox.minimumWorld.y > lo + .78 * (hi - lo));   // head + hair: hidden in first person
   const rs = A.root.scaling.y || 1, base = holder.getAbsolutePosition().y, s = HEIGHT / Math.max(.1, hi - lo); holder.scaling.setAll(s); holder.position.y = -(lo - base) / rs * s;
   const bone = {}; ['Hips', 'Abdomen', 'UpperLeg.L', 'UpperLeg.R', 'LowerLeg.L', 'LowerLeg.R', 'Foot.L', 'Foot.R', 'Torso', 'Chest', 'Neck', 'Head', 'Shoulder.L', 'Shoulder.R', 'UpperArm.L', 'UpperArm.R', 'LowerArm.L', 'LowerArm.R', 'Wrist.L', 'Wrist.R'].forEach(n => bone[n] = nodesOf(n));
-  const body = { id, holder, bone, facing: turn.metadata && turn.metadata.facing };                                                     // for props (a bayong, the journal, a lamp) and poses layered on by story/ikaw-story.js
+  const body = { id, holder, bone, facing: turn.metadata && turn.metadata.facing, kind: sk0 ? sk0.kind : 'humanoid', how: sk0 ? sk0.how : 'own' };                                                     // for props (a bayong, the journal, a lamp) and poses layered on by story/ikaw-story.js
   // clips
   const clip = n => res.animationGroups.find(g => g.name === n);
   const G_ = { idle: clip('Idle_Neutral') || clip('Idle'), walk: clip('Walk'), run: clip('Run'), wave: clip('Wave'), interact: clip('Interact') };
   body.clips = G_;
-  // ---- better motion (Dec 2026): Quaternius' Universal Animation Library (CC0), retargeted onto her own skeleton when the garden loads ----
-  // assets/avatar/ikaw-motion.glb holds only the clips (no mesh). Every frame of a clip, each library bone's turn away from its rest pose
-  // (in the armature's space) is given to her matching bone from HER rest pose; the hips' up-and-down is scaled to her leg length.
-  const MAP = { 'DEF-hips': 'Hips', 'DEF-spine.001': 'Abdomen', 'DEF-spine.002': 'Torso', 'DEF-spine.003': 'Chest', 'DEF-neck': 'Neck', 'DEF-head': 'Head',
-    'DEF-shoulder.L': 'Shoulder.L', 'DEF-upper_arm.L': 'UpperArm.L', 'DEF-forearm.L': 'LowerArm.L', 'DEF-hand.L': 'Wrist.L', 'DEF-shoulder.R': 'Shoulder.R', 'DEF-upper_arm.R': 'UpperArm.R', 'DEF-forearm.R': 'LowerArm.R', 'DEF-hand.R': 'Wrist.R',
-    'DEF-thigh.L': 'UpperLeg.L', 'DEF-shin.L': 'LowerLeg.L', 'DEF-foot.L': 'Foot.L', 'DEF-thigh.R': 'UpperLeg.R', 'DEF-shin.R': 'LowerLeg.R', 'DEF-foot.R': 'Foot.R' };
-  const WANT = { idle: 'Idle_Loop', talk: 'Idle_Talking_Loop', walk: 'Walk_Loop', run: 'Jog_Fwd_Loop', interact: 'PickUp_Table', jump: 'Jump_Loop', dance: 'Dance_Loop', kneel: 'Fixing_Kneeling' };
-  if (!G.params.has('oldmotion')) B.SceneLoader.LoadAssetContainerAsync('/assets/avatar/', 'ikaw-motion.glb', scene).then(con => {
-    con.addAllToScene(); con.animationGroups.forEach(g => g.stop());
-    const src = n => con.transformNodes.find(q => q.name === n);
-    const restM = new Map();                                                                   // the library's local node TRS (only for nodes that are never animated)
-    con.transformNodes.forEach(q => restM.set(q, { r: (q.rotationQuaternion || B.Quaternion.FromEulerVector(q.rotation)).clone(), p: q.position.clone() }));
-    const sTop = con.rootNodes[0];
-    // the library, live: armature-space matrices from the nodes' current local TRS, up to (not including) its glTF __root__
-    const world = (q, cache) => { if (cache.has(q)) return cache.get(q); const r = q.rotationQuaternion || restM.get(q).r, L = B.Matrix.Compose(B.Vector3.One(), r, q.position), par = q.parent && q.parent !== sTop ? world(q.parent, cache) : B.Matrix.Identity(), W = L.multiply(par); cache.set(q, W); return W; };
-    const rot = M => { const q = new B.Quaternion(); M.decompose(undefined, q, undefined); return B.Matrix.Compose(B.Vector3.One(), q, B.Vector3.Zero()); };
-    // Ikaw at rest = her skin's bind pose (T-pose), in the same glTF space: bone bind matrix (mesh space) x mesh -> her __root__
-    const sk = res.skeletons[0], skinned = res.meshes.find(m => m.skeleton === sk);
-    if (!sk || !skinned) { console.warn('[ikaw] no skeleton'); return; }
-    top.computeWorldMatrix(true); skinned.computeWorldMatrix(true);
-    const meshToRoot = skinned.getWorldMatrix().multiply(B.Matrix.Invert(top.getWorldMatrix())), bindW = new Map();
-    sk.bones.forEach(bn => { const tn = bn.getTransformNode && bn.getTransformNode(); if (tn) bindW.set(tn, B.Matrix.Invert(bn.getAbsoluteInverseBindMatrix()).multiply(meshToRoot)); });
-    const invTop = B.Matrix.Invert(top.getWorldMatrix());
-    const BW = q => bindW.get(q) || (custom && q ? q.computeWorldMatrix(true).multiply(invTop) : B.Matrix.Identity());   // a custom rig's non-bone parents (an "Armature" with its own turn and scale) count with their real pose
-    const pairs = Object.entries(MAP).map(([a, b]) => [src(a), nodesOf(b)]).filter(([a, b]) => a && b && bindW.has(b));
-    if (pairs.length < 14) { console.warn('[ikaw] motion library: bones not found'); return; }
-    // the library at rest = its own T-pose clip (falls back to the file's node pose)
-    const sRest = new Map(), tp = con.animationGroups.find(q => q.name === 'A_TPose');
-    if (tp) { tp.start(false, 1); tp.pause(); tp.goToFrame(tp.from); }
-    { const c = new Map(); pairs.forEach(([a]) => sRest.set(a, world(a, c))); } if (tp) tp.stop();
-    const tRest = new Map(pairs.map(([, b]) => [b, bindW.get(b)]));
-    const sHip = pairs[0][0], tHip = pairs[0][1], hipK = tRest.get(tHip).getTranslation().y / Math.max(1e-3, sRest.get(sHip).getTranslation().y);
-    // do they face the same way in their files? (her left leg on the same side as the library's) If not, every turn is mirrored through a half turn about up
-    const side = (m, l, r) => Math.sign(m.get(l).getTranslation().x - m.get(r).getTranslation().x);
-    const sL = pairs.find(([a]) => a.name === 'DEF-thigh.L'), sR = pairs.find(([a]) => a.name === 'DEF-thigh.R');
-    const flip = sL && sR && side(sRest, sL[0], sR[0]) !== side(tRest, sL[1], sR[1]), RY = B.Matrix.RotationY(Math.PI);
-    if (G.params.has('perf')) console.log('IKAW retarget: facing ' + (flip ? 'opposite (turned)' : 'same'));
-    const depth = q => { let d = 0; for (let x = q; x; x = x.parent) d++; return d; };
-    const order = pairs.slice().sort((x, y) => depth(x[1]) - depth(y[1]));                 // parents first
-    // her local rotation = her solved world x inverse(her parent's world); a parent that is not driven keeps its bind turn
-    const parentW = (b, tw) => { const chain = []; let q = b.parent; while (q && q !== top && !tw.has(q)) { chain.push(q); q = q.parent; }
-      if (q && tw.has(q)) { let P = tw.get(q); for (let k = chain.length - 1; k >= 0; k--) { const c = chain[k], pw = BW(c.parent), lb = rot(BW(c)).multiply(rot(pw).invert()); P = lb.multiply(P); } return P; }
-      return rot(BW(b.parent)); };
-    const bindLocal = q => BW(q).multiply(B.Matrix.Invert(BW(q.parent)));
-    const rotQ = M => { const q = new B.Quaternion(); M.decompose(undefined, q, undefined); return q; };
-    const bodyN = custom ? tHip : (nodesOf('Body') || tHip.parent), rootN = bodyN.parent, invRootW = B.Matrix.Invert(BW(rootN));   // the hip bob goes on her Body node, or a custom rig's hips
-    const feet = [['Foot.L', 'LowerLeg.L'], ['Foot.R', 'LowerLeg.R']].map(([f, sh]) => [nodesOf(f), nodesOf(sh)]).filter(([f, sh]) => f && sh && bindW.has(f) && bindW.has(sh) && f.parent !== sh);   // only IK feet (hers); a foot under its shin follows by rotation
-    const footOff = new Map(feet.map(([f, sh]) => [f, B.Vector3.TransformCoordinates(bindW.get(f).getTranslation(), B.Matrix.Invert(bindW.get(sh)))]));   // the foot joint in the shin's frame
-    const made = {};
-    for (const [key, name] of Object.entries(WANT)) {
-      const g = con.animationGroups.find(q => q.name === name); if (!g) continue;
-      const fps = (g.targetedAnimations[0] && g.targetedAnimations[0].animation.framePerSecond) || 30, f0 = g.from, f1 = g.to, N = Math.max(2, Math.round((f1 - f0) / fps * 30));
-      const keysR = new Map(order.map(([, b]) => [b, []])), keysP = [], keysF = new Map(feet.map(([f]) => [f, []]));
-      g.start(false, 1); g.pause();
-      for (let i = 0; i <= N; i++) {
-        const f = f0 + (f1 - f0) * i / N; g.goToFrame(f);
-        const sc = new Map(), tw = new Map(), tf = new Map();                                   // this frame: library (live), her solved turns, her full matrices
-        const dy = (world(sHip, sc).getTranslation().y - sRest.get(sHip).getTranslation().y) * hipK;   // the library's hip bob, at her size
-        const bodyL = bindLocal(bodyN), bodyPos = bodyL.getTranslation().add(B.Vector3.TransformNormal(new B.Vector3(0, dy, 0), invRootW));
-        tf.set(bodyN, B.Matrix.Compose(B.Vector3.One(), rotQ(bodyL), bodyPos).multiply(BW(bodyN.parent)));
-        keysP.push({ frame: i, value: bodyPos });
-        for (const [a, b] of order) {
-          const Ws = world(a, sc); let D = rot(sRest.get(a)).invert().multiply(rot(Ws)); if (flip) D = RY.multiply(D).multiply(RY);   // the library bone's turn away from its T-pose
-          const Wt = rot(tRest.get(b)).multiply(D);                                          // the same turn from HER T-pose
-          const P = parentW(b, tw), Lm = Wt.multiply(P.clone().invert()), lq = new B.Quaternion(); Lm.decompose(undefined, lq, undefined);
-          tw.set(b, Wt); keysR.get(b).push({ frame: i, value: lq });
-          // her full matrix (for the feet): this local turn at the bind offset, under the parent's full matrix
-          const pf = tf.get(b.parent) || BW(b.parent); tf.set(b, B.Matrix.Compose(B.Vector3.One(), lq, bindLocal(b).getTranslation()).multiply(pf));
-        }
-        // the feet are IK bones under Root in her rig: put each one where the end of its shin is now
-        for (const [foot, shin] of feet) { if (!tf.has(shin)) continue; const w = B.Vector3.TransformCoordinates(footOff.get(foot), tf.get(shin)); keysF.get(foot).push({ frame: i, value: B.Vector3.TransformCoordinates(w, invRootW) }); }
-      }
-      g.stop();
-      const ng = new B.AnimationGroup('m_' + name, scene);
-      for (const [b, keys] of keysR) { const an = new B.Animation('mr_' + b.name, 'rotationQuaternion', 30, B.Animation.ANIMATIONTYPE_QUATERNION, B.Animation.ANIMATIONLOOPMODE_CYCLE); an.setKeys(keys); ng.addTargetedAnimation(an, b); }
-      if (keysP.length) { const an = new B.Animation('mp_body', 'position', 30, B.Animation.ANIMATIONTYPE_VECTOR3, B.Animation.ANIMATIONLOOPMODE_CYCLE); an.setKeys(keysP); ng.addTargetedAnimation(an, bodyN); }
-      for (const [f, keys] of keysF) if (keys.length) { const an = new B.Animation('mf_' + f.name, 'position', 30, B.Animation.ANIMATIONTYPE_VECTOR3, B.Animation.ANIMATIONLOOPMODE_CYCLE); an.setKeys(keys); ng.addTargetedAnimation(an, f); }
-      ng.normalize(0, N); made[key] = ng;
-    }
-    con.animationGroups.forEach(q => q.dispose()); con.transformNodes.forEach(q => q.dispose());   // the library itself is not needed any more
-    // swap: the old idle / walk / run / reach stop, the new ones take over (her own Wave stays: the library has none)
-    ['idle', 'walk', 'run', 'interact'].forEach(k => { if (made[k] && G_[k]) { G_[k].stop(); G_[k].weight = 0; } if (made[k]) G_[k] = made[k]; });
-    ['talk', 'jump', 'dance', 'kneel'].forEach(k => { if (made[k]) G_[k] = made[k]; });
-    for (const k of ['idle', 'walk', 'run', 'talk', 'jump', 'dance', 'kneel', 'interact']) if (G_[k] && made[k]) { G_[k].start(true, 1); G_[k].weight = k === 'idle' ? 1 : 0; }
+  // clips made for this skeleton (avatar/motion.js); they take over from the model's own when they are ready (her own Wave stays: the library has none)
+  const PLAYED = ['idle', 'walk', 'run', 'talk', 'jump', 'dance', 'kneel', 'interact'];
+  if (!G.params.has('oldmotion')) G.motion.retarget({ res, top, node: nodesOf, own: !custom, clips: PLAYED, name: id }).then(made => {
+    if (!made.walk) return;
+    for (const k of PLAYED) if (made[k]) { if (G_[k]) { G_[k].stop(); G_[k].weight = 0; } G_[k] = made[k]; G_[k].start(true, 1); G_[k].weight = k === 'idle' ? 1 : 0; }
     const vw = measure(G_.walk), vr = measure(G_.run); if (vw) vWalk = vw; if (vr) vRun = vr;
-    for (const k of ['idle', 'walk', 'run', 'talk', 'jump', 'dance', 'kneel', 'interact']) if (G_[k] && made[k]) { G_[k].start(true, 1); G_[k].weight = W[k] || 0; }
+    for (const k of PLAYED) if (made[k]) { G_[k].start(true, 1); G_[k].weight = W[k] || 0; }
     body.motion = 'ual'; if (live()) A.motion = 'ual'; if (G.params.has('perf')) console.log('IKAW motion: ' + Object.keys(made).join(', ') + ' walk=' + vWalk.toFixed(2) + ' run=' + vRun.toFixed(2));
   }).catch(e => console.warn('[ikaw] motion library not loaded', e));
   body.interact = () => { const g = G_.interact; if (!g) return 0; g.goToFrame(g.from); const fps = g.targetedAnimations[0].animation.framePerSecond || 30; return A.interactT = (g.to - g.from) / fps; };   // play the model's own "Interact" clip once (reaching down to a flower)
@@ -258,7 +157,7 @@ function build(res, custom, id) {
     if (!A.active || !live()) return;
     const hv = A.speed || 0, m = clamp(Math.max(A.gm || 0, .45 * (A.turnK || 0)), 0, 1), runK = sm(C.walk + .3, C.run, hv), air = A.grounded ? 0 : 1, sit = A.seat ? clamp(A.sitK || 0, 0, 1) : 0;
     if ((A.waveT || 0) > lastWave + .5 && G_.wave) G_.wave.goToFrame(G_.wave.from);              // a new wave starts at the beginning
-    lastWave = A.waveT || 0; const waving = lastWave > 0 ? 1 : 0;
+    lastWave = A.waveT || 0; const waving = lastWave > 0 && G_.wave ? 1 : 0;
     A.interactT = Math.max(0, (A.interactT || 0) - dt); const inter = A.interactT > 0 && G_.interact ? 1 : 0;   // the one-shot Interact clip (story: examining a flower)
     const still = (1 - m) * (1 - sit) * (1 - inter) * (1 - waving), jumpK = G_.jump ? air * (1 - sit) : 0, danceK = G_.dance && A.dancing ? still : 0;
     const tgt = { walk: (1 - runK) * m * (1 - sit) * (1 - inter) * (1 - jumpK), run: runK * m * (1 - sit) * (1 - inter) * (1 - jumpK), wave: waving * (1 - m * .6) * (1 - sit) * (1 - inter), interact: inter * (1 - sit), jump: jumpK,
@@ -275,7 +174,7 @@ function build(res, custom, id) {
   const Zx = new V3(0, 0, 1), qg = new B.Quaternion(), CHAIN = ['Hips', 'Abdomen', 'Torso', 'Chest'], guardSign = {}, _p = new V3();
   const upd = names => names.forEach(n => bone[n] && bone[n].computeWorldMatrix(true));
   const turnOut = (b, ang) => { B.Quaternion.RotationAxisToRef(Zx, ang, qg); b.rotationQuaternion.multiplyInPlace(qg); };
-  const armInside = body.armInside = s => {                                                                       // how deep the arm is inside the body ellipse (0 = clear)
+  const armInside = body.armInside = s => { if (!bone['Chest'] || !bone['LowerArm.' + s] || !bone['Wrist.' + s]) return 0;                                                                       // how deep the arm is inside the body ellipse (0 = clear)
     const sc = A.root.scaling.x || 1, hip = bone['Hips'].getAbsolutePosition(), ch = bone['Chest'].getAbsolutePosition(), cy = Math.cos(A.yaw), sy = Math.sin(A.yaw), ax = .19 * sc, az = .13 * sc, r = .035 * sc;
     let worst = 0; const el = bone['LowerArm.' + s].getAbsolutePosition(), wr = bone['Wrist.' + s].getAbsolutePosition();
     for (const p of [el, V3.LerpToRef(el, wr, .5, _p).clone(), wr]) { if (p.y < hip.y - .3 * sc || p.y > ch.y + .12 * sc) continue;
@@ -287,11 +186,11 @@ function build(res, custom, id) {
   const qs = new B.Quaternion(), _ax = new V3(), _inv = new B.Matrix(), swingSign = {};
   const armOf = n => n.endsWith('.L') ? 'L' : 'R', chainFrom = n => { const s2 = armOf(n), all = ['Shoulder.' + s2, 'UpperArm.' + s2, 'LowerArm.' + s2, 'Wrist.' + s2]; return all.slice(all.indexOf(n)); };
   const herFrame = p => { const hip = bone['Hips'].getAbsolutePosition(), cy = Math.cos(A.yaw), sy = Math.sin(A.yaw), dx = p.x - hip.x, dz = p.z - hip.z; return { lx: dx * cy - dz * sy, lz: dx * sy + dz * cy }; };
-  function rawSwing(n, kind, ang) { const b = bone[n]; if (!b || !b.rotationQuaternion || !b.parent) return;
+  function rawSwing(n, kind, ang) { const b = bone[n]; if (!b || !b.parent) return; if (!b.rotationQuaternion) b.rotationQuaternion = B.Quaternion.FromEulerVector(b.rotation);
     const cy = Math.cos(A.yaw), sy = Math.sin(A.yaw); if (kind === 'fwd') _ax.set(cy, 0, -sy); else _ax.set(sy, 0, cy);   // her right axis / her forward axis (world)
     b.parent.getWorldMatrix().invertToRef(_inv); V3.TransformNormalToRef(_ax, _inv, _ax); _ax.normalize();
     B.Quaternion.RotationAxisToRef(_ax, ang, qs); qs.multiplyToRef(b.rotationQuaternion, b.rotationQuaternion); }   // rotate in the parent's space
-  const swing = body.swing = (n, kind, ang) => { if (!bone[n] || Math.abs(ang) < 1e-4) return; const key = n + kind, s2 = armOf(n), w = bone['Wrist.' + s2];
+  const swing = body.swing = (n, kind, ang) => { if (!bone[n] || Math.abs(ang) < 1e-4) return; const key = n + kind, s2 = armOf(n), w = bone['Wrist.' + s2]; if (!w) return;
     if (!swingSign[key]) { upd(CHAIN); upd(chainFrom(n)); const f0 = herFrame(w.getAbsolutePosition()); rawSwing(n, kind, .2); upd(chainFrom(n)); const f1 = herFrame(w.getAbsolutePosition()); rawSwing(n, kind, -.2);
       swingSign[key] = kind === 'fwd' ? (f1.lz >= f0.lz ? 1 : -1) : ((Math.abs(f1.lx) >= Math.abs(f0.lx)) ? 1 : -1); }
     rawSwing(n, kind, swingSign[key] * ang); };
@@ -311,13 +210,17 @@ function build(res, custom, id) {
   // crouch and sit: bend the model's own leg bones after the clips have posed it (eased by avatar.js: A.crouch, A.sitK)
   const qx = new B.Quaternion(), X = new V3(1, 0, 0);
   const bend = (n, ang) => { const b = bone[n]; if (!b || !b.rotationQuaternion || Math.abs(ang) < 1e-4) return; B.Quaternion.RotationAxisToRef(X, ang, qx); b.rotationQuaternion.multiplyInPlace(qx); };
+  const tr = body.turn = G.actions.turner(A); let waveK = 0;
   const K = { thigh: G.params.has('ikawflip') ? 1 : -1 };                                     // bend direction of the leg bones (dev switch to flip)
   scene.onAfterAnimationsObservable.add(() => {
     if (!A.glb || !A.active || !live()) return;
     const ck = G.ease.inOutSine(clamp(A.crouch || 0, 0, 1)), sk = A.seat ? G.ease.inOutSine(clamp(A.sitK || 0, 0, 1)) : 0;
     const lounge = A.seat && A.seat.lounge, th = (.95 * ck) * (1 - sk) + (lounge ? 1.75 : 1.5) * sk, kn = (1.7 * ck) * (1 - sk) + (lounge ? .22 : 1.5) * sk, ft = (.75 * ck) * (1 - sk);   // in the duyan the legs lie out along the cloth
-    for (const sd of ['L', 'R']) { bend('UpperLeg.' + sd, K.thigh * th); bend('LowerLeg.' + sd, -K.thigh * kn); bend('Foot.' + sd, K.thigh * ft); }
-    if (A.afterPose) A.afterPose(bone, bend);                                                 // poses layered on top of the clips by other modules (reading the journal, looking at Lola)
+    if (custom) { for (const sd of ['L', 'R']) { tr(bone['UpperLeg.' + sd], 'pitch', -th); tr(bone['LowerLeg.' + sd], 'pitch', kn); tr(bone['Foot.' + sd], 'pitch', -ft); }   // in the body's own frame: any rig's bone axes will do
+      waveK = PH.damp(waveK, (A.waveT || 0) > 0 && !G_.wave ? 1 : 0, 8, Math.min(.1, scene.getEngine().getDeltaTime() / 1000));                      // no Wave clip: the right arm is raised and the forearm swings
+      if (waveK > .01 && bone['UpperArm.R'] && bone['LowerArm.R'] && bone['Wrist.R']) { G.actions.point(A, bone['UpperArm.R'], bone['LowerArm.R'], .8, .15, .35, waveK); G.actions.point(A, bone['LowerArm.R'], bone['Wrist.R'], .15 + .45 * Math.sin(G.clock * 9), 1, .15, waveK); } }
+    else for (const sd of ['L', 'R']) { bend('UpperLeg.' + sd, K.thigh * th); bend('LowerLeg.' + sd, -K.thigh * kn); bend('Foot.' + sd, K.thigh * ft); }
+    if (A.afterPose) A.afterPose(bone, bend, custom ? tr : null);                                                 // poses layered on top of the clips by other modules (reading the journal, looking at Lola)
     armGuard();                                                                               // last: no hand or forearm inside her body, whatever the clips and poses did
     // lower the body: crouch ~26 cm; seated, the hips come down onto the seat
     let drop = .26 * ck * (1 - sk);
@@ -341,38 +244,25 @@ function build(res, custom, id) {
   return body;
 }
 
-/* ---------- a model without a humanoid skeleton: used as it is ----------
-   Sized to her height and stood on her spot. Its own clips if it has any (one that sounds like walking while moving, one like idle when
-   still), otherwise it floats a little and sways as it goes. Props and poses that need hands simply have none to use. */
-function buildStatic(res, id, holder, turn, top) {
+/* ---------- a creature, or a model without a skeleton ----------
+   Sized to her height and stood on her spot. How it walks, jumps, sits and waves is in avatar/actions.js.
+   Props and poses that need hands simply have none to use. */
+function buildFree(res, id, holder, turn, top, sk) {
   const live = () => A.bodyId === id;
   res.animationGroups.forEach(g => g.stop());
   const meshes = res.meshes.filter(m => m.getTotalVertices && m.getTotalVertices());
   meshes.forEach(m => { m.isPickable = false; m.receiveShadows = true; G.cast(m); m.alwaysSelectAsActiveMesh = true; });
   const updateAll = () => { top.computeWorldMatrix(true); res.transformNodes.forEach(q => q.computeWorldMatrix(true)); res.meshes.forEach(q => q.computeWorldMatrix(true)); };
   updateAll(); let lo = 1e9, hi = -1e9, x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
-  meshes.forEach(m => { m.refreshBoundingInfo(true); const bb = m.getBoundingInfo().boundingBox; lo = Math.min(lo, bb.minimumWorld.y); hi = Math.max(hi, bb.maximumWorld.y);
+  meshes.forEach(m => { if (m.skeleton) m.skeleton.prepare(true); m.refreshBoundingInfo({ applySkeleton: !!m.skeleton }); const bb = m.getBoundingInfo().boundingBox; lo = Math.min(lo, bb.minimumWorld.y); hi = Math.max(hi, bb.maximumWorld.y);
     x0 = Math.min(x0, bb.minimumWorld.x); x1 = Math.max(x1, bb.maximumWorld.x); z0 = Math.min(z0, bb.minimumWorld.z); z1 = Math.max(z1, bb.maximumWorld.z); });
   const rs = A.root.scaling.y || 1, base = holder.getAbsolutePosition().y, size = Math.max(.1, hi - lo, .8 * Math.max(x1 - x0, z1 - z0)), s = HEIGHT / size;
   holder.scaling.setAll(s); holder.position.y = -(lo - base) / rs * s;
   const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, inv = B.Matrix.Invert(holder.getWorldMatrix()), c = B.Vector3.TransformCoordinates(new V3(cx, 0, cz), inv);   // centred on her spot
   turn.position.x -= c.x; turn.position.z -= c.z;
-  const find = re => res.animationGroups.find(g => re.test(g.name));
-  const clips = { idle: find(/idle|stand|breath|hover|float/i), walk: find(/walk|run|move|fly|jog/i) };
-  if (!clips.idle && !clips.walk && res.animationGroups[0]) clips.idle = res.animationGroups[0];
-  for (const k in clips) if (clips[k]) { clips[k].start(true, 1); clips[k].weight = k === 'idle' ? 1 : 0; }
-  const own = !!(clips.idle || clips.walk), W = { idle: 1, walk: 0 }, baseY = turn.position.y;
-  G.systems.add('ikawBody_' + id, (t, dt) => {
-    if (!A.active || !live()) return;
-    const m = clamp(Math.max(A.gm || 0, .45 * (A.turnK || 0)), 0, 1), hv = A.speed || 0;
-    if (clips.walk) { W.walk = PH.damp(W.walk, m, 8, dt); W.idle = 1 - W.walk; clips.walk.weight = W.walk; if (clips.idle) clips.idle.weight = W.idle; clips.walk.speedRatio = clamp(hv > .2 ? hv / 1.3 : 1, .5, 2.4); }
-    // a gentle float and sway (on top of its own clips if it has them, smaller then)
-    const k = own ? .35 : 1, f = .06 * k / s * (1 + 1.5 * m);
-    turn.position.y = baseY + Math.sin(t * (2.2 + 4 * m)) * f;
-    turn.rotation.z = Math.sin(t * (1.6 + 3 * m)) * .06 * k * (.4 + m);
-    turn.rotation.x = .12 * k * m;                                                           // leans a little into the way it is going
-  }, { order: 7 });
+  const mv = G.actions.freeBody({ A, live, res, sk, turn, s });
+  G.systems.add('ikawBody_' + id, mv.step, { order: 7 }); scene.onAfterAnimationsObservable.add(mv.pose);
   const onView = v => meshes.forEach(q => q.setEnabled(v === 'third'));
-  return { id, holder, bone: {}, clips: {}, facing: 0, motion: 'own', interact: () => 0, swing: () => { }, armInside: () => 0, onView, still: true };
+  return { id, holder, bone: {}, clips: {}, facing: 0, motion: 'own', interact: () => 0, swing: () => { }, armInside: () => 0, onView, still: true, kind: sk.kind, how: sk.how, ownClips: mv.own };
 }
 })();

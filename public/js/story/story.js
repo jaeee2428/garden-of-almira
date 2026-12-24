@@ -56,16 +56,17 @@ ui.innerHTML = `
 <div id="st-black"></div>
 <div id="st-card"><div class="n"></div><div class="t"></div><div class="l"></div><div class="e"></div><div class="f"></div></div>
 <div id="st-brown"></div><div id="st-scent"></div>
-<div id="st-journal"><div class="book"><div class="pg left"></div><div class="pg right"></div></div><div class="tabs"></div><button class="x">Sirado · J</button></div>
+<div id="st-journal"><div class="book"><div class="pg left"></div><div class="pg right"></div></div><div class="tabs"></div><button class="x">Sirado<span class="k"> · J</span></button></div>
 <div id="st-tell"><div class="box"><div class="who">Lola Almira</div><div class="ceb"></div><div class="en"></div><div class="chips"></div><div class="bar"><span class="cnt"></span><button class="go">Isulti</button></div></div></div>
 <div id="st-poem"><div class="sheet"><span class="stamp">Nahuman</span><h3></h3><div class="sci"></div><div class="verse"></div><div class="note"></div><div class="two"><div><b>Sa naandan</b><span class="tr"></span></div><div><b>Nakat-unan</b><span class="kp"></span></div></div><button class="ok">Sunod · next</button></div><aside class="done"></aside></div>
 <div id="st-garland"><div class="box"><div class="who">Lola Almira · hikay og kuwintas</div><div class="ceb"></div><div class="en"></div><div class="string"></div><div class="chips"></div><div class="bar"><span class="cnt"></span><button class="undo">Kuhaa ang katapusan · undo</button></div></div></div>
 <div id="st-book"><div class="leaf"><span class="num"></span><img alt=""><h4></h4><p class="c"></p><p class="e"></p></div></div>
 <div id="st-end"><div class="sheet"><span class="stamp">Katapusan</span><h3></h3><p class="c"></p><p class="e"></p><div class="day"></div><p class="note"></p><div class="btns"><button class="walk">Lakaw-lakaw · keep walking</button><button class="again">Sugdi pag-usab · start again</button></div></div></div>
 <div id="st-keys"><b>Enter</b> talk to Lola · <b>I</b> pick, take · <b>J</b> journal · hold <b>O</b> Mata ni Lola · <b>N</b> next line · <b>\`</b> skip page</div>`;
-const sub = $('st-sub'), goal = $('st-goal'), card = $('st-card'), jr = $('st-journal'), tell = $('st-tell'), poem = $('st-poem'), steps = $('st-steps'), way = $('st-way'), prompt = $('st-prompt');
+const goalEl = $('st-goal'), goal = { set innerHTML(v) { goalEl.innerHTML = G.sayTouch ? G.sayTouch(v) : v; }, get innerHTML() { return goalEl.innerHTML; } };   // on a phone the line talks about thumbs, not keys
+const sub = $('st-sub'), card = $('st-card'), jr = $('st-journal'), tell = $('st-tell'), poem = $('st-poem'), steps = $('st-steps'), way = $('st-way'), prompt = $('st-prompt');
 
-let tt = 0; function toast(h) { const t = $('st-toast'); t.innerHTML = h; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 3200); }
+let tt = 0; function toast(h) { const t = $('st-toast'); t.innerHTML = G.sayTouch ? G.sayTouch(h) : h; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 3200); }
 
 /* subtitles: a queue of [who, ceb, en]; auto-advance, N or click to skip. Who speaks drives the faces (G.lolaTalk / G.ikawTalk) */
 const q = []; let cur = null, subT = 0;
@@ -466,7 +467,7 @@ addEventListener('keydown', e => {
   else if (e.code === 'Escape') { openJournal(false); tell.classList.remove('on'); }
 });
 addEventListener('keyup', e => { if (e.code === 'KeyO') setMata(false); });
-// the R key (back to the start of the camera tour) has no place in the story: swallowed before game/controls.js sees it, and its line leaves the keys panel
+// the R key (back to the start of the camera tour) has no place in the story: swallowed before avatar/controls.js sees it, and its line leaves the keys panel
 addEventListener('keydown', e => { if (e.code === 'KeyR' && e.target.tagName !== 'INPUT') { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
 [...document.querySelectorAll('#keys .kg b')].filter(b => /^R$/.test(b.textContent.trim())).forEach(b => { const n = b.nextElementSibling; b.remove(); if (n) n.remove(); });
 

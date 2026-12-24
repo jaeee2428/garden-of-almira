@@ -10,7 +10,8 @@
   "scripts": {
     "dev": "wrangler dev",
     "serve": "python3 scripts/server.py",
-    "check": "node scripts/check-code.mjs && eslint .",
+    "check": "node scripts/check-code.mjs && node scripts/manuscript.mjs --check && eslint .",
+    "manuscript": "node scripts/manuscript.mjs",
     "lint": "eslint .",
     "test": "node --test \"tests/unit/**/*.test.mjs\"",
     "test:game": "node tests/e2e/run.mjs",

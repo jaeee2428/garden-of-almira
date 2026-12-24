@@ -79,7 +79,7 @@ const neigh = (x, y, z) => voice(x, y, z, 90, .14, [[0, .25, 700, 980], [.22, .9
 const quack = (x, y, z) => { const n = 1 + Math.floor(Math.random() * 3); voice(x, y, z, 35, .12, Array.from({ length: n }, (_, i) => [i * .18, .13, rnd(520, 600), rnd(380, 430)]), 'square', 1100); };
 G.animalSfx = new Proxy({ cluck, peep, crow, bark, moo, neigh, quack }, { get: (o, k) => (...a) => { if (!ctx || ctx.state === 'suspended' || muted || !o[k]) return; try { o[k](...a); } catch (e) { } } });
 
-/* ---------- the avatar's own sounds (called by game/avatar.js through G.sfx) ---------- */
+/* ---------- the avatar's own sounds (called by avatar/ikaw.js through G.sfx) ---------- */
 function burst(type, freq, q, gain, len, delay = 0) {                 // a filtered noise burst: the basis of every contact sound
   const now = ctx.currentTime + delay, n = noiseSrc(.5, true), f = ctx.createBiquadFilter(), g = ctx.createGain(); n.loop = false;
   f.type = type; f.frequency.value = freq; f.Q.value = q; g.gain.setValueAtTime(0, now); g.gain.linearRampToValueAtTime(gain, now + .01); g.gain.exponentialRampToValueAtTime(.001, now + len);
@@ -134,6 +134,6 @@ function start() { if (started) { if (ctx.state === 'suspended') ctx.resume(); r
 ['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, function once() { start(); if (started) removeEventListener(ev, once); }, { passive: true }));
 if (btn) btn.onclick = () => { start(); setMuted(!muted); };
 addEventListener('keydown', e => { if (e.target.tagName === 'INPUT') return; if (e.code === 'KeyM') { start(); setMuted(!muted); } });
-label(); G.audio = { start, setMuted, get running() { return started; } };
+label(); G.audio = { start, setMuted, ctx: () => (started ? ctx : null), get running() { return started; } };
 if (G.params.has('musictest')) start();
 })();

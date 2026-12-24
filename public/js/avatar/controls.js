@@ -1,5 +1,5 @@
 /* =====================================================================
-   game/controls.js - the player: the slow camera tour, walking / flying, zoom, keyboard & mouse
+   avatar/controls.js - the player: the slow camera tour, walking / flying, zoom, keyboard & mouse
    All player state lives in G.player so picking, the HUD and the loop can read it.
    G.controls.step(dt) is run by the game loop every frame.
    ===================================================================== */
@@ -81,7 +81,7 @@ addEventListener('pointerup', e => { if (!P.dragging) return; P.dragging = false
 addEventListener('pointermove', e => { if (!P.locked) G.interact.onHover(e); });
 
 /* ---------- per-frame movement ---------- */
-function zoomStep(dt) { const goal = FOV0 * Math.min(P.zoomK, keys.KeyZ ? .42 : 1); camera.fov += (goal - camera.fov) * Math.min(1, dt * 9); }
+function zoomStep(dt) { const goal = FOV0 * (G.lens ? G.lens() : 1) * Math.min(P.zoomK, keys.KeyZ ? .42 : 1); camera.fov += (goal - camera.fov) * Math.min(1, dt * 9); }
 function collide(nx, nz) {                                                       // slide around houses, trunks, jars...
   for (const o of G.obstacles) {
     if (o.box) { const c = Math.cos(o.yaw), s = Math.sin(o.yaw), dx = nx - o.x, dz = nz - o.z; let lx = dx * c - dz * s, lz = dx * s + dz * c; const bx = o.hw + .45, bz = o.hd + .45;
@@ -102,13 +102,14 @@ function pad() {
   return { mx: dz(gp.axes[0] || 0), my: -dz(gp.axes[1] || 0), lx: dz(gp.axes[2] || 0), ly: dz(gp.axes[3] || 0) };
 }
 function walkStep(dt) {
-  if (G.avatar && !P.fly) {                                               // you walk: human physics in game/avatar.js
+  if (G.avatar && !P.fly) {                                               // you walk: human physics in avatar/ikaw.js
     if (keys.ArrowLeft || keys.KeyQ) P.yaw -= 1.7 * dt; if (keys.ArrowRight || keys.KeyE) P.yaw += 1.7 * dt;
     if (keys.PageUp) P.pitch = clamp(P.pitch - 1.2 * dt, -1.3, 1.3); if (keys.PageDown) P.pitch = clamp(P.pitch + 1.2 * dt, -1.3, 1.3);
     const g = pad(); if (g && (g.lx || g.ly)) { P.yaw += g.lx * 2.6 * dt; P.pitch = clamp(P.pitch + g.ly * 1.8 * dt, -1.3, 1.3); P.lastLook = performance.now(); }
     let fwd = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0), strafe = (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0);
     if (g && (g.mx || g.my)) { fwd = g.my; strafe = g.mx; }                                  // analog: a gentle push walks slowly
-    const runPad = g ? Math.hypot(g.mx, g.my) > .92 : false;
+    const th = G.touch && G.touch.active ? G.touch : null; if (th) { fwd = th.y; strafe = th.x; }   // a thumb on the glass (avatar/touch.js)
+    const runPad = (g ? Math.hypot(g.mx, g.my) > .92 : false) || !!(th && th.run);
     // the camera swings in behind her while she walks forward and you are not looking around yourself (easy steering with WASD alone)
     if (G.avatar.view === 'third' && fwd > .1 && G.avatar.speed > .4 && performance.now() - (P.lastLook || 0) > 1200) { let d = G.avatar.yaw - P.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); P.yaw += d * (1 - Math.exp(-dt * 1.1)); }
     G.avatar.step(dt, { fwd, strafe, run: !!(keys.ShiftLeft || keys.ShiftRight) || runPad, jump: !!P.jump, sit: !!P.sit, crouch: !!keys.KeyC || !!(G.ikaw && G.ikaw.crouchHold), wave: !!keys.KeyG, yaw: P.yaw, pitch: P.pitch }, G.clock); P.jump = false; P.sit = false;

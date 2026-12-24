@@ -6,6 +6,7 @@ for f in .dev.vars .env; do
   if git diff --cached --name-only | grep -qx "$f"; then echo "✗ $f holds secrets and must not be committed (git restore --staged $f)"; exit 1; fi
 done
 node scripts/check-code.mjs || exit 1
+node scripts/manuscript.mjs --check || { echo '  (then: git add docs/manuscript)'; exit 1; }
 if [ -d node_modules ]; then
   npx --no-install eslint --quiet . || { echo "✗ lint found a mistake (npx eslint . to see it)"; exit 1; }
   npm test --silent >/dev/null 2>&1 || { echo "✗ the server tests fail (npm test to see why)"; exit 1; }

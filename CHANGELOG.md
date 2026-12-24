@@ -3,6 +3,13 @@
 What a player (or the person keeping the game running) will notice. Newest first.
 
 ## 2026-12-24
+- **Phones and tablets:** walk with the left thumb, look with the right, tap to pick and talk, buttons for jump, sit, wave and Mata; screens laid out for a phone held either way; its own lighter picture; can be added to the home screen.
+- **Nang Iday, Bebe and Lola Almira have real bodies** in Ikaw's art style, that breathe, talk with their hands and do their chores.
+- **Any avatar can move:** skeletons are recognised by the file's list, by many naming styles, or by shape. Animals step, birds beat their wings, statues float. All of them jump, sit, crouch and wave in their own way.
+- Everyone stands with their feet under them instead of wide apart. The breakfast scene shows both faces.
+- About 5 MB less to download (unused animation clips removed).
+- The manuscript: every line of the story in `docs/manuscript/`, written from the game itself, with a sheet for a Cebuano speaker to check.
+- Fixed: Lola reaches out her hand when she gives you the journal (the line was hidden behind a comment; the check now catches that kind too).
 - Repo reorganised: `src/worker/` (server split by job), `tests/` (server tests, the game in Chrome, the performance budget), `scripts/` (checks, git hook, local server), `docs/` (renders, the first prototype, the new maintenance guide).
 - Checks on every push and pull request (GitHub Actions): code, lint, secret scan, Cloudflare dry run, the game in headless Chrome, and a performance budget per quality level. A nightly run covers every chapter and the live site.
 - A check before each commit on your computer (`npm run hooks`).

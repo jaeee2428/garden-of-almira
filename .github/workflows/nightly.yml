@@ -37,7 +37,7 @@ jobs:
         run: |
           set -e
           SITE=https://garden-of-almira.jadejaena.workers.dev
-          for p in / /js/boot.js /favicon.svg /assets/avatar/ikaw.gltf; do
+          for p in / /js/boot.js /favicon.svg /assets/avatar/ikaw.glb; do
             code=$(curl -s -o /dev/null -w '%{http_code}' "$SITE$p"); echo "$p -> $code"; [ "$code" = 200 ]
           done
           status=$(curl -s "$SITE/api/mangos/status"); echo "login: $status"

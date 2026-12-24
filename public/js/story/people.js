@@ -62,6 +62,7 @@ function person(id, o) {
   return P;
 }
 
+// their bodies (story/people-body.js): the jointed figure above is the acting, the model wears it. Until it has loaded (or if it cannot), the figure itself is shown
 const iday = person('iday', { h: 1.58, skin: [.66, .47, .34], hair: [.12, .1, .09], sole: [.2, .35, .55], dress: [.38, .5, .66], dot: [.92, .86, .74], legTop: .42, headR: .1, bun: true, towel: true, chore: 'wash' });
 const bebe = person('bebe', { h: 1.15, skin: [.7, .5, .36], hair: [.08, .06, .05], sole: [.85, .3, .4], shirt: [.95, .78, .28], shorts: [.72, .2, .2], legTop: .62, headR: .115, bob: true, sleeve: [.95, .78, .28], chore: 'play' });
 G.INFO_OTHER = G.INFO_OTHER || {};

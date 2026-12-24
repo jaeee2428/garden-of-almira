@@ -1,0 +1,4 @@
+Nang Iday, Bebe and Lola Almira (iday.glb, bebe.glb, lola.glb): mixed from "Casual" and "Formal" in the Ultimate Modular Women pack by
+Quaternius (https://quaternius.com/packs/ultimatemodularwomen.html), the pack Ikaw's own model comes from.
+License: CC0 1.0 Universal (public domain) - https://creativecommons.org/publicdomain/zero/1.0/
+Reshaped, with the bun, glasses, panyo and towel added, by scripts/assets/build-people.mjs (Dec 2026). Colours are set in js/story/people-body.js.

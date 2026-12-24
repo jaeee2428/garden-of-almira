@@ -13,6 +13,8 @@ const QC = window.GARDEN_CONFIG.quality, NAMES = ['lite', 'balanced', 'full'];
 const ls = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
 const parse = v => { if (v == null) return -1; v = String(v).toLowerCase(); if (v === 'low') return 0; if (v === 'medium' || v === 'med') return 1; if (v === 'high') return 2; return NAMES.indexOf(v); };
 
+const mobile = params0().has('phone') || /android|iphone|ipad|mobile/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /macintosh/i.test(navigator.userAgent) && screen.width < 1400);
+function params0() { return new URLSearchParams(location.search); }
 function gpuName() {
   try {
     const c = document.createElement('canvas'), gl = c.getContext('webgl2') || c.getContext('webgl');
@@ -27,7 +29,6 @@ function gpuName() {
 // a cautious guess: anything that is not clearly a strong GPU starts lighter (it steps back up if you choose Full)
 function guess(gpu) {
   const g = gpu.toLowerCase(), mem = navigator.deviceMemory || 8, cores = navigator.hardwareConcurrency || 8;
-  const mobile = /android|iphone|ipad|mobile/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /macintosh/i.test(navigator.userAgent) && screen.width < 1100);
   if (g === 'none' || /swiftshader|llvmpipe|softpipe|basic render|microsoft basic|software/.test(g)) return 0;
   if (mobile || mem <= 4) return 0;
   if (/intel/.test(g)) return /iris|arc/.test(g) && cores >= 8 ? 1 : 0;           // HD / UHD Graphics: Lite; Iris Xe / Arc: Balanced
@@ -42,6 +43,7 @@ const params = new URLSearchParams(location.search);
 let level = parse(params.get('q')), source = 'url', gpu = gpuName();
 if (level < 0) { level = parse(ls('almira.quality')); source = 'chosen'; }
 if (level < 0) { const a = parse(ls('almira.quality.auto')), g = guess(gpu); level = a >= 0 ? Math.min(a, g) : g; source = 'auto'; }
-window.GARDEN_QUALITY = Object.assign({ level, name: NAMES[level], source, gpu }, QC.levels[level]);
+window.GARDEN_QUALITY = Object.assign({ level, name: NAMES[level], source, gpu, phone: mobile }, QC.levels[level], mobile && level === 0 ? QC.phone : null);
+if (mobile && level === 0) Object.assign(window.GARDEN_CONFIG.lodTiers[0], QC.phoneTier);     // a phone's Lite: the same garden, drawn a little nearer and sparser
 document.documentElement.dataset.quality = NAMES[level];
 })();

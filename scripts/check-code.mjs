@@ -28,7 +28,7 @@ for (const f of toolJs) { try { execSync(`node --check ${JSON.stringify(f)}`, { 
 for (const f of workerJs) { try { execSync(`node --check --input-type=module`, { input: fs.readFileSync(f), stdio: ['pipe', 'pipe', 'pipe'] }); } catch (e) { problems.push(`${rel(f)}: does not parse: ${String(e.stderr || e.message).split('\n').find(l => /Error/.test(l)) || 'syntax error'}`); } }
 
 // 2. code after a // comment on the same line
-const codeAfter = /[;}{)]\s*[}){]|;\s*(const |let |if \(|for \(|return\b|[A-Za-z_$.[\]]+\s*\(|[A-Za-z_$.]+\s*\+?=[^=])/;
+const codeAfter = /[\w\])]\s+[A-Za-z_$][\w$]*\.[\w$.]+ = [\w$.]+[^;]*;\s*$|[;}{)]\s*[}){]|;\s*(const |let |if \(|for \(|return\b|[A-Za-z_$.[\]]+\s*\(|[A-Za-z_$.]+\s*\+?=[^=])/;
 for (const f of [...gameJs, ...workerJs, ...toolJs]) {
   fs.readFileSync(f, 'utf8').split('\n').forEach((l, n) => {
     let i = l.indexOf('//');

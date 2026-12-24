@@ -54,10 +54,29 @@ There is no build step: what is in `public/` on `main` is what players get, a mi
 ## Updating Babylon.js
 `public/vendor/babylon.js` and the glTF loader are copied in by hand. Update both together on a branch, then run `npm run verify` (every check plus the performance budget) and play a chapter before merging.
 
-## Protecting `main` (recommended, in GitHub settings)
+## Protecting `main` (on since 2026-12-24: the "Protect main" ruleset)
 Settings → Rules → Rulesets → New branch ruleset → target `main`:
 - **Block force pushes** and **Restrict deletions** (keeps history safe).
 - Optionally **Require status checks to pass** (Checks / Code) for pull requests, once you work mostly through pull requests.
+
+## The manuscript (Cebuano and English)
+`docs/manuscript/manuscript.md` is every line of the story in play order; `manuscript-check.csv` is the same as a table to verify. Both are written from the game's files by `npm run manuscript`. After changing any line, run it and commit the result (the checks remind you).
+1. Send the csv to a native Cebuano speaker (it opens in Google Sheets or Excel). They fill in **ok** (yes / no), **correction** and **checked by**. The **question** column points out words we are unsure of (`glossary.json`).
+2. Put the file back in `docs/manuscript/`, change the lines they corrected in the game, and run `npm run manuscript`. Lines marked ok stay ok until their Cebuano changes.
+
+## Verified commits
+Commits are signed with an SSH key, and GitHub shows **Verified** beside them. On your own computer, once:
+```
+ssh-keygen -t ed25519 -C "commit signing" -f ~/.ssh/almira_signing
+git config gpg.format ssh
+git config user.signingkey ~/.ssh/almira_signing.pub
+git config commit.gpgsign true
+pbcopy < ~/.ssh/almira_signing.pub
+```
+Then paste it at https://github.com/settings/ssh/new with **Key type: Signing Key**. Never share or commit the file without `.pub`. If a computer is lost, delete its key on GitHub.
+
+## Phones
+`?phone=1` gives a computer the phone's picture, `?touch=1` its controls. Look at both 844 x 390 and 390 x 844 (Chrome: F12, then the phone icon) after changing any screen. The numbers for phones are `quality.phone` and `quality.phoneTier` in `js/config/settings.js`.
 
 ## Checklist for new content (scenes, mini-games, flowers, people)
 - Story first: every scene opens from something of Lola's and ends back in the garden; the journal records it.

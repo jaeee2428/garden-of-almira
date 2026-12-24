@@ -29,10 +29,10 @@ const MODULES = [
   // 5 · folk-tale lights, then the animals
   'fx/magic', 'fauna/common', 'fauna/chickens', 'fauna/birds', 'fauna/insects', 'fauna/night-glow', 'fauna/animals',
   // 6 · player, interaction, HUD, loop (starts rendering), sound, dev switches
-  'game/controls', 'game/avatar', 'game/avatar-glb', 'game/interaction', 'ui/hud', 'ui/account', 'game/loop', 'audio/soundscape', 'dev/debug',
+  'avatar/skeletons', 'avatar/motion', 'avatar/actions', 'avatar/controls', 'avatar/ikaw', 'avatar/body', 'game/interaction', 'ui/hud', 'ui/account', 'avatar/touch', 'game/loop', 'audio/soundscape', 'dev/debug',
 ];
 // the story (Lola Almira, journal, chapters): on unless ?story=0
-if (STORY) { const only = /[?&]storymods=([^&]*)/.exec(location.search); let sm = ['story/story-data', 'story/story-poems', 'story/cine', 'story/lola', 'story/people', 'story/ikaw-story', 'story/house-story', 'story/house-interior', 'story/memories', 'story/story'];   // &storymods=a,b (dev): load only these story modules
+if (STORY) { const only = /[?&]storymods=([^&]*)/.exec(location.search); let sm = ['story/story-data', 'story/story-poems', 'story/cine', 'story/lola', 'story/people', 'story/people-body', 'story/ikaw-story', 'story/house-story', 'story/house-interior', 'story/memories', 'story/story'];   // &storymods=a,b (dev): load only these story modules
   if (only) sm = sm.filter(m => only[1].split(',').includes(m.split('/')[1])); MODULES.push(...sm); const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/css/story.css'; document.head.appendChild(l); }
 { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/css/ui.css'; document.head.appendChild(l); }   // the look of every screen: always last, after story.css
 if (/[?&]validate=/.test(location.search)) MODULES.push('dev/validate');                  // ?validate=1 : model + UI checks (dev/validate.js, scripts/mac/validate.sh)

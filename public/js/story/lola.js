@@ -105,7 +105,7 @@ cup.setEnabled(false); let sipT = 3;
 L.breakfast = on => { L.atTable = !!on; cup.setEnabled(!!on); };
 L.smell = (dur = 2.4) => { L.smellT = dur; };
 L.clap = () => { L.clapT = 1.3; };
-L.giveBook = cb => { if (L.giving) return; L.giving = 1; book.parent = arms[1].el; book.position.set(-.075, .0, .26); book.rotation.set(1.2, 0, 0);   // resting on her palm, not through it L.reachT = 2.6;
+L.giveBook = cb => { if (L.giving) return; L.giving = 1; book.parent = arms[1].el; book.position.set(-.075, .0, .26); book.rotation.set(1.2, 0, 0); L.reachT = 2.6;   // resting on her palm, not through it
   setTimeout(() => { book.setEnabled(false); L.giving = 2; if (cb) cb(); }, 1900); };
 const _hp = new V3();
 let thread = 0, pause = 0, glance = 0, glanceT = 3;

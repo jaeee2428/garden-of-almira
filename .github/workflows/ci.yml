@@ -31,6 +31,8 @@ jobs:
       - run: npm ci
       - name: Code checks (parse, code hidden after // comments, boot.js manifest, secrets, file sizes)
         run: node scripts/check-code.mjs
+      - name: Manuscript is up to date and every line has English
+        run: node scripts/manuscript.mjs --check
       - name: Lint (mistakes, not style)
         run: npx eslint .
       - name: Server tests (login, saves, avatars)

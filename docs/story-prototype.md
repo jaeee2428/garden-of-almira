@@ -41,7 +41,7 @@ Every subtitle line sets a **talk beat** (`G.talkLine`: who, when it began, a se
 
 ## Files
 `public/js/story/story-data.js` (text), `story-poems.js` (placeholder verses), `cine.js` (camera), `lola.js` (Lola), `ikaw-story.js` (Ikaw's props and poses), `house-story.js` (the house), `story.js` (director + UI), `public/css/story.css`.
-Hooks: `boot.js` loads them only with `?story=1`; `game/interaction.js` asks `G.storyLabel` / `G.storyPick` when they exist; `game/avatar.js` exposes `A.nodes`; `game/avatar-glb.js` exposes `A.glbBone`, `A.interact()` and the `A.afterPose` hook.
+Hooks: `boot.js` loads them only with `?story=1`; `game/interaction.js` asks `G.storyLabel` / `G.storyPick` when they exist; `avatar/ikaw.js` exposes `A.nodes`; `avatar/body.js` exposes `A.glbBone`, `A.interact()` and the `A.afterPose` hook.
 
 ## Pacing: cutscene, play, cutscene (Nov 2026)
 Every day runs the same way, so the player always knows whether they are watching or playing:

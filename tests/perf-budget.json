@@ -1,9 +1,10 @@
 {
-  "_about": "Most a frame may cost at each quality level (the worst of three fixed views), and the most a player downloads. About 8-10% above the numbers on 2026-12-24 (Lite 1.83M triangles, Balanced 3.41M, Full 18.7M; 137 shadow casters, none in Lite). Draw calls are reported but not enforced: on a test machine without a GPU, how many shadow passes get drawn depends on its speed. Raise a limit only on purpose, in the same commit as the change, and say why. Measure: npm run perf -- --record",
+  "_about": "Most a frame may cost at each quality level (the worst of three fixed views), and the most a player downloads. About 8-10% above the numbers on 2026-12-24 (phone 1.17M triangles, Lite 1.83M, Balanced 3.41M, Full 18.7M; 137 shadow casters, none in Lite). Draw calls are reported but not enforced: on a test machine without a GPU, how many shadow passes get drawn depends on its speed. Raise a limit only on purpose, in the same commit as the change, and say why. Measure: npm run perf -- --record",
   "levels": {
+    "phone":    { "triangles": 1300000,  "activeMeshes": 440, "shadowCasters": 0 },
     "lite":     { "triangles": 2000000,  "activeMeshes": 520, "shadowCasters": 0 },
     "balanced": { "triangles": 3700000,  "activeMeshes": 610, "shadowCasters": 150 },
     "full":     { "triangles": 20500000, "activeMeshes": 780, "shadowCasters": 150 }
   },
-  "download": { "totalMB": 20, "scriptsKB": 11000, "modelsMB": 8 }
+  "download": { "totalMB": 17, "scriptsKB": 11000, "modelsMB": 5 }
 }

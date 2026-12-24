@@ -1,0 +1,20 @@
+{
+  "_about": "Words to be careful with. scripts/manuscript.mjs puts the question beside every line that uses the word, so the person checking the Cebuano sees it. 'keep' = agreed spelling and meaning: use these the same way everywhere.",
+  "ask": {
+    "talulot": "talulot is the Tagalog word for petal. Would Cebu say gihay, or simply bulak?",
+    "tukog": "tukog is usually a stick or a leaf midrib. For a flower's stem, is punoan or lindog better?",
+    "pupha": "Is pupha natural for 'pick it'? Or pupoa / kuhaa?",
+    "hikay": "hikay is to arrange or prepare. For threading a garland, is tuhog / tuhoga better?",
+    "gihikay": "hikay is to arrange or prepare. For threading a garland, is gituhog better?",
+    "gipitpit": "pitpit is to pound flat. For pressed (dried) leaves, is gipi-pi / gipug-an / gipreno better?",
+    "sumpa kita": "Tagalog (the legend's own words). Keep it as a quoted phrase?",
+    "mag-ayo-ayo": "Is mag-ayo-ayo clear for 'dresses up'?",
+    "Lola nimo": "Should this be 'ang imong Lola'?",
+    "liko": "Is liko natural for a spiral?"
+  },
+  "keep": {
+    "bulak": "flower", "balak": "poem", "tigmo": "riddle", "pahina": "page", "timailhan": "clue, sign", "lamparilla": "small oil lamp", "papag": "bamboo bench",
+    "tubod": "well, spring", "ganghaan": "gate", "nataran": "yard", "lim-aw": "pond", "baybayon": "shore", "kilumkilom": "dusk", "Buntag": "morning", "Udto": "noon",
+    "Hapon": "afternoon", "Gabii": "night", "mananambal": "traditional healer", "tabi": "excuse me (to the unseen ones)", "Nang": "respectful, for an older woman", "Lola": "grandmother", "day": "dear (short for inday)"
+  }
+}

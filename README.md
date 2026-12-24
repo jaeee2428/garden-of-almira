@@ -84,7 +84,8 @@ Setup:
 - **UI**: no boxes; lettering over the garden in cream and gold (`css/ui.css`, loaded last). The journal is the one paper thing.
 - **Fonts** (self-hosted in `public/fonts`, SIL OFL): Cormorant Garamond, Alegreya Sans, Caveat.
 - **Icon**: a sampaguita, the national flower (`favicon.svg`; `icon-512.png` and `apple-touch-icon.png` show it on the loading screen's night-brown). The loading screen opens it petal by petal.
-- **Ikaw**: Quaternius' Ultimate Modular Women "Formal" (CC0), animated with Quaternius' Universal Animation Library (CC0), retargeted in the browser (`game/avatar-glb.js`). See `assets/avatar/LICENSE.txt`.
+- **Nang Iday, Bebe and Lola Almira**: mixed from the same Quaternius pack (CC0). See `assets/people/LICENSE.txt`.
+- **Ikaw**: Quaternius' Ultimate Modular Women "Formal" (CC0), animated with Quaternius' Universal Animation Library (CC0), retargeted in the browser (`avatar/body.js`). See `assets/avatar/LICENSE.txt`.
 - **Animals**: iro (dog), baka (cow) and kabayo (horse) from Quaternius' Ultimate Animated Animals (CC0, `assets/animals`). The ducks and ducklings, the rooster, five hens and fourteen chicks are built in code.
 - **The garden**: shaped beds with mulch, a stone edge and low foliage; tall plants in the middle, short ones at the edge, the same kind in drifts. The sea uses Gerstner waves on the GPU, and the sailing bangka rides the same waves.
 
@@ -99,6 +100,7 @@ public/              the game exactly as served (paths here are the web addresse
   index.html           markup · css/ the look · fonts/ · favicon.svg (the sampaguita)
   js/boot.js           the load order (one list) · js/cloud-save.js saves with your MANGOs account
   js/config/           every tunable number, quality levels
+  js/avatar/            your body: skeletons, clips, actions, steering by keys, pad or thumbs
   js/engine/ world/ flora/ fauna/ fx/ game/ story/ ui/ audio/ data/ dev/    the game, by job
   flowers/<id>/        each hero flower: its card, its 3D model, its notes and studio renders
   assets/              Ikaw, the animals (3D models and their licences)

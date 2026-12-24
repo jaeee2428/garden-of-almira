@@ -1,0 +1,2 @@
+{ "name": "The Garden of Almira", "short_name": "Almira", "description": "Ang Hardin ni Almira: a Cebuano garden of flowers that heal", "start_url": "/", "display": "fullscreen", "orientation": "any", "background_color": "#150c06", "theme_color": "#17120d",
+  "icons": [{ "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }, { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" }] }

@@ -36,9 +36,9 @@ public/
       wild-plants.js      unlabeled flower-like weeds, chunked + culled
     fauna/                animals: common.js chickens.js birds.js insects.js night-glow.js
     fx/                   particles.js (fireflies, petals), magic.js (parols, orbs, fairy ring, shooting stars)
-    game/                 controls.js (tour/walk/zoom/input), avatar.js (you: body, gait, human physics, 1st/3rd person),
-                          avatar-glb.js (Ikaw's model or your MANGOs avatar, motion retargeting), interaction.js (picking, card, bayong), loop.js
-    story/                Lola Almira, the journal, chapters, people, the house, the fiesta
+    avatar/               your body: which skeleton it has, its clips, actions, steering by keys, pad or thumbs (own README.md)
+    game/                 interaction.js (picking, card, bayong), loop.js
+    story/                Lola Almira, the journal, chapters, people (people-body.js: their models), the house, the fiesta
     ui/hud.js             the pause menu (time, sound, quality, camera, keys) · ui/account.js the MANGOs login link and Lawas (body) choice
     audio/soundscape.js   procedural environmental sound
     dev/debug.js          URL switches for screenshots and tests (inert without them)
@@ -85,7 +85,7 @@ docs/                     this file, MAINTENANCE.md, screens/ + renders/ (pictur
   is thin over the real sand height. Night surf glows faintly (bioluminescence).
 - **Boats:** ride the same wave function the sea shader uses (`G.waveAt`). The beached bangka rests on its keel along
   the real slope of the sand, bow to the sea.
-- **You (game/avatar.js):** acceleration/deceleration, slower uphill, wading slows you and deep water turns you back,
+- **You (avatar/ikaw.js):** acceleration/deceleration, slower uphill, wading slows you and deep water turns you back,
   gravity + jump + landing that bends the knees, inelastic stop with a thud when you walk into something solid. The gait
   phase advances with distance travelled (no foot sliding); every footfall plays the sound of the surface under that foot.
 - **Animals:** the chicken's body, head, tail and wings hang off a torso pivot at hip height,
