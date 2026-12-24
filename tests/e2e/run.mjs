@@ -58,9 +58,11 @@ test('animals', 'animals are solid, chickens scatter, the dog greets and plays',
     if (b.through || b.min < inside) throw new Error(`you walked through the ${name} (closest ${b.min.toFixed(2)} m from its middle)`);
   }
   await page.evaluate(() => { for (const c of G.chicken) { c.state = 'idle'; c.timer = 1; } const c = G.chicken.find(q => q.kind === 'chick'); G.avatar.enter(c.x - 3, c.z, Math.PI / 2); G.player.yaw = Math.PI / 2; });
-  await page.keyboard.down('ShiftLeft'); await page.keyboard.down('KeyW'); await wait(1600);
-  const chick = await page.evaluate(() => G.chicken.find(q => q.kind === 'chick').state); await page.keyboard.up('KeyW'); await page.keyboard.up('ShiftLeft');
-  if (chick !== 'flee') throw new Error('a chased chick did not run (state: ' + chick + ')');
+  await page.keyboard.down('ShiftLeft'); await page.keyboard.down('KeyW');
+  const chickSeen = new Set();                                                                  // watch for a few seconds (machines differ in speed)
+  for (let i = 0; i < 16 && !chickSeen.has('flee'); i++) { await wait(300); chickSeen.add(await page.evaluate(() => G.chicken.find(q => q.kind === 'chick').state)); }
+  await page.keyboard.up('KeyW'); await page.keyboard.up('ShiftLeft');
+  if (!chickSeen.has('flee')) throw new Error('a chased chick did not run (it was: ' + [...chickSeen].join(', ') + ')');
   await page.evaluate(() => { const d = G.animals.find(a => a.kind === 'iro'); d.state = 'idle'; d.timer = 2; d.greetT = 0; G.avatar.enter(d.x + 5, d.z, -Math.PI / 2); G.player.yaw = -Math.PI / 2; });
   await page.keyboard.down('KeyW'); const seen = new Set();
   for (let i = 0; i < 8; i++) { await wait(500); seen.add(await page.evaluate(() => G.animals.find(a => a.kind === 'iro').state)); }
