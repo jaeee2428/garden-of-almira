@@ -72,7 +72,7 @@ Run them yourself with one word each, after `npm install` once:
 The game is not on `*.mangosgo.com`, so it uses MANGOs' OAuth flow:
 1. `/api/mangos/login` makes a one-time nonce and sends the player to the MANGOs login page.
 2. MANGOs returns to `/api/mangos/callback`. The worker checks the nonce and swaps the code for a token on the server, using the client secret.
-3. It reads the player's name, picture and default avatar once, then forgets the token. The game's own login is an encrypted HttpOnly cookie (30 days) holding only the MANGOs user id, name and picture.
+3. It reads the player's name, picture and list of avatars once (log in again, or menu > Lawas > Bag-oha, to read it anew), then forgets the token. The game's own login is an encrypted HttpOnly cookie (30 days) holding only the MANGOs user id, name and picture.
 4. `/api/save` keeps progress in Workers KV (`garden-of-almira-saves`), keyed by MANGOs user id. `/api/mangos/avatar-model` passes the player's avatar model through.
 
 Setup:

@@ -30,7 +30,10 @@ async function fetchMine(id) {
   const r = await fetch(testPath || ('/api/mangos/avatar-model' + (avId && avId !== 'default' ? '?id=' + encodeURIComponent(avId) : '')), { credentials: 'same-origin' });
   if (!r.ok) throw new Error('avatar not available (' + r.status + ')');
   const kind = r.headers.get('X-Avatar-Kind') || (/\.gltf$/i.test(testPath || '') ? 'gltf' : /\.vrm$/i.test(testPath || '') ? 'vrm' : 'glb');
-  const buf = await r.arrayBuffer();
+  // read it piece by piece, so whoever is waiting can see it arrive (ui/wardrobe.js); no news at all for 60 s = give up
+  const total = +(r.headers.get('X-Avatar-Bytes') || 0), rd = r.body.getReader(), bits = []; let got = 0;
+  for (;;) { let to; const { done, value } = await Promise.race([rd.read(), new Promise((_, no) => { to = setTimeout(() => { rd.cancel().catch(() => { }); no(new Error('the download stopped')); }, 60000); })]).finally(() => clearTimeout(to)); if (done) break; bits.push(value); got += value.length; if (G.onBodyLoad) G.onBodyLoad(id, got, total); }
+  const buf = await new Blob(bits).arrayBuffer();
   if (kind === 'gltf') { const js = JSON.parse(new TextDecoder().decode(buf)); fixJson(js); return { data: 'data:' + JSON.stringify(js), ext: '.gltf' }; }
   const dv = new DataView(buf); if (dv.getUint32(0, true) !== 0x46546C67) throw new Error('not a glTF binary');
   const jl = dv.getUint32(12, true), js = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 20, jl))); fixJson(js);
@@ -69,14 +72,17 @@ function activate(body) {
   changed.forEach(fn => { try { fn(body.id); } catch (e) { } });
 }
 // switch bodies while playing: the new one is loaded if needed (a second or two), then takes over where the old one stood
+let asked = 0;                                                                                 // tapping on while one still loads: only the last one asked for takes over
 G.setBody = (which, opts = {}) => {
+  const me = ++asked, mine = b => { if (me === asked) activate(b); }; A.bodyFailed = null; A.bodyWanted = which;
   try { localStorage.setItem(BODY_KEY, which); } catch (e) { }
   if (!opts.quiet && window.AlmiraCloud) window.AlmiraCloud.push();
-  return loadBody(which).then(activate, e => { console.warn('[ikaw] that avatar could not be used, Ikaw instead:', e && e.message); A.bodyFailed = which; return loadBody('ikaw').then(activate); });
+  return loadBody(which).then(mine, e => { console.warn('[ikaw] that avatar could not be used, Ikaw instead:', e && e.message); if (me !== asked) return null; A.bodyFailed = which; return loadBody('ikaw').then(mine); }).finally(() => { if (me === asked) A.bodyWanted = null; });
 };
 G.bodyChoice = choice; G.bodyOf = id => BODIES.get(id) || null; G.loadBody = loadBody;
 G.bodyInfo = () => { const b = BODIES.get(A.bodyId); return Promise.resolve(b ? { id: b.id, kind: b.kind, how: b.how } : null); };   // what kind of body it is (tests, support)
-loadBody(choice()).then(activate, e => { console.warn('[ikaw] your MANGOs avatar could not be used, Ikaw instead:', e && e.message); A.bodyFailed = choice(); return loadBody('ikaw').then(activate); })
+const first = b => { if (!asked) activate(b); };                                                // unless you already picked another one meanwhile
+loadBody(choice()).then(first, e => { console.warn('[ikaw] your MANGOs avatar could not be used, Ikaw instead:', e && e.message); A.bodyFailed = choice(); return loadBody('ikaw').then(first); })
   .catch(e => console.warn('[ikaw] glTF body not loaded, keeping the hand-built one:', e && e.message));
 
 function build(res, custom, id) {
@@ -91,6 +97,7 @@ function build(res, custom, id) {
   const mats = {};
   // per surface: skin with a soft sheen and a warm rim (light scattering through the edges of the face and arms), glossy black hair,
   // matte cotton for the dress, a little shine on the gold and the sandals
+  const SUNNY = .66;                                                                           // the noon sun is almost twice as bright as white: without this her dress and skin burn out to cream
   const LOOK = {
     Skin:      { specular: new B.Color3(.085, .07, .06), power: 28, emissive: new B.Color3(.16, .105, .075), rim: [new B.Color3(1, 1, 1), .4, 2, .62] },
     Red:       { specular: new B.Color3(.38, .33, .3), power: 60, emissive: new B.Color3(.075, .05, .04), rim: [new B.Color3(1, 1, 1), .35, 3, .45] },
@@ -101,7 +108,7 @@ function build(res, custom, id) {
   };
   if (custom) res.meshes.forEach(m => { if (!m.getTotalVertices || !m.getTotalVertices()) return; m.isPickable = false; m.receiveShadows = true; G.cast(m); m.alwaysSelectAsActiveMesh = true; });   // its own colours
   else res.meshes.forEach(m => { if (!m.material) return; const n = m.material.name === 'Red' && /Feet/.test(m.name + (m.parent ? m.parent.name : '')) ? 'Shoes' : m.material.name, L = LOOK[n] || { specular: new B.Color3(.06, .05, .05), power: 18, emissive: new B.Color3(.07, .055, .05) };
-    const mt = mats[n] || (mats[n] = G.mat('ikaw_' + n, { diffuse: COLOURS[n] || (m.material.albedoColor ? m.material.albedoColor.toGammaSpace() : lin('#888888')), specular: L.specular, power: L.power, emissive: L.emissive }));
+    const mt = mats[n] || (mats[n] = G.mat('ikaw_' + n, { diffuse: (COLOURS[n] || (m.material.albedoColor ? m.material.albedoColor.toGammaSpace() : lin('#888888'))).scale(SUNNY), specular: L.specular, power: L.power, emissive: L.emissive }));
     if (L.rim && !mt.emissiveFresnelParameters) { const f = new B.FresnelParameters(); f.bias = L.rim[1]; f.power = L.rim[2]; f.leftColor = L.rim[0]; f.rightColor = L.rim[3] ? new B.Color3(L.rim[3], L.rim[3], L.rim[3]) : B.Color3.Black(); mt.emissiveFresnelParameters = f; }
     if (m.material.sideOrientation !== undefined && m.material.sideOrientation !== null) mt.sideOrientation = m.material.sideOrientation;   // glTF faces wind the other way: keep the loader's setting or she renders inside-out (lit from behind)
     m.material = mt; m.isPickable = false; m.receiveShadows = true; G.cast(m); m.alwaysSelectAsActiveMesh = true; });

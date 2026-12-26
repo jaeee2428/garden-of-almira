@@ -32,12 +32,12 @@ function showBody() {
   bodyName.textContent = bodyLabel(id) + (failed && id === 'ikaw' && failed !== 'ikaw' ? ' (' + bodyLabel(failed) + ' could not load)' : '');
 }
 function stepBody(d) {
-  const now = (G.avatar && G.avatar.bodyId) || 'ikaw', i = Math.max(0, bodies.findIndex(b => b.id === now || (now === 'mangos' && b.def))), next = bodies[(i + d + bodies.length) % bodies.length];
-  if (!next || next.id === now) return; if (G.avatar) G.avatar.bodyFailed = null;
+  const A = G.avatar || {}, now = A.bodyWanted || A.bodyFailed || A.bodyId || 'ikaw', i = Math.max(0, bodies.findIndex(b => b.id === now || (now === 'mangos' && b.def))), next = bodies[(i + d + bodies.length) % bodies.length];   // from the last one asked for, so one that cannot open is passed by
+  if (!next || next.id === now) return;
   bodyName.textContent = next.name + ' …'; G.setBody(next.id);                                // loads it (a second or two the first time), then she becomes it right where she stands
 }
 // the stage where you see each body (ui/wardrobe.js); without a login it shows Ikaw, and how to bring your own
-const see = () => { if (G.wardrobe) G.wardrobe.open(bodies.length ? bodies : [{ id: 'ikaw', name: 'Ikaw' }], { login: !row.hidden && !user }); };
+const see = () => { if (G.wardrobe) G.wardrobe.open(bodies.length ? bodies : [{ id: 'ikaw', name: 'Ikaw' }], { login: row.hidden ? null : user ? 'again' : 'in' }); };
 $('bodysee').onclick = see; bodyRow.hidden = false; showBody(); if (G.onBodyChange) G.onBodyChange(showBody);
 btn.onclick = async () => {
   if (!user) return go();
@@ -56,9 +56,9 @@ btn.onclick = async () => {
     row.hidden = false; title.hidden = false; draw();
     // Lawas (body): walk as Ikaw or as one of your MANGOs avatars; switching happens on the spot (no reload) and is saved with your progress
     const models = (user && user.models) || [];
-    if (user && models.length && G.setBody) {
-      bodies = [{ id: 'ikaw', name: 'Ikaw' }, ...models.map(m => ({ id: 'mangos:' + m.id, name: m.name, def: m.def }))];
-      steps(true); showBody();
+    if (user && G.setBody) {
+      bodies = [{ id: 'ikaw', name: 'Ikaw' }, ...models.map(m => ({ id: 'mangos:' + m.id, name: m.name, def: m.def, twin: m.twin }))];
+      steps(bodies.length > 1); showBody();
       $('bodyprev').onclick = () => stepBody(-1); $('bodynext').onclick = () => stepBody(1);
       if (back === 'in') see();                                                         // just logged in: ask once who walks in the garden
     }

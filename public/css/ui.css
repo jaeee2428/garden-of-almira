@@ -245,6 +245,7 @@ body.story #hint { display: none; }
 #perfcard .row { display: flex; gap: 26px; justify-content: center; } #perfcard button { background: none; border: 0; border-bottom: 1px solid var(--gold); color: var(--cream); font: 600 18px var(--serif); padding: 6px 4px; min-height: 40px; cursor: pointer; }
 .noui #perfcard, .noui #fps, body.cine #fps { display: none; }
 
+@media (max-height: 620px) and (min-height: 481px) { #lawaspick .card img, #lawaspick .card i { height: 76px !important; } #lawaspick .who { bottom: 188px !important; } #lawaspick h3 { font-size: 26px !important; } }
 /* Lawas: choosing who walks, by seeing them (ui/wardrobe.js) */
 #lawaspick { position: fixed; inset: 0; z-index: 41; opacity: 0; pointer-events: none; transition: opacity .4s; color: var(--cream); text-shadow: var(--shadow); text-align: center; touch-action: none; cursor: grab;
   background: linear-gradient(rgba(16,9,4,.62), rgba(16,9,4,.08) 24%, rgba(16,9,4,0) 48%, rgba(16,9,4,.86) 88%); }
@@ -252,15 +253,15 @@ body.story #hint { display: none; }
 #lawaspick .head { position: absolute; top: 22px; left: 0; right: 0; } #lawaspick .head > small { font: 500 11px var(--sans); letter-spacing: .26em; text-transform: uppercase; color: var(--gold); }
 #lawaspick h3 { font: 600 34px var(--serif); margin: 4px 0 0; } #lawaspick p { font: italic 17px var(--serif); color: var(--cream-2); margin: 0; }
 #lawaspick button { background: none; border: 0; color: inherit; cursor: pointer; text-shadow: inherit; }
-#lawaspick .step { position: absolute; top: 44%; font: 400 64px/1 var(--serif); padding: 10px 22px; color: var(--cream); } #lawaspick .step:hover { color: var(--gold); } #lawaspick .prev { left: calc(50% - 300px); } #lawaspick .next { right: calc(50% - 300px); }
+#lawaspick .step { position: absolute; top: 44%; font: 400 64px/1 var(--serif); padding: 10px 22px; color: var(--cream); } #lawaspick .step { z-index: 2; } #lawaspick .foot { z-index: 2; pointer-events: none; } #lawaspick .foot button { pointer-events: auto; } #lawaspick .head, #lawaspick .who { pointer-events: none; }   #lawaspick .step:hover { color: var(--gold); } #lawaspick .prev { left: calc(50% - 300px); } #lawaspick .next { right: calc(50% - 300px); }
 #lawaspick .who { position: absolute; left: 20px; right: 20px; bottom: 232px; } #lawaspick .who b { display: block; font: 600 30px var(--serif); } #lawaspick .who span { font: italic 400 16px var(--serif); color: var(--cream-2); }
 #lawaspick .row { position: absolute; left: 0; right: 0; bottom: 76px; display: flex; gap: 14px; justify-content: safe center; overflow-x: auto; padding: 6px 24px; touch-action: pan-x; scrollbar-width: none; }
 #lawaspick .card { flex: none; width: 92px; padding: 0 0 4px; border-bottom: 2px solid transparent; opacity: .72; transition: opacity .2s, transform .2s; } #lawaspick .card img, #lawaspick .card i { display: grid; place-items: center; width: 92px; height: 112px; object-fit: contain; font: italic 400 44px var(--serif); color: var(--gold); background: radial-gradient(ellipse at 50% 60%, rgba(251,241,220,.2), rgba(251,241,220,0) 70%); }
-#lawaspick .card b { display: block; font: 600 14px var(--serif); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } #lawaspick .card:hover { opacity: 1; } #lawaspick .card.now { opacity: 1; border-bottom-color: var(--gold); transform: translateY(-4px); } #lawaspick .card.now b { color: var(--gold); }
+#lawaspick .card b { display: block; font: 600 14px var(--serif); overflow: hidden; line-height: 1.1; max-height: 2.2em; overflow-wrap: anywhere; } #lawaspick .card:hover { opacity: 1; } #lawaspick .card.now { opacity: 1; border-bottom-color: var(--gold); transform: translateY(-4px); } #lawaspick .card.now b { color: var(--gold); }
 #lawaspick .foot { position: absolute; left: 0; right: 0; bottom: 16px; display: flex; justify-content: center; gap: 46px; } #lawaspick .foot button { font: 600 24px var(--serif); border-bottom: 1.5px solid var(--gold); padding: 0 4px 4px; } #lawaspick .foot small { font: italic 400 15px var(--serif); color: var(--cream-2); }
-#lawaspick.busy .row, #lawaspick.busy .step { opacity: .4; pointer-events: none; }
+#lawaspick.waiting .who span { animation: waitglow 1.4s ease-in-out infinite; } @keyframes waitglow { 50% { opacity: .45; } } #lawaspick .card.bad { filter: grayscale(.8) brightness(.7); }
 #bodysee small { font: italic 400 .85em var(--serif); opacity: .8; } #bodyrow > button#bodysee { white-space: nowrap; }
-body.wardrobe #title, body.wardrobe #st-hud, body.wardrobe #corner, body.wardrobe #st-prompt, body.wardrobe #fps, body.wardrobe #st-sub, body.wardrobe #hint { opacity: 0 !important; pointer-events: none !important; }
+body.wardrobe #bag, body.wardrobe #title, body.wardrobe #st-hud, body.wardrobe #corner, body.wardrobe #st-prompt, body.wardrobe #fps, body.wardrobe #st-sub, body.wardrobe #hint { opacity: 0 !important; pointer-events: none !important; }
 body:has(#lawaspick.on) #title .plate, body:has(#lawaspick.on) #title .foot { opacity: 0; transition: opacity .4s; }
 
 /* English under the Cebuano titles */

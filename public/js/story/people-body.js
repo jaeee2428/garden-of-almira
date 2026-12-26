@@ -13,7 +13,7 @@ const hex = h => B.Color3.FromHexString(h), flat = {};
 // one flat material per colour, lit like Ikaw's: soft skin, matte cotton, a little light of their own that follows the day
 const LOOK = { Skin: [.08, 30, .13], Hair: [.24, 46, .24], Sole: [.12, 24, .04], Eye: [.5, 120, .02], Frame: [.4, 90, .02] };
 function mat(name, colour) { const k = name + colour; if (flat[k]) return flat[k]; const [sp, pw, em] = LOOK[name] || [.04, 14, .075], c = hex(colour);
-  const m = flat[k] = G.mat('people_' + k, { diffuse: c, specular: new B.Color3(sp, sp * .9, sp * .8), power: pw, emissive: c.scale(em * 1.6) }); m._em = m.emissiveColor.clone(); return m; }
+  const m = flat[k] = G.mat('people_' + k, { diffuse: c.scale(.74), specular: new B.Color3(sp, sp * .9, sp * .8), power: pw, emissive: c.scale(em * 1.6) }); m._em = m.emissiveColor.clone(); return m; }
 const glow = S => { const k = .5 + .9 * (1 - (S.night || 0)); for (const n in flat) flat[n].emissiveColor.copyFrom(flat[n]._em).scaleInPlace(k); };
 G.onTime.push(glow);
 

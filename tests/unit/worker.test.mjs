@@ -65,8 +65,8 @@ test('a good login: code swapped on the server with Basic auth, profile and avat
   assert.match(back.headers.get('Location'), /\/\?mangos=in$/);
   assert.match(back.headers.getSetCookie().find(c => c.startsWith('almiraMangos=')), /Max-Age=2592000; HttpOnly; Secure/);
   assert.ok(!cookie.includes('tok'), 'the MANGOs token never goes to the browser');
-  const p = JSON.parse(env.SAVES._m.get('profile:u-1'));
-  assert.deepEqual(p.models.map(m => [m.id, m.name, m.def]), [['9', 'Tawan Nursing Mascot', true], ['7', 'fairy 3d model', false], ['4', 'model', false]]);   // default first, digital twins left out
+  const p = JSON.parse([...env.SAVES._m].find(([k]) => k.startsWith('profile:u-1:'))[1]);
+  assert.deepEqual(p.models.map(m => [m.id, m.name, m.def]), [['9', 'Tawan Nursing Mascot', true], ['7', 'fairy 3d model', false], ['4', 'model', false], ['3', 'twin', false]]);   // the default first, digital twins last
 });
 test('a wrong client secret means no login', async () => {
   const go = await call('/api/mangos/login'), n = new URL(new URL(go.headers.get('Location')).searchParams.get('redirectUrl')).searchParams.get('n');
@@ -76,7 +76,7 @@ test('a wrong client secret means no login', async () => {
 });
 test('who is playing: name, picture and avatar list only (no email, no token)', async () => {
   const { cookie } = await logIn(); const j = await (await call('/api/mangos/me', { cookie })).json();
-  assert.equal(j.user.name, 'Princess Jaena De La Pena'); assert.equal(j.user.models.length, 3); assert.ok(!JSON.stringify(j).includes('private@x'));
+  assert.equal(j.user.name, 'Princess Jaena De La Pena'); assert.equal(j.user.models.length, 4); assert.ok(!JSON.stringify(j).includes('private@x'));
   assert.equal(j.user.avatar, 'https://api.mangos.test/api/v1/user-avatar-images/u-1/p.jpeg');
 });
 test('a tampered or foreign cookie is not a login', async () => {

@@ -2,12 +2,17 @@
 
 What a player (or the person keeping the game running) will notice. Newest first.
 
+## 2026-12-26
+- **Choosing an avatar:** all your MANGOs avatars are listed, digital twins too, and "Bag-oha" fetches the list again after you add one. The arrows keep working while an avatar is still downloading (you see how far it is), go past one that cannot be opened, and are no longer covered by the text on small windows. The row stays where you scrolled it.
+- A new avatar shows right after logging in (it could be missing for a minute before), and avatars that were opened once come much faster.
+- Ikaw and the neighbours keep their colours in the midday sun; her pink dress had burned out to cream.
+
 ## 2026-12-24
 - **Avatars without a skeleton can walk:** a figure that comes as a statue (most generated or scanned models) is studied, given hips, knees, elbows, a head and, if it has them, wings, and then walks, runs, jumps, sits and crouches like everyone. Very heavy files are thinned so the garden stays smooth.
 - **See who walks:** after logging in, or from Menu > Lawas, each body stands in front of you alive, with portraits to pick from. Drag to turn it round.
 - **Crouching and sitting:** feet stay planted and joined to the legs, for every body. A crouch button on phones.
 - Ikaw has red shoes you can see, stands with her legs under her, leans into a start and a turn and settles when she stops.
-- Nang Iday and Lola are Ikaw's size (Bebe is a child, so a head shorter). Softer faces, bigger eyes, warmer smiles, and heads that turn to what the eyes look at.
+- Nang Iday is Ikaw's size (Bebe is a child, so a head shorter). Softer faces, bigger eyes, warmer smiles, and heads that turn to what the eyes look at.
 - **Lighter on phones:** a low-poly garden of their own (a third fewer triangles, a quarter fewer draw calls, about half the processor work per frame). It draws nearer or farther by itself to stay smooth, and remembers.
 - **Controls on phones:** the joystick is always in view, hold ‹ or › to turn, and Menu > Lakaw changes the joystick into four arrows.
 - **Tap the fps number** for a table of how the game runs on your device, with a button to copy it.

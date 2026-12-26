@@ -16,6 +16,9 @@ export async function login(req, env, url) {
   ] });
 }
 
+const profileKey = s => 'profile:' + s.id + (s.v ? ':' + s.v : '');                          // logins from before Dec 26 have no v
+const profile = async (env, s) => (env.SAVES ? JSON.parse(await env.SAVES.get(profileKey(s)) || 'null') : null);
+
 /* 2-4. back from MANGOs */
 export async function callback(req, env, url) {
   const nonce = url.searchParams.get('n'), code = url.searchParams.get('authCode');
@@ -49,12 +52,14 @@ export async function callback(req, env, url) {
   let models = [];
   try {
     const list = avR && avR.ok ? (((await avR.json()).data || {}).Avatars || []) : [];
-    models = list.filter(a => (a.avatarType || 'avatar') === 'avatar' && a.url)
-      .sort((a, b) => (b.isDefault ? 1 : 0) - (a.isDefault ? 1 : 0))
-      .map(a => ({ id: String(a.id), url: abs(env, a.url), name: niceName(a), def: !!a.isDefault }));
+    const twin = a => (a.avatarType || 'avatar') !== 'avatar';                               // digital twins too, after the avatars
+    models = list.filter(a => a.url && a.id !== undefined).sort((a, b) => twin(a) - twin(b) || (b.isDefault ? 1 : 0) - (a.isDefault ? 1 : 0))
+      .map(a => ({ id: String(a.id), url: abs(env, a.url), name: niceName(a), def: !!a.isDefault && !twin(a), ...(twin(a) ? { twin: true } : {}) }));
   } catch (e) { }
-  if (env.SAVES) await env.SAVES.put('profile:' + user.id, JSON.stringify({ ...user, models, model: models[0] || null, at: Date.now() }));
-  const sealed = await seal(env, { ...user, m: models.length, e: Date.now() + DAYS * 864e5 });
+  // each login writes a list of its own: KV may go on answering with an old value for a minute, and then a new avatar would be missing right after logging in
+  const v = Date.now().toString(36) + b64u(crypto.getRandomValues(new Uint8Array(4)));
+  if (env.SAVES) await env.SAVES.put(profileKey({ id: user.id, v }), JSON.stringify({ ...user, models, model: models[0] || null, at: Date.now() }), { expirationTtl: DAYS * 86400 + 3600 });
+  const sealed = await seal(env, { ...user, v, m: models.length, e: Date.now() + DAYS * 864e5 });
   return back(url, 'in', [clearNonce, cookie(SESSION, sealed, DAYS * 86400, '/api')]);
 }
 
@@ -62,8 +67,8 @@ export async function callback(req, env, url) {
 export async function me(req, env) {
   const s = await session(req, env);
   if (!s) return json({ user: null, configured: configured(env) }, 401, readCookie(req, SESSION) ? [bye()] : []);
-  const p = s.m && env.SAVES ? JSON.parse(await env.SAVES.get('profile:' + s.id) || 'null') : null;
-  const models = p && p.models ? p.models.map(m => ({ id: m.id, name: m.name, def: m.def })) : p && p.model ? [{ id: 'default', name: niceName(p.model), def: true }] : [];   // logged in before Dec 22: only the default was kept (log in again for all of them)
+  const p = s.m ? await profile(env, s) : null;
+  const models = p && p.models ? p.models.map(m => ({ id: m.id, name: m.name, def: m.def, ...(m.twin ? { twin: true } : {}) })) : p && p.model ? [{ id: 'default', name: niceName(p.model), def: true }] : [];   // logged in before Dec 22: only the default was kept (log in again for all of them)
   return json({ user: { id: s.id, name: s.name, avatar: s.avatar, model: !!s.m, models }, configured: true, saves: !!env.SAVES });
 }
 
@@ -72,18 +77,18 @@ export async function me(req, env) {
 export async function avatarModel(req, env) {
   const s = await session(req, env);
   if (!s) return json({ error: 'not logged in' }, 401);
-  const p = env.SAVES && JSON.parse(await env.SAVES.get('profile:' + s.id) || 'null');
+  const p = await profile(env, s);
   const want = new URL(req.url).searchParams.get('id'), list = (p && (p.models || (p.model ? [p.model] : []))) || [];
-  const pick = (want && list.find(m => m.id === want)) || list[0];
+  const pick = want ? list.find(m => m.id === want) : list[0];
   if (!pick) return json({ error: 'no avatar' }, 404);
   const u = new URL(pick.url);
   if (u.protocol !== 'https:' && !env.MANGOS_API.startsWith('http://127.0.0.1')) return json({ error: 'bad url' }, 400);   // plain http only for the local test server
-  const r = await fetch(u.toString(), { cf: { cacheTtl: 3600, cacheEverything: true } });
+  const r = await fetch(u.toString(), { cf: { cacheTtlByStatus: { '200-299': 30 * 86400, '400-599': 0 }, cacheEverything: true } });   // MANGOs gives every upload its own address, so a copy never goes stale (its server can take most of a minute)
   const len = +r.headers.get('Content-Length') || 0;
   if (!r.ok || len > 50 * 1024 * 1024) return json({ error: 'could not fetch the avatar' }, 502);
   const kind = /\.vrm$/i.test(u.pathname) ? 'vrm' : /\.gltf$/i.test(u.pathname) ? 'gltf' : 'glb';
-  const head = { 'Cache-Control': 'private, max-age=3600', 'X-Avatar-Kind': kind };
-  if (kind !== 'gltf') return new Response(r.body, { headers: { ...head, 'Content-Type': 'model/gltf-binary' } });
+  const head = { 'Cache-Control': 'private, max-age=86400', 'X-Avatar-Kind': kind };
+  if (kind !== 'gltf') return new Response(r.body, { headers: { ...head, 'Content-Type': 'model/gltf-binary', ...(len ? { 'X-Avatar-Bytes': String(len) } : {}) } });
   const gl = await r.json(); let total = 0;
   const inline = async item => {
     if (!item.uri || item.uri.startsWith('data:')) return;

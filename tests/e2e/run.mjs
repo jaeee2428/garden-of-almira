@@ -176,6 +176,23 @@ test('crouch', 'going down keeps the feet planted and joined; the chooser shows 
   await page.click('#lawaspick .go'); await wait(900); if (!(await page.evaluate(() => !G.wardrobe.isOpen() && G.player.mode === 'walk'))) throw new Error('you cannot leave the chooser'); return errors;
 });
 
+test('chooser', 'every saved avatar is there; the arrows go on while one loads, pass one that fails, and the last one picked wins', async ({ browser, base }) => {
+  const page = await browser.newPage(), errors = []; page.on('pageerror', e => errors.push(e.message)); const J = (r, o) => r.respond({ status: 200, contentType: 'application/json', body: JSON.stringify(o) }), glb = fs.readFileSync(new URL('../../public/assets/animals/kabayo.glb', import.meta.url));
+  await page.setRequestInterception(true); page.on('request', async r => { const u = new URL(r.url()), id = u.searchParams.get('id'); if (!u.pathname.startsWith('/api/')) return r.continue(); if (u.pathname.endsWith('/status')) return J(r, { configured: true }); if (u.pathname.endsWith('/save')) return J(r, { save: null, savedAt: 1 });
+    if (u.pathname.endsWith('/me')) return J(r, { user: { id: 'u', name: 'Test', models: [...['slow', 'broken', 'good'].map((n, i) => ({ id: n, name: n + ' one', def: !i })), ...Array.from({ length: 14 }, (_, i) => ({ id: 'more' + i, name: 'More ' + i }))] }, configured: true, saves: false });
+    if (id === 'slow') await wait(9000); if (id === 'slow' || id === 'good') return r.respond({ status: 200, contentType: 'model/gltf-binary', headers: { 'X-Avatar-Kind': 'glb' }, body: glb }); return r.respond({ status: 502, body: 'no' }); });
+  await page.goto(base + '/?story=0&walk&nomusic=1&q=lite&u=.25&x=-26&z=-2', { waitUntil: 'domcontentloaded' }); await page.waitForFunction('window.G && G.avatar && G.avatar.motion && !document.getElementById("bodynext").hidden && document.getElementById("loading").classList.contains("hide")', { timeout: 180000, polling: 300 });
+  const st = () => page.evaluate(() => ({ now: document.querySelector('.card.now').dataset.id, body: G.avatar.bodyId, n: document.querySelectorAll('.card').length, left: document.querySelector('#lawaspick .row').scrollLeft, say: document.querySelector('.who span').textContent }));
+  const is = async (id, body, what) => { try { await page.waitForFunction((a, b) => document.querySelector('.card.now').dataset.id === a && G.avatar.bodyId === b, { timeout: 40000 }, id, body); } catch { throw new Error(what + ': ' + JSON.stringify(await st())); } };
+  await page.evaluate(() => { localStorage.clear(); document.getElementById('bodysee').click(); }); await wait(1200); if ((await st()).n !== 18) throw new Error('not every avatar is listed: ' + (await st()).n);
+  await page.click('#lawaspick .next'); await page.click('#lawaspick .next'); await is('mangos:broken', 'ikaw', 'going on while one loads'); await wait(800); if (!/could not be opened/.test((await st()).say)) throw new Error('nothing says that it failed');
+  await page.click('#lawaspick .next'); await is('mangos:good', 'mangos:good', 'going past one that failed'); await wait(10000); await is('mangos:good', 'mangos:good', 'a late one took over');
+  await page.click('#lawaspick .prev'); await page.click('#lawaspick .prev'); await is('mangos:slow', 'mangos:slow', 'going back');
+  await page.evaluate(() => { document.querySelector('.card[data-id="mangos:more13"]').click(); }); await wait(2500); if ((await st()).left < 100) throw new Error('the row does not follow to the last one'); await page.evaluate(() => document.querySelector('.card[data-id="mangos:good"]').click()); await is('mangos:good', 'mangos:good', 'picking from the row');
+  await page.click('#lawaspick .go'); await wait(800); const x0 = await page.evaluate(() => [G.avatar.x, G.avatar.z]); await page.keyboard.press('Enter'); await page.keyboard.down('KeyW'); await page.waitForFunction(p => Math.hypot(G.avatar.x - p[0], G.avatar.z - p[1]) > .8, { timeout: 60000 }, x0).catch(() => { throw new Error('the avatar cannot walk after the chooser'); }); await page.keyboard.up('KeyW');
+  if (await page.evaluate(() => G.wardrobe.isOpen())) throw new Error('Enter opened the chooser again'); if (await page.evaluate(() => localStorage.getItem('almira.body')) !== 'mangos:good') throw new Error('the choice was not kept'); return errors;
+});
+
 test('physics', 'loose things fall, roll, float, tip and stop; people and animals are solid and react', async ({ browser, base }) => {
   const { page, errors } = await open(browser, base, 'nomusic=1&hideui&walk&q=lite&u=.25&x=-15&z=0');
   const o = await page.evaluate(async () => {

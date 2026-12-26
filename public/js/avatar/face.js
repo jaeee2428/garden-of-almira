@@ -54,7 +54,7 @@ function eyeMat(iris, haze) { const k = iris + haze; if (eyes[k]) return eyes[k]
   t.update(); const m = eyes[k] = G.mat('eye_' + k, { diffuse: B.Color3.White(), specular: new B.Color3(.55, .55, .55), power: 160, emissive: new B.Color3(.16, .155, .15) }); m.diffuseTexture = t; return m; }
 
 const mats = {};
-const skinMat = side => { const k = 'skin' + side; if (mats[k]) return mats[k]; const m = mats[k] = G.mat('face_' + k, { diffuse: B.Color3.White(), specular: new B.Color3(.085, .07, .06), power: 26, emissive: new B.Color3(.24, .21, .2) });
+const skinMat = side => { const k = 'skin' + side; if (mats[k]) return mats[k]; const m = mats[k] = G.mat('face_' + k, { diffuse: new B.Color3(.86, .86, .86), specular: new B.Color3(.085, .07, .06), power: 26, emissive: new B.Color3(.36, .315, .3) });
   const f = new B.FresnelParameters(); f.bias = .45; f.power = 2.2; f.leftColor = new B.Color3(1, 1, 1); f.rightColor = new B.Color3(.62, .62, .62); m.emissiveFresnelParameters = f; if (side !== undefined) m.sideOrientation = side; const e0 = m.emissiveColor.clone(); G.onTime.push(S => m.emissiveColor.copyFrom(e0).scaleInPlace(.5 + .9 * (1 - (S.night || 0)))); return m; };
 
 /* ---------- build ---------- */
