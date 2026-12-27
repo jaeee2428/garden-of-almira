@@ -101,7 +101,7 @@ function attach({ head, neck, bindOf, look: L, side, size = 1, neckMat }) {
       const uh = t => .0056 * full * hgt(t) * (1 - .28 * ga(t, .17) + .1 * ga(Math.abs(t) - .3, .2)), lh = t => .0072 * full * hgt(t), rr = .003 * rnd;
       for (const [k, b] of [[1, .0004], [.72, .0026], [.35, .0036], [0, .0022]]) row(t => up(t) + uh(t) * k, t => (b + rr) * hgt(t) + .0003);      // upper lip: outer edge -> opening
       for (const [k, b] of [[0, .0024], [.35, .0043], [.75, .0033], [1, .0004]]) row(t => dn(t) - lh(t) * k, t => (b + rr) * hgt(t) + .0003);      // lower lip: opening -> outer edge
-      for (const k of [0, .3, .34, .7, 1]) row(t => up(t) + (dn(t) - up(t)) * k, t => .0012 * hgt(t) * (k < .32 ? 1.2 : .4) + .0002);              // inside: teeth, dark, tongue
+      const te = sm(.12, .4, open); for (const k of [0, .3 * te, .34 * te, .7, 1]) row(t => up(t) + (dn(t) - up(t)) * k, t => .0012 * hgt(t) * (k < .32 * te ? 1.2 : .4) + .0002);   // inside: teeth (only once it is well open: a closed mouth is one clean line), dark, tongue
       return P; };
   const zc = new Map(), surfZc = (x, y) => { const k = Math.round(x * 2000) + '_' + Math.round(y * 2000); let v = zc.get(k); if (v === undefined) zc.set(k, v = surfZ(Math.round(x * 2000) / 2000, Math.round(y * 2000) / 2000)); return v; };   // the skin under the lips, remembered on a half-millimetre grid
   const mouth = (() => { const m = new M(); m.p = mouthPos(0, .3, 0); const rowC = c => { for (let i = 0; i <= MU; i++) m.c.push(...c, 1); }; [mix(lip, skin, .55), lip, mul(lip, 1.02), mul(lip, .72)].forEach(rowC); [mul(lip, .74), mul(lip, 1.1), mul(lip, 1.04), mix(lip, skin, .6)].forEach(rowC); [[.93, .9, .85], [.95, .92, .87], [.2, .06, .06], [.34, .1, .1], [.62, .27, .26]].forEach(rowC);
@@ -131,7 +131,7 @@ function attach({ head, neck, bindOf, look: L, side, size = 1, neckMat }) {
       const ask = q.talk && q.line && /[?]/.test(q.line); PH.stepSpring(bu, (ask ? 1 : 0) + (q.brow || 0) + (q.talk ? .35 * Math.max(0, Math.sin(t * 2.7)) : 0) + 1.4 * Math.max(0, gy.x), 9, .7, dt); PH.stepSpring(bf, q.frown || 0, 8, .9, dt);
       const open = (L.open || 1) - .16 * Math.max(0, sl.x) + .16 * bu.x; for (const e of eye) { e.ball.rotation.set(-gy.x, gx.x, 0); const u0 = -.62 * open - gy.x * .55, lo0 = .5 * open - gy.x * .3 - .12 * Math.max(0, sl.x); e.up.rotation.x = u0 + (.16 - u0) * shut; e.lo.rotation.x = lo0 + (.16 - lo0) * shut * .85; }
       for (const w of brows) { w.n.position.y = w.y + .0042 * bu.x - .003 * bf.x - .0012 * shut; w.n.rotation.z = w.sx * (-.015 - .04 * bu.x + .28 * bf.x - (L.kind || 0)); }
-      const key = Math.round(op.x * 40) + '_' + Math.round(sl.x * 30) + '_' + Math.round(rd.x * 30); if (key !== mouth.key) { mouth.key = key; const P = mouthPos(clamp(op.x, 0, 1.1), clamp(sl.x, -.6, 1.1), clamp(rd.x, 0, 1)), N = []; B.VertexData.ComputeNormals(P, mouth.i, N); mouth.q.updateVerticesData('position', P); mouth.q.updateVerticesData('normal', N); }
+      const key = Math.round(op.x * 40) + '_' + Math.round(sl.x * 30) + '_' + Math.round(rd.x * 30); if (key !== mouth.key) { mouth.key = key; const P = mouthPos(op.x < .06 ? 0 : clamp(op.x, 0, 1.1), clamp(sl.x, -.6, 1.1), clamp(rd.x, 0, 1)), N = []; B.VertexData.ComputeNormals(P, mouth.i, N); mouth.q.updateVerticesData('position', P); mouth.q.updateVerticesData('normal', N); }
     } };
   F.step(1 / 60, {}); return F;
 }
