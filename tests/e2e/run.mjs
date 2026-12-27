@@ -149,7 +149,9 @@ test('faces', 'everyone has a face that blinks, looks and shapes the words; feet
       let lid = -9; f.blinkNow(); for (let i = 0; i < 10; i++) { f.step(1 / 60, {}); lid = Math.max(lid, f.eye[0].up.rotation.x); }
       res[who] = { shut, a, turn: look([.5, 0]) - look([-.5, 0]), lid, parts: f.parts.length }; }
     const b = G.avatar.glbBone, V = BABYLON.Vector3, at = n => b[n].getAbsolutePosition(), leg = ['L', 'R'].map(k => V.Distance(at('LowerLeg.' + k), at('Foot.' + k)) / V.Distance(at('UpperLeg.' + k), at('LowerLeg.' + k)));
-    return { res, leg }; });
+    const broken = G.scene.meshes.filter(m => { const p = m.geometry && m.getVerticesData && m.getVerticesData('position'); return p && p.some(q => !Number.isFinite(q)); }).map(m => m.name), bald = Object.entries(F).filter(([, f]) => !f || !f.parts.some(m => m.name === 'face_hair')).map(q => q[0]);
+    return { res, leg, broken: [...new Set(broken)], bald, tall: Math.max(...G.avatar.face.parts.map(m => (m.refreshBoundingInfo(), m.getBoundingInfo().boundingBox.maximumWorld.y))) - G.avatar.root.position.y }; });
+  if (o.broken.length) throw new Error('shapes with points that are not numbers (they are never drawn): ' + o.broken); if (o.bald.length) throw new Error('no hair: ' + o.bald); if (o.tall < 1.4 || o.tall > 2.05) throw new Error('Ikaw is ' + o.tall + ' m tall');
   for (const [who, f] of Object.entries(o.res)) { if (!f) throw new Error(who + ' has no face'); if (f.a - f.shut < .004) throw new Error(`${who}'s mouth does not open to speak (${f.shut} -> ${f.a})`); if (f.turn < (who === 'lola' ? .12 : .4)) throw new Error(`${who}'s eyes do not turn (${f.turn})`); if (f.lid < 0) throw new Error(`${who} does not blink`); }
   if (o.leg.some(k => k < .9 || k > 1.4)) throw new Error('a foot came away from its leg: ' + o.leg);
   return errors;

@@ -22,10 +22,10 @@ class MB {
     for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const a = base + j * w + i, b = a + 1, c = a + w, d = c + 1; this.i.push(a, b, c, b, d, c); }
     return this;
   }
-  // tube along a polyline: pts [V3], rad(t)->radius, cfn(t,a)->[r,g,b]
+  // tube along a polyline: pts [V3], rad = a number, [start, end] or rad(t)->radius, cfn(t,a)->[r,g,b]
   tube(pts, rad, sides, cfn, M, capEnd) {
     sides = G.LODV ? Math.max(3, Math.round(sides * (G.LODV === 1 ? .7 : .5))) : Math.round(sides * 1.25);
-    const rk = G.LODV === 2 ? 1.5 : G.LODV === 1 ? 1.12 : 1, rad0 = rad; rad = typeof rad0 === 'function' ? t => rad0(t) * rk : [rad0[0] * rk, rad0[1] * rk];
+    const rk = G.LODV === 2 ? 1.5 : G.LODV === 1 ? 1.12 : 1, rad0 = typeof rad === 'number' ? [rad, rad] : rad; rad = typeof rad0 === 'function' ? t => rad0(t) * rk : [rad0[0] * rk, rad0[1] * rk];
     const base = this.n, N = pts.length, T = new V3(), Nn = new V3(), Bn = new V3();
     for (let k = 0; k < N; k++) {
       const a = pts[Math.max(0, k - 1)], b = pts[Math.min(N - 1, k + 1)]; T.copyFrom(b).subtractInPlace(a).normalize();

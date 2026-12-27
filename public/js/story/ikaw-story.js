@@ -130,6 +130,7 @@ K.examine = pos => {                                                       // sh
 };
 let pvx = 0, pvz = 0;
 const q = new B.Quaternion(), yawOf = () => A.yaw;
+const EAR = new V3(-.097, .008, -.016), TUCK = B.Quaternion.RotationYawPitchRoll(.12, .16, 0), earP = new V3(), earS = new V3(), earQ = new B.Quaternion();   // where a pencil sits on a sculpted head
 const place = (m, pos, yaw, pitch, roll) => { m.position.copyFrom(pos); B.Quaternion.RotationYawPitchRollToRef(yaw, pitch, roll, q); m.rotationQuaternion = m.rotationQuaternion || new B.Quaternion(); m.rotationQuaternion.copyFrom(q); };
 
 G.systems.add('ikawStory', (t, dt) => {
@@ -168,8 +169,10 @@ G.systems.add('ikawStory', (t, dt) => {
   const lat = (bagA.x - A.x) * rx + (bagA.z - A.z) * rz, MIN = .27 * (A.root.scaling.x || 1);
   if (lat > -MIN) { bagA.x -= rx * (MIN + lat); bagA.z -= rz * (MIN + lat); }
   place(bayong, bagA, yaw + Math.PI / 2, .1 + clamp(-bagSwZ.a, 0, .45), clamp(bagSw.a, -.5, .5));
-  // pencil behind the right ear (from the head's position and her facing)
-  place(pencil, hands.head.add(new V3(rx * .085 + fx * .005, .02, rz * .085 + fz * .005)), yaw + .35, .15, 0);
+  // pencil behind the right ear (on her own head; for another avatar, from the head's position and her facing)
+  const ear = A.face && A.face.node;
+  if (ear) { ear.computeWorldMatrix(true).decompose(earS, earQ, earP); V3.TransformCoordinatesToRef(EAR, ear.getWorldMatrix(), earP); pencil.position.copyFrom(earP); pencil.rotationQuaternion = pencil.rotationQuaternion || new B.Quaternion(); earQ.multiplyToRef(TUCK, pencil.rotationQuaternion); }
+  else place(pencil, hands.head.add(new V3(rx * .085 + fx * .005, .02, rz * .085 + fz * .005)), yaw + .35, .15, 0);
   // the journal: in both hands while reading, else tucked under the left arm against her side
   const rd = K.read; book.setEnabled(K.book);
   // a barrier for the journal: reading, it rests ABOVE her hands (its underside a finger's width over the higher wrist) and a hand's

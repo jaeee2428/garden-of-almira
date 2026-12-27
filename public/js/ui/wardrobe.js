@@ -29,7 +29,7 @@ async function shoot(body) {
   const cv = document.createElement('canvas'); cv.width = PW; cv.height = PH; const g = cv.getContext('2d'), im = g.createImageData(PW, PH); for (let y2 = 0; y2 < PH; y2++) for (let x = 0; x < PW; x++) { const a = (y2 * PW + x) * 4, b = ((PH - 1 - y2) * PW + x) * 4; for (let j = 0; j < 3; j++) im.data[b + j] = 255 * Math.pow(Math.min(1, px[a + j] / 255 * k), 1 / 2.2); im.data[b + 3] = px[a + 3]; }
   g.putImageData(im, 0, 0); return cv.toDataURL('image/webp', .82);
 }
-const key = id => 'almira.face.5.' + id;
+const key = id => 'almira.face.6.' + id;
 async function keep(id) { if (get(key(id)) || !G.bodyOf(id)) return; for (let i = 0; i < 24 && !G.bodyOf(id).motion && G.bodyOf(id).kind === 'humanoid'; i++) await new Promise(ok => setTimeout(ok, 250)); await new Promise(ok => setTimeout(ok, 500));   // once it stands properly
   const url = await portrait(G.bodyOf(id)).catch(() => null); if (url) { put(key(id), url); faces(); } }
 

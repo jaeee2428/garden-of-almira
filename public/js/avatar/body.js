@@ -13,7 +13,7 @@
 (() => {
 const { B, V3, scene, clamp } = G; const A = G.avatar;
 if (!A || G.params.has('procavatar') || !B.SceneLoader) return;
-const C = G.CONFIG.avatar, HEIGHT = 1.58 * (C.scale || 1) * (G.params.get('story') === '1' ? (C.storyScale || 1) : 1), sm = G.smooth, PH = G.physics;
+const CROWN = 1.838, C = G.CONFIG.avatar, HEIGHT = 1.58 * (C.scale || 1) * (G.params.get('story') === '1' ? (C.storyScale || 1) : 1), sm = G.smooth, PH = G.physics;
 const lin = hex => B.Color3.FromHexString(hex);
 const COLOURS = { Skin: lin(C.skin), Red: lin(C.hair), LimeGreen: lin(C.dress), Gold: lin(C.trim), Brown: lin('#2a1c14'), Shoes: lin(C.shoes) };   // Red = her hair and shoes in this model
 
@@ -94,24 +94,25 @@ function build(res, custom, id) {
   if (custom && sk0.kind !== 'humanoid') return buildFree(res, id, holder, turn, top, sk0);
   res.animationGroups.forEach(g => g.stop());
   // one flat standard material per colour (matches the rest of the garden's lighting), shadows on
-  const mats = {};
+  const mats = {}, C_ = G.CONFIG.avatar;
   // per surface: skin with a soft sheen and a warm rim (light scattering through the edges of the face and arms), glossy black hair,
   // matte cotton for the dress, a little shine on the gold and the sandals
-  const SUNNY = .66;                                                                           // the noon sun is almost twice as bright as white: without this her dress and skin burn out to cream
+  const SUNNY = .86;                                                                           // the same as her face (avatar/face.js); G.softSun keeps the noon sun from burning it out
   const LOOK = {
-    Skin:      { specular: new B.Color3(.085, .07, .06), power: 28, emissive: new B.Color3(.16, .105, .075), rim: [new B.Color3(1, 1, 1), .4, 2, .62] },
+    Skin:      { specular: new B.Color3(.085, .07, .06), power: 28, emissive: new B.Color3(.29, .188, .131), rim: [new B.Color3(1, 1, 1), .45, 2.2, .62] },
     Red:       { specular: new B.Color3(.38, .33, .3), power: 60, emissive: new B.Color3(.075, .05, .04), rim: [new B.Color3(1, 1, 1), .35, 3, .45] },
     Shoes:     { specular: new B.Color3(.3, .24, .22), power: 44, emissive: new B.Color3(.1, .045, .04) },
-    LimeGreen: { specular: new B.Color3(.05, .045, .04), power: 14, emissive: new B.Color3(.08, .06, .055) },
-    Gold:      { specular: new B.Color3(.3, .27, .2), power: 48, emissive: new B.Color3(.07, .06, .04) },
+    LimeGreen: { specular: new B.Color3(.05, .045, .04), power: 14, emissive: new B.Color3(.235, .135, .115) },
+    Gold:      { specular: new B.Color3(.3, .27, .2), power: 48, emissive: new B.Color3(.2, .19, .17) },
     Brown:     { specular: new B.Color3(.2, .17, .14), power: 32, emissive: new B.Color3(.04, .03, .025) },
   };
   if (custom) res.meshes.forEach(m => { if (!m.getTotalVertices || !m.getTotalVertices()) return; m.isPickable = false; m.receiveShadows = true; G.cast(m); m.alwaysSelectAsActiveMesh = true; });   // its own colours
   else res.meshes.forEach(m => { if (!m.material) return; const n = m.material.name === 'Red' && /Feet/.test(m.name + (m.parent ? m.parent.name : '')) ? 'Shoes' : m.material.name, L = LOOK[n] || { specular: new B.Color3(.06, .05, .05), power: 18, emissive: new B.Color3(.07, .055, .05) };
     const mt = mats[n] || (mats[n] = G.mat('ikaw_' + n, { diffuse: (COLOURS[n] || (m.material.albedoColor ? m.material.albedoColor.toGammaSpace() : lin('#888888'))).scale(SUNNY), specular: L.specular, power: L.power, emissive: L.emissive }));
+    G.softSun(mt);
     if (L.rim && !mt.emissiveFresnelParameters) { const f = new B.FresnelParameters(); f.bias = L.rim[1]; f.power = L.rim[2]; f.leftColor = L.rim[0]; f.rightColor = L.rim[3] ? new B.Color3(L.rim[3], L.rim[3], L.rim[3]) : B.Color3.Black(); mt.emissiveFresnelParameters = f; }
     if (m.material.sideOrientation !== undefined && m.material.sideOrientation !== null) mt.sideOrientation = m.material.sideOrientation;   // glTF faces wind the other way: keep the loader's setting or she renders inside-out (lit from behind)
-    m.material = mt; m.isPickable = false; m.receiveShadows = true; G.cast(m); m.alwaysSelectAsActiveMesh = true; });
+    m.material = mt; m.isPickable = false; m.receiveShadows = true; if (n !== 'Gold') G.cast(m); m.alwaysSelectAsActiveMesh = true; });
   // her own soft fill: a warm glow on her surfaces that follows the time of day (a real extra light would recompile every material in the garden)
   const emBase = Object.fromEntries(Object.entries(mats).map(([n, m]) => [n, m.emissiveColor.clone()]));
   const fillK = S => .55 + .9 * (1 - (S.night || 0));
@@ -130,8 +131,9 @@ function build(res, custom, id) {
     turn.metadata = { facing: fwd };
     if (fwd < 0) { turn.rotation.y = Math.PI; updateAll(); } }
   let lo = 1e9, hi = -1e9; res.meshes.forEach(m => { if (!m.getTotalVertices || !m.getTotalVertices()) return; if (custom && m.skeleton) { m.skeleton.prepare(true); m.refreshBoundingInfo({ applySkeleton: true }); } else m.refreshBoundingInfo(); const bb = m.getBoundingInfo().boundingBox; lo = Math.min(lo, bb.minimumWorld.y); hi = Math.max(hi, bb.maximumWorld.y); });
+  if (!custom) hi = lo + CROWN * (A.root.scaling.y || 1);                                                               // her head is sculpted in the game: the body file ends at the shoulders
   // her face (avatar/face.js), or whatever face the player's own avatar came with
-  const C_ = G.CONFIG.avatar, face = custom ? null : G.face.attach({ head: nodesOf('Head'), neck: nodesOf('Neck'), bindOf: G.motion.bindOf(res, top), side: Object.values(mats)[0] && Object.values(mats)[0].sideOrientation, look: { ...C_.face, skin: C_.skin, hair: C_.hair, lips: C_.lips } }), ownFace = custom ? G.face.borrow(res) : null;
+  const face = custom ? null : G.face.attach({ head: nodesOf('Head'), neck: nodesOf('Neck'), bindOf: G.motion.bindOf(res, top), side: Object.values(mats)[0] && Object.values(mats)[0].sideOrientation, neckMat: mats.Skin, look: { ...C_.face, skin: C_.skin, hair: C_.hair, lips: C_.lips } }), ownFace = custom ? G.face.borrow(res) : null;
   const headMeshes = (face ? face.parts : []).concat(res.meshes.filter(m => m.getTotalVertices && m.getTotalVertices() && m.getBoundingInfo().boundingBox.minimumWorld.y > lo + .78 * (hi - lo)));   // head + hair: hidden in first person
   const rs = A.root.scaling.y || 1, base = holder.getAbsolutePosition().y, s = HEIGHT / Math.max(.1, hi - lo); holder.scaling.setAll(s); holder.position.y = -(lo - base) / rs * s;
   const bone = {}; ['Hips', 'Abdomen', 'UpperLeg.L', 'UpperLeg.R', 'LowerLeg.L', 'LowerLeg.R', 'Foot.L', 'Foot.R', 'Torso', 'Chest', 'Neck', 'Head', 'Shoulder.L', 'Shoulder.R', 'UpperArm.L', 'UpperArm.R', 'LowerArm.L', 'LowerArm.R', 'Wrist.L', 'Wrist.R'].forEach(n => bone[n] = nodesOf(n));

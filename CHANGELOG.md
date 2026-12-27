@@ -2,6 +2,12 @@
 
 What a player (or the person keeping the game running) will notice. Newest first.
 
+## 2026-12-27
+- **A new look for Ikaw:** kinder brows, brighter eyes with a fold above them, a fuller smile, a clearer jaw and nose, and her hair swept back into a braid that swings as she moves, with a red gumamela by her ear. Her dress has a smooth bodice, cream piping and a cream band at the hem.
+- **Nang Iday, Bebe and Lola Almira** have new hair in the same style: a bun with a red tie, a bob with a fringe, and a silver bun. No more jagged hairlines or locks across the face.
+- Skin, hair and clothes keep their true colours in full sun and no longer go dark in the shade. Necks join the shoulders without a step.
+- Thin round things that had never been drawn now are: the handles of Ikaw's basket, the pencil behind her ear, stems and ribbons.
+
 ## 2026-12-26
 - **Choosing an avatar:** all your MANGOs avatars are listed, digital twins too, and "Bag-oha" fetches the list again after you add one. The arrows keep working while an avatar is still downloading (you see how far it is), go past one that cannot be opened, and are no longer covered by the text on small windows. The row stays where you scrolled it.
 - A new avatar shows right after logging in (it could be missing for a minute before), and avatars that were opened once come much faster.
