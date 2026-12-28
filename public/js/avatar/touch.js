@@ -2,7 +2,7 @@
    avatar/touch.js - moving and doing things on a phone or tablet
    Left thumb: the joystick waits at the bottom left and comes to the thumb wherever it lands on the left half (a little = walk slowly, all the way = run).
    Right thumb: hold ‹ or › to turn, or drag to look around, tap something to meet it, two fingers to zoom.
-   Prefer buttons? Menu > Lakaw changes the joystick into four arrows: walk, turn left, turn right, step back (hold "walk" and she starts to run).
+   Prefer buttons? Menu > Lakaw changes the joystick into four arrows: walk, turn left, turn right, step back (hold "walk" and Ikaw starts to run).
    Tap the down arrow to crouch, tap it again to stand.
    Buttons at the right: the big one does whatever is in reach (talk, pick, take: the same prompt as Enter / I), then jump, sit when a
    seat is near, wave, and hold "Mata" to smell for flowers.

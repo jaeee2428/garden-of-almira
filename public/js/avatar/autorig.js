@@ -23,6 +23,6 @@ G.autorig = async (res, top) => {
     for (const n of order) { const up = UP[n], p = up ? V(n).subtract(V(up)) : V(n), t = new B.TransformNode('@' + n, scene); t.parent = up ? nodes.find(q => q.name === '@' + up) : base; t.position.copyFrom(p); t.rotationQuaternion = B.Quaternion.Identity(); nodes.push(t); const b = new B.Bone('@' + n, sk, up ? bones[up] : null, B.Matrix.Translation(p.x, p.y, p.z)); b.linkTransformNode(t); bones[n] = b; }
     made.forEach(m => { m.skeleton = sk; m.numBoneInfluencers = 4; }); res.skeletons.push(sk); res.transformNodes.push(...nodes); }
   meshes.forEach(m => { m.material = null; m.dispose(); }); res.meshes.splice(0, res.meshes.length, top, ...made);
-  console.log('[autorig] ' + (R ? 'a skeleton was made: ' + JSON.stringify(R.note) : 'not a figure on two legs') + ' · ' + a.parts.reduce((s, p) => s + p.idx.length / 3, 0) + ' triangles'); return R ? R.note : null;
+  if (R) res.metadata = { ...(res.metadata || {}), rig: R.note }; console.log('[autorig] ' + (R ? 'a skeleton was made: ' + JSON.stringify(R.note) : 'not a figure on two legs') + ' · ' + a.parts.reduce((s, p) => s + p.idx.length / 3, 0) + ' triangles'); return R ? R.note : null;
 };
 })();

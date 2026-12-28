@@ -2,7 +2,7 @@
 
 Every line the player hears or reads in the story, in play order. Written by `npm run manuscript` from the game's files: change the game, not this page.
 
-**409 lines · 0 checked by a Cebuano speaker.** The Cebuano is a draft until each line is marked ok in `manuscript-check.csv`. The poems are placeholders, not Erlinda K. Alburo's.
+**410 lines · 0 checked by a Cebuano speaker.** The Cebuano is a draft until each line is marked ok in `manuscript-check.csv`. The poems are placeholders, not Erlinda K. Alburo's.
 
 ## Titles · what each day is called
 
@@ -1228,6 +1228,9 @@ Every line the player hears or reads in the story, in play order. Written by `np
 
 **Ikaw**: Mingming, gimingaw ka nako?  
 *Mingming, did you miss me?*
+
+**Ikaw**: Humot kaayo. Pero si Lola una.  
+*It smells lovely. But Lola first.*
 
 **Ikaw**: Unsa kaha ni nga bulak? Wala pa ni sa journal.  
 *I wonder what this flower is. It's not in the journal yet.*

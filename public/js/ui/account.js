@@ -34,7 +34,7 @@ function showBody() {
 function stepBody(d) {
   const A = G.avatar || {}, now = A.bodyWanted || A.bodyFailed || A.bodyId || 'ikaw', i = Math.max(0, bodies.findIndex(b => b.id === now || (now === 'mangos' && b.def))), next = bodies[(i + d + bodies.length) % bodies.length];   // from the last one asked for, so one that cannot open is passed by
   if (!next || next.id === now) return;
-  bodyName.textContent = next.name + ' …'; G.setBody(next.id);                                // loads it (a second or two the first time), then she becomes it right where she stands
+  bodyName.textContent = next.name + ' …'; G.setBody(next.id);                                // loads it (a second or two the first time), then Ikaw becomes it right where Ikaw stands
 }
 // the stage where you see each body (ui/wardrobe.js); without a login it shows Ikaw, and how to bring your own
 const see = () => { if (G.wardrobe) G.wardrobe.open(bodies.length ? bodies : [{ id: 'ikaw', name: 'Ikaw' }], { login: row.hidden ? null : user ? 'again' : 'in' }); };

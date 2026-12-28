@@ -1,5 +1,5 @@
 /* =====================================================================
-   avatar/ikaw.js - "Ikaw": you, a young Cebuana in a coral sundress and sandals
+   avatar/ikaw.js - "Ikaw": you, in a coral sundress and sandals
    A properly proportioned 1.58 m human with a jointed skeleton (hips, knees, ankles,
    shoulders, elbows, neck), driven by human physics and a procedural gait:
      physics : acceleration / inertia, slower uphill, wading slows you (deep water stops you), gravity,
@@ -21,7 +21,7 @@ const C = G.CONFIG.avatar, NOOP = new Proxy({}, { get: () => () => { } });
 const sfx = () => G.sfx || NOOP;                                         // no sound module (?nomusic) = silent
 const sm = G.smooth;
 
-/* ---------- the body: a young Filipina (~1.60 m) in a floral sundress; one mesh per bone on a skeleton of transform nodes ---------- */
+/* ---------- the body: about 1.60 m, in a floral sundress; one mesh per bone on a skeleton of transform nodes ---------- */
 const SKIN = rgb(C.skin), HAIR = rgb(C.hair), DRESS = rgb(C.dress), TRIM = rgb(C.trim), SANDAL = rgb(C.sandal), LIP = rgb(C.lips);
 const node = (name, parent, x = 0, y = 0, z = 0) => { const n = new B.TransformNode('av_' + name, scene); n.parent = parent; n.position.set(x, y, z); return n; };
 const meshes = [];
@@ -36,7 +36,7 @@ const bump = (t, c, w) => Math.exp(-(((t - c) / w) ** 2));
 const ell = (mb, x, y, z, rx, ry, rz, n, m, cf) => mb.ellipsoid(x, y, z, rx, ry, rz, n, m, typeof cf === 'function' ? cf : () => cf);
 
 const root = new B.TransformNode('avatar', scene);
-const SCALE = (C.scale || 1) * (G.params.get('story') === '1' ? (C.storyScale || 1) : 1); root.scaling.setAll(SCALE);   // in the story she stands about 1.56 m, beside Lola, Nang Iday and Bebe                               // overall height (1.58 m x scale); everything below is in unscaled body units
+const SCALE = (C.scale || 1) * (G.params.get('story') === '1' ? (C.storyScale || 1) : 1); root.scaling.setAll(SCALE);   // in the story Ikaw stands about 1.56 m, beside Lola, Nang Iday and Bebe                               // overall height (1.58 m x scale); everything below is in unscaled body units
 const pelvis = node('pelvis', root, 0, .86, 0);
 part('hips', pelvis, mb => { ell(mb, 0, 0, -.005, .158, .11, .105, 24, 14, print); ell(mb, 0, .068, 0, .166, .028, .148, 28, 6, TRIM); });   // dress over the hips + white sash
 const spine = node('spine', pelvis, 0, .06, 0);
@@ -65,7 +65,7 @@ const headParts = [
     ell(mb, 0, .083, .089, .0085, .0075, .0075, 10, 8, skinC(1.03));                        // nose tip
     ell(mb, 0, .0645, .083, .0155, .0042, .0058, 14, 6, LIP); ell(mb, 0, .0585, .0815, .0135, .0058, .0065, 14, 6, shade(LIP, 1.1));   // lips
   }),
-  // the eyes on their own node, so she can blink (the node flattens for a few frames every few seconds; the lids are the skin around them)
+  // the eyes on their own node, so Ikaw can blink (the node flattens for a few frames every few seconds; the lids are the skin around them)
   part('eyes', (() => { const n = node('eyes', head, 0, .111, 0); A_eyes = n; return n; })(), mb => {
     for (const sd of [-1, 1]) {
       ell(mb, sd * .028, 0, .077, .0145, .0072, .0062, 14, 8, [.95, .93, .9]);              // eye whites (almond)
@@ -90,14 +90,14 @@ const headParts = [
       const x = sd * (.071 + k * .004), z0 = .028 - k * .012;
       mb.tube([new V3(x * .97, .17, z0 + .004), new V3(x * 1.06, .12, z0), new V3(x * 1.1, .07, z0 - .006), new V3(x * 1.06, .02 - k * .012, z0 - .004)], t => .0085 - .0045 * t, 8, hc, null, true);
     }
-    G.geo.sampaguitaFlower(mb, G.basis(new V3(.55, .3, .25).normalize(), V3.Up(), new V3(.068, .165, .012), 0, 1.6), G.rng(7));                                  // a sampaguita in her hair
+    G.geo.sampaguitaFlower(mb, G.basis(new V3(.55, .3, .25).normalize(), V3.Up(), new V3(.068, .165, .012), 0, 1.6), G.rng(7));                                  // a sampaguita in their hair
     G.geo.sampaguitaFlower(mb, G.basis(new V3(.7, .55, -.1).normalize(), V3.Up(), new V3(.074, .155, -.012), 0, 1.3), G.rng(8));
   }),
 ];
 // long hair: ONE closed volume that starts inside the hair cap at the crown, hugs the back of the head and the nape
-// (no gap, no flat sheet) and falls down her back in soft clumps with uneven tips. Only the part below the nape moves:
+// (no gap, no flat sheet) and falls down their back in soft clumps with uneven tips. Only the part below the nape moves:
 // it bends progressively (more at the tips) from a two-stage pendulum, so it swings, lags and settles like real hair,
-// and it is never allowed to swing into her back.
+// and it is never allowed to swing into their back.
 const HF = { nu: 40, nv: 22, top: .15, nape: .02, bot: -.36, pivot: new V3(0, .02, -.07) };
 const hairShape = v => {                                                            // centre-z, half-width, half-depth of the hair mass at height v (0 crown .. 1 tips)
   const y = HF.top + (HF.bot - HF.top) * v, n = sm(HF.top, HF.nape, y), lo = sm(HF.nape, HF.bot, y);
@@ -163,7 +163,7 @@ G.avatarLegs = [L.leg, Rt.leg];                                                 
 
 /* ---------- the skirt: real cloth, simulated on the CPU (~400 vertices) ----------
    An A-line skirt from the waist to just below the knee. Each frame it is pushed out by the knees, trails behind
-   when she moves (a damped spring on her acceleration), and ripples in the wind. */
+   when Ikaw moves (a damped spring on their acceleration), and ripples in the wind. */
 const SK = { rings: 12, seg: 36, top: .07, hem: -.44, r0: .155, r1: .265 };   // ends just below the knee; a soft A-line, not a bell
 const skirt = (() => {
   const mb = new MB(); mb.grid(SK.seg, SK.rings, (u, v) => { const a = u * 6.283, r = SK.r0 + (SK.r1 - SK.r0) * Math.pow(v, .9); return [Math.sin(a) * r, SK.top + (SK.hem - SK.top) * v, Math.cos(a) * r * .88]; },
@@ -178,7 +178,7 @@ function stepSkirt(dt, t, ax, az, speed) {
   // spring-damper: the hem lags behind acceleration and leans back against the air at speed
   const kx = -ax * .012, kz = -az * .012 - speed * speed * .006; cloth.vx += ((kx - cloth.lx) * 60 - cloth.vx * 9) * dt; cloth.vz += ((kz - cloth.lz) * 60 - cloth.vz * 9) * dt; cloth.lx += cloth.vx * dt; cloth.lz += cloth.vz * dt;
   cloth.hvx += ((kx * 1.25 - cloth.hx) * 30 - cloth.hvx * 6.5) * dt; cloth.hvz += ((kz * 1.25 - cloth.hz) * 30 - cloth.hvz * 6.5) * dt; cloth.hx += cloth.hvx * dt; cloth.hz += cloth.hvz * dt;   // the hem is a softer, slower spring: it trails the waist and swings past
-  const W = G.windState, cy = Math.cos(A.yaw), sy = Math.sin(A.yaw), wlx = (W.dx * cy - W.dz * sy) * W.gain, wlz = (W.dx * sy + W.dz * cy) * W.gain;   // wind in her frame
+  const W = G.windState, cy = Math.cos(A.yaw), sy = Math.sin(A.yaw), wlx = (W.dx * cy - W.dz * sy) * W.gain, wlz = (W.dx * sy + W.dz * cy) * W.gain;   // wind in their frame
   const knees = [L.leg, Rt.leg].map((lg, k) => { const th = lg.hip.rotation.x, sh = lg.knee.rotation.x; return { x: (k ? 1 : -1) * .08, kz: -.41 * Math.sin(th), ky: -.03 - .41 * Math.cos(th), az: -.41 * Math.sin(th) - .395 * Math.sin(th + sh), ay: -.03 - .41 * Math.cos(th) - .395 * Math.cos(th + sh) }; });
   const p = skirt.pos, n1 = SK.seg + 1;
   for (let j = 0; j <= SK.rings; j++) { const v = j / SK.rings, y = SK.top + (SK.hem - SK.top) * v, rb = SK.r0 + (SK.r1 - SK.r0) * Math.pow(v, .9), vv = Math.pow(v, 1.6);
@@ -210,7 +210,7 @@ const A = G.avatar = {
   root, head,
 };
 const hot = { pos: new V3(), r: 0, kind: 'ikaw' }; G.hot.push(hot);
-// the ground under her: the terrain, or a floor / stair / balcony someone registered (G.walkH(x, z, currentY) -> height); outdoors this is just hFn
+// the ground under them: the terrain, or a floor / stair / balcony someone registered (G.walkH(x, z, currentY) -> height); outdoors this is just hFn
 const gH = (x, z) => G.walkH ? G.walkH(x, z, A.y) : hFn(x, z);
 A.nodes = { root, pelvis, spine, neck, head, armL: L.arm, armR: Rt.arm, legL: L.leg, legR: Rt.leg };   // the hand-built skeleton, for props and poses layered on by other modules (story/ikaw-story.js)
 
@@ -246,7 +246,7 @@ function collide(x, z, r) {                                            // slide 
 A.enter = (x, z, yaw) => { A.x = x; A.z = z; A.y = gH(x, z); A.vx = A.vz = A.vy = 0; A.yaw = yaw; A.grounded = true; A.active = true; root.setEnabled(true); A.setView(A.view); };
 A.exit = () => { A.active = false; root.setEnabled(false); hot.r = 0; G.windState.contact = 0; };
 A.procMeshes = meshes;                                                              // the hand-built body; hidden once the glTF body (avatar/body.js) is ready
-A.setView = v => { A.view = v; headParts.forEach(m => m.setEnabled(v === 'third' && !A.glb)); if (A.onView) A.onView(v); hot.r = v === 'third' ? .5 : 0; G.windState.playerR = 1.3; };
+A.setView = v => { A.view = v; headParts.forEach(m => m.setEnabled(v === 'third' && !A.glb && !A.waitBody)); if (A.onView) A.onView(v); hot.r = v === 'third' ? .5 : 0; G.windState.playerR = 1.3; };
 
 /* ---------- physics + gait, once per frame while walking ---------- */
 let lastStepSin = [0, 0], rustleT = 0, frame = 0; const hairSw = G.physics.pendulum(), hairSwZ = G.physics.pendulum(), trail = [];
@@ -322,7 +322,7 @@ A.step = (dt, inp, t) => {
   pelvis.position.y = .86 - .83 * .7 * (1 - Math.cos(A.amp * s1)) * (1 - runK) + .035 * runK * Math.cos(2 * A.phase) * m - .17 * Math.max(0, A.land) - .03 * runK + (A.grounded ? 0 : .05);
   pelvis.position.x = .02 * s1 * m * (1 - runK); pelvis.rotation.y = .09 * s1 * m; pelvis.rotation.z = .055 * s1 * m * (1 - runK); spine.rotation.z = -.045 * s1 * m * (1 - runK); spine.rotation.y = -.14 * s1 * m;
   spine.rotation.x = .03 + .15 * runK * m + .25 * A.land + .012 * breathe + (A.bump > 0 ? -.12 * A.bump : 0);
-  // idle: every few seconds she shifts her weight to the other hip and now and then glances around (eased, not linear)
+  // idle: every few seconds Ikaw shifts their weight to the other hip and now and then glances around (eased, not linear)
   if (m < .05 && A.grounded) { idle.t += dt; if (idle.k >= 1 && idle.t > 3.5 + 2.5 * Math.abs(Math.sin(t * 7.1))) { idle.t = 0; idle.from = idle.shift; idle.side = -idle.side; idle.to = idle.side; idle.k = 0; }
     if (idle.gk >= 1 && Math.sin(t * .37) > .985) { idle.gFrom = idle.glance; idle.gTo = Math.abs(idle.glance) > .05 ? 0 : (Math.sin(t * 3.3) > 0 ? .45 : -.45); idle.gk = 0; } }
   else { idle.t = 0; if (Math.abs(idle.to) > 0) { idle.from = idle.shift; idle.to = 0; idle.k = 0; } if (Math.abs(idle.gTo) > 0) { idle.gFrom = idle.glance; idle.gTo = 0; idle.gk = 0; } }
@@ -364,11 +364,11 @@ A.step = (dt, inp, t) => {
   // anticipation: in third person the head turns toward where you are about to go before the body follows
   const lookT = A.view === 'third' ? clamp(dy * .8, -.6, .6) + idle.glance : 0;
   head.rotation.y = -spine.rotation.y * .8 + PH.stepSpring(lookY, lookT, 10, .9, dt);
-  // ---- cloth and hair follow the body: skirt (spring + knees + wind), long hair (a pendulum on her head)
+  // ---- cloth and hair follow the body: skirt (spring + knees + wind), long hair (a pendulum on their head)
   const idt = 1 / Math.max(dt, 1e-3), awx = (A.vx - pvx) * idt, awz = (A.vz - pvz) * idt, cyw = Math.cos(A.yaw), syw = Math.sin(A.yaw);
   const alx = awx * cyw - awz * syw, alz = awx * syw + awz * cyw; if (!A.glb) stepSkirt(dt, t, clamp(alx, -12, 12), clamp(alz, -12, 12), hv);   // the glTF body has its own dress
   const Wd = G.windState, wBack = -(Wd.dx * syw + Wd.dz * cyw) * Wd.gain;
-  const tilt = spine.rotation.x + head.rotation.x + leanF.x;                        // how far her head is pitched: the hair keeps hanging down
+  const tilt = spine.rotation.x + head.rotation.x + leanF.x;                        // how far their head is pitched: the hair keeps hanging down
   const hx = G.physics.stepPendulum(hairSw, 30, clamp(alz, -12, 12) * 1.1 + hv * hv * .8 + wBack * 2 + Math.sin(2 * A.phase) * m * 2.4 - (A.grounded ? 0 : A.vy * 1.6), 4.2, dt);
   const hz = G.physics.stepPendulum(hairSwZ, 30, -clamp(alx, -12, 12) * .9 + Math.sin(A.phase) * m * 1.2, 4.2, dt);
   const htx = PH.stepSpring(hairTip, hx, 14, .45, dt) - hx, htz = PH.stepSpring(hairTipZ, hz, 14, .45, dt) - hz;   // the tips lag the upper hair (follow-through)
@@ -388,8 +388,8 @@ A.step = (dt, inp, t) => {
   // balance: the whole body leans into its acceleration (forward when starting, back when braking, into turns); springs give follow-through
   const g = C.gravity, bankT = A.grounded ? clamp(-.55 * Math.atan(clamp(alx, -12, 12) / g), -.16, .16) : 0, pitchT = A.grounded ? clamp(.35 * Math.atan(clamp(alz, -12, 12) / g), -.1, .12) : 0;
   root.position.set(A.x, A.y, A.z); root.rotation.set(PH.stepSpring(leanF, pitchT, 9, .75, dt), A.yaw, PH.stepSpring(leanS, bankT, 9, .75, dt));
-  if (A.seat && A.hamSway) { const { a: sw, h } = A.hamSway, st = A.seat, cy = Math.cos(A.yaw), sy = Math.sin(A.yaw);   // the duyan swings about the line between the palms (world z): carry her with it
-    if (st.lounge) { const r = .6 * EZ.inOutSine(clamp(A.sitK || 0, 0, 1)), hp = Math.max(.2, st.y - A.y);           // lying back in it: recline about her hips (the root is at her feet, so shift it to keep the hips on the cloth)
+  if (A.seat && A.hamSway) { const { a: sw, h } = A.hamSway, st = A.seat, cy = Math.cos(A.yaw), sy = Math.sin(A.yaw);   // the duyan swings about the line between the palms (world z): carry them with it
+    if (st.lounge) { const r = .6 * EZ.inOutSine(clamp(A.sitK || 0, 0, 1)), hp = Math.max(.2, st.y - A.y);           // lying back in it: recline about their hips (the root is at their feet, so shift it to keep the hips on the cloth)
       root.rotation.x -= r; root.position.x += sy * hp * Math.sin(r); root.position.z += cy * hp * Math.sin(r); root.position.y += hp * (1 - Math.cos(r)); }
     root.position.x += h * Math.sin(sw); root.position.y += h * (1 - Math.cos(sw)); root.rotation.z += sw * cy; root.rotation.x += sw * -sy; }
   else A.hamSway = null;
@@ -410,7 +410,7 @@ A.placeCamera = (dt, yaw, pitch) => {
     camera.position.copyFrom(_eye); camera.rotation.set(pitch, yaw, 0);
   } else {
     const T = C.third, p = clamp(pitch, -.55, 1.0); _tgt.set(A.x, A.y + 1.45, A.z);
-    if (G.params.has('face')) { const d = parseFloat(G.params.get('face')) || 1.1, a = A.yaw + (G.params.has('facea') ? parseFloat(G.params.get('facea')) : .35); camera.position.set(A.x + Math.sin(a) * d, A.y + 1.5, A.z + Math.cos(a) * d); camera.setTarget(new V3(A.x, A.y + 1.38 - d * .12, A.z)); return; }   // dev: look at her from the front
+    if (G.params.has('face')) { const d = parseFloat(G.params.get('face')) || 1.1, a = A.yaw + (G.params.has('facea') ? parseFloat(G.params.get('facea')) : .35); camera.position.set(A.x + Math.sin(a) * d, A.y + 1.5, A.z + Math.cos(a) * d); camera.setTarget(new V3(A.x, A.y + 1.38 - d * .12, A.z)); return; }   // dev: look at them from the front
     _cam.set(_tgt.x - Math.sin(yaw) * Math.cos(p) * T.dist, _tgt.y + Math.sin(p) * T.dist + T.height, _tgt.z - Math.cos(yaw) * Math.cos(p) * T.dist);
     _cam.y = Math.max(_cam.y, hFn(_cam.x, _cam.z) + .35);                                              // never under the ground
     if (G.camLimit) G.camLimit(_cam, _tgt);                                                           // indoors: keep the camera inside the room, under the ceiling

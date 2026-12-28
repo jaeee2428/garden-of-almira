@@ -50,7 +50,7 @@ function faces(move) {
   for (const bt of $('.row').children) { const id = bt.dataset.id, on = id === cur, pic = get(key(id)), was = bt.firstChild; if (pic && was.tagName !== 'IMG') { const i = new Image(); i.alt = ''; i.src = pic; was.replaceWith(i); }
     bt.classList.toggle('now', on); bt.classList.toggle('bad', !!note[id]); bt.setAttribute('aria-selected', on); if (on && move) bt.scrollIntoView({ block: 'nearest', inline: 'center', behavior: move === 'jump' ? 'auto' : 'smooth' }); }
   const me = list.find(b => b.id === cur) || list[0], body = G.bodyOf(cur); $('.who b').textContent = me ? me.name : 'Ikaw';
-  $('.who span').textContent = note[cur] || (A.bodyId !== cur ? 'nagpangandam … getting ready' : cur === 'ikaw' ? "Lola Almira's granddaughter" : (me && me.twin ? 'your digital twin: ' : '') + (body && body.kind === 'humanoid' ? (body.made ? 'came as a statue; the garden gave it a skeleton, so it walks, runs and crouches' : 'walks, runs, sits and waves') : body && body.kind === 'creature' ? 'moves on its own legs, wings or back' : 'floats, leans and hops'));
+  $('.who span').textContent = note[cur] || (A.bodyId !== cur ? 'nagpangandam … getting ready' : cur === 'ikaw' ? "Lola Almira's grandchild" : (me && me.twin ? 'your digital twin: ' : '') + (body && body.kind === 'humanoid' ? (body.made ? 'came as a statue; the garden gave it a skeleton, so it walks, runs and crouches' : 'walks, runs, sits and waves') : body && body.kind === 'creature' ? 'moves on its own legs, wings or back' : 'floats, leans and hops'));
   $('.prev').hidden = $('.next').hidden = list.length < 2; el.classList.toggle('waiting', A.bodyId !== cur && !note[cur]);
 }
 G.onBodyLoad = (id, got, total) => { if (open && id === cur && A.bodyId !== cur) $('.who span').textContent = 'nagpangandam … getting ready · ' + (total ? Math.min(99, Math.round(got / total * 100)) + '%' : (got / 1e6).toFixed(1) + ' MB'); };
@@ -60,7 +60,7 @@ function choose(id) { if (id === cur && !note[id]) return; const me = ++pick, b 
 const go = d => { if (list.length > 1) choose(list[(Math.max(0, list.findIndex(b => b.id === cur)) + d + list.length) % list.length].id); };
 
 /* ---------- the stage ---------- */
-G.systems.add('wardrobeBody', (t, dt) => { if (open) A.step(dt, { fwd: 0, strafe: 0, wave: wave > 0, yaw: A.yaw, pitch: 0 }, t); wave = Math.max(0, wave - dt); }, { order: 5 });   // she stands, breathes and waves
+G.systems.add('wardrobeBody', (t, dt) => { if (open) A.step(dt, { fwd: 0, strafe: 0, wave: wave > 0, yaw: A.yaw, pitch: 0 }, t); wave = Math.max(0, wave - dt); }, { order: 5 });   // Ikaw stands, breathes and waves
 G.systems.add('wardrobe', (t, dt) => { if (!open) return; const y = A.stageYaw + (turn += spin * dt), tall = innerHeight > innerWidth, d = tall ? 5.2 : innerHeight < 480 ? 4.5 : 5.3, h = 1.62 * (G.CONFIG.avatar.scale || 1);
   camera.minZ = .05; camera.fov = tall ? .8 : .66; camera.position.set(A.x + Math.sin(y) * d, Math.max(A.y + h * .55, G.hFn(A.x + Math.sin(y) * d, A.z + Math.cos(y) * d) + .3), A.z + Math.cos(y) * d); camera.setTarget(new V3(A.x, A.y + h * (tall ? .3 : innerHeight < 480 ? .42 : .33), A.z)); }, { order: 997 });
 // from which side is nothing growing between you and them?

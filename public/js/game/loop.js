@@ -88,7 +88,7 @@ function onReady(why) {
   const t = $('title'), b = $('begin'), c = $('cont');
   if (saved && saved.met) { c.hidden = false; b.innerHTML = 'Bag-ong sugod <small>new game</small>'; b.classList.add('quiet'); c.onclick = () => G.begin(); b.onclick = () => { try { localStorage.removeItem('almira.story'); localStorage.removeItem('almira.bayong'); localStorage.setItem('almira.savedAt', String(Date.now())); } catch (e) { } if (window.AlmiraCloud) window.AlmiraCloud.push(); setTimeout(() => location.reload(), 400); }; setTimeout(() => c.focus(), 50); }
   else { b.onclick = () => G.begin(); setTimeout(() => b.focus(), 50); }
-  t.classList.add('ready');
+  Promise.race([G.bodyReady || Promise.resolve(), new Promise(ok => setTimeout(ok, 20000))]).then(() => t.classList.add('ready'));   // "begin" appears once you have a body to walk in
 }
 // G.begin: the start screen fades, the HUD comes in, and whoever waited for the player (the story) starts
 const beginCbs = []; G.began = false;

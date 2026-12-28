@@ -63,7 +63,7 @@ addEventListener('keydown', e => {
     case 'Space': e.preventDefault(); if (P.mode === 'walk' && !P.fly) P.jump = true; if (P.mode === 'tour') { P.tourPaused = !P.tourPaused; flash(P.tourPaused ? 'tour paused (Space to continue)' : 'tour playing'); } break;
     case 'KeyH': document.body.classList.toggle('noui'); break;
     case 'KeyK': case 'Slash': G.hud.toggleKeys(); break;
-    case 'Escape': if (G.hud.keysOpen()) G.hud.hideKeys(); else if (!document.querySelector('#st-journal.on,#st-tell.on,#st-poem.on,#st-garland.on,#st-end.on') && document.body.classList.contains('playing')) G.hud.toggleMenu(); break;
+    case 'Escape': if (performance.now() - escByLock < 600) break; if (G.hud.keysOpen()) G.hud.hideKeys(); else if (canMenu()) G.hud.toggleMenu(); break;
     case 'KeyP': $('autotime').click(); flash(G.autoTime ? 'time is passing' : 'time stands still'); break;
     case 'Comma': case 'BracketLeft': G.hud.setTime(G.timeU - .05); break;
     case 'Period': case 'BracketRight': G.hud.setTime(G.timeU + .05); break;
@@ -73,6 +73,11 @@ addEventListener('keyup', e => { keys[e.code] = false; });
 
 /* ---------- mouse: look, click, hover, wheel zoom ---------- */
 canvas.addEventListener('wheel', e => { e.preventDefault(); P.zoomK = clamp(P.zoomK * Math.exp(e.deltaY * .0012), .2, 1); if (P.zoomK > .97) P.zoomK = 1; }, { passive: false });
+// Esc while the mouse is held by the game: the browser keeps that key for itself (it only lets the mouse go, and the page never hears it).
+// So a release we did not ask for opens the menu, as Esc does everywhere else. The game's own releases (menu, journal, scenes) say so first.
+const canMenu = () => !document.querySelector('#st-journal.on,#st-tell.on,#st-poem.on,#st-garland.on,#st-end.on,#lawaspick.on') && document.body.classList.contains('playing') && !document.body.classList.contains('cine');
+let escByLock = -1e9, ownRelease = 0; const exitLock = document.exitPointerLock.bind(document); document.exitPointerLock = () => { ownRelease = performance.now(); exitLock(); };
+document.addEventListener('pointerlockchange', () => { if (P.locked && !document.pointerLockElement && performance.now() - ownRelease > 400 && document.hasFocus() && canMenu() && !document.body.classList.contains('menu')) { escByLock = performance.now(); G.hud.toggleMenu(); } });
 document.addEventListener('pointerlockchange', () => { P.locked = document.pointerLockElement === canvas; $('reticle').style.display = P.locked ? 'block' : 'none'; if (!P.locked) $('tip').style.opacity = 0; });
 addEventListener('mousemove', e => { if (P.mode === 'walk' && (P.locked || P.dragging)) { P.yaw += (e.movementX || 0) * .0022; P.pitch = clamp(P.pitch + (e.movementY || 0) * .0022, -1.3, 1.3); if (e.movementX || e.movementY) P.lastLook = performance.now(); } });
 let downX = 0, downY = 0;
@@ -111,7 +116,7 @@ function walkStep(dt) {
     const th = G.touch && G.touch.active ? G.touch : null; if (th) { fwd = th.y; strafe = th.x; }   // a thumb on the glass (avatar/touch.js)
     if (G.touch && G.touch.spin) { P.yaw += G.touch.spin * 2 * dt; P.lastLook = performance.now(); }      // the ‹ › arrows on the glass
     const runPad = (g ? Math.hypot(g.mx, g.my) > .92 : false) || !!(th && th.run);
-    // the camera swings in behind her while she walks forward and you are not looking around yourself (easy steering with WASD alone)
+    // the camera swings in behind them while Ikaw walks forward and you are not looking around yourself (easy steering with WASD alone)
     if (G.avatar.view === 'third' && fwd > .1 && G.avatar.speed > .4 && performance.now() - (P.lastLook || 0) > 1200) { let d = G.avatar.yaw - P.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); P.yaw += d * (1 - Math.exp(-dt * 1.1)); }
     G.avatar.step(dt, { fwd, strafe, run: !!(keys.ShiftLeft || keys.ShiftRight) || runPad, jump: !!P.jump, sit: !!P.sit, crouch: !!keys.KeyC || !!(G.ikaw && G.ikaw.crouchHold), wave: !!keys.KeyG, yaw: P.yaw, pitch: P.pitch }, G.clock); P.jump = false; P.sit = false;
     G.walkSpeed = G.avatar.speed; G.avatar.placeCamera(dt, P.yaw, P.pitch); return;

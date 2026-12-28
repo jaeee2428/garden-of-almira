@@ -75,5 +75,31 @@ function freeBody({ A, live, res, sk, turn, s }) {
   };
   return { step, pose, own };
 }
-G.actions = { turner, point, freeBody };
+/* joint limits: what a skeleton can do. Every bone may turn only so far from how it is when the body stands still (the first frame of its idle clip; before that, the model's own pose). Past about two
+   thirds of its range a turn is eased in (never a hard stop, which would make a limb freeze at the end of each swing), so a run's stride
+   becomes a jog's, and a skeleton made by avatar/autorig.js stays inside the angles its skin can follow without tearing or folding.
+   Ranges in radians from rest: { bone: [normal, wide] }; `wide` applies while a clip that needs it plays (wave, jump, reach, dance).
+     limits(bone, PROFILE) -> apply(open)      open 0..1: how far the wide ranges are allowed (body.js passes the weight of those clips) */
+const LIMITS = {
+  // a person with a skeleton of their own (Ikaw, rigged MANGOs avatars): a garden jog, not a sprint; anything human beyond that only for the clips that need it
+  human: { 'UpperLeg.L': [.62, 2.1], 'UpperLeg.R': [.62, 2.1], 'LowerLeg.L': [1.9, 2.4], 'LowerLeg.R': [1.9, 2.4], 'UpperArm.L': [1.15, 3.1], 'UpperArm.R': [1.15, 3.1], 'LowerArm.L': [1.9, 2.6], 'LowerArm.R': [1.9, 2.6],
+    Abdomen: [.35, .7], Torso: [.3, .6], Chest: [.35, .7], Neck: [.45, .8], Head: [.6, .9] },
+  // a figure that came without one (a statue, a scan): its skin follows small turns well and large ones badly (it was never made to bend)
+  made: { 'UpperLeg.L': [.5, .9], 'UpperLeg.R': [.5, .9], 'LowerLeg.L': [.95, 1.5], 'LowerLeg.R': [.95, 1.5], 'Foot.L': [.35, .5], 'Foot.R': [.35, .5], 'UpperArm.L': [.5, 1.9], 'UpperArm.R': [.5, 1.9],
+    'LowerArm.L': [.8, 1.4], 'LowerArm.R': [.8, 1.4], 'Wrist.L': [.4, .6], 'Wrist.R': [.4, .6], Abdomen: [.16, .3], Torso: [.14, .25], Chest: [.18, .3], Neck: [.25, .4], Head: [.4, .6] },
+};
+LIMITS.skirt = { ...LIMITS.made, 'UpperLeg.L': [.38, .7], 'UpperLeg.R': [.38, .7] };   // one piece from the waist down: the legs inside it step shorter still
+function limits(bone, profile) {
+  const P = LIMITS[profile] || LIMITS.human, list = Object.entries(P).filter(([n]) => bone[n]).map(([n, r]) => { const b = bone[n]; if (!b.rotationQuaternion) b.rotationQuaternion = B.Quaternion.FromEulerVector(b.rotation); return { b, r, rest: b.rotationQuaternion.clone() }; });
+  const inv = new B.Quaternion(), rel = new B.Quaternion();
+  const off = G.params && G.params.has('nolimits');                                        // dev: see the clips unlimited
+  const apply = (open = 0) => { if (off) return; for (const { b, r, rest } of list) { const q = b.rotationQuaternion; if (!q || !Number.isFinite(q.w + rest.w)) continue; B.Quaternion.InverseToRef(rest, inv); inv.multiplyToRef(q, rel);
+      const ang = 2 * Math.acos(Math.min(1, Math.abs(rel.w))), max = r[0] + (r[1] - r[0]) * clamp(open, 0, 1), a0 = .65 * max; if (ang <= a0) continue;
+      const want = a0 + (max - a0) * Math.tanh((ang - a0) / (max - a0)); B.Quaternion.SlerpToRef(rest, q, want / ang, q); } };
+  const angles = () => Object.fromEntries(list.map(({ b, rest }) => { B.Quaternion.InverseToRef(rest, inv); inv.multiplyToRef(b.rotationQuaternion, rel); return [b.name.replace(/^@/, ''), +(2 * Math.acos(Math.min(1, Math.abs(rel.w)))).toFixed(2)]; }));   // tests
+  const rests = () => list.map(e => [e.b.name, e.rest.asArray().map(v => +v.toFixed(3))]);
+  const rebase = pose => { for (const e of list) { const q = pose.get(e.b); if (q && Number.isFinite(q.w)) e.rest.copyFrom(q); } };   // measure from a standing pose: Map(node -> quaternion)
+  return { apply, angles, rebase, rests, profile, ranges: P };
+}
+G.actions = { turner, point, freeBody, limits, LIMITS };
 })();

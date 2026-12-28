@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* The manuscript: every line spoken, narrated or shown as a title in the story, Cebuano beside English, in play order.
    It is READ FROM THE GAME'S OWN FILES, so it is always what the player sees.
-     npm run manuscript            writes docs/manuscript/manuscript.md (to read) and manuscript-check.csv (to verify, opens in Sheets / Excel)
+     npm run manuscript            writes docs/knowledge/manuscript/manuscript.md (to read) and manuscript-check.csv (to verify, opens in Sheets / Excel)
      npm run manuscript -- --check fails when they are out of date, or when a line has no English (part of npm run check)
    Whoever checks the Cebuano fills the last three columns of the csv: ok (yes / no), correction, checked by. They are kept when the
    manuscript is written again, for as long as the Cebuano of that line stays the same: change a line and it must be checked again. */
@@ -9,14 +9,14 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 
-const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..'), DIR = path.join(ROOT, 'docs/manuscript');
+const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..'), DIR = path.join(ROOT, 'docs/knowledge/manuscript');
 const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 const G = { INFO: {}, INFO_OTHER: {}, params: new URLSearchParams() }, ctx = vm.createContext({ G, window: {}, console });
 for (const f of ['story-data', 'story-poems']) vm.runInContext(read(`public/js/story/${f}.js`), ctx);
 const cards = {}; vm.runInContext('G.flowerCard = c => { G.CARDS = G.CARDS || {}; G.CARDS[c.id] = c; }', ctx);
 for (const d of fs.readdirSync(path.join(ROOT, 'public/flowers'))) { const f = `public/flowers/${d}/card.js`; if (fs.existsSync(path.join(ROOT, f))) vm.runInContext(read(f), ctx); }
 Object.assign(cards, G.CARDS);
-const S = G.STORY, GL = JSON.parse(read('docs/manuscript/glossary.json')), out = [];
+const S = G.STORY, GL = JSON.parse(read('docs/knowledge/manuscript/glossary.json')), out = [];
 
 let section = '', n = 0;
 const sec = t => { section = t; n = 0; out.push({ section: t }); };

@@ -3,6 +3,12 @@
 What a player (or the person keeping the game running) will notice. Newest first.
 
 ## 2026-12-28
+- **No more low-poly stand-in:** while your MANGOs avatar downloads you walk as Ikaw's real model, and yours takes over where you stand once it is ready. "Magsugod" appears once you have a body to walk in.
+- **Every body keeps to what its skeleton can do:** Ikaw jogs instead of leaping like a sprinter, and an avatar whose skeleton the game had to make (a statue, a scan, a generated model) swings and bends less, so its skin never tears or folds.
+- **Esc opens the menu** again while the mouse is held by the game (the browser used to swallow that key).
+- Before you meet Lola, flowers no longer make Ikaw wonder about the journal (Lola has not given it yet); they say "Lola first".
+- Ikaw is described without he or she: Lola Almira's grandchild.
+- Documentation reorganised in `docs/`: architecture, workflows, development stages, art, **references** (the papers each decision rests on, and where it is in the code) and **knowledge** (the story, the poems, the Cebuano lines and the plant sources).
 - **Phones are always landscape:** open the game and it fills the screen sideways by itself, even with the phone's rotation locked. Turning the phone never reloads the game. On Android, "Magsugod" also goes full screen.
 - The arrow to Lola no longer shows while you choose an avatar, and on phones the goal no longer shows through the menu.
 

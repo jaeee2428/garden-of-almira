@@ -360,7 +360,7 @@ endEl.querySelector('.again').onclick = () => restartChapter(0);
 
 /* ---------- hooks into interaction.js: "???" for unsolved flowers, story clicks (and E) ---------- */
 const HERO = new Set(G.FLOWER_ORDER);
-G.storyLabel = (hit, inf) => { if (!inf) return ''; if (hit.kind === 'plant' && HERO.has(hit.sp) && !st.solved.includes(hit.sp)) return '???'; return inf.ceb; };
+G.storyLabel = (hit, inf) => { if (!inf) return ''; if (hit.kind === 'plant' && HERO.has(hit.sp) && !st.solved.includes(hit.sp)) return st.met ? '???' : ''; /* before Lola gives the journal there is nothing to look up yet */ return inf.ceb; };
 G.storyPick = hit => {
   if (hit.kind === 'lola') { talkToLola(); return true; }
   if (hit.kind === 'lamparilla') { takeLamp(); return true; }
@@ -369,7 +369,8 @@ G.storyPick = hit => {
   if (hit.kind === 'radyo') { if (chapter().id === 'II' && tale('pusong')) return true; return false; }
   if (hit.kind !== 'plant' || !HERO.has(hit.sp) || st.solved.includes(hit.sp)) return false;
   const id = pageId();
-  if (!st.met || hit.sp !== id) { say([['Ikaw', 'Unsa kaha ni nga bulak? Wala pa ni sa journal.', "I wonder what this flower is. It's not in the journal yet."]]); return true; }
+  if (!st.met) { say([['Ikaw', 'Humot kaayo. Pero si Lola una.', 'It smells lovely. But Lola first.']]); return true; }   // no journal yet: Lola gives it when you meet (the story starts there)
+  if (hit.sp !== id) { say([['Ikaw', 'Unsa kaha ni nga bulak? Wala pa ni sa journal.', "I wonder what this flower is. It's not in the journal yet."]]); return true; }
   if (!filled(id)) { IK.examine(hit.pos); const si = page(id).clues.findIndex(c => c.kind === 'sense'); if (si >= 0 && !(st.found[id] || []).includes(si)) { if (!cine.busy() && P.mode === 'walk') cine.flowerShot(hit.pos, { hold: 2.4 }); foundClue(id, si); } else say([['Ikaw', 'Mao kaha ni?', 'Could this be it?']]); return true; }
   if (!st.picked[id]) { st.picked[id] = true; save(); if (hit.p) hit.p.pulse = 1; IK.examine(hit.pos); if (!cine.busy() && P.mode === 'walk') cine.flowerShot(hit.pos, { hold: .9, cb: () => { if (P.mode === 'walk' && !cine.busy()) cine.handShot({ hold: 2.6 }); } }); setTimeout(() => { G.petalBurst && G.petalBurst(hit.pos, 30); IK.carry(id); }, 700); setTimeout(() => say([['Ikaw', 'Mao diay ni ang ' + info(id).ceb + '.', 'So this is the ' + info(id).ceb + '.'], ['Ikaw', 'Ihatod ni nako kang Lola.', "I'll bring this to Lola."]]), 1500); refreshGoal(); }   // said over the close-up on her hand
   return true;

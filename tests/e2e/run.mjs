@@ -93,6 +93,9 @@ test('menu', 'the menu: ‹ › change quality (saved), the other choices switch
 
 test('bodies', 'a MANGOs-style avatar without a skeleton loads, walks, and you can switch back to Ikaw without reloading', async ({ browser, base }) => {
   const { page, errors } = await open(browser, base, 'story=0&walk&hideui&q=lite&testavatar=/assets/animals/kabayo.glb', { readyWhen: 'window.G && G.avatar && G.avatar.bodyId' });
+  // while your own avatar downloads you walk as Ikaw's model, never as the hand-built placeholder; yours takes over when it is ready
+  await page.waitForFunction('G.avatar.bodyId === "mangos:test" || G.avatar.bodyFailed', { timeout: 120000, polling: 250 });
+  if (await page.evaluate(() => G.avatar.procMeshes.some(m => m.isEnabled()))) throw new Error('the hand-built placeholder body is showing');
   const b = await page.evaluate(() => ({ id: G.avatar.bodyId, failed: G.avatar.bodyFailed || null }));
   if (b.id !== 'mangos:test') throw new Error('the test avatar did not load: ' + JSON.stringify(b));
   const url = page.url(); await page.evaluate(() => G.setBody('ikaw', { quiet: true }));
@@ -257,6 +260,22 @@ test('landscape', 'a phone held upright still shows the garden wide: touches lan
   return errors;
 });
 
+test('limits', 'every body keeps to what its skeleton can do: Ikaw jogs, a made skeleton bends less; Esc opens the menu even while the mouse is held; no hint before Lola', async ({ browser, base }) => {
+  const { page, errors } = await open(browser, base, 'nomusic=1&fresh=1&notitle=1&q=lite&x=-26&z=-2');
+  await page.waitForFunction('G.began && G.player.mode === "walk" && !G.cine.active', { timeout: 200000, polling: 500 }).catch(() => {});
+  const info = await page.evaluate(() => G.bodyInfo()); if (info.limits !== 'human') throw new Error('Ikaw has no limits: ' + JSON.stringify(info));
+  await page.evaluate(() => { G.avatar.enter(-26, -2, 0); G.player.yaw = 0; }); await page.keyboard.down('KeyW'); await page.keyboard.down('ShiftLeft'); let worst = 0;
+  for (let i = 0; i < 24; i++) { await wait(150); const a = await page.evaluate(() => G.bodyOf(G.avatar.bodyId).lim.angles()); worst = Math.max(worst, a['UpperLeg.L'], a['UpperLeg.R']); }
+  await page.keyboard.up('ShiftLeft'); await page.keyboard.up('KeyW'); if (worst > .7) throw new Error('running, a thigh swings ' + worst.toFixed(2) + ' rad (a jog: about .62, the feet on uneven ground add a little)'); if (worst < .25) throw new Error('the legs hardly move: ' + worst);
+  const { made, skirt } = await page.evaluate(() => ({ made: G.actions.LIMITS.made['UpperLeg.L'][0], skirt: G.actions.LIMITS.skirt['UpperLeg.L'][0] })); if (!(made < .62 && skirt < made)) throw new Error('a made skeleton is not held tighter than a person');
+  // Esc while the mouse is held: the browser only lets the mouse go; that must open the menu
+  const menu = await page.evaluate(async () => { document.querySelectorAll('#st-sub.on').forEach(e => e.classList.remove('on')); G.player.locked = true; document.dispatchEvent(new Event('pointerlockchange')); await new Promise(ok => setTimeout(ok, 100)); const on = document.body.classList.contains('menu'); G.hud.closeMenu(); return on; });
+  if (!menu) throw new Error('letting go of the mouse (Esc) did not open the menu');
+  const line = await page.evaluate(async () => { const p = G.plants.find(q => q.sp === G.FLOWER_ORDER[3]) || G.plants.find(q => G.FLOWER_ORDER.includes(q.sp)); G.storyPick({ kind: 'plant', sp: p.sp, pos: new BABYLON.Vector3(p.x, p.y || 0, p.z), p }); await new Promise(ok => setTimeout(ok, 400)); return document.querySelector('#st-sub .ceb') ? document.querySelector('#st-sub .ceb').textContent : ''; });
+  if (!/Lola una/.test(line)) throw new Error('before meeting Lola, a flower should send Ikaw to Lola first: "' + line + '"');
+  if (/journal/i.test(line) || /Wala pa ni/.test(line)) throw new Error('before meeting Lola, Ikaw already talks about the journal: ' + line);
+  return errors;
+});
 // ---------------------------------------------------------------------------------------------------------------
 const pick = ONLY.length ? tests.filter(t => ONLY.some(o => t.id.startsWith(o))) : tests;
 const server = await serve(), browser = await launch();

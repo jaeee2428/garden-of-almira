@@ -1,10 +1,10 @@
 /* =====================================================================
-   story/ikaw-story.js - what Ikaw carries and how she acts in the story (on by default; ?story=0 turns the story off)
+   story/ikaw-story.js - what Ikaw carries and how Ikaw acts in the story (on by default; ?story=0 turns the story off)
    Layered on top of avatar/ikaw.js (and the glTF body in avatar/body.js) without changing them:
-     props : a woven bayong on her left arm (swings as she walks), a pencil behind her ear, Lola's journal in both
-             hands while she reads (J), the flower she picked in her right hand, a lamparilla in the brownout
-     poses : reading (arms come up, head tips down), looking at Lola / the flower she is near (head leads, eased),
-             a nod and a hand lift while she speaks, an "examine" when she picks a flower (the model's Interact clip,
+     props : a woven bayong on their left arm (swings as Ikaw walks), a pencil behind their ear, Lola's journal in both
+             hands while Ikaw reads (J), the flower Ikaw picked in their right hand, a lamparilla in the brownout
+     poses : reading (arms come up, head tips down), looking at Lola / the flower Ikaw is near (head leads, eased),
+             a nod and a hand lift while Ikaw speaks, an "examine" when Ikaw picks a flower (the model's Interact clip,
              or a crouch on the hand-built body)
    Props are placed each frame from the real elbow and wrist positions of whichever body is active, so they ride
    the animation instead of guessing bone axes. All motion is on springs / pendulums (engine/physics.js).
@@ -21,7 +21,7 @@ const col = c => () => c;
 const box6 = (mb, x0, y0, z0, x1, y1, z1, cf, n = 1) => { const F = [[[x0, y0, z1], [x1, y0, z1], [x0, y1, z1]], [[x1, y0, z0], [x0, y0, z0], [x1, y1, z0]], [[x0, y0, z0], [x0, y0, z1], [x0, y1, z0]], [[x1, y0, z1], [x1, y0, z0], [x1, y1, z1]], [[x0, y1, z1], [x1, y1, z1], [x0, y1, z0]], [[x0, y0, z0], [x1, y0, z0], [x0, y0, z1]]];
   F.forEach(([o, p, q], f) => mb.grid(n, n, (u, v) => [o[0] + (p[0] - o[0]) * u + (q[0] - o[0]) * v, o[1] + (p[1] - o[1]) * u + (q[1] - o[1]) * v, o[2] + (p[2] - o[2]) * u + (q[2] - o[2]) * v], (u, v) => cf(f, u, v))); };
 /* the bayong: a buri market bag the way they are sold in Cebu: a soft box, wider at the mouth than at the flat base, twill-woven
-   strips of natural buri with two dyed bands (magenta and green), a rattan-wrapped rim, two twisted abaca handles over her forearm.
+   strips of natural buri with two dyed bands (magenta and green), a rattan-wrapped rim, two twisted abaca handles over their forearm.
    Origin = where the handles rest on the arm; the bag hangs below it. */
 const BUR = rgb('#d9c08a'), BUR2 = rgb('#bf9f62'), MAG = rgb('#a8325e'), GRN = rgb('#3f7a4a'), RIM = rgb('#8a6234'), ABA = rgb('#c9ad74');
 const sqr = (c, n) => Math.sign(c) * Math.pow(Math.abs(c), 2 / n);                           // superellipse: a box with soft corners
@@ -37,11 +37,11 @@ const bayong = part('bayong', mb => {
   mb.tube(rim, .009, 6, (t, w) => shade(RIM, .85 + .2 * Math.max(0, Math.sin(t * 48 * 6.283))), null, false);    // rattan-wrapped rim
   for (const sz of [-1, 1]) { const pts = []; for (let k = 0; k <= 14; k++) { const t = k / 14; pts.push(new V3(-.1 + .2 * t, BAG.top + Math.sin(Math.PI * t) * .13, sz * .045 * (1 - .7 * Math.sin(Math.PI * t)))); }
     mb.tube(pts, .0075, 6, (t, w) => shade(ABA, .8 + .25 * Math.max(0, Math.sin(t * 60 + w * 6.283))), null, true); }                // twisted abaca handles meeting over the arm
-  for (let k = 0; k < 4; k++) { const x = -.09 + k * .06, z = .0 + (k % 2) * .02; G.geo.leaf(mb, .08, .02, G.basis(new V3(.15 * (k - 1.5), 1, .1).normalize(), V3.Up(), new V3(x, BAG.top - .02, z), 0), rgb('#2e5a22'), rgb('#5c9a3a'), { nu: 4, nv: 2, fold: .3, curl: .1, base: .5, sharp: .5 }); }   // leaves of what she has gathered, showing over the rim
+  for (let k = 0; k < 4; k++) { const x = -.09 + k * .06, z = .0 + (k % 2) * .02; G.geo.leaf(mb, .08, .02, G.basis(new V3(.15 * (k - 1.5), 1, .1).normalize(), V3.Up(), new V3(x, BAG.top - .02, z), 0), rgb('#2e5a22'), rgb('#5c9a3a'), { nu: 4, nv: 2, fold: .3, curl: .1, base: .5, sharp: .5 }); }   // leaves of what Ikaw has gathered, showing over the rim
   for (let k = 0; k < 5; k++) { const a = k * 1.3 + .4; mb.ellipsoid(Math.cos(a) * .08, BAG.top + .015, Math.sin(a) * .035, .016, .012, .016, 7, 5, col(rgb('#f6f1e2'))); }   // sampaguita heads
 });
 const pencil = part('pencil', mb => { mb.tube([new V3(0, 0, -.06), new V3(0, 0, .06)], .0045, 6, col(rgb('#e8b83a'))); mb.tube([new V3(0, 0, .06), new V3(0, 0, .075)], [.0045, .001], 6, col(rgb('#d8c8a0'))); mb.tube([new V3(0, 0, -.06), new V3(0, 0, -.068)], .0045, 6, col(rgb('#e07a86'))); });
-/* Lola's journal, once she has handed it over: a hand-bound field notebook. Two brown leather boards a little larger than the page block,
+/* Lola's journal, once Lola has handed it over: a hand-bound field notebook. Two brown leather boards a little larger than the page block,
    a rounded spine with raised bands, cream pages whose edges show the lines of the sheets, a pressed gumamela pasted on the cover inside a
    stitched border, a red ribbon marker hanging out. Local: x across (spine at -x), y thickness, z height. */
 const LEA = rgb('#5e3c22'), LEA2 = rgb('#7a5132'), PAGE = rgb('#efe4c8');
@@ -68,7 +68,7 @@ const flame = B.MeshBuilder.CreateSphere('ik_flame', { diameter: 1, segments: 6 
 let lampLight = null, lampOrb = null;                                      // made only when the lamp is first lit: a new light makes every material recompile (slow), so not at boot
 const lightLamp = () => { if (lampLight) return lampLight; lampLight = new B.PointLight('ik_lampLight', new V3(0, -.18, 0), scene); lampLight.parent = lamp; lampLight.diffuse = new B.Color3(1, .68, .32); lampLight.specular = B.Color3.Black(); lampLight.range = 10; lampLight.intensity = 0;
   if (G.addOrb) { G.addOrb(new V3(0, -1, 0), 1.3, 0, 0, true); lampOrb = G.orbs[G.orbs.length - 1]; } return lampLight; };
-const flowers = {};                                                        // the flower she carries: that species' own flower head(s) from the garden models, on a short stem with leaves
+const flowers = {};                                                        // the flower Ikaw carries: that species' own flower head(s) from the garden models, on a short stem with leaves
 const g = G.geo, HEADS = {
   sampaguita: (mb, M, r) => g.sampaguitaFlower(mb, M, r),
   gumamela: (mb, M, r) => g.gumamelaFlower(mb, M, { eye: '#6a0a18', body: '#d4202c', edge: '#ef4a3c' }, r),
@@ -96,7 +96,7 @@ function sprig(id) {
     if (!head) mb.ellipsoid(0, .205, 0, .009, .008, .009, 6, 5, col(rgb('#f2d060')));
   });
 }
-/* ---------- where her hands are (works for both bodies) ---------- */
+/* ---------- where their hands are (works for both bodies) ---------- */
 const _e = new V3(), _w = new V3(), hands = { L: { e: new V3(), w: new V3() }, R: { e: new V3(), w: new V3() }, head: new V3(), neck: new V3(), ok: false };
 function locate() {
   const b = A.glb && A.glbBone;
@@ -112,7 +112,7 @@ function locate() {
 /* ---------- state ---------- */
 const K = G.ikaw = { carryId: null, lampOn: false, book: false, read: 0, readT: 0, lookAt: null, talk: 0, exam: 0, face: 0, faceT: 0, listen: 0, nodT: 0, gi: 0 };
 const showS = PH.spring(0), readS = PH.spring(0), lookY = PH.spring(0), lookP = PH.spring(0), nod = PH.spring(0), gest = PH.spring(0), gestG = PH.spring(0), sway = PH.spring(0), bagSw = PH.pendulum(), bagSwZ = PH.pendulum(), lampSw = PH.pendulum(), lampSwZ = PH.pendulum();
-K.carry = id => { if (K.carryId && flowers[K.carryId]) flowers[K.carryId].setEnabled(false); K.carryId = id || null; if (id) { sprig(id).setEnabled(true); K.showT = 3.2; } };   // she lifts it to look at it
+K.carry = id => { if (K.carryId && flowers[K.carryId]) flowers[K.carryId].setEnabled(false); K.carryId = id || null; if (id) { sprig(id).setEnabled(true); K.showT = 3.2; } };   // Ikaw lifts it to look at it
 K.handPos = () => hands.R.w.clone();
 let lampFlies = null;                                                      // alitaptap drawn to the lamp in the dark (made with the light, never at boot)
 const fliesFor = () => { if (lampFlies || !G.fireflies) return lampFlies; const ps = new B.ParticleSystem('lampFlies', 60, scene); ps.particleTexture = G.fireflies.particleTexture; ps.emitter = lamp; ps.minEmitBox = new V3(-.9, -.6, -.9); ps.maxEmitBox = new V3(.9, .5, .9);
@@ -123,7 +123,7 @@ K.hasBook = on => { K.book = !!on; };
 K.reading = on => { K.readT = on ? 1 : 0; };
 K.faceTo = pos => { if (!pos) return; K.face = Math.atan2(pos.x - A.x, pos.z - A.z); K.faceT = 1.4; K.look(pos); setTimeout(() => { if (K.lookAt && Math.hypot(K.lookAt.x - pos.x, K.lookAt.z - pos.z) < .01) K.look(null); }, 2500); };   // turn to something you use (the cat, the altar)
 K.look = v => { K.lookAt = v ? (K.lookAt || new V3()).copyFrom(v) : null; };
-K.examine = pos => {                                                       // she turns to it, then reaches down (clip) or crouches (hand-built body); pressing again while she is at it does nothing
+K.examine = pos => {                                                       // Ikaw turns to it, then reaches down (clip) or crouches (hand-built body); pressing again while Ikaw is at it does nothing
   if (K.exam > 0 || (A.interactT || 0) > 0) return;
   if (pos) { K.face = Math.atan2(pos.x - A.x, pos.z - A.z); K.faceT = 1.2; }
   K.exam = A.glb && A.interact ? A.interact() || 1.2 : 1.3; if (!A.glb) { K.crouchHold = true; setTimeout(() => { K.crouchHold = false; }, 1000); }
@@ -141,50 +141,50 @@ G.systems.add('ikawStory', (t, dt) => {
   const yaw = yawOf(), fx = Math.sin(yaw), fz = Math.cos(yaw), rx = Math.cos(yaw), rz = -Math.sin(yaw);
   const idt = 1 / Math.max(dt, 1e-3), ax = (A.vx - pvx) * idt, az = (A.vz - pvz) * idt; pvx = A.vx; pvz = A.vz;
   const alx = clamp(ax * rx + az * rz, -10, 10), alz = clamp(ax * fx + az * fz, -10, 10), m = clamp(A.speed / 1.7, 0, 1);
-  // turn to face what she examines (only while standing)
+  // turn to face what Ikaw examines (only while standing)
   if (K.faceT > 0) { K.faceT -= dt; if (A.speed < .3) { let d = K.face - A.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); A.yaw += d * (1 - Math.exp(-dt * 6)); } }
   // reading: arms come up, head tips down (eased, with a little overshoot)
   PH.stepSpring(readS, K.readT, 6, .8, dt); K.read = clamp(readS.x, 0, 1.05);
   // looking at Lola / the flower: the head leads, the neck follows, never snaps
   let wy = 0, wp = 0; if (K.lookAt && K.read < .5) { const dx = K.lookAt.x - hands.head.x, dz = K.lookAt.z - hands.head.z, dy = K.lookAt.y - hands.head.y, dh = Math.hypot(dx, dz); let a = Math.atan2(dx, dz) - yaw; a = Math.atan2(Math.sin(a), Math.cos(a)); if (Math.abs(a) < 1.6 && dh < 7) { wy = clamp(a, -1.0, 1.0); wp = clamp(-Math.atan2(dy, dh), -.5, .6); } }
   PH.stepSpring(lookY, wy, 7, .85, dt); PH.stepSpring(lookP, wp + K.read * .55, 7, .85, dt);
-  // talking: she acts the line out (story.js sets G.talkLine): a gesture at the start of the line, head emphasis in the rhythm of the
-  // words, a sway of the body, and she turns to face Lola; while Lola speaks she listens: nods now and then, tilts her head
+  // talking: Ikaw acts the line out (story.js sets G.talkLine): a gesture at the start of the line, head emphasis in the rhythm of the
+  // words, a sway of the body, and Ikaw turns to face Lola; while Lola speaks Ikaw listens: nods now and then, tilts their head
   const talk = K.talk = PH.damp(K.talk, G.ikawTalk ? 1 : 0, 6, dt), TL = G.talkLine, lineT = TL && TL.who === 'Ikaw' ? t - TL.t0 : 99, seed = TL ? TL.seed : 0; if (TL && TL.who === 'Ikaw') K.gi = TL.gesture;
   PH.stepSpring(gestG, .55 * talk * (lineT < 1.7 ? 1 : 0) * (1 - K.read), 4.5, 1, dt);   // one calm gesture at the start of a line, no overshoot
   const listen = K.listen = PH.damp(K.listen, G.lolaTalk && K.lookAt ? 1 : 0, 5, dt);
   K.nodT -= dt; if (listen > .5 && K.nodT < 0) { K.nodT = 1.6 + 1.6 * Math.random(); nod.v += 1.0; }
   const emph = talk * Math.max(0, Math.sin(t * 19.5 + seed) * Math.sin(t * 7.3 + seed * .3));
-  PH.stepSpring(nod, talk * (.04 + .035 * Math.sin(t * 2.7)) + emph * .04, 12, .6, dt); PH.stepSpring(gest, talk * .35 * (1 - K.read) * (1 - gestG.x), 4, 1, dt);   // a small, steady lift while she talks (no bobbing)
+  PH.stepSpring(nod, talk * (.04 + .035 * Math.sin(t * 2.7)) + emph * .04, 12, .6, dt); PH.stepSpring(gest, talk * .35 * (1 - K.read) * (1 - gestG.x), 4, 1, dt);   // a small, steady lift while Ikaw talks (no bobbing)
   PH.stepSpring(sway, talk * .035 * Math.sin(t * 1.3 + seed) + listen * .012 * Math.sin(t * .75), 3, .9, dt);
   if (talk > .5 && K.lookAt && A.speed < .3) { K.face = Math.atan2(K.lookAt.x - A.x, K.lookAt.z - A.z); K.faceT = Math.max(K.faceT, .2); }
-  if (K.watchLola && G.lola) { G.lola.head.computeWorldMatrix(true); K.look(G.lola.head.getAbsolutePosition()); }   // at breakfast: her eyes stay on Lola
+  if (K.watchLola && G.lola) { G.lola.head.computeWorldMatrix(true); K.look(G.lola.head.getAbsolutePosition()); }   // at breakfast: their eyes stay on Lola
   K.exam = Math.max(0, K.exam - dt);
   K.showT = Math.max(0, (K.showT || 0) - dt); PH.stepSpring(showS, K.showT > 0 ? 1 : 0, 5, .9, dt);
   // ---- the props ride the hands
   const L = hands.L, R = hands.R, up = new V3(0, 1, 0);
-  // bayong: hangs from the crook of the left arm, swings against her acceleration and with her stride
-  const bagA = L.w.add(new V3(0, -.02, 0)); PH.stepPendulum(bagSw, 26, -alz * .9 + Math.sin(2 * A.phase) * m * 1.2, 4, dt); PH.stepPendulum(bagSwZ, 26, alx * .8, 4, dt);   // held by its handles in her left hand
-  // a barrier: never closer to her middle than her hip and skirt allow; it only swings outward or forward / back (never into her)
+  // bayong: hangs from the crook of the left arm, swings against their acceleration and with their stride
+  const bagA = L.w.add(new V3(0, -.02, 0)); PH.stepPendulum(bagSw, 26, -alz * .9 + Math.sin(2 * A.phase) * m * 1.2, 4, dt); PH.stepPendulum(bagSwZ, 26, alx * .8, 4, dt);   // held by its handles in their left hand
+  // a barrier: never closer to their middle than their hip and skirt allow; it only swings outward or forward / back (never into them)
   const lat = (bagA.x - A.x) * rx + (bagA.z - A.z) * rz, MIN = .27 * (A.root.scaling.x || 1);
   if (lat > -MIN) { bagA.x -= rx * (MIN + lat); bagA.z -= rz * (MIN + lat); }
   place(bayong, bagA, yaw + Math.PI / 2, .1 + clamp(-bagSwZ.a, 0, .45), clamp(bagSw.a, -.5, .5));
-  // pencil behind the right ear (on her own head; for another avatar, from the head's position and her facing)
+  // pencil behind the right ear (on their own head; for another avatar, from the head's position and their facing)
   const ear = A.face && A.face.node;
   if (ear) { ear.computeWorldMatrix(true).decompose(earS, earQ, earP); V3.TransformCoordinatesToRef(EAR, ear.getWorldMatrix(), earP); pencil.position.copyFrom(earP); pencil.rotationQuaternion = pencil.rotationQuaternion || new B.Quaternion(); earQ.multiplyToRef(TUCK, pencil.rotationQuaternion); }
   else place(pencil, hands.head.add(new V3(rx * .085 + fx * .005, .02, rz * .085 + fz * .005)), yaw + .35, .15, 0);
-  // the journal: in both hands while reading, else tucked under the left arm against her side
+  // the journal: in both hands while reading, else tucked under the left arm against their side
   const rd = K.read; book.setEnabled(K.book);
-  // a barrier for the journal: reading, it rests ABOVE her hands (its underside a finger's width over the higher wrist) and a hand's
-  // length in front of them, so the fingers hold its lower edge instead of passing through it; tucked away, it sits against her
+  // a barrier for the journal: reading, it rests ABOVE their hands (its underside a finger's width over the higher wrist) and a hand's
+  // length in front of them, so the fingers hold its lower edge instead of passing through it; tucked away, it sits against them
   // side OUTSIDE the arm (never through the forearm or the body)
   if (K.book) { if (rd > .04) { const mid = V3.Lerp(L.w, R.w, .5), top = Math.max(L.w.y, R.w.y) + .035; mid.x += fx * .09; mid.z += fz * .09; mid.y = top;
       place(book, mid, yaw, -.95 * rd, 0); }
     else { const p = V3.Lerp(L.e, L.w, .4), lat = (p.x - A.x) * rx + (p.z - A.z) * rz, out = Math.min(lat, -.2 * (A.root.scaling.x || 1)) - .055; p.x += rx * (out - lat); p.z += rz * (out - lat);
       place(book, p, yaw, 1.45, 1.57); } }
-  // the picked flower, upright in her right hand
+  // the picked flower, upright in their right hand
   if (K.carryId) { const f = sprig(K.carryId), sh = clamp(showS.x, 0, 1); f.setEnabled(rd < .6); place(f, R.w.add(new V3(fx * (.03 + .02 * sh), .02 - .06 * sh, fz * (.03 + .02 * sh))), yaw + .3 * (1 - sh), (.35 + .2 * Math.sin(t * 1.3) * (1 - m)) * (1 - sh) - .25 * sh, .25 * (1 - sh)); }   // showing it: upright, held up in front
-  // the lamparilla: hangs from the left wrist on its bail, swinging as she walks; its light breathes and flickers
+  // the lamparilla: hangs from the left wrist on its bail, swinging as Ikaw walks; its light breathes and flickers
   if (K.lampOn) { PH.stepPendulum(lampSw, 30, -alz * 1.1 + Math.sin(2 * A.phase) * m * 1.6, 3.6, dt); PH.stepPendulum(lampSwZ, 30, alx * 1.0, 3.6, dt);
     place(lamp, L.w.add(new V3(rx * .05 - fx * .02, -.01, rz * .05 - fz * .02)), yaw, clamp(lampSw.a, -.55, .55), clamp(lampSwZ.a, -.55, .55));
     const night = (G.state && G.state.night) || 0; lightLamp().intensity = (2.4 + .3 * Math.sin(t * 7.3) * Math.sin(t * 3.1) + .12 * Math.sin(t * 23)) * clamp(night * 1.6, .2, 1); flame.scaling.set(.016 + .002 * Math.sin(t * 9.1), .042 + .005 * Math.sin(t * 11.7), .016);
@@ -221,7 +221,7 @@ A.afterPose = (bone, bend, tr) => {                                             
   if (g > .001) for (const s of ['L', 'R']) { const R = s === 'R';
     if (gi === 0) { sw('UpperArm.' + s, 'fwd', .35 * g); sw('UpperArm.' + s, 'out', .3 * g); sw('LowerArm.' + s, 'fwd', .8 * g); }      // open hands
     else if (R && gi === 1) { sw('UpperArm.R', 'fwd', .95 * g); sw('LowerArm.R', 'fwd', .15 * g); }                                       // pointing
-    else if (R && gi === 2) { sw('UpperArm.R', 'fwd', .35 * g); sw('UpperArm.R', 'out', -.15 * g); sw('LowerArm.R', 'fwd', 1.5 * g); }    // hand to her chest
+    else if (R && gi === 2) { sw('UpperArm.R', 'fwd', .35 * g); sw('UpperArm.R', 'out', -.15 * g); sw('LowerArm.R', 'fwd', 1.5 * g); }    // hand to their chest
     else if (R && gi === 3) { sw('UpperArm.R', 'fwd', .55 * g); sw('LowerArm.R', 'fwd', .95 * g); } }                                     // a firm chop
   if (tr) {                                                                                 // someone else's avatar: the same looks and nods in the body's own frame (its bones may point any way)
     tr(bone['Torso'], 'roll', sway.x); tr(bone['Neck'], 'yaw', lookY.x * .3); tr(bone['Head'], 'yaw', lookY.x * .7); tr(bone['Head'], 'pitch', lookP.x * .8 + nod.x); return; }
