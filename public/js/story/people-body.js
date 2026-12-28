@@ -73,7 +73,7 @@ async function wear(o) {
   const clips = o.clips ? await G.motion.retarget({ res, top, node: n => bone[n], clips: o.clips, name: o.file }) : {}, rest = new Map(Object.values(bone).map(q => [q, q.rotationQuaternion.clone()])), W = {};
   for (const k in clips) { clips[k].start(true, 1); clips[k].goToFrame(clips[k].from + (clips[k].to - clips[k].from) * (o.phase || 0)); clips[k].weight = W[k] = k === 'idle' ? 1 : 0; }
   const rig = { o, holder, face, bone, clips, W, awake: true, right: new V3(1, 0, 0), fwd: new V3(0, 0, 1), up: V3.Up() };
-  { let h = null; try { if (!G.params.has('stiffhands')) h = hands(skinM); } catch (e) { console.warn('[people] hands left as modelled:', e.message); } rig.hands = h; rig.grip = (k, sd = 'R') => { if (h && h.target && h.target[sd]) h.target[sd].influence = clamp(k, 0, 1); }; }
+  { let h = null; try { if (G.params.has('curlhands')) h = hands(skinM); }   /* the models' own low-poly hands by default; ?curlhands tries the finger curl */ catch (e) { console.warn('[people] hands left as modelled:', e.message); } rig.hands = h; rig.grip = (k, sd = 'R') => { if (h && h.target && h.target[sd]) h.target[sd].influence = clamp(k, 0, 1); }; }
   (o.hide || []).forEach(m => m.setEnabled(false)); holder.setEnabled(true);
   scene.onAfterAnimationsObservable.add(() => {
     // far away they stand still (their clips are paused): nothing is hidden, it only costs less

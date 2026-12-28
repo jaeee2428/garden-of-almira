@@ -3,6 +3,9 @@
 What a player (or the person keeping the game running) will notice. Newest first.
 
 ## 2026-12-29
+- **Nothing walks through solid things any more:** rocks taller than a shin, the trunks of the kalachuchi and tsampaka trees and banana stems are now solid, with a small gap so skin never touches stone or bark. Flowers and leaves stay soft and part as you pass. The rules: `docs/architecture/COLLISION.md`.
+- **Ikaw's braid stays out of the body:** it used to sink 5 to 15 cm into the back when running or looking up; now it is turned back out.
+- **Lola keeps her own low-poly hands** (the finger reshaping is off; her cup still sits in her hand).
 - **The watering round at dawn (chapter V):** Ikaw carries Lola's rigadera from the old well along the book's line of flowers, the well's colourful ones, the gate's trees, the azotea's night flowers, and waters the bombil last, "because she can stay a whole week without drinking". The can waters three plants a fill; refill it at the atabay. The bombil's page opens once the line is done.
 - Nang Pilar's and the Flores children's bodies load one at a time, in quiet moments, so a slow phone does not stutter a few seconds into the game.
 - Dependabot is off and every commit in the repository is now under Princess Jaena's account.

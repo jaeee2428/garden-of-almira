@@ -36,6 +36,9 @@ G.findFree = (x, z, r, ok = () => true, maxShift = 4) => {
   for (let s = .25; s <= maxShift; s += .25) for (let k = 0; k < 16; k++) { const a = k / 16 * 6.283 + s * 1.7, nx = x + Math.cos(a) * s, nz = z + Math.sin(a) * s; if (G.isFree(nx, nz, r) && ok(nx, nz)) return [nx, nz, s]; }
   return [x, z, -1];                                                      // nowhere free: keep it where it was (never drop an asset)
 };
+// what is solid: anything you would bump into. step: things lower than this are stepped over (small stones, edging); gap: kept between a
+// solid surface and a body, so skin never touches stone or bark (docs/architecture/COLLISION.md)
+G.SOLID = { step: .3, gap: .04 };
 G.claim = (x, z, r, solid = true, tag = '') => (solid ? G.obstacles : G.softSpots).push({ x, z, r, tag });
 G.moved = [];                                                             // what got nudged (printed with ?audit=1)
 })();

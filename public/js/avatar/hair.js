@@ -19,12 +19,12 @@ const strand = (x, n) => { const k = x * n + .32 * Math.sin(x * TAU * 3 + 1) + .
 
 const coil = (u, v) => .5 + .5 * Math.cos(TAU * (7 * u + 2.2 * v));                                    // the turns of a bun
 
-function build(L, { M, S, put, side, lite, node }) {
+function build(L, { M, S, put, side, lite, node, neck }) {
   const base = hex(L.hair), dark = mul(base, .55), light = mix(base, [.62, .42, .3], L.style === 'bun' && base[0] > .6 ? 0 : .22), grey = base[0] > .6, V = L.volume ?? 1, mat = G.mat('hair_' + L.hair, { diffuse: B.Color3.White(), specular: grey ? new B.Color3(.12, .12, .12) : new B.Color3(.26, .2, .17), power: 38, emissive: new B.Color3(.2, .19, .185) });
   if (side !== undefined) mat.sideOrientation = side; if (G.softSun) G.softSun(mat); const e0 = mat.emissiveColor.clone(), day = St => mat.emissiveColor.copyFrom(e0).scaleInPlace(.45 + .85 * (1 - (St.night || 0))); G.onTime.push(day); if (G.state) day(G.state);
   const tint = (g, v) => mix(mix(dark, base, sm(.1, .75, g)), light, .55 * sm(.55, 1, g) * Math.sin(Math.PI * clamp(v, 0, 1)));       // valleys darker, the round of a strand catches the light half way
   const out = (d, off) => { const [ph, th] = ang(d), q = S(ph, th); return q.map((c, i) => c + d[i] * off); };
-  const m = new M(), swing = []; let gather = null;
+  const m = new M(), swing = []; let gather = null, tipL = null, faceSign = 0, lastGap = null;
   if (L.style === 'bob') {
     const NU = lite ? 96 : 176, NV = lite ? 14 : 24, n = 30, fringe = ph => sm(1.02, .78, Math.abs(ph + .12)), hem = ph => mix([-.103 - .005 * Math.cos(ph)], [.026 - .02 * Math.min(1, Math.abs(ph + .12))], fringe(ph))[0];
     m.grid(NU, NV, (u, v) => { const ph = u * TAU - Math.PI, x = u, g = strand(x, n), th1 = 1.35, e = hem(ph) + .003 * g; const vv = Math.pow(v, .85), k = vv < .5 ? vv / .5 : 1, d = dir(ph + .10 * (1 - k) * Math.sin(ph), Math.max(.02, th1 * k)); const T = (.0155 + .006 * sm(0, .5, vv)) * V, p = out(d, T + .0034 * g * sm(.06, .3, vv)); if (vv <= .5 || p[1] < e) { if (p[1] < e) p[1] = e; if (vv <= .5) return p; }
@@ -47,7 +47,7 @@ function build(L, { M, S, put, side, lite, node }) {
       for (let s = 0; s < 3; s++) { const pts = []; for (let k = 0; k <= NS; k++) { const t = k / NS, q = t * turns * TAU + s * TAU / 3, p = mid(t), w = thick(t); pts.push([p[0] + Math.sin(q) * w * 1.02, p[1], p[2] + Math.sin(2 * q) * w * .5]); } b.tube(pts, v => thick(v) * .74, sides, (u, v) => mix(mix(dark, base, .75), light, .5 * Math.max(0, Math.sin(v * turns * 2 * TAU + s * 2.1))), .8); }
       const e = mid(1), rb = L.ribbon ? hex(L.ribbon) : dark; b.tube([[e[0], e[1] + .012, e[2]], [e[0], e[1], e[2]], [e[0], e[1] - .012, e[2]]], v => .0105 - .001 * Math.abs(v - .5), 12, rb); for (const sx of [-1, 1]) b.grid(8, 5, (u, v) => { const a = -u * TAU, t = v * Math.PI; return [e[0] + sx * (.016 + .0125 * Math.cos(t)), e[1] + .0095 * Math.sin(t) * Math.sin(a) * (1 + .4 * Math.cos(t)), e[2] - .008 + .004 * Math.sin(t) * Math.cos(a) * sx]; }, rb);
       for (let s = 0; s < 5; s++) { const a = s / 5 * TAU, pts = []; for (let k = 0; k <= 7; k++) { const t = k / 7; pts.push([e[0] + Math.cos(a) * .006 * Math.sin(Math.PI * (.25 + t * .6)), e[1] - .008 - .052 * t, e[2] + Math.sin(a) * .006 * Math.sin(Math.PI * (.25 + t * .6)) + .004 * t]); } b.tube(pts, v => .0055 * Math.pow(1 - v, .6) + .0002, 6, mix(base, light, .25)); }
-      const bm = b.build('face_hairbraid', mat); put(bm, bn); G.cast(bm); swing.push(bn); }
+      const bm = b.build('face_hairbraid', mat); put(bm, bn); G.cast(bm); swing.push(bn); tipL = new V3(...mid(1)); }
   }
   const hm = m.build('face_hair', mat); put(hm); G.cast(hm);
   // a gumamela tucked behind their left ear: five petals, a long stamen
@@ -58,9 +58,23 @@ function build(L, { M, S, put, side, lite, node }) {
 
   /* the braid hangs: it lags behind when Ikaw turns or starts, and settles */
   const sx = PH.spring(0), sz = PH.spring(0), p0 = new V3(), v0 = new V3(), inv = new B.Matrix(), a = new V3(), d = new V3(), dl = new V3(); let first = true;
-  return { gather, step(dt) { if (!swing.length || dt <= 0) return; const p = node.getAbsolutePosition(); if (first || V3.DistanceSquared(p, p0) > 4) { first = false; p0.copyFrom(p); v0.setAll(0); return; } p.subtractToRef(p0, a); a.scaleInPlace(1 / dt); a.subtractToRef(v0, d); v0.copyFrom(a); p0.copyFrom(p); node.getWorldMatrix().invertToRef(inv);
+  return { gather, gap: () => lastGap, step(dt) { if (!swing.length || dt <= 0) return; const p = node.getAbsolutePosition(); if (first || V3.DistanceSquared(p, p0) > 4) { first = false; p0.copyFrom(p); v0.setAll(0); return; } p.subtractToRef(p0, a); a.scaleInPlace(1 / dt); a.subtractToRef(v0, d); v0.copyFrom(a); p0.copyFrom(p); node.getWorldMatrix().invertToRef(inv);
       dl.set(0, -1, 0); V3.TransformNormalToRef(dl, inv, dl); dl.normalize(); const acc = d.scaleInPlace(1 / dt * .035); V3.TransformNormalToRef(acc, inv, acc);   // down, and the push of their own movement, in the head's space
-      PH.stepSpring(sx, clamp(-Math.atan2(dl.z, -dl.y) * .8 + clamp(acc.z, -.35, .35), -.5, .32), 9, .35, dt); PH.stepSpring(sz, clamp(Math.atan2(dl.x, -dl.y) * .8 - clamp(acc.x, -.35, .35), -.5, .5), 8, .3, dt); for (const n of swing) n.rotation.set(sx.x, 0, sz.x); } };
+      PH.stepSpring(sx, clamp(-Math.atan2(dl.z, -dl.y) * .8 + clamp(acc.z, -.35, .35), -.5, .32), 9, .35, dt); PH.stepSpring(sz, clamp(Math.atan2(dl.x, -dl.y) * .8 - clamp(acc.x, -.35, .35), -.5, .5), 8, .3, dt); for (const n of swing) n.rotation.set(sx.x, 0, sz.x);
+      if (neck && tipL) keepOut(); } };
+  /* the braid never goes into the body: its tip stays behind the back (a plane through the neck, facing the way the body faces, set back by
+     about the depth of the upper back). When the head looks up or turns, a braid swung in is turned back out, and the spring goes on from there. */
+  function keepOut() {
+    const bn = swing[0]; let root = node; while (root.parent) root = root.parent;
+    const np = neck.getAbsolutePosition(), hp = node.getAbsolutePosition(), back = .65 * V3.Distance(np, hp) + .02;
+    const rf = root.getDirection(V3.Forward()); rf.y = 0; if (rf.lengthSquared() < 1e-6) return; rf.normalize();
+    if (!faceSign) { const ff = V3.TransformNormal(new V3(0, 0, 1), node.getWorldMatrix()); faceSign = V3.Dot(ff, rf) < 0 ? -1 : 1; } rf.scaleInPlace(faceSign);   // which way the body faces, from how the face sat at the start
+    const inside = () => { bn.computeWorldMatrix(true); return V3.Dot(V3.TransformCoordinates(tipL, bn.getWorldMatrix()).subtract(np), rf) + back; };
+    let d = inside(); lastGap = -d; if (d <= 0 || G.params.has('nokeepout')) return;   // ?nokeepout: measure only (to compare)
+    for (const [n, step] of [[sx, .07], [sz, .07]]) { for (let k = 0; k < 8 && d > 0; k++) { const x0 = n.x; n.x = x0 + step; bn.rotation.set(sx.x, 0, sz.x); const up = inside(); n.x = x0 - step; bn.rotation.set(sx.x, 0, sz.x); const dn = inside();
+      n.x = up < dn ? x0 + step : x0 - step; d = Math.min(up, dn); bn.rotation.set(sx.x, 0, sz.x); n.v = 0; } }
+    lastGap = -d;
+  }
 }
 G.hair = { build };
 

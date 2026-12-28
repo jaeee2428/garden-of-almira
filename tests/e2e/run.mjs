@@ -268,6 +268,29 @@ test('watering', 'chapter V: the watering can goes from the old well along the b
   if (errors.length) throw new Error(errors.join('\n')); await page.close();
 });
 
+test('solid', 'rocks, trunks and stems are solid with a small gap, from every side; low stones and flowers are not', async ({ browser, base }) => {
+  const page = await browser.newPage(), errors = []; page.on('pageerror', e => errors.push('page error: ' + e.message)); await page.setViewport({ width: 800, height: 450 });
+  await page.goto(base + '/?nomusic=1&notitle=1&q=lite&walk&x=0&z=0', { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction('window.G && G.avatar && G.avatar.active && document.getElementById("loading").classList.contains("hide")', { timeout: 300000, polling: 1000 });
+  const r = await page.evaluate(async () => {
+    const A = G.avatar, kinds = ['rock', 'trunk kalachuchi', 'banana'], out = {}, frame = () => new Promise(ok => requestAnimationFrame(() => ok()));
+    for (const tag of kinds) { const o = G.obstacles.find(q => q.tag === tag && Math.hypot(q.x, q.z) < 60); if (!o) { out[tag] = 'none'; continue; } let worst = 9;
+      for (const a of [0, 1.6, 3.1, 4.7]) {           // run at it from four sides
+        A.enter(o.x + Math.sin(a) * (o.r + 2.2), o.z + Math.cos(a) * (o.r + 2.2), a + Math.PI); G.player.yaw = a + Math.PI;
+        dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyW', bubbles: true })); for (let i = 0; i < 50; i++) { await frame(); worst = Math.min(worst, Math.hypot(A.x - o.x, A.z - o.z) - o.r); } dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyW', bubbles: true })); await frame(); }
+      out[tag] = +worst.toFixed(3); }
+    const small = G.plants.find(p => p.sp === 'santan'); out.flowersSoft = !G.obstacles.some(o => Math.hypot(o.x - small.x, o.z - small.z) < .05);
+    out.rocks = G.obstacles.filter(o => o.tag === 'rock').length; return out; });
+  for (const k of ['rock', 'trunk kalachuchi', 'banana']) if (typeof r[k] !== 'number' || r[k] < .05) throw new Error(k + ': Ikaw got into it (' + r[k] + ' m from its edge): ' + JSON.stringify(r));
+  if (!r.flowersSoft) throw new Error('a flower bush blocks the way'); if (r.rocks < 10) throw new Error('too few solid rocks: ' + r.rocks);
+  // the braid stays out of Ikaw's back while running (it used to sink 5-15 cm in)
+  const braid = await page.evaluate(async () => { const A = G.avatar; if (!A.face || !A.face.hair || !A.face.hair.gap) return null; A.setView('third'); A.enter(0, 0, 0); let m = 9; const stop = G.clock + 4; G.systems.add('braidT', () => { const g = A.face.hair.gap(); if (g !== null) m = Math.min(m, g); }, { order: 998 });
+    dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyW', bubbles: true })); dispatchEvent(new KeyboardEvent('keydown', { code: 'ShiftLeft', bubbles: true }));
+    await new Promise(ok => { const w = () => (G.clock > stop ? ok() : setTimeout(w, 200)); w(); }); dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyW', bubbles: true })); dispatchEvent(new KeyboardEvent('keyup', { code: 'ShiftLeft', bubbles: true })); return m; });
+  if (braid !== null && braid < -.01) throw new Error('the braid goes into the back: ' + braid + ' m');
+  if (errors.length) throw new Error(errors.join('\n')); await page.close();
+});
+
 test('phonesharp', 'a phone draws sharp (never below 1.25 x, smoothing on), old-Safari stand-ins work, and a garden that cannot start says why', async ({ browser, base }) => {
   const page = await browser.newPage(), errors = []; page.on('pageerror', e => errors.push('page error: ' + e.message));
   await page.setViewport({ width: 844, height: 390, isMobile: true, hasTouch: true, deviceScaleFactor: 3 });

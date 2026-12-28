@@ -93,6 +93,10 @@ G.potSpots = [];
   const r = rng(77), spots = [[-6.0, -6.4], [-6.9, -5.2], [2.2, -6.5], [3.1, -6.6], [4.1, -6.2], [5.6, -6.0], [-.95, -7.75], [-6.6, -3.6], [6.3, -4.4], [0.6, -7.0]], opts = [['gumamela', 'red'], ['santan', 'red'], ['rosal', null], ['gumamela', 'yellow'], ['canna', 'red'], ['kamia', null], ['santan', 'yellow'], ['gumamela', 'pink'], ['gumamela', 'orange'], ['canna', 'yellow']];
   spots.forEach(([lx, lz], i) => { const p = G.houseLocalToWorld(lx, 0, lz), gy = hFn(p.x, p.z), s = .46 + r() * .12; addPlant(idxOf(opts[i][0], opts[i][1]), p.x, p.z, { y: gy + .46 * 1.0, s }); G.potSpots.push({ x: p.x, z: p.z, y: gy, s: 1 + r() * .3 }); });
 })();
+(function trunks() {                                     // the garden's small trees have a woody trunk: solid at the trunk, soft at the leaves, which part around you
+  const TRUNK = { kalachuchi: .11, tsampaka: .14 };
+  for (const p of G.plants) if (TRUNK[p.sp] && (p.H || 0) > 1.5) G.obstacles.push({ x: p.x, z: p.z, r: TRUNK[p.sp] * Math.max(1, p.H / 2.3) + G.SOLID.gap, tag: 'trunk ' + p.sp });
+})();
 (function gardenersRoses() {                              // Nang Pilar's pots of red roses, behind her hut by the shore: her father's roses (story: the rose that never reached Almira)
   const T = G.L.tambalan, c = Math.cos(T.yaw), s = Math.sin(T.yaw), r = rng(1955);
   [[-1.6, 2.3], [-.8, 2.6], [0, 2.75], [.8, 2.6], [1.6, 2.3]].forEach(([lx, lz], i) => { const x = T.x + lx * c + lz * s, z = T.z - lx * s + lz * c, gy = hFn(x, z), sc = .5 + r() * .1;
@@ -268,7 +272,7 @@ const trees = [];
   const banSrc = [1, 2, 3].map(s => buildLODs(() => { const m = geo.bananaPlant(s * 17).build('banana' + s, G.mats.banana); m.setEnabled(false); m.isPickable = false; return m; })); done();
   // bananas: their leaves reach ~2 m, so they keep that far from the house walls and eaves (the footprint alone let the leaves into the wall)
   const H0 = G.L.house, hc = Math.cos(H0.yaw), hs = Math.sin(H0.yaw), clearOfHouse = (x, z) => { const dx = x - H0.x, dz = z - H0.z, lx = dx * hc - dz * hs, lz = dx * hs + dz * hc; return Math.abs(lx) > 4.7 + 2.3 || lz > 3.5 + 2.3 || lz < -5.75 - 2.3; };
-  const nudgeB = (x, z) => { const [nx, nz, m] = G.findFree(x, z, 1.0, (a, b) => onLand(a, b) && clearOfHouse(a, b), 5); if (m) G.moved.push('banana ' + x + ',' + z + ' -> ' + nx.toFixed(1) + ',' + nz.toFixed(1)); G.claim(nx, nz, 1.0, false, 'banana'); return [nx, nz]; };
+  const nudgeB = (x, z) => { const [nx, nz, m] = G.findFree(x, z, 1.0, (a, b) => onLand(a, b) && clearOfHouse(a, b), 5); if (m) G.moved.push('banana ' + x + ',' + z + ' -> ' + nx.toFixed(1) + ',' + nz.toFixed(1)); G.claim(nx, nz, 1.0, false, 'banana'); G.obstacles.push({ x: nx, z: nz, r: .2 + G.SOLID.gap, tag: 'banana' }); return [nx, nz]; };
   [[28, 1], [29, 6.5], [27.5, 11], [25, 16], [30, -3], [-33, 14], [-36, 18], [-34, -17], [-37, -12], [23, -12], [20, 24], [16, -2]].map(([x, z]) => nudgeB(x, z)).forEach(([x, z], i) => { const srcs = banSrc[i % 3], y = hFn(x, z), yaw = rand() * 6.28, sc = R(.85, 1.2), inst = srcs.map((src, l) => { const m = src.createInstance('banI' + i + 'L' + l); m.position.set(x, y - .05, z); m.rotation.y = yaw; m.scaling.setAll(sc); m.isPickable = false; return m; }); addTree(x, z, inst.map(m => [m]), [20, 48, 120], true); G.obstacles.push({ x, z, r: .4 }); });
   G.trees = trees;
 })();

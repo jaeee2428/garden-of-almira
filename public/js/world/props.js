@@ -20,7 +20,9 @@ function rockMesh(seed, name) {
 }
 (function rocks() {
   const meshes = [rockMesh(1, 'rock1'), rockMesh(2, 'rock2'), rockMesh(3, 'rock3')], bufs = [[], [], []], r = rng(808);
-  const put = (x, z, s, sink = .1) => { M4.ComposeToRef(new V3(s * Rr(.9, 1.3, r), s * Rr(.7, 1.1, r), s), B.Quaternion.RotationYawPitchRoll(r() * 6.28, Rr(-.15, .15, r), Rr(-.15, .15, r)), new V3(x, hFn(x, z) - sink * s, z), tmp); bufs[Math.floor(r() * 3)].push(...tmp.toArray()); };
+  // a rock taller than a shin is solid (people and animals go round it, with a small gap); a lower one is stepped over, as you would (G.SOLID: docs/architecture/COLLISION.md)
+  const put = (x, z, s, sink = .1) => { const sx = s * Rr(.9, 1.3, r), sy = s * Rr(.7, 1.1, r); M4.ComposeToRef(new V3(sx, sy, s), B.Quaternion.RotationYawPitchRoll(r() * 6.28, Rr(-.15, .15, r), Rr(-.15, .15, r)), new V3(x, hFn(x, z) - sink * s, z), tmp); bufs[Math.floor(r() * 3)].push(...tmp.toArray());
+    const tall = sy * .72 * 1.1 - sink * s; if (tall > G.SOLID.step && !G.obstacles.some(o => o.tag === 'rock' && Math.hypot(o.x - x, o.z - z) < .05)) G.obstacles.push({ x, z, r: Math.max(sx * 1.15, s) * .82 + G.SOLID.gap, tag: 'rock' }); };
   for (let i = 0; i < 26; i++) { const a = i / 26 * 6.283 + Rr(-.1, .1, r), rr = P.r + Rr(.1, .9, r); put(P.x + Math.cos(a) * rr, P.z + Math.sin(a) * rr, Rr(.35, .8, r)); }          // around the pond
   const onSand = (x, z) => { const d = x - G.shoreX(z); return d > .9 && d < 3.2; };
   for (let i = 0; i < 24; i++) { const z0 = Rr(-36, 36, r), s = Rr(.25, .9, r), [x, z, m] = G.findFree(G.shoreX(z0) + Rr(.3, 2.6, r), z0, .62 * s, onSand, 3);      // along the beach, on the sand

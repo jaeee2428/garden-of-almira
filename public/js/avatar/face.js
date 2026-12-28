@@ -111,12 +111,12 @@ function attach({ head, neck, bindOf, look: L, side, size = 1, neckMat }) {
     for (const sx of [-1, 1]) { g.tube(ringAt(sx), .0016, 6, c); g.tube([[sx * .0625, ry + .004, gz - .0013], [sx * .083, ry + .008, gz - .035], [sx * .09, ry + .008, .012], [sx * .089, ry - .002, -.012]], .0014, 5, c); } g.tube([[-.0085, ry + .004, gz], [0, ry + .0075, gz + .0015], [.0085, ry + .004, gz]], .0015, 5, c); put(g.build('face_glasses', mat)); }
   if (L.studs) { const g = new M(), c = hex(L.studs); for (const sx of [-1, 1]) g.grid(8, 6, (u, v) => { const a = -u * 6.2832, t = v * Math.PI; return [sx * .0915 + .0042 * Math.sin(t) * Math.sin(a), -.03 + .0042 * Math.cos(t), .004 + .0042 * Math.sin(t) * Math.cos(a)]; }, c); put(g.build('face_studs', mat)); }
 
-  const hairF = L.style && G.hair ? G.hair.build(L, { M, S, put, side, lite, node: o }) : null;
+  const hairF = L.style && G.hair ? G.hair.build(L, { M, S, put, side, lite, node: o, neck }) : null;
 
   /* ---------- alive ---------- */
   const gx = PH.spring(0), gy = PH.spring(0), op = PH.spring(0), rd = PH.spring(0), sl = PH.spring(.3), bu = PH.spring(0), bf = PH.spring(0), R1 = (a, b) => a + Math.random() * (b - a); let bt = R1(1, 4), bk = 0, twice = false, sacT = 0, sx0 = 0, sy0 = 0, wasTalk = false, shown = true;
   const VOW = { a: [.95, 0, .15], e: [.55, 0, .5], i: [.35, 0, .7], o: [.62, .8, -.1], u: [.38, 1, -.2], m: [0, .1, 0], b: [0, .1, 0], p: [0, .1, 0] };
-  const F = { node: o, parts, eye, mouth, brows, blinkNow: () => { bk = 1e-3; }, setOn: v => parts.forEach(m => m.setEnabled(v)),
+  const F = { node: o, parts, eye, mouth, brows, hair: hairF, blinkNow: () => { bk = 1e-3; }, setOn: v => parts.forEach(m => m.setEnabled(v)),
     step(dt, q = {}) {
       if (G.QL.low) { const c = G.camera.position, w = o.getWorldMatrix().m, close = (c.x - w[12]) ** 2 + (c.z - w[14]) ** 2 < 49; if (close !== shown && parts[0].isEnabled()) { shown = close; for (const m of parts) if (!/head|neck|eye|hair/.test(m.name)) m.isVisible = close; } } if (q.near === false) return; const t = G.clock; if (hairF) hairF.step(dt);   // a phone: lids, brows and lips only within 7 m
       // blink: a quick close, a slower open; now and then twice; always when the eyes jump far
