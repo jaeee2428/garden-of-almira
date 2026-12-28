@@ -17,6 +17,7 @@ edit  ->  look at it locally  ->  npm run verify  ->  commit (signed, the pre-co
 | Game tests | `npm run test:game` (`--full` for every chapter) | the real game in headless Chrome: boot, chapters, animals, menu, bodies, faces, physics, the chooser, phones, landscape, joint limits |
 | Performance | `npm run perf` | triangles, visible meshes, shadow casters and download size against `tests/perf-budget.json`, for the phone and each quality level |
 | All of it | `npm run verify` | the four above |
+| Like a slow machine | `SLOW=4 node tests/e2e/run.mjs limits animals` | the same tests with the processor four times slower, to make sure a test waits on the game and not on the clock |
 | Manuscript | `npm run manuscript` | rewrites `docs/knowledge/manuscript/` from the game's own lines |
 
 ## Automatic checks

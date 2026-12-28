@@ -60,8 +60,9 @@ test('animals', 'animals are solid, chickens scatter, the dog greets and plays',
   }
   await page.evaluate(() => { for (const c of G.chicken) { c.state = 'idle'; c.timer = 1; } const c = G.chicken.find(q => q.kind === 'chick'); G.avatar.enter(c.x - 3, c.z, Math.PI / 2); G.player.yaw = Math.PI / 2; });
   await page.keyboard.down('ShiftLeft'); await page.keyboard.down('KeyW');
-  const chickSeen = new Set();                                                                  // watch for a few seconds (machines differ in speed)
-  for (let i = 0; i < 16 && !chickSeen.has('flee'); i++) { await wait(300); chickSeen.add(await page.evaluate(() => G.chicken.find(q => q.kind === 'chick').state)); }
+  const chickSeen = new Set();                                                                  // watch until it runs, up to half a minute (a slow machine plays fewer frames a second)
+  await page.evaluate(() => { window.__chick = new Set(); G.systems.add('chickWatch', () => window.__chick.add(G.chicken.find(q => q.kind === 'chick').state), { order: 999 }); });
+  await page.waitForFunction('window.__chick.has("flee")', { timeout: 30000, polling: 200 }).catch(() => {}); for (const k of await page.evaluate(() => [...window.__chick])) chickSeen.add(k);
   await page.keyboard.up('KeyW'); await page.keyboard.up('ShiftLeft');
   if (!chickSeen.has('flee')) throw new Error('a chased chick did not run (it was: ' + [...chickSeen].join(', ') + ')');
   await page.evaluate(() => { const d = G.animals.find(a => a.kind === 'iro'); d.state = 'idle'; d.timer = 2; d.greetT = 0; G.avatar.enter(d.x + 5, d.z, -Math.PI / 2); G.player.yaw = -Math.PI / 2; });
@@ -264,8 +265,11 @@ test('limits', 'every body keeps to what its skeleton can do: Ikaw jogs, a made 
   const { page, errors } = await open(browser, base, 'nomusic=1&fresh=1&notitle=1&q=lite&x=-26&z=-2');
   await page.waitForFunction('G.began && G.player.mode === "walk" && !G.cine.active', { timeout: 200000, polling: 500 }).catch(() => {});
   const info = await page.evaluate(() => G.bodyInfo()); if (info.limits !== 'human') throw new Error('Ikaw has no limits: ' + JSON.stringify(info));
-  await page.evaluate(() => { G.avatar.enter(-26, -2, 0); G.player.yaw = 0; }); await page.keyboard.down('KeyW'); await page.keyboard.down('ShiftLeft'); let worst = 0;
-  for (let i = 0; i < 24; i++) { await wait(150); const a = await page.evaluate(() => G.bodyOf(G.avatar.bodyId).lim.angles()); worst = Math.max(worst, a['UpperLeg.L'], a['UpperLeg.R']); }
+  await page.evaluate(() => { G.avatar.enter(-26, -2, 0); G.player.yaw = 0; }); await page.keyboard.down('KeyW'); await page.keyboard.down('ShiftLeft');
+  // measured every frame, from when she really runs, for a stretch of game time (a slow machine plays fewer frames a second)
+  await page.waitForFunction('G.avatar.speed > 2.5', { timeout: 60000, polling: 100 });
+  await page.evaluate(() => { window.__legs = { worst: 0, t: 0 }; G.systems.add('legWatch', (t, dt) => { const a = G.bodyOf(G.avatar.bodyId).lim.angles(); window.__legs.worst = Math.max(window.__legs.worst, a['UpperLeg.L'], a['UpperLeg.R']); window.__legs.t += dt; }, { order: 999 }); });
+  await page.waitForFunction('window.__legs.t > 3', { timeout: 120000, polling: 200 }); const worst = await page.evaluate(() => window.__legs.worst);
   await page.keyboard.up('ShiftLeft'); await page.keyboard.up('KeyW'); if (worst > .7) throw new Error('running, a thigh swings ' + worst.toFixed(2) + ' rad (a jog: about .62, the feet on uneven ground add a little)'); if (worst < .25) throw new Error('the legs hardly move: ' + worst);
   const { made, skirt } = await page.evaluate(() => ({ made: G.actions.LIMITS.made['UpperLeg.L'][0], skirt: G.actions.LIMITS.skirt['UpperLeg.L'][0] })); if (!(made < .62 && skirt < made)) throw new Error('a made skeleton is not held tighter than a person');
   // Esc while the mouse is held: the browser only lets the mouse go; that must open the menu

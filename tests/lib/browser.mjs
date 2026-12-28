@@ -40,6 +40,7 @@ export async function launch({ width = 800, height = 500, scale = 1 } = {}) {
 /** Open the game with a query string; collects page errors and console errors (font 404s and the missing /api aside). */
 export async function open(browser, base, query, { readyWhen = 'window.G && G.avatar && G.avatar.motion === "ual"', timeout = 600000 } = {}) {
   const page = await browser.newPage(), errors = [], logs = [];
+  if (+process.env.SLOW > 1) await page.emulateCPUThrottling(+process.env.SLOW);                // SLOW=4: a computer four times slower (to check a test does not depend on speed)
   page.on('pageerror', e => errors.push('page error: ' + e.message));
   page.on('console', m => {
     const t = m.text(); logs.push(t);
