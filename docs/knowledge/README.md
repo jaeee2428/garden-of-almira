@@ -39,7 +39,7 @@ Each chapter is one day, at one time of day; each page of the journal is one flo
 
 ## The language
 
-- Every spoken and narrated line is in Cebuano with an English subtitle. The full text is in [`manuscript/`](manuscript/): `manuscript.md` to read, `manuscript-check.csv` for a Cebuano speaker to check line by line, `glossary.json` for words kept in Cebuano. It is written from the game itself by `npm run manuscript`, and the checks fail if it is out of date.
+- Every spoken and narrated line is in Cebuano with an English subtitle. The full text is in [`manuscript/`](manuscript/): `manuscript.md` to read, `manuscript-check.csv` for a Cebuano speaker to check line by line, `glossary.json` for words kept in Cebuano. To read it as a screenplay, chapter by chapter (who speaks, the Cebuano, the English subtitle, narration marked): [`script/`](script/README.md). Both are written from the game itself by `npm run manuscript`, and the checks fail if they are out of date.
 - **Status:** none of the lines have been checked by a native Cebuano speaker yet. This is the most important open task for the story.
 
 ## The plants

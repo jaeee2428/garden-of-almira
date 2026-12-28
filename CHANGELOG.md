@@ -3,9 +3,13 @@
 What a player (or the person keeping the game running) will notice. Newest first.
 
 ## 2026-12-28
+- **Sharper on phones:** the garden is drawn at 1.5 to 2.5 × the screen's points (it was 0.75 to 1.5 ×, which made it blurry and blocky), with edge smoothing. When a phone is slow it draws less far instead of blurrier.
+- **Older iPhones start the game:** a piece of code that Safari before iOS 16.4 could not read stopped the story from loading; older WebGL 1 phones also failed on the leaves. Both fixed, and small stand-ins cover what older Safari lacks.
+- **When a phone cannot start the garden it says why** (no 3D, an error, out of graphics memory, a very long load), with a button to copy the details, try again, or open the lightest garden. More in `docs/architecture/MOBILE.md`.
+- **Keys: M opens the menu, N turns the sound on or off. Esc only lets go of the mouse and closes what is open**, as it does everywhere else.
+- **The script, chapter by chapter**, in `docs/knowledge/script/`: who speaks, the Cebuano, the English subtitle, narration and journal pages marked. Written from the game, so it is always current.
 - **No more low-poly stand-in:** while your MANGOs avatar downloads you walk as Ikaw's real model, and yours takes over where you stand once it is ready. "Magsugod" appears once you have a body to walk in.
 - **Every body keeps to what its skeleton can do:** Ikaw jogs instead of leaping like a sprinter, and an avatar whose skeleton the game had to make (a statue, a scan, a generated model) swings and bends less, so its skin never tears or folds.
-- **Esc opens the menu** again while the mouse is held by the game (the browser used to swallow that key).
 - Before you meet Lola, flowers no longer make Ikaw wonder about the journal (Lola has not given it yet); they say "Lola first".
 - Ikaw is described without he or she: Lola Almira's grandchild.
 - Documentation reorganised in `docs/`: architecture, workflows, development stages, art, **references** (the papers each decision rests on, and where it is in the code) and **knowledge** (the story, the poems, the Cebuano lines and the plant sources).

@@ -133,7 +133,7 @@ function setMuted(m) { muted = m; try { localStorage.setItem('almira.muted', m ?
 function start() { if (started) { if (ctx.state === 'suspended') ctx.resume(); return; } try { init(); if (ctx && ctx.state === 'suspended') ctx.resume(); } catch (e) { console.warn('audio unavailable', e); } }
 ['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, function once() { start(); if (started) removeEventListener(ev, once); }, { passive: true }));
 if (btn) btn.onclick = () => { start(); setMuted(!muted); };
-addEventListener('keydown', e => { if (e.target.tagName === 'INPUT') return; if (e.code === 'KeyM') { start(); setMuted(!muted); } });
+addEventListener('keydown', e => { if (e.target.tagName === 'INPUT') return; if (e.code === 'KeyN') { start(); setMuted(!muted); }   /* N: sound (M is the menu) */ });
 label(); G.audio = { start, setMuted, ctx: () => (started ? ctx : null), get running() { return started; } };
 if (G.params.has('musictest')) start();
 })();

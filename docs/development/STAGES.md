@@ -45,7 +45,7 @@ The order things were made in, and what each stage was for. Details of every cha
 - Any skeleton walks, and a figure without one is given one (auto-rigging in the browser); the avatar chooser.
 - Phones always landscape.
 - **Joint limits**: every body keeps to what its skeleton can do; Ikaw jogs instead of sprinting.
-- No placeholder body while an avatar downloads; the journal hint only after meeting Lola; Esc opens the menu even while the mouse is held; Ikaw described without he or she.
+- No placeholder body while an avatar downloads; the journal hint only after meeting Lola; Esc only lets go of the mouse and closes panels (M is the menu, N the sound); Ikaw described without he or she.
 - This documentation folder, with the papers each decision rests on.
 
 ## What is next

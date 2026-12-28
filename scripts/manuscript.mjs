@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /* The manuscript: every line spoken, narrated or shown as a title in the story, Cebuano beside English, in play order.
    It is READ FROM THE GAME'S OWN FILES, so it is always what the player sees.
-     npm run manuscript            writes docs/knowledge/manuscript/manuscript.md (to read) and manuscript-check.csv (to verify, opens in Sheets / Excel)
+     npm run manuscript            writes docs/knowledge/manuscript/manuscript.md (to read), manuscript-check.csv (to verify, opens in Sheets / Excel)
+                                   and docs/knowledge/script/ (one page per chapter, as a screenplay)
      npm run manuscript -- --check fails when they are out of date, or when a line has no English (part of npm run check)
    Whoever checks the Cebuano fills the last three columns of the csv: ok (yes / no), correction, checked by. They are kept when the
    manuscript is written again, for as long as the Cebuano of that line stays the same: change a line and it must be checked again. */
@@ -66,8 +67,20 @@ const md = [`# The Garden of Almira · manuscript`, '', `Every line the player h
 for (const l of out) { if (l.section) { md.push('', `## ${l.section.replace(/ · $/, '')}`, ''); continue; } md.push(`**${l.who}**${/^y/i.test(l.ok) ? ' ✓' : ''}: ${l.ceb}  \n*${l.en}*`, ''); }
 
 const files = [[path.join(DIR, 'manuscript.md'), md.join('\n').replace(/\n{3,}/g, '\n\n') + '\n'], [csvFile, csv.join('\n') + '\n']];
-const noEn = all.filter(l => l.ceb && !l.en && l.kind !== 'title' && !l.ceb.startsWith('(')), stale = files.filter(([f, t]) => !fs.existsSync(f) || fs.readFileSync(f, 'utf8').replace(/\r\n/g, '\n') !== t).map(([f]) => path.basename(f));
+
+/* ---------- the script: one page per chapter, as a screenplay (who speaks, the Cebuano they say, the English subtitle under it) ---------- */
+const SDIR = path.join(ROOT, 'docs/knowledge/script'), KIND = { narration: 'narration', written: 'written in the journal', poem: 'poem', word: 'choice on screen', title: 'title on screen' };
+const scenes = []; for (const l of out) { if (l.section) scenes.push({ title: l.section.replace(/ · $/, ''), lines: [] }); else if (scenes.length) scenes.at(-1).lines.push(l); }
+const slug = t => t.split(' · ')[0].toLowerCase().normalize('NFD').replace(/[^\w]+/g, '-').replace(/^-|-$/g, '');
+const index = ['# The Garden of Almira · the script', '', 'What the player sees and hears, chapter by chapter: who speaks, what they say in Cebuano, and the English subtitle shown under it. Narration and journal pages are marked. Written by `npm run manuscript` from the game\'s own files, so it is always the game as it is: change the game, not these pages. To check the Cebuano line by line, use [../manuscript/manuscript-check.csv](../manuscript/manuscript-check.csv).', '', '| # | Scene | Lines |', '|---|---|---|'];
+scenes.forEach((sc, i) => { const name = String(i).padStart(2, '0') + '-' + slug(sc.title) + '.md'; index.push(`| ${i} | [${sc.title}](${name}) | ${sc.lines.length} |`);
+  const page = [`# ${sc.title}`, '', `[← all scenes](README.md)${i ? ` · [← ${scenes[i - 1].title.split(' · ')[0]}](${String(i - 1).padStart(2, '0')}-${slug(scenes[i - 1].title)}.md)` : ''}${scenes[i + 1] ? ` · [${scenes[i + 1].title.split(' · ')[0]} →](${String(i + 1).padStart(2, '0')}-${slug(scenes[i + 1].title)}.md)` : ''}`, '', sc.lines.length ? `${sc.lines.length} lines. Cebuano first, the English subtitle in italics under it.` : 'No lines of its own: what is said at the fiesta is in the fiesta scenes further on.', ''];
+  for (const l of sc.lines) { const how = l.kind === 'spoken' ? '' : ` (${KIND[l.kind] || l.kind})`; page.push(`**${l.who === 'Narration' ? 'NARRATION' : l.who.toUpperCase()}**${how}  `, `${l.ceb}  `, `*${l.en}*`, ''); }
+  files.push([path.join(SDIR, name), page.join('\n').replace(/\n{3,}/g, '\n\n').trimEnd() + '\n']); });
+files.push([path.join(SDIR, 'README.md'), index.join('\n') + '\n']);
+const keep = new Set(files.map(([f]) => f)), orphans = fs.existsSync(SDIR) ? fs.readdirSync(SDIR).map(f => path.join(SDIR, f)).filter(f => !keep.has(f)) : [];
+const noEn = all.filter(l => l.ceb && !l.en && l.kind !== 'title' && !l.ceb.startsWith('(')), stale = files.filter(([f, t]) => !fs.existsSync(f) || fs.readFileSync(f, 'utf8').replace(/\r\n/g, '\n') !== t).map(([f]) => path.relative(DIR, f)).concat(orphans.map(f => path.relative(DIR, f) + ' (no longer a scene)'));
 if (process.argv.includes('--check')) {
   noEn.forEach(l => console.error(`✗ no English subtitle: ${l.who}: ${l.ceb}`)); if (stale.length) console.error(`✗ the manuscript is out of date (${stale.join(', ')}): run npm run manuscript`);
   if (noEn.length || stale.length) process.exit(1); console.log(`✓ manuscript is up to date (${all.length} lines, ${checked} checked by a Cebuano speaker${fixes ? ', ' + fixes + ' corrections waiting' : ''})`);
-} else { files.forEach(([f, t]) => fs.writeFileSync(f, t)); console.log(`${all.length} lines · ${all.filter(l => question(l.ceb)).length} with a question · ${noEn.length} without English`); noEn.forEach(l => console.log('  no English:', l.who, l.ceb)); }
+} else { fs.mkdirSync(SDIR, { recursive: true }); orphans.forEach(f => fs.unlinkSync(f)); files.forEach(([f, t]) => fs.writeFileSync(f, t)); console.log(`${all.length} lines · ${all.filter(l => question(l.ceb)).length} with a question · ${noEn.length} without English`); noEn.forEach(l => console.log('  no English:', l.who, l.ceb)); }
