@@ -8,10 +8,7 @@ G.flowerCard({
   "order": 8,
   "ceb": "Ilang-ilang",
   "english": "ylang-ylang, perfume tree",
-  "names": [
-    "ilang-ilang",
-    "ylang-ylang"
-  ],
+  "names": ["ilang-ilang", "ylang-ylang"],
   "sci": "Cananga odorata",
   "family": "Annonaceae (custard-apple family)",
   "color": "#d9d24a",

@@ -8,10 +8,7 @@ G.flowerCard({
   "order": 16,
   "ceb": "Pukingan",
   "english": "butterfly pea, blue ternate",
-  "names": [
-    "kolokanting",
-    "balog-balog"
-  ],
+  "names": ["kolokanting", "balog-balog", "blue ternate"],
   "sci": "Clitoria ternatea",
   "family": "Fabaceae (pea family)",
   "color": "#2433b0",

@@ -1,345 +1,213 @@
-# Chapter II · Lim-aw ug baybayon · The pond and the shore
+# Chapter II · Ang habog nga ganghaan · The high gate
 
 [← all scenes](README.md) · [← Chapter I](03-chapter-i.md) · [Chapter III →](05-chapter-iii.md)
 
-85 lines. Cebuano first, the English subtitle in italics under it.
+52 lines. Cebuano first, the English subtitle in italics under it.
 
 **LOLA ALMIRA**  
-Human sa kaon, adto sa lim-aw ug sa baybayon.  
-*After lunch, go to the pond and the shore.*
+Busog na ka? Karon, ang mga kahoy padulong sa habog nga ganghaan.  
+*Full? Now, the trees on the way to the high gate.*
 
 **LOLA ALMIRA**  
-Pangutan-a si Nang Iday sa tubod. Daghan siyag nahibaloan.  
-*Ask Nang Iday at the well. She knows a lot.*
+Ang kalatsutsi, ang tsampaka, ang ylang-ylang. Habog sila; lisod kutloon.  
+*The calachuchi, the champaca, the ylang-ylang. They are tall; hard to pick.*
 
 **IKAW**  
-Sige, La. Mobalik ra ko dayon.  
-*Okay, La. I will be right back.*
+Unsaon man nako pagkutlo, La?  
+*How do I pick them then, La?*
 
-**LOLA'S PAGE (LIRYO SA TUBIG)** (written in the journal)  
-Naglutaw sa lim-aw. Ang dahon lingin nga naay pikas. Moabli inig buntag, mopiyong inig hapon.  
-*It floats on the pond. The leaf is round with a slit. It opens in the morning and closes in the afternoon.*
+**LOLA ALMIRA**  
+Ang sungkit, ang taas nga kawayan sa ganghaan. Hinay-hinay lang.  
+*The sungkit, the long bamboo pole by the gate. Gently.*
 
-**RIDDLE (LIRYO SA TUBIG)** (written in the journal)  
-Plato nga berde sa tubig, ug bituon sa ibabaw.  
-*A green plate on the water, and a star on top.*
+**LOLA ALMIRA**  
+Sa Mayo, kini nga mga bulak ang among gibitay sa liog sa Birhen. Paminaw una, day. Usa ka sugilon.  
+*In May, these were the flowers we hung around the Virgin’s neck. Listen first, dear. A story.*
 
-**BLANK (LIRYO SA TUBIG: NGALAN)** (choice on screen)  
-Liryo sa Tubig  
+**LOLA'S PAGE (KALACHUCHI)** (written in the journal)  
+Kalatsutsi. Sa gabii, ang anunugba mobalhin-balhin sa iyang kapildi, nangita sa katam-is nga mohaum sa iyang humot.  
+*Calachuchi. At night the moth flits about, failing to find a sweetness to match her scent.*
+
+**RIDDLE (KALACHUCHI)** (written in the journal)  
+Kwintas sa turista; sa tuong dunggan, wala pay trato.  
+*A tourist’s necklace; behind the right ear, no sweetheart yet.*
+
+**BLANK (KALACHUCHI: NGALAN)** (choice on screen)  
+Kalachuchi  
 *(answer to fill in)*
 
-**BLANK (LIRYO SA TUBIG: ASA)** (choice on screen)  
-naglutaw sa lim-aw  
+**BLANK (KALACHUCHI: KANUS-A)** (choice on screen)  
+humot inig gabii, walay dugos  
 *(answer to fill in)*
 
-**BLANK (LIRYO SA TUBIG: GAMIT)** (choice on screen)  
-tabi una sa tubig  
+**BLANK (KALACHUCHI: GAMIT)** (choice on screen)  
+duga sa katol, panit sa ngipon  
 *(answer to fill in)*
 
 **NANG IDAY**  
-Inig duol nimo sa tubig, isulti una: tabi. Mangayo kag tugot.  
-*When you go near water, say it first: tabi. Ask for permission.*
+Ang duga sa kalatsutsi, ipahid sa katol. Ang dahon, ihabak sa hubag. Ang panit, pabukalan alang sa lagos ug ngipon nga gaul-ol.  
+*Calachuchi sap goes on itches. The leaf is laid on boils. The bark, boiled, for swollen gums and toothache.*
 
 **IKAW**  
-Lingin nga dahon nga naglutaw, ug bulak nga morag bituon. Naay baki sa ilalom.  
-*Round floating leaves, and a flower like a star. A frog underneath.*
+Lima ka talulot nga nagtuyok, puti ug dalag sa tunga. Mabaga ug humok, sama sa kandila.  
+*Five petals in a pinwheel, white with yellow at the heart. Thick and soft, like wax.*
 
-**DETAILS, TRUE (LIRYO SA TUBIG)** (choice on screen)  
-naglutaw / lingin nga dahon / morag bituon / sa lim-aw  
+**DETAILS, TRUE (KALACHUCHI)** (choice on screen)  
+lima ka talulot nga nagtuyok / puti ug dalag / humot / gihimong kwintas  
 *(what you may tell Lola)*
 
-**DETAILS, FALSE (LIRYO SA TUBIG)** (choice on screen)  
-tunokon / nagkatkat / sa baybayon  
+**DETAILS, FALSE (KALACHUCHI)** (choice on screen)  
+asul / walay humot / baging  
 *(wrong choices)*
 
 **LOLA ALMIRA**  
-Asa man siya nagpuyo? Sa yuta o sa tubig?  
-*Where does it live? On land or on water?*
+Unsaon man pagkahan-ay sa iyang talulot?  
+*How are her petals arranged?*
 
 **LOLA ALMIRA**  
-Unsa may porma sa dahon?  
-*What shape is the leaf?*
+Humot ba siya?  
+*Is she fragrant?*
 
-**POEM (LIRYO SA TUBIG, PLACEHOLDER)** (poem)  
-Mibukad ka gikan sa lapok,  
-*You rose out of the mud,*
-
-**POEM (LIRYO SA TUBIG, PLACEHOLDER)** (poem)  
-ug walay lapok nga midikit kanimo.  
-*and no mud clung to you.*
-
-**POEM (LIRYO SA TUBIG, PLACEHOLDER)** (poem)  
-Gitudlo mo nga ang kalimpyo  
-*You taught me that clean*
-
-**POEM (LIRYO SA TUBIG, PLACEHOLDER)** (poem)  
-dili tungod sa gigikanan.  
-*is not about where you come from.*
+**POEM (KALATSUTSI, ERLINDA K. ALBURO, PP. 22-23)** (poem)  
+Sa gabii ang anunugba / mobalhin-balhin sa iyang kapildi / pagpangitag katam-is nga sibo / sa kahumot niining bulaka. / Lagmit siyay himuon nga kwintas / igtalagbo sa mga turista. / Ang Hawaiianang mosipit niini / sa tuong dunggan wala pay trato / sa walang dunggan naa nay sinaaran. / Iyang duga makaayog katol-katol / iyang dahon ihabak sa hubag / iyang panit pabukalan alang sa el tor, / lagos gahubag ug ngipon gaul-ol.  
+*At night, the moth / flits among flowers in its failure / to find the sweetness that matches / the fragrance of this flower. / Often she is turned into leis / that welcome tourists. / The Hawaiian who wears her / on her right ear does not have a lover / if on her left, she has one. / Her juice can heal itches / her leaves is applied on boils / her boiled bark for el tor / swollen gums and toothaches.*
 
 **LOLA ALMIRA**  
-Tabi. Ang akong lola moingon niana bisan sa batang.  
-*Tabi. My grandmother said it even to a fallen log.*
-
-**LOLA'S PAGE (CANNA)** (written in the journal)  
-Dagko ug lapad ang dahon, sama sa bugsay. Ang liso itom ug gahi sama sa bala.  
-*Its leaves are big and broad, like paddles. The seeds are black and hard as shot.*
-
-**RIDDLE (CANNA)** (written in the journal)  
-Ang iyang liso, kuwintas sa mga bata.  
-*Its seeds are the children’s necklace.*
-
-**BLANK (CANNA: NGALAN)** (choice on screen)  
-Canna  
-*(answer to fill in)*
-
-**BLANK (CANNA: ASA)** (choice on screen)  
-daplin sa agianan  
-*(answer to fill in)*
-
-**BLANK (CANNA: GAMIT)** (choice on screen)  
-liso nga kuwintas  
-*(answer to fill in)*
-
-**BEBE**  
-Tan-awa akong kuwintas, Ate! Gikan sa itom nga liso sa pula nga bulak!  
-*Look at my necklace, Ate! From the black seeds of the red flower!*
+Sa Hawaii kuno, ang mosipit niini sa tuong dunggan, wala pay trato.  
+*In Hawaii, they say, whoever wears it behind the right ear has no sweetheart yet.*
 
 **IKAW**  
-Sa daplin sa agianan, mga tag-as nga tukog nga naay pula ug dalag nga bulak.  
-*Along the path, tall stems with red and yellow flowers.*
+Ug sa wala, La?  
+*And on the left, La?*
+
+**LOLA ALMIRA**  
+Naa nay gisaaran. Asa man nimo isipit, day?  
+*Someone is already promised. So where will you tuck yours, dear?*
 
 **IKAW**  
-Lapad kaayo ang dahon. Ang liso gahi kaayo, mosaba inig uyog.  
-*Such broad leaves. The seeds are very hard and rattle when shaken.*
+Sa bayong lang, La!  
+*In the bayong, La!*
 
-**DETAILS, TRUE (CANNA)** (choice on screen)  
-lapad nga dahon / gahi nga liso / pula o dalag / tag-as nga tukog  
+**LOLA'S PAGE (TSAMPAKA)** (written in the journal)  
+Tsampaka. Ang alimyon makapakalma sa nabalaka o bug-at og dughan. Ang duga, ihidhid ni Lola Maya sa buhok kon mabughat.  
+*Champaca. Her fragrance calms the anxious and the heavy of heart. Lola Maya rubbed her sap on the hair to ward off a relapse.*
+
+**RIDDLE (TSAMPAKA)** (written in the journal)  
+Kahel nga kandila sa kahoy, ang Birhen ang nagsul-ob.  
+*Orange candles on a tree, worn by the Virgin.*
+
+**BLANK (TSAMPAKA: NGALAN)** (choice on screen)  
+Tsampaka  
+*(answer to fill in)*
+
+**BLANK (TSAMPAKA: ASA)** (choice on screen)  
+sa liog sa Birhen Maria  
+*(answer to fill in)*
+
+**BLANK (TSAMPAKA: GAMIT)** (choice on screen)  
+ipahid sa buhok kon mabughat  
+*(answer to fill in)*
+
+**IKAW**  
+Sa krus, may daang kwintas sa kahel nga bulak. Humot gihapon bisan laya na.  
+*At the cross, an old garland of orange flowers. Still fragrant though withered.*
+
+**IKAW**  
+Taas ug nipis nga kahel nga talulot. Humot kaayo, morag pahumot sa siyudad.  
+*Long thin orange petals. So fragrant, like a city perfume.*
+
+**DETAILS, TRUE (TSAMPAKA)** (choice on screen)  
+kahel / humot kaayo / makapakalma / kwintas sa Birhen  
 *(what you may tell Lola)*
 
-**DETAILS, FALSE (CANNA)** (choice on screen)  
-naglutaw / humot kaayo / gagmay nga dahon  
+**DETAILS, FALSE (TSAMPAKA)** (choice on screen)  
+walay humot / makahilo / baging  
 *(wrong choices)*
 
 **LOLA ALMIRA**  
-Unsa man ang iyang liso? Humok o gahi?  
-*What are its seeds like? Soft or hard?*
+Unsa may kolor niya?  
+*What colour is she?*
 
 **LOLA ALMIRA**  
-Unsa ka dako ang dahon?  
-*How big are the leaves?*
+Unsa may mabuhat sa iyang humot?  
+*What does her scent do?*
 
-**POEM (CANNA, PLACEHOLDER)** (poem)  
-Bandera nga pula ug dalag sa nataran,  
-*Red and yellow flag of the yard,*
+**POEM (TSAMPAKA, ERLINDA K. ALBURO, PP. 24-25)** (poem)  
+Nagbitay sa liog ni Birhen Maria / ang ylang-ylang ug ang tsampaka / kansang alimyon makapakalma / sa gibatig kabalaka kon kabug-at. / Maoy ihidhid ni Lola kon mabughat / ang duga niini ipahid sa buhok / ug kuno ang mahalong pahumot / nga Joy ni Chanel gikan kaniya. / Dinha ilalom sa iyang punoan nakaabot / Si Buddha sa bulahanong kahimtang.  
+*Around the neck of the Virgin Mary / hang the ylangylang and champaca / whose fragrance calms / the anxious or heavy of heart. / Lola used her sap to ward off relapses / it was rubbed on the hair / and it is said that the expensive perfume / Joy of Chanel comes from her. / It was there under her shade / that Buddha achieved the state of bliss.*
 
-**POEM (CANNA, PLACEHOLDER)** (poem)  
-nagwagayway sa hangin nga walay kaaway.  
-*waving in a wind with no enemy.*
+**LOLA ALMIRA**  
+Ang mahalong pahumot sa Paris, gikan kuno niini. Joy ang ngalan.  
+*They say an expensive Paris perfume comes from her. Joy, it is called.*
 
-**POEM (CANNA, PLACEHOLDER)** (poem)  
-Ang imong dahon maoy putos sa puso,  
-*Your leaf wraps the puso,*
+**LOLA ALMIRA**  
+Ug ilalom sa iyang punoan, nakaabot si Buddha sa bulahanong kahimtang.  
+*And under her tree, Buddha reached the blessed state.*
 
-**POEM (CANNA, PLACEHOLDER)** (poem)  
-ang imong bulak maoy pahulay sa mata.  
-*your flower rests the eye.*
+**LOLA ALMIRA**  
+Lingkod sa ta diri gamay, day. Ginhawa.  
+*Let us sit here a little, dear. Breathe.*
 
-**LOLA'S PAGE (HELICONIA)** (written in the journal)  
-Morag kuko sa lagang, pula ug dalag. Bag-o ra kini sa atong mga nataran.  
-*Like a lobster's claws, red and yellow. It is new to our yards.*
+**LOLA'S PAGE (ILANG-ILANG)** (written in the journal)  
+Ylang-ylang. Lisod kutloon kay habog ang punoan. Ang lana, alang sa alta presyon.  
+*Ylang-ylang. Hard to pick, the tree is tall. Her oil is for high blood pressure.*
 
-**RIDDLE (HELICONIA)** (written in the journal)  
-Mga sakayan nga pula nga nagbitay, apan walay dagat.  
-*Red boats hanging in a row, but no sea.*
+**RIDDLE (ILANG-ILANG)** (written in the journal)  
+Bitoon sa dagat nga nagbitay sa kahoy, nagduko kanunay.  
+*A starfish hanging in a tree, forever bowing.*
 
-**BLANK (HELICONIA: NGALAN)** (choice on screen)  
-Heliconia  
+**BLANK (ILANG-ILANG: NGALAN)** (choice on screen)  
+Ilang-ilang  
 *(answer to fill in)*
 
-**BLANK (HELICONIA: ASA)** (choice on screen)  
-tupad sa saging  
+**BLANK (ILANG-ILANG: ASA)** (choice on screen)  
+habog nga punoan sa ganghaan  
 *(answer to fill in)*
 
-**BLANK (HELICONIA: GAMIT)** (choice on screen)  
-dekorasyon sa fiesta  
+**BLANK (ILANG-ILANG: GAMIT)** (choice on screen)  
+lana alang sa alta presyon  
 *(answer to fill in)*
-
-**NANG IDAY**  
-Ugma-ugma, putlon nato ang pula nga kuko para sa simbahan sa fiesta.  
-*One of these days we will cut the red claws for the church at the fiesta.*
 
 **IKAW**  
-Tupad sa saging, may laing tanom nga sama og dahon, apan pula ang bulak.  
-*Beside the bananas, another plant with the same leaves, but red flowers.*
+Sa ganghaan, usa ka habog nga kahoy. Nagbitay ang dalag-berde nga bulak sama sa bitoon sa dagat.  
+*By the gate, a tall tree. Yellow-green flowers hang like starfish.*
 
 **IKAW**  
-Gahi ug morag sakayan ang pula. Ang tinuod nga bulak natago sa sulod.  
-*The red parts are stiff, like little boats. The real flowers hide inside.*
+Taas ug nipis nga talulot nga nagduko. Dalag-berde. Humot nga dili malimtan.  
+*Long thin petals that droop. Yellow-green. A scent you do not forget.*
 
-**DETAILS, TRUE (HELICONIA)** (choice on screen)  
-morag kuko / pula ug dalag / dahon sama sa saging / walay humot  
+**DETAILS, TRUE (ILANG-ILANG)** (choice on screen)  
+morag bitoon sa dagat / nagduko / dalag-berde / habog nga kahoy  
 *(what you may tell Lola)*
 
-**DETAILS, FALSE (HELICONIA)** (choice on screen)  
-puti / tunokon / naglutaw  
+**DETAILS, FALSE (ILANG-ILANG)** (choice on screen)  
+pula / baging / walay humot  
 *(wrong choices)*
 
 **LOLA ALMIRA**  
-Unsa man ang porma niya? Morag unsa?  
-*What shape is it? Like what?*
+Unsa man ang iyang talulot, nagtindog o nagduko?  
+*Do her petals stand up, or bow?*
 
 **LOLA ALMIRA**  
-Unsa man ang dahon? Sama sa unsa?  
-*What are the leaves like?*
+Unsa may dagway niya?  
+*What does she look like?*
 
-**POEM (HELICONIA, PLACEHOLDER)** (poem)  
-Sungo sa loro nga dili molupad,  
-*Parrot’s beak that never flies,*
-
-**POEM (HELICONIA, PLACEHOLDER)** (poem)  
-pula nga mga kamot nga nagtunol og tubig.  
-*red hands holding out water.*
-
-**POEM (HELICONIA, PLACEHOLDER)** (poem)  
-Moinom ang gagmayng langgam,  
-*The small birds drink,*
-
-**POEM (HELICONIA, PLACEHOLDER)** (poem)  
-ug ikaw ra ang magpabilin.  
-*and only you remain.*
-
-**LOLA'S PAGE (ORKIDYAS)** (written in the journal)  
-Dili kini motubo sa yuta. Mokupot kini sa kahoy, ug ang gamot nagbitay sa hangin.  
-*It does not grow in the soil. It holds on to a tree, and its roots hang in the air.*
-
-**RIDDLE (ORKIDYAS)** (written in the journal)  
-Kabayo-kabayo nga gikan sa kalasangan, natulog sa punoan.  
-*A moth from the forest, asleep on a trunk.*
-
-**BLANK (ORKIDYAS: NGALAN)** (choice on screen)  
-Orkidyas  
-*(answer to fill in)*
-
-**BLANK (ORKIDYAS: ASA)** (choice on screen)  
-nagkupot sa punoan  
-*(answer to fill in)*
-
-**BLANK (ORKIDYAS: GAMIT)** (choice on screen)  
-ayaw kuhaa sa lasang  
-*(answer to fill in)*
-
-**NANG IDAY**  
-Sauna, gikuha namo sila sa lasang. Karon dili na. Ang waling-waling, gibantayan na.  
-*Long ago we took them from the forest. Not any more. The waling-waling is protected now.*
-
-**IKAW**  
-Abuhon nga gamot nga nagkupot sa panit sa kahoy. Ang bulak lapad, morag alibangbang.  
-*Grey roots gripping the bark. The flowers are flat, like moths.*
-
-**DETAILS, TRUE (ORKIDYAS)** (choice on screen)  
-sa punoan / gamot sa hangin / morag kabayo-kabayo / walay yuta  
-*(what you may tell Lola)*
-
-**DETAILS, FALSE (ORKIDYAS)** (choice on screen)  
-sa lim-aw / tunokon / baging sa koral  
-*(wrong choices)*
+**POEM (YLANG-YLANG, ERLINDA K. ALBURO, PP. 26-27)** (poem)  
+Lana sa ylang-ylang alang sa alta presyon / makapagana sad kuno sa panghilawas. / Lisod kutloon kay habog ang punoan / bitoon sa dagat ang iyang dagway / tag-as ang gihay nagduko kanunay / bisag ikapasigarbo ang iyang baho / kay gani gisagol diha sa pahumot / nga Number Five, Chanel gihapon. / Matod sa sugilon kaniadto si Ylang / sumala sa damgo dili pakuptan og tawo / binukot* siya nga kausa migawas sa lawak / ug dihang mikupot kaniya usa ka ulitawo / nahimo siyang punoan punog humot nga bulak. / Ako ning ipasipit sa panid sa basahon / aron inigpakli masinati ang alimyon / ug lami ipadayog basa ang sugilanon.  
+*The oil of ylangylang for high blood pressure / is also an aphrodisiac. / Hard to pick for the tree is tall / the flower looks like starfish / her slender petals bow / though her proud fragrance / is on the perfume / Number 5, also by Chanel. / Legend tells that according to a dream, / Ylang should not be touched by a man, / a shrouded maiden, once she left her room / and when a young man held her / she turned into a tree full of fragrant flowers. / In between the pages of my book, / I smell her fragrance as I turn the leaves, / and I, delighted, read on.*
 
 **LOLA ALMIRA**  
-Asa man siya nagtubo?  
-*Where does it grow?*
+Ipasipit nako ni sa panid sa akong libro, day.  
+*I will tuck this between the pages of my book, dear.*
 
 **LOLA ALMIRA**  
-Asa man ang iyang gamot?  
-*Where are its roots?*
-
-**POEM (ORKIDYAS, PLACEHOLDER)** (poem)  
-Wala kay yuta, apan buhi ka,  
-*You have no soil, yet you live,*
-
-**POEM (ORKIDYAS, PLACEHOLDER)** (poem)  
-nagkupot sa punoan nga dili imo.  
-*holding a trunk that is not yours.*
-
-**POEM (ORKIDYAS, PLACEHOLDER)** (poem)  
-Nakat-on ko gikan kanimo  
-*I learned from you*
-
-**POEM (ORKIDYAS, PLACEHOLDER)** (poem)  
-nga ang gamot makakaplag sa iyang kaugalingong dalan.  
-*that a root finds its own way.*
+Aron inigpakli, masinati ang alimyon, ug lami ipadayon ang basa.  
+*So when the page turns, the scent is there, and the reading goes on sweetly.*
 
 **LOLA ALMIRA**  
-Higugmaa ang ihalas nga tanom pinaagi sa pagtanom, dili sa pagkuha.  
-*Love a wild plant by growing it, not by taking it.*
-
-**LOLA'S PAGE (KADENA DE AMOR)** (written in the journal)  
-Baging sa koral, gagmayng rosas nga morag kasingkasing. Ang ngalan, kadena sa gugma.  
-*A vine on the fence, tiny pink hearts. Its name is the chain of love.*
-
-**RIDDLE (KADENA DE AMOR)** (written in the journal)  
-Kadena nga walay puthaw, gihigot ang duha ka balay.  
-*A chain with no iron that ties two houses together.*
-
-**BLANK (KADENA DE AMOR: NGALAN)** (choice on screen)  
-Kadena de Amor  
-*(answer to fill in)*
-
-**BLANK (KADENA DE AMOR: ASA)** (choice on screen)  
-koral tali sa silingan  
-*(answer to fill in)*
-
-**BLANK (KADENA DE AMOR: GAMIT)** (choice on screen)  
-gihatag nga sanga  
-*(answer to fill in)*
-
-**IKAW**  
-Sa ganghaan, rosas nga baging nga nagbitay sama sa kadena.  
-*At the gate, a pink vine hanging like a chain.*
-
-**NANG IDAY**  
-Kana? Sanga ra kana nga gihatag sa imong Lola sa akong inahan. Karon naa na sa tibuok barangay.  
-*That one? Just a cutting your Lola gave my mother. Now it is all over the barangay.*
-
-**IKAW**  
-Gagmayng rosas nga bulak, morag kasingkasing. Ang dahon pud morag kasingkasing.  
-*Tiny pink flowers, like hearts. Even the leaves are heart-shaped.*
-
-**DETAILS, TRUE (KADENA DE AMOR)** (choice on screen)  
-rosas / morag kasingkasing / baging / nagbitay  
-*(what you may tell Lola)*
-
-**DETAILS, FALSE (KADENA DE AMOR)** (choice on screen)  
-asul / nagbarug / dagko nga bulak  
-*(wrong choices)*
+Pagkahumot sa imong kamot, day. Daw naa ko sa Flores de Mayo.  
+*Your hands smell so sweet, dear. It is like being at the Flores de Mayo.*
 
 **LOLA ALMIRA**  
-Unsa may porma sa mga bulak?  
-*What shape are the flowers?*
-
-**LOLA ALMIRA**  
-Unsa may kolor?  
-*What colour?*
-
-**POEM (KADENA DE AMOR, PLACEHOLDER)** (poem)  
-Kadena nga walay kandado,  
-*A chain with no lock,*
-
-**POEM (KADENA DE AMOR, PLACEHOLDER)** (poem)  
-gagmayng kasingkasing nga nagbitay sa kawayan.  
-*small hearts hanging from the bamboo.*
-
-**POEM (KADENA DE AMOR, PLACEHOLDER)** (poem)  
-Moagi ang tanan ilawom nimo  
-*Everyone passes beneath you*
-
-**POEM (KADENA DE AMOR, PLACEHOLDER)** (poem)  
-ug walay usa nga gustong buhian.  
-*and no one wants to be let go.*
-
-**LOLA ALMIRA**  
-Mao kana ang hardin, day. Mohatag ka og sanga, mobalik kini kanimo sa laing koral.  
-*That is a garden, dear. You give a cutting, and it comes back to you over another fence.*
-
-**LOLA ALMIRA**  
-Paminaw, ang radyo. Hapon na diay.  
-*Listen, the radio. It is afternoon already.*
+Karong hapon, adto ka sa baybayon. Naay tawo nga gusto nakong makaila nimo.  
+*This afternoon, go to the shore. There is someone I want you to meet.*

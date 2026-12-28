@@ -1,8 +1,8 @@
-# Chapter I · Ang nataran · The yard
+# Chapter I · Ang karaang atabay · The old well
 
 [← all scenes](README.md) · [← Prologue](02-prologue.md) · [Chapter II →](04-chapter-ii.md)
 
-102 lines. Cebuano first, the English subtitle in italics under it.
+71 lines. Cebuano first, the English subtitle in italics under it.
 
 **LOLA ALMIRA**  
 Maayong buntag, day. Nakatulog ka ba og maayo?  
@@ -25,20 +25,28 @@ Tablea gikan sa merkado. Gigaling nako ganina sa kadlawon.
 *Tablea from the market. I ground it at dawn.*
 
 **LOLA ALMIRA**  
-Karon, ang akong mata na ang dili makakita sa mga ugat.  
-*Now it is my eyes that cannot see the veins anymore.*
+Karon, ang akong mata na ang dili makakita sa mga ugat sa dahon.  
+*Now it is my eyes that cannot see the veins of a leaf anymore.*
 
 **IKAW**  
 Mao nga ania ko, La.  
 *That is why I am here, La.*
 
 **LOLA ALMIRA**  
-Karong buntag, ang mga bulak sa nataran. Lima ka pahina.  
-*This morning, the flowers of the yard. Five pages.*
+Matag buntag sauna, motimba ko sa karaang atabay. Nagpaabot ang akong uhaw nga mga higala.  
+*Every morning I used to draw water at the old well. My thirsty friends were waiting.*
+
+**IKAW**  
+Mga higala, La?  
+*Friends, La?*
 
 **LOLA ALMIRA**  
-Ang matag pahina adunay tigmo. Sulbara, sama sa atong gibuhat sauna.  
-*Each page has a riddle. Solve it, like we used to.*
+Ang mga bulak, day. Ang mabulokon naglinya duol sa atabay: ang antulanga, ang adelfa, ang pukingan.  
+*The flowers, dear. The colourful ones line up by the well: the hibiscus, the adelfa, the blue ternate.*
+
+**LOLA ALMIRA**  
+Tulo ka pahina karong buntag. Ang matag pahina adunay tigmo, sama sa atong gibuhat sauna.  
+*Three pages this morning. Each page has a riddle, like we used to.*
 
 **IKAW**  
 Unsa man ang una, La?  
@@ -81,333 +89,201 @@ Amping, day! Ayaw kalimot og inom og tubig.
 *Take care, dear! Remember to drink some water.*
 
 **LOLA'S PAGE (GUMAMELA)** (written in the journal)  
-Pula ug dako, lima ka talulot. Sa buntag mobukad, sa gabii malaya na.  
-*Red and big, five petals. It opens in the morning and is gone by night.*
+Antulanga, o gumamela. Ang pula, among ituson ug higupon sama sa tsa ni Lola Maya.  
+*Antulanga, or gumamela. The red one we boiled and sipped like Lola Maya’s tea.*
 
 **RIDDLE (GUMAMELA)** (written in the journal)  
-Payong nga pula, usa ra ka adlaw ang kinabuhi.  
-*A red umbrella that lives for only one day.*
+Payong nga pula nga walay humot; inig salop sa adlaw, moduko sa kaulaw.  
+*A red umbrella with no scent; when the sun sets she bows in shame.*
 
 **BLANK (GUMAMELA: NGALAN)** (choice on screen)  
 Gumamela  
 *(answer to fill in)*
 
 **BLANK (GUMAMELA: KANUS-A)** (choice on screen)  
-usa ra ka adlaw ang bukad  
+moduko inig salop sa adlaw  
 *(answer to fill in)*
 
 **BLANK (GUMAMELA: GAMIT)** (choice on screen)  
-tapal sa hubag  
+tsa gikan sa pula nga bulak  
 *(answer to fill in)*
 
 **NANG IDAY**  
-Kadtong pula nga bulak sa koral, gidugmok, ipapilit sa hubag ni Bebe.  
-*That red flower by the fence, crushed and pressed on Bebe’s boil.*
+Ang pula nga antulanga, ituson ug higupon. Ang dalag, isagol sa sabon nga Perla, para sa bula ni Bebe.  
+*The red antulanga, boiled and sipped. The yellow one, mixed with Perla soap, for Bebe’s bubbles.*
 
 **IKAW**  
-Lima ka dagkong talulot, ug taas nga lawas sa tunga.  
-*Five big petals, and a long column in the middle.*
+Walay humot. Lut-od ang pula nga talulot, ug taas ang lawas sa tunga.  
+*No scent. The red one is layered, with a long column in the middle.*
 
 **DETAILS, TRUE (GUMAMELA)** (choice on screen)  
-pula / dako / lima ka talulot / usa ka adlaw  
+pula o dalag / walay humot / moduko inig salop / gihimong tsa  
 *(what you may tell Lola)*
 
 **DETAILS, FALSE (GUMAMELA)** (choice on screen)  
-puti / inig gabii / gagmay  
+humot kaayo / mobukad inig gabii / asul  
 *(wrong choices)*
 
 **LOLA ALMIRA**  
-Unsa may kolor niya?  
-*What colour is it?*
+Humot ba siya, day?  
+*Is she fragrant, dear?*
 
 **LOLA ALMIRA**  
-Pila may talulot?  
-*How many petals?*
+Unsa man siya inig salop sa adlaw?  
+*What does she do when the sun sets?*
 
-**POEM (GUMAMELA, PLACEHOLDER)** (poem)  
-Pula nga payong sa usa ka buntag,  
-*Red umbrella of a single morning,*
+**POEM (ANTULANGA, ERLINDA K. ALBURO, PP. 16-17)** (poem)  
+Kamaya sa antulanga kon gumamela / labi na gayod ang lut-od nga mapula / tupad niini ang may udlot nga dalag / sa layo morag antulihaw sa iyang salag. / Sa una baya among ituson ang pula / higupon morag tsa ni Lola Maya / ug ang dalag isagol ko sa perla nga sabon / aron naay balangaw ang bulang huypon. / Ganinang udto diha may bangkiyod / nga nangukit gidapat iyang simod / wala kayha kahanggap og humot / milupad human mituhak sa putot. / Sa ngadto-ngadto misalop ang adlaw / unya naminghoy intawon sa kaulaw / ang antulanga nga gibatig kauhaw / sa gugmang gihikaw adtong miduaw.  
+*How joyful is the antulanga or gumamela / especially the layered red one / beside this is the one with yellow buds / that from afar looks like an oriole nesting. / We used to boil the red one / and sip the juice like Lola's tea / and the yellow one I'd mix with Perla soap / and blow the bubbles to create a rainbow. / At noon today a wagtail / curious, dips its beak / but perhaps, not finding it fragrant / flies away after pecking the bud. / Shortly the sun sets / the antulanga bows her head in shame / thirsty for the love withheld by her visitor.*
 
-**POEM (GUMAMELA, PLACEHOLDER)** (poem)  
-mobukad ka nga walay pangutana.  
-*you open without a question.*
+**LOLA ALMIRA**  
+Ganinang udto, usa ka bangkiyod ang mituhak niya, unya milupad. Walay humot, matod pa.  
+*At noon a wagtail pecked her, then flew away. No scent, it found.*
 
-**POEM (GUMAMELA, PLACEHOLDER)** (poem)  
-Sa gabii mohilom ka na,  
-*By night you are quiet,*
-
-**POEM (GUMAMELA, PLACEHOLDER)** (poem)  
-apan nahinumdom ang koral kanimo.  
-*but the fence remembers you.*
-
-**LOLA'S PAGE (SANTAN)** (written in the journal)  
-Ang mga bata mosuyop sa tam-is sa iyang gagmayng bulak, pauli gikan sa eskwelahan.  
-*Children suck the sweet from its tiny flowers on the way home from school.*
-
-**RIDDLE (SANTAN)** (written in the journal)  
-Usa ka bola nga gagmayng bituon, tam-is ang tiil.  
-*A ball of tiny stars with sweet feet.*
-
-**BLANK (SANTAN: NGALAN)** (choice on screen)  
-Santan  
-*(answer to fill in)*
-
-**BLANK (SANTAN: ASA)** (choice on screen)  
-koral sa nataran  
-*(answer to fill in)*
-
-**BLANK (SANTAN: GAMIT)** (choice on screen)  
-gamot sa sakit sa tiyan  
-*(answer to fill in)*
+**LOLA ALMIRA**  
+Mao nga moduko siya inig salop. Giuhaw sa gugma nga wala ihatag.  
+*That is why she bows at sunset. Thirsty for a love that was withheld.*
 
 **IKAW**  
-Sa ganghaan, ang koral pula ug kahel, pundok-pundok.  
-*At the gate the hedge is red and orange, in little clusters.*
+Ako na lang ang mobisita niya matag buntag, La.  
+*Then I will visit her every morning, La.*
 
-**NANG IDAY**  
-Ang gamot sa santan, akong gilaga para sa sakit sa tiyan ni Bebe.  
-*I boil santan root when Bebe has a stomach ache.*
+**LOLA'S PAGE (ADELFA)** (written in the journal)  
+Adelfa. Nindot ang kolor apan makahilo, labi na ang duga sa dahon ug sanga. Ayaw gyud tilawi.  
+*Adelfa. Lovely colours, but poison, especially the sap of leaf and bough. Never taste it.*
 
-**IKAW**  
-Pundok-pundok. Upat ka talulot matag usa.  
-*Round clusters. Four petals on each little flower.*
+**RIDDLE (ADELFA)** (written in the journal)  
+Gwapa sama sa rosas, apan ang buyog mailad: walay dugos sa iyang bisita.  
+*Pretty as a rose, but the bee is fooled: no honey for her visitor.*
 
-**DETAILS, TRUE (SANTAN)** (choice on screen)  
-pundok-pundok / upat ka talulot / pula o kahel / tam-is  
-*(what you may tell Lola)*
-
-**DETAILS, FALSE (SANTAN)** (choice on screen)  
-puti / dako / humot kaayo  
-*(wrong choices)*
-
-**LOLA ALMIRA**  
-Usa ra ba ka bulak, o daghan nga nagpundok?  
-*One flower, or many gathered together?*
-
-**LOLA ALMIRA**  
-Pila may talulot?  
-*How many petals?*
-
-**POEM (SANTAN, PLACEHOLDER)** (poem)  
-Gagmayng bituon sa koral,  
-*Little stars along the hedge,*
-
-**POEM (SANTAN, PLACEHOLDER)** (poem)  
-tam-is ang tiil sa matag usa.  
-*each one with a sweet foot.*
-
-**POEM (SANTAN, PLACEHOLDER)** (poem)  
-Nahibalo niana ang mga bata  
-*The children knew it*
-
-**POEM (SANTAN, PLACEHOLDER)** (poem)  
-sa wala pa sila makakat-on sa pagbasa.  
-*before they ever learned to read.*
-
-**LOLA'S PAGE (ROSAS)** (written in the journal)  
-Tunok sa tukog, pero humok ang talulot. Para kini sa Mahal nga Birhen kada Mayo.  
-*Thorns on the stem, but soft petals. It is for the Virgin every May.*
-
-**RIDDLE (ROSAS)** (written in the journal)  
-Gwapa kaayo apan nagdala og kutsilyo.  
-*Very pretty, but she carries a knife.*
-
-**BLANK (ROSAS: NGALAN)** (choice on screen)  
-Rosas  
+**BLANK (ADELFA: NGALAN)** (choice on screen)  
+Adelfa  
 *(answer to fill in)*
 
-**BLANK (ROSAS: KANUS-A)** (choice on screen)  
-Flores de Mayo  
+**BLANK (ADELFA: ASA)** (choice on screen)  
+bisan sa bato ug duol sa dagat  
 *(answer to fill in)*
 
-**BLANK (ROSAS: GAMIT)** (choice on screen)  
-halad sa Birhen  
+**BLANK (ADELFA: GAMIT)** (choice on screen)  
+tan-awon ra, makahilo  
 *(answer to fill in)*
 
 **NANG IDAY**  
-Sa Mayo, ang mga dalaga magdala og rosas diri sa krus para sa Birhen.  
-*In May the young women bring roses here to the cross for the Virgin.*
+Dihang bag-o pa ang hardin, gipasidan-an ang imong Lola: ayaw tanom og adelfa, kay dili ka maminyo kuno!  
+*When the garden was new, someone warned your Lola: don’t plant adelfa, or you will never marry!*
 
 **IKAW**  
-Aray! Tunok. Ang talulot nagpatong-patong sama sa usa ka liko.  
-*Ouch! A thorn. The petals are layered round and round like a spiral.*
+Bisan sa bato ug sa huyop sa dagat, namulak gihapon ang adelfa sa daplin sa koral.  
+*Even on stones and in the sea wind, the adelfa still blooms along the wall.*
 
-**DETAILS, TRUE (ROSAS)** (choice on screen)  
-tunokon / patong-patong nga talulot / humot / halad sa Mayo  
+**IKAW**  
+Rosas ug puti, pundok-pundok. Taas ug higpit ang dahon. Ayaw hikapa ang duga.  
+*Pink and white clusters. Long narrow leaves. Don’t touch the sap.*
+
+**DETAILS, TRUE (ADELFA)** (choice on screen)  
+rosas o puti / makahilo / motubo bisan sa bato / walay dugos  
 *(what you may tell Lola)*
 
-**DETAILS, FALSE (ROSAS)** (choice on screen)  
-walay tunok / usa ka adlaw ra / asul  
+**DETAILS, FALSE (ADELFA)** (choice on screen)  
+makaon / tambal sa hilantan / asul  
 *(wrong choices)*
 
 **LOLA ALMIRA**  
-Unsa may naa sa iyang tukog?  
-*What does its stem have?*
+Makaon ba kini, day?  
+*Can it be eaten, dear?*
 
 **LOLA ALMIRA**  
-Giunsa pagkahan-ay sa mga talulot?  
-*How are the petals arranged?*
+Asa man siya motubo?  
+*Where does she grow?*
 
-**POEM (ROSAS, PLACEHOLDER)** (poem)  
-Tunok ug talulot sa samang sanga,  
-*Thorn and petal on the same branch,*
+**POEM (ADELFA, ERLINDA K. ALBURO, PP. 18-19)** (poem)  
+Dihang namili mig bulak itanom / kadtong bag-o pa ang hardin / dihay tawong nagpasidaan / sa dili pagtanom og adelfa / kay dili kuno maminyo ang tag-iya. / Sama sa rosas mabulokon apan tunokon / ang adelfa sadya sad og kolor apan makahilo / labi na ang duga sa dahon ug pungango. / Tinuod sa iyang katahom mga buyog mailad / apan walay matagamtam nga dugos inigbisita. / Motubo hinuon siya bisag yuta pansilon, / sa init o hulaw o bisag piniksan sa dagat. / Sama sa ubang linalang maayong pul-ongan / ubos sa punoan aron dili magkayamukat. / Magpabilin gihapon siya sa akong lamesa / kay kun ayohog galam molungtad mag semana. / Siya bayay bulak pirmerong mituyhakaw / human sa pagbomba sa Hiroshima.  
+*While we were choosing flower plants / for our new garden / someone warned us not to plant adelfa / for her owner would remain unmarried. / Like the colorful rose with her thorns / the adelfa has bright colors but carries poison / especially in the sap of leaf and bough. / True, her beauty confuses the bees / that could not get any honey. / But she grows even on rocky soil, / rain or drought, or near seaspray. / As with other plants, she should be pruned / close to the ground where she can grow messily. / Still she will stay on my desk / for with constant care, she will last a week. / Know that she was the first flower sprouting / after the bombing of Hiroshima.*
 
-**POEM (ROSAS, PLACEHOLDER)** (poem)  
-wala ka magpili unsay ihatag.  
-*you never choose what to give.*
+**LOLA ALMIRA**  
+Dili maminyo? Ha! Naminyo ko, day. Ug ang adelfa ang nagbantay sa atong koral.  
+*Never marry? Ha! I did, dear. And the adelfa has guarded our wall.*
 
-**POEM (ROSAS, PLACEHOLDER)** (poem)  
-Mao nga gihigugma ka sa tanan,  
-*That is why everyone loves you,*
-
-**POEM (ROSAS, PLACEHOLDER)** (poem)  
-ug gisamaran pud ang tanan.  
-*and everyone bleeds a little.*
-
-**LOLA'S PAGE (BOGAMBILYA)** (written in the journal)  
-Ang kolor dili talulot, day. Dahon kana nga nagpakaaron-ingnon. Ang tinuod nga bulak, gamay ug puti sa tunga.  
-*The colour is not petals, dear. Those are leaves pretending. The real flower is tiny and white in the middle.*
-
-**RIDDLE (BOGAMBILYA)** (written in the journal)  
-Papel nga pula sa koral, apan walay nagsulat.  
-*Red paper on the fence, but nobody wrote on it.*
-
-**BLANK (BOGAMBILYA: NGALAN)** (choice on screen)  
-Bogambilya  
-*(answer to fill in)*
-
-**BLANK (BOGAMBILYA: ASA)** (choice on screen)  
-nagkatkat sa ganghaan  
-*(answer to fill in)*
-
-**BLANK (BOGAMBILYA: GAMIT)** (choice on screen)  
-wala sa tambal sa mga lola  
-*(answer to fill in)*
+**LOLA ALMIRA**  
+Nahibaw-an ba nimo? Siya ang unang bulak nga mituyhakaw human sa pagbomba sa Hiroshima.  
+*Did you know? She was the first flower to sprout after the bombing of Hiroshima.*
 
 **IKAW**  
-Sa ganghaan, nagkatkat ang usa ka tunokon nga baging, puno sa kolor nga morag papel.  
-*Over the gate a thorny vine climbs, full of colour like paper.*
-
-**NANG IDAY**  
-Bogambilya? Nindot ra na tan-awon, day. Wala na sa tambal sa atong mga lola.  
-*Bougainvillea? It is just pretty, dear. It was never in our grandmothers’ remedies.*
-
-**IKAW**  
-Nipis kaayo, morag papel. Sa sulod, tulo ka gagmayng puting bulak.  
-*So thin, like paper. Inside, three tiny white flowers.*
-
-**DETAILS, TRUE (BOGAMBILYA)** (choice on screen)  
-morag papel / tunokon / nagkatkat / walay humot  
-*(what you may tell Lola)*
-
-**DETAILS, FALSE (BOGAMBILYA)** (choice on screen)  
-humot kaayo / naglutaw sa tubig / tambal sa hubag  
-*(wrong choices)*
+Lig-on diay siya, La. Ug delikado.  
+*So she is strong, La. And dangerous.*
 
 **LOLA ALMIRA**  
-Unsa man ang pamati sa kolor nga bahin? Humok, o nipis?  
-*What does the coloured part feel like? Soft, or thin?*
-
-**LOLA ALMIRA**  
-Nagbarug ba siya, o nagkatkat?  
-*Does it stand, or does it climb?*
-
-**POEM (BOGAMBILYA, PLACEHOLDER)** (poem)  
-Papel nga pula ibabaw sa koral,  
-*Red paper over the fence,*
-
-**POEM (BOGAMBILYA, PLACEHOLDER)** (poem)  
-nagsiga bisan walay adlaw.  
-*burning even without the sun.*
-
-**POEM (BOGAMBILYA, PLACEHOLDER)** (poem)  
-Dili ka bulak, matud nila,  
-*You are not a flower, they say,*
-
-**POEM (BOGAMBILYA, PLACEHOLDER)** (poem)  
-apan ikaw ang unang makita gikan sa dalan.  
-*but you are the first thing seen from the road.*
-
-**LOLA ALMIRA**  
-Dili tanan nga nindot kay tambal. Maayo nga moingon ta: wala ko kahibalo.  
-*Not everything beautiful is a remedy. It is good to say: I do not know.*
+Sama sa daghang tawo, day.  
+*Like many people, dear.*
 
 **LOLA'S PAGE (PUKINGAN)** (written in the journal)  
-Asul nga bulak sa baging, mokolor og asul sa bugas. Pigai og lemonsito, mahimong ube.  
-*A blue flower on a vine that turns rice blue. Squeeze calamansi on it and it turns purple.*
+Pukingan. Mokamang sa basang yuta. Ang bulak, sagolan og tanglad o dugos: makapahulay sa kapoyon, makaalibyo sa kalimtanon.  
+*Pukingan. She crawls on moist soil. Her flower, with lemongrass or honey, eases the tired and helps the forgetful.*
 
 **RIDDLE (PUKINGAN)** (written in the journal)  
-Langit nga gamay nga nagkatkat sa kawayan.  
-*A small piece of sky climbing the bamboo stake.*
+Gamay nga langit nga mokamang sa basang yuta.  
+*A little piece of sky crawling on wet ground.*
 
 **BLANK (PUKINGAN: NGALAN)** (choice on screen)  
 Pukingan  
 *(answer to fill in)*
 
 **BLANK (PUKINGAN: ASA)** (choice on screen)  
-sa kawayan tupad sa utanon  
+mokamang sa basang yuta  
 *(answer to fill in)*
 
 **BLANK (PUKINGAN: GAMIT)** (choice on screen)  
-kolor sa puto  
+tsa alang sa kalimtanon  
 *(answer to fill in)*
 
 **NANG IDAY**  
-Ang asul nga bulak sa kawayan, akong ibutang sa puto. Asul kaayo ang mogawas!  
-*The blue flower on the bamboo, I put it in the puto. It comes out so blue!*
+Ang asul nga bulak, ibutang nako sa puto. Ug ang iyang bunga, makaon sama sa gisantes nga hilaw.  
+*The blue flower, I put it in the puto. And her pods can be eaten like raw peas.*
 
 **IKAW**  
-Tupad sa utanon, may baging nga nagkatkat sa kawayan.  
-*Beside the vegetables, a vine is climbing a bamboo stake.*
+Tupad sa kubo, basa ang yuta. Naay baging nga mokamang sa kawayan.  
+*Beside the kubo the ground is wet. A vine is crawling up the bamboo.*
 
 **IKAW**  
-Usa ka dakong asul nga talulot, ug puti-dalag sa tunga.  
-*One big blue petal, and a pale yellow-white centre.*
+Usa ka dakong talulot, lutong anyil. Usahay puti ang biyuos.  
+*One big petal, deep indigo. Sometimes the buds are white.*
 
 **DETAILS, TRUE (PUKINGAN)** (choice on screen)  
-asul / baging / usa ka dakong talulot / kolor sa pagkaon  
+asul / baging / tsa sa kalimtanon / makaon ang bunga  
 *(what you may tell Lola)*
 
 **DETAILS, FALSE (PUKINGAN)** (choice on screen)  
-pula / kahoy / humot kaayo  
+pula / kahoy / makahilo  
 *(wrong choices)*
 
 **LOLA ALMIRA**  
 Unsa may kolor niya, day?  
-*What colour is it, dear?*
+*What colour is she, dear?*
 
 **LOLA ALMIRA**  
-Kahoy ba, o baging?  
-*Is it a tree, or a vine?*
+Unsa man ang iyang ayo?  
+*What is she good for?*
 
-**POEM (PUKINGAN, PLACEHOLDER)** (poem)  
-Asul nga nagkatkat sa kawayan,  
-*Blue climbing the bamboo,*
-
-**POEM (PUKINGAN, PLACEHOLDER)** (poem)  
-gikuha ko ang imong kolor para sa kan-on.  
-*I took your colour for the rice.*
-
-**POEM (PUKINGAN, PLACEHOLDER)** (poem)  
-Sa matag tasa nga asul  
-*In every blue cup*
-
-**POEM (PUKINGAN, PLACEHOLDER)** (poem)  
-anaa ang imong gagmayng pako.  
-*are your tiny wings.*
+**POEM (PUKINGAN, ERLINDA K. ALBURO, PP. 20-21)** (poem)  
+Unsay tawag nato niining bulaka / nga Tagalog man kining ngalana? / Tanom mokamang sa basang yuta / ang iyang lutong anyil nga gihay / mora tinuod og dagway sa biday. / Talagsa may biyuos kini nga puti / ug ni Lola pa iyang bunga makaon / morag gisantes nga hilaw, humokon. / Sa ubang dapit sa Asia naghatag nig asul / nga bulok sa humay ug usahay pritohon. / Kinsay nakahibalo nga iyang bulak / sagolag tanglad kon dugos / makapahulay sa kapoyon, / makaalibyo sa kalimtanon.  
+*What do we call this flower / when her name here is Tagalog? / Plant that crawls on moist soil / with dark blue-dye petals / does look like a pussy. / Sometimes her buds are white / and Lola says her fruits are edible / like soft raw peas. / In other parts of Asia, she gives / blue rice its color and is sometimes fried. / Who knows that its flowers / mixed with lemon grass or honey / can relieve fatigue, / can cure forgetfulness.*
 
 **LOLA ALMIRA**  
-Sulayi unya sa kusina. Asul, dayon lemonsito, ube na.  
-*Try it later in the kitchen. Blue, then calamansi, purple.*
+Sa ubang dapit sa Asia, asul ang kan-on tungod niya. Ug pigai og lemonsito, mahimong ube.  
+*Elsewhere in Asia she turns rice blue. And squeeze calamansi on it, it turns purple.*
 
 **IKAW**  
 Salamangka, La!  
 *Magic, La!*
 
 **LOLA ALMIRA**  
-Dili, day. Kusina ra.  
-*No, dear. Just the kitchen.*
+Dili, day. Kusina ra. Himoi ko unya og tsa niini, ha? Basin mahinumdoman pa nako ang tanan.  
+*No, dear. Just the kitchen. Make me tea from it later, will you? Maybe I will still remember everything.*
 
 **LOLA ALMIRA**  
-Lima na! Kapoy ka na? Kaon sa ta, udto na.  
-*Five already! Tired? Let us eat, it is noon.*
+Tulo na! Ang akong mga higala sa atabay, nakaila na nimo.  
+*Three already! My friends by the well know you now.*
+
+**LOLA ALMIRA**  
+Kaon sa ta, udto na.  
+*Let us eat, it is noon.*

@@ -1,28 +1,36 @@
-# Chapter IV · Brownout · When the lights go out
+# Chapter IV · Sa ilalom sa azotea · Under the azotea
 
-[← all scenes](README.md) · [← Chapter III](05-chapter-iii.md) · [Fiesta →](07-fiesta.md)
+[← all scenes](README.md) · [← Chapter III](05-chapter-iii.md) · [Chapter V →](07-chapter-v.md)
 
-55 lines. Cebuano first, the English subtitle in italics under it.
+52 lines. Cebuano first, the English subtitle in italics under it.
 
 **LOLA ALMIRA**  
 Brownout na pud. Naa kay suga, day?  
 *Another brownout. Do you have a light, dear?*
 
 **IKAW**  
-Ang lamparilla, La.  
-*The lamp, La.*
+Ang lamparilla, La. Ug ang bulan, takdol.  
+*The lamp, La. And the moon is full.*
 
 **LOLA ALMIRA**  
 Karon, pareho na ta. Ang humot ang imong mata.  
 *Now we are the same. Scent is your eyes.*
 
 **LOLA ALMIRA**  
-Pikita ang imong mata, ug simhota ang hangin.  
-*Close your eyes, and smell the air.*
+Ang dama de noche sa hagdan sa azotea, mosayaw ang iyang humot hangtod sa lakbit nga dalan.  
+*The dama de noche by the azotea stairs: its scent dances all the way to the next street.*
+
+**LOLA ALMIRA**  
+Sa ilalom sa azotea, ang kamya, nagtago sa landong. Ug ang rosal, nagpaabot sa Birhen sa Mayo.  
+*Under the azotea, the kamya hides in the shade. And the rosal waits for the Virgin of May.*
+
+**LOLA ALMIRA**  
+Una, paminaw. Ang sugilon sa hara sa kagabhion.  
+*First, listen. The tale of the queen of the night.*
 
 **LOLA'S PAGE (DAMA DE NOCHE)** (written in the journal)  
-Dili na nako makita, pero kahibalo ko kanus-a siya mobukad. Ang iyang alimyon para sa mga molakaw sa gabii.  
-*I can't see it anymore, but I know when it opens. Its perfume is for the ones who walk at night.*
+Dama de noche. Bisag walay laing ayo, igo na ang iyang humot. Mosugod igsalop sa adlaw, mohunong igbidlisiw.  
+*Dama de noche. No other use, but her scent is enough. It starts at sunset and stops at daybreak.*
 
 **RIDDLE (DAMA DE NOCHE)** (written in the journal)  
 Usa ka babaye nga mag-ayo-ayo ra kon mosalop na ang adlaw.  
@@ -32,28 +40,28 @@ Usa ka babaye nga mag-ayo-ayo ra kon mosalop na ang adlaw.
 Dama de Noche  
 *(answer to fill in)*
 
-**BLANK (DAMA DE NOCHE: KANUS-A)** (choice on screen)  
-mobukad inig gabii  
+**BLANK (DAMA DE NOCHE: ASA)** (choice on screen)  
+tungod sa hagdan sa azotea  
 *(answer to fill in)*
 
 **BLANK (DAMA DE NOCHE: GAMIT)** (choice on screen)  
-alimyon ra, dili imnon  
+humot ra, walay laing ayo  
 *(answer to fill in)*
 
-**NANG IDAY**  
-Simhota lang, day. Ayaw inma.  
-*Just smell it, dear. Don't drink it.*
+**IKAW**  
+Sa hagdan sa azotea, tam-is kaayo ang hangin. Mosayaw ang humot padulong sa dalan.  
+*By the azotea stairs the air is so sweet. The scent dances out towards the street.*
 
 **IKAW**  
-Tam-is kaayo ang hangin dinhi. Gagmayng berde-puti nga tubo.  
-*The air is so sweet here. Tiny greenish-white tubes.*
+Gagmayng berde-puti nga tubo, pundok-pundok. Ang humot, mas kusog sa ngitngit.  
+*Tiny greenish-white tubes in bunches. The scent is stronger in the dark.*
 
 **DETAILS, TRUE (DAMA DE NOCHE)** (choice on screen)  
 humot inig gabii / berde-puti / morag tubo / gagmay  
 *(what you may tell Lola)*
 
 **DETAILS, FALSE (DAMA DE NOCHE)** (choice on screen)  
-pula / inig buntag / dako  
+pula / inig buntag / tambal sa hubag  
 *(wrong choices)*
 
 **LOLA ALMIRA**  
@@ -64,162 +72,142 @@ Humot ba kini sa gabii o sa buntag?
 Unsa may kolor, day?  
 *What colour is it, dear?*
 
-**POEM (DAMA DE NOCHE, PLACEHOLDER)** (poem)  
-Wala ka magpakita sa adlaw,  
-*You never show yourself by day,*
+**POEM (DAMA DE NOCHE, ERLINDA K. ALBURO, PP. 28-29)** (poem)  
+Bisag walay laing ayo ning bulaka / ang talagsaong kahumot niya / igo na alang sa makahanggap / tataw kana sa iyang ngalan / nagpasabot nga hara sa kagabhion / kay ugod mosugod siyag pangalisbo / igsalop sa adlaw mohunong igbidlisiw. / Iyang ngalan gihatag sa mga katsila / nga gisuginlan mahitungod sa asawa / sa usa ka gamhanan sa gingharian / sa dugay nang panahon diin ang hari / wala malipay nga walay nahimugso / nga sumusunod sa iyang pagkabutang / tinalikdan ang asawa nga nagsabwag / og pahumot sa ilang lawak matag gabii / aron unta modumdom og uli iyang bana. / Kawang lang kay wala na siya tagda / hangtod nagniwang namatay siya / nagsige gihapon og pangalisbo / ilang lawak kay sa tungod niini / mitubo usa ka tanom kansang / bulak momata igsalop sa kagabhion / ug matulog igsidlak sa kabuntagon.  
+*It seems this flower has no other use / But her unique fragrance / is enough for those who smell her / that is clear from her name / which means queen of the night / since she spreads her sweetness / from sunset until sunrise. / Her name was given by the Spaniards / who were told the story of the wife / of the head of a kingdom long ago / who, unhappy he had no heir, / left his wife who scattered / perfume in their room every night / to lure her husband to come home. / A pity for she was spurned / till she wasted and died / the room retained its fragrance / for a plant grew near / whose flowers awakened at sunset / and went to sleep in the morning.*
 
-**POEM (DAMA DE NOCHE, PLACEHOLDER)** (poem)  
-magbisti ka lang kon mosalop na.  
-*you dress only when the sun goes down.*
+**LOLA ALMIRA**  
+Hara sa kagabhion. Mao ang buot ipasabot sa iyang ngalan.  
+*Queen of the night. That is what her name means.*
 
-**POEM (DAMA DE NOCHE, PLACEHOLDER)** (poem)  
-Ang imong alimyon maoy nagdala kanako  
-*Your perfume is what carries me*
+**LOLA ALMIRA**  
+Bisan dili ko na makakita, kahibalo ko kanus-a siya momata.  
+*Even though I cannot see, I know when she wakes.*
 
-**POEM (DAMA DE NOCHE, PLACEHOLDER)** (poem)  
-sa dalan nga dili ko na makita.  
-*along the path I can no longer see.*
+**LOLA'S PAGE (KAMIA)** (written in the journal)  
+Kamya. Nagtago sa landong ug sa lapokon nga yuta, puti sama sa multo sa gabii. Halad namo sa Flores sa una.  
+*Kamya. Hiding in the shade and the mud, white as a ghost at night. Our Flores offering long ago.*
 
-**LOLA'S PAGE (KALACHUCHI)** (written in the journal)  
-Sa simbahan ug sa sementeryo. Inig Undas, mao ni ang humot sa atong mga patay.  
-*By the church and the cemetery. At Undas it is the scent of our dead.*
+**RIDDLE (KAMIA)** (written in the journal)  
+Alibangbang nga puti nga natulog sa lapok.  
+*A white butterfly asleep in the mud.*
 
-**RIDDLE (KALACHUCHI)** (written in the journal)  
-Puti nga bituon nga may dalag nga kasingkasing, natulog tupad sa mga patay.  
-*A white star with a yellow heart, asleep beside the dead.*
-
-**BLANK (KALACHUCHI: NGALAN)** (choice on screen)  
-Kalachuchi  
+**BLANK (KAMIA: NGALAN)** (choice on screen)  
+Kamia  
 *(answer to fill in)*
 
-**BLANK (KALACHUCHI: KANUS-A)** (choice on screen)  
-humot inig gabii  
+**BLANK (KAMIA: ASA)** (choice on screen)  
+sa landong ilalom sa azotea  
 *(answer to fill in)*
 
-**BLANK (KALACHUCHI: GAMIT)** (choice on screen)  
-bulak sa Undas  
+**BLANK (KAMIA: GAMIT)** (choice on screen)  
+halad sa altar ni Maria  
 *(answer to fill in)*
 
 **IKAW**  
-Ngitngit sa krus. Apan humot. Morag Undas, sa dihang naglimpyo mi sa lubnganan ni Lolo.  
-*It is dark at the cross. But sweet. Like Undas, when we cleaned Lolo’s grave.*
+Ilalom sa azotea, basa ug ngitngit. Naay puti nga humot nga hapit matabonan sa dama de noche.  
+*Under the azotea it is damp and dark. A white scent, almost drowned by the dama de noche.*
 
 **IKAW**  
-Baga ug humok ang talulot, sama sa kandila. Lima, nagliko. Gatas ang duga, ayaw ihapid sa mata.  
-*Thick, waxy petals, like a candle. Five, in a pinwheel. Milky sap, keep it from your eyes.*
+Morag alibangbang ang dagway. Lunsay puti, humot.  
+*Shaped like a butterfly. Pure white, fragrant.*
 
-**DETAILS, TRUE (KALACHUCHI)** (choice on screen)  
-baga nga talulot / lima ka talulot / humot inig gabii / gatas nga duga  
+**DETAILS, TRUE (KAMIA)** (choice on screen)  
+puti / morag alibangbang / sa landong / humot  
 *(what you may tell Lola)*
 
-**DETAILS, FALSE (KALACHUCHI)** (choice on screen)  
-tunokon / asul / naglutaw  
+**DETAILS, FALSE (KAMIA)** (choice on screen)  
+pula / sa init sa adlaw / walay humot  
 *(wrong choices)*
 
 **LOLA ALMIRA**  
-Unsa ang pamati sa talulot sa imong tudlo?  
-*How do the petals feel under your fingers?*
+Unsa may dagway sa bulak?  
+*What does the flower look like?*
 
 **LOLA ALMIRA**  
-Unsa may mogawas kon mabali ang sanga?  
-*What comes out if a twig breaks?*
+Asa man siya nagtago?  
+*Where does she hide?*
 
-**POEM (KALACHUCHI, PLACEHOLDER)** (poem)  
-Mahulog ka nga walay kalisod,  
-*You fall without any struggle,*
-
-**POEM (KALACHUCHI, PLACEHOLDER)** (poem)  
-bug-os gihapon sa yuta.  
-*still whole on the ground.*
-
-**POEM (KALACHUCHI, PLACEHOLDER)** (poem)  
-Sa lubnganan nagbantay ka sa mga nawala,  
-*In the graveyard you keep the lost,*
-
-**POEM (KALACHUCHI, PLACEHOLDER)** (poem)  
-ug wala ka mahadlok sa kahilom.  
-*and you are not afraid of silence.*
+**POEM (KAMYA, ERLINDA K. ALBURO, PP. 30-31)** (poem)  
+Pagkanihita na ron aning kamya / mga bata wala na makaila kaniya / kinaham namong halad sa Flores sa una / uban sa kalachuchi, rosal ug adelfa. / Didto sa kanalkanal among kutloon / lunsayng puti nga pagasimhoton / sa altar ni Maria ihatod dayon / kuyog sa among pangadyeon. / Sa Cuba kuno mariposa ang iyang ngalan / kay iyang dagway mora mag alibangbang / sa rebolusyon diha sa iyang gihay kuno / gitago ang mga mensahe sa insurekto. / Hinuon sa South America ug South Africa / ginadili ang pagtanom og kamya / kay ilang tan-aw diay niini sagbot / motuok sa kanal ang buskad niyang gamot. / Apan dinhi sa atoa mabuhi na lang siya / sa mga libro ug mga kalendaryo panagsa.  
+*How rare nowadays is this kamya / children no longer know her / once our favorite Flores offering / with calachuchi, rosal, and adelfa. / We would pick her from the ditch / smelling pure white / and bring her to Maria's altar / together with our prayers. / In Cuba, so it's told, she is named mariposa / for her face is like a butterfly / between her petals, some say / were hidden the revolutionaries' messages. / But in South America and South Africa / it is forbidden to plant kamya / for they believe the plant is a weed / whose spread roots clog the canals. / But here she lives on / in books and sometimes, in calendars.*
 
 **LOLA ALMIRA**  
-Ang imong Lolo, ganahan kaayo ani. Mao nga gitanom nako dinhi, aron makita nako gikan sa bintana.  
-*Your Lolo loved this one. That is why I planted it here, where I can see it from the window.*
+Sa Cuba, mariposa ang iyang ngalan. Sa iyang gihay kuno gitago ang mga mensahe sa rebolusyon.  
+*In Cuba she is called mariposa. They say messages of the revolution were hidden in her petals.*
 
 **LOLA ALMIRA**  
-Bisan karon nga dili na ko makakita, mahibalo ko nga naa siya.  
-*Even now that I cannot see, I know it is there.*
+Karon, ang mga bata wala na makaila niya. Sa libro ug kalendaryo na lang siya mabuhi.  
+*Now the children no longer know her. She lives on only in books and calendars.*
+
+**IKAW**  
+Ug sa imong libro, La.  
+*And in your book, La.*
 
 **LOLA'S PAGE (ROSAL)** (written in the journal)  
-Puti, doble ang talulot, humot kaayo. Mahimong krema inig katigulang. Sama nako.  
-*White, double petals, very sweet. It turns cream as it ages. Like me.*
+Rosal. Mahumot. Ayaw ibulad sa adlaw, ayaw tagaig tubig sa gripo. Matod ni Lola Maya, makaayo sa hilantan.  
+*Rosal. Fragrant. Don’t put her in the sun, don’t give her tap water. Lola Maya said she cures fever.*
 
 **RIDDLE (ROSAL)** (written in the journal)  
-Puti nga sinina nga mahimong dalag sa paglabay sa adlaw.  
-*A white dress that turns yellow as the days go by.*
+Puting gihay nga lut-od, anghel sa Mayo.  
+*Layered white petals, an angel of May.*
 
 **BLANK (ROSAL: NGALAN)** (choice on screen)  
 Rosal  
 *(answer to fill in)*
 
-**BLANK (ROSAL: ASA)** (choice on screen)  
-tupad sa hagdan  
+**BLANK (ROSAL: KANUS-A)** (choice on screen)  
+Flores de Mayo  
 *(answer to fill in)*
 
 **BLANK (ROSAL: GAMIT)** (choice on screen)  
-korona sa paghinumdom  
+tambal sa hilantan  
 *(answer to fill in)*
 
 **NANG IDAY**  
-Sa lamay sa imong Lolo, rosal ang among korona. Humot ang tibuok balay.  
-*At your Lolo’s wake, our wreath was rosal. The whole house smelled of it.*
+Karong gabii, ang mga bata magdala og rosal sa tiilan sa altar. Flores de Mayo!  
+*Tonight the children bring rosal to the foot of the altar. Flores de Mayo!*
 
 **IKAW**  
-Sa ngitngit, tupad sa hagdan, ang humot. Didto siya.  
-*In the dark, beside the stairs, the scent. It is there.*
-
-**IKAW**  
-Hinay ug baga nga talulot, nagliko-liko. Ang dahon hamis ug mabaga.  
-*Soft, thick petals, turning round and round. The leaves are glossy and thick.*
+Puti ug lut-od ang talulot, humot kaayo. Ang dahon sinaw ug lapad.  
+*White, layered petals, very fragrant. The leaves are glossy and broad.*
 
 **DETAILS, TRUE (ROSAL)** (choice on screen)  
-puti o krema / doble nga talulot / humot kaayo / hamis nga dahon  
+puti / lut-od nga talulot / tambal sa hilantan / halad sa Mayo  
 *(what you may tell Lola)*
 
 **DETAILS, FALSE (ROSAL)** (choice on screen)  
-pula / walay humot / baging  
+pula / walay humot / makahilo  
 *(wrong choices)*
 
 **LOLA ALMIRA**  
-Pila ka lut-od ang mga talulot?  
-*How many layers of petals?*
+Giunsa pagkahan-ay sa iyang talulot?  
+*How are her petals set?*
 
 **LOLA ALMIRA**  
-Unsa may kolor, bisan sa ngitngit?  
-*What colour is it, even in the dark?*
+Unsa may ayo niya, matod ni Lola Maya?  
+*What did Lola Maya say she cures?*
 
-**POEM (ROSAL, PLACEHOLDER)** (poem)  
-Puti nga gipilo sama sa sulat,  
-*White folded like a letter,*
-
-**POEM (ROSAL, PLACEHOLDER)** (poem)  
-humot nga mobasa sa kaugalingon.  
-*a scent that reads itself.*
-
-**POEM (ROSAL, PLACEHOLDER)** (poem)  
-Gibutang ko ikaw sa bintana  
-*I set you on the window sill*
-
-**POEM (ROSAL, PLACEHOLDER)** (poem)  
-aron makasulod ang humot nga gabii.  
-*so the sweet night could come in.*
+**POEM (ROSAL, ERLINDA K. ALBURO, PP. 32-33)** (poem)  
+Mahumot, ayaw ibulad sa adlaw / ayaw tagaig tubig sa gripo / ug ni Lola pa sa hilantan makaayo. / Matag tan-aw nako sa rosal / mabanhaw akong pagka-anghel / sa Mayo manguha sa mga pungpong / gikan sa mga batang apil sa Flores / dayon hatod sa tiilan sa altar / inubanan sa kanta sa Birhen Maria. / Nindot pagkalut-od ang puting gihay niya / kinaham gyud sa tanan kining bulaka / kay ginganlan god siyag gardenia.  
+*Fragrant, don’t expose her to the sun / don’t give her tap water / and as Lola said, she cures the feverish. / Each time I look at the rosal / I rise as an angel / of May again to collect boughs / from the children at the Flores / and bring them to the foot of the altar / while the children sing to the Virgin Mary. / How beautifully the white petals are set / this flower is  everyone’s favorite / reason why she is named gardenia.*
 
 **LOLA ALMIRA**  
-Itanom ang bulak nga gusto nimo nga ikahinumdom nimo, day.  
-*Plant the flowers you want to be remembered by, dear.*
-
-**IKAW**  
-Rosal ug sampaguita, La. Para nimo.  
-*Rosal and sampaguita, La. For you.*
+Matag tan-aw nako sa rosal, mabanhaw akong pagka-anghel sa Mayo.  
+*Each time I look at the rosal, I rise again as an angel of May.*
 
 **LOLA ALMIRA**  
-Nibalik na ang suga. Ugma na ang fiesta.  
-*The lights are back. Tomorrow is the fiesta.*
+Paminaw, day. Ang mga bata, nagkanta na sa krus.  
+*Listen, dear. The children are singing at the cross.*
+
+**INDAY TESS**  
+Dios te salve, María, llena eres de gracia…  
+*(the children sing the old Flores de Mayo prayer, in Spanish: Hail Mary, full of grace…)*
+
+**LOLA ALMIRA**  
+Ingon ana mi kaniadto. Dad-a sila og rosal, day.  
+*That was us, long ago. Bring them some rosal, dear.*
+
+**LOLA ALMIRA**  
+Nibalik na ang suga. Apan sa kaadlawon, usa pa ka higala ang nagpaabot.  
+*The lights are back. But at dawn, one more friend is waiting.*

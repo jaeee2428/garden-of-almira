@@ -2,40 +2,47 @@
 
 What the game says, and where it comes from. The technical papers are in [`../references/`](../references/README.md).
 
-## Where the story comes from
+## Where the story comes from: the book
 
-The game is inspired by the title *Garden of Almira* by **Erlinda K. Alburo** (Erlinda Kintanar-Alburo), a Cebuano poet and scholar. She was director of the Cebuano Studies Center of the University of San Carlos and has written and edited many works on Cebuano literature and folklore, among them *Sinug-ang: A Cebuano Trio* (with Cora Almerino and Ester Tapia, Women in Literary Arts-Cebu, 1999), *Cebuano Poetry / Sugboanong Balak* (ed., 1988), *Bibliography of Cebuano Folklore* (1979) and *Bisayangdako: Writing Cebuano Culture and Arts* (USC Press, 2015). Her nature poetry, including her work in *Sinug-ang: Bag-ong Haon*, has been studied as environmental writing.
+The game is built on **Erlinda K. Alburo**'s *Sinug-ang* (the copy's running head reads *SINUG-ANG: Bag-ong haon*; the 2021 edition is *Sinug-Ang: A Cebuano Trio*, Alburo, Tapia and Almerino, [USC Publishing House](https://publishinghouse.usc.edu.ph/Books/BookDetails/21), ISBN 978-971-539-182-5; confirm the title page of the copy used before citing). Its first section, *i. Mga Bulak sa Hardin / Garden Blooms* (pp. 12-35), is the anchor: the frame story *Ang Hardin ni Almira* and ten flower poems, each in Cebuano with her own English. **Used with permission.** Alburo (Erlinda Kintanar-Alburo) is a Cebuano poet and scholar, former director of the Cebuano Studies Center of the University of San Carlos.
 
-- Her poems are **not** written in her name. Every poem slot in the game says so (`story/story-data.js`, `POEM`), and the verses there now are placeholders (`story/story-poems.js`) until her text arrives with her permission.
-- Before presenting or publishing: add the full publication details of her work, and her poem text where the placeholders are (see `../development/proposal/HOW-TO-PRESENT.md`).
+- The book's text, as the game carries it: [`book/README.md`](book/README.md) (written from `public/js/story/book.js`). How she writes, for anyone writing new Cebuano lines: [`book/LANGUAGE.md`](book/LANGUAGE.md).
+- What the game takes from her frame story: **Almira is our Lola Almira.** In her garden she still sees light as her sight dims. The colourful ones grow by the **old well** (*karaang atabay*): antulanga (gumamela), adelfa, pukingan. The **trees towards the high gate** (*habog nga ganghaan*) are kalatsutsi, tsampaka and ylang-ylang. The **dama de noche** grows by the azotea stairs, the **kamya** in the shade and mud under the azotea, and the **rosal** waits for the Virgin of May. The **bombil** (bougainvillea) has climbed over the gate; it is the last in the sprinkler's line and needs water once a week. There are **no roses**: the gardener once offered her the reddest rose, her father had it thrown away, and that is when her sight began to dim. She wrote down the flowers' uses, which others ignore because they trust only the prescription. Her grandmother **Lola Maya** taught her. And the flowers would "take shelter in book and calendar", except the bougainvillea.
+- **Her poems are shown in full** when a page of the ten book flowers is done, Cebuano and her English side by side, with the book and page under them (`story/story-poems.js`). The other eight flowers have short verses of ours, and the game says so under each one.
 
 ## The story
 
-**Lola Almira** is a botanist who is losing her sight. **Ikaw** ("you" in Cebuano) comes home from the city for one summer, the first time in years, and meets her at the bamboo bench (papag) under the ilang-ilang. She gives Ikaw her unfinished book of flowers: *Ikaw na ang akong mata*, "you will be my eyes". **The game begins at that meeting.** Until then there is no journal, so Ikaw has nothing to look flowers up in.
+**Lola Almira** is the Almira of the book, now old, her sight nearly gone. **Ikaw** ("you" in Cebuano) comes home for the first time in years and meets her at the bamboo bench. She gives Ikaw her flower book to finish: *Ikaw na ang akong mata*, "you will be my eyes". The chapters walk her garden in the book's order.
 
-Ikaw is never called he or she. The name is the Cebuano word for "you", and the descriptions call Ikaw "Lola Almira's grandchild" (*apo*).
+Ikaw is never called he or she: Lola Almira's grandchild (*apo*).
 
-Each chapter is one day, at one time of day; each page of the journal is one flower, found from clues (Lola's note, a riddle, the smell near the plant, something overheard at a landmark).
+| Part | Time | Title | Pages (side pages, optional, in brackets) | What happens |
+|---|---|---|---|---|
+| Prologue | Hapon | Pag-uli · Coming home | sampaguita | The meeting; the book handed over |
+| I | Buntag | Ang karaang atabay · The old well | gumamela, adelfa, pukingan (santan, from Bebe) | Breakfast (puto maya, sikwate from tablea she ground at dawn); remembering the herbarium; her thirsty friends by the well |
+| II | Udto | Ang habog nga ganghaan · The high gate | kalachuchi, tsampaka, ilang-ilang (kadena de amor, from Nang Iday) | The trees; the sungkit for tall flowers; Lola tells Ylang the binukot (shadow play) |
+| III | Hapon | Ang mananambal · The healer | rosas (orchids, water lily, canna, heliconia, from Nang Pilar) | Nang Pilar, the healer by the shore, daughter of the old gardener; her remedy game; the red rose and Lola's memory of it |
+| IV | Gabii | Sa ilalom sa azotea · Under the azotea | dama de noche, kamia, rosal | Brownout under a full moon; the queen of the night (shadow play); the Flores de Mayo children sing at the cross |
+| V | Kaadlawon | Ang bombil · The bougainvillea | bogambilya | Dawn, Ikaw carries the watering can; the last in the line, the one that stays |
+| Fiesta | Buntag | Pagmata · Awakening | a garland, then the book | Ikaw reads Lola the whole book |
 
-| Chapter | Time | Title | Flowers |
+**People:** Lola Almira; Ikaw; **Lola Maya** (her grandmother, in memories and in every remedy); Nang Iday, a neighbour who works around the yard; Bebe, her daughter; **Nang Pilar**, the mananambal by the shore, daughter of the gardener who offered the rose; **Inday Tess and Dodong**, children of the Flores de Mayo.
+
+**Tales**, written at the back of the journal; the ones marked ▶ play as a *karilyo*, the shadow play once shown in Philippine towns with paper figures behind a lamp-lit cloth (`story/karilyo.js`):
+
+| Tale | Kind | Told by | Source |
 |---|---|---|---|
-| Prologue | Hapon (afternoon) | Pag-uli · Coming home | sampaguita |
-| I | Buntag (morning) | Ang nataran · The yard | gumamela, santan, rosas, bogambilya, pukingan |
-| II | Udto (noon) | Lim-aw ug baybayon · The pond and the shore | liryo, canna, heliconia, orkidyas, kadena de amor |
-| III | Hapon | Tambal · Remedies | kamia, ilang-ilang, tsampaka, adelfa |
-| IV | Gabii (night) | Brownout · When the lights go out | dama de noche, kalachuchi, rosal |
-| Fiesta | Buntag | Pagmata · Awakening | a garland of five fragrant flowers that harm nothing, then Ikaw reads the whole book to Lola |
+| ▶ Nganong motuktugaok ang sunoy · Why the rooster crows | Sugilanon | Nang Iday (I, optional) | Retold from *Cebuano Folktales 1: A Bilingual Reader for All Ages*, Alburo (ed., tr.), University of San Carlos |
+| Juan Pusong | Sugilanon | the radio (II, optional) | Visayan; Hart & Hart, 1974 |
+| ▶ Si Ylang nga binukot · Ylang, the cloistered maiden | Alamat | Lola (II) | Alburo's *Ylang-Ylang*; on the binukot: Magos (1995), Muyco (2016) |
+| ▶ Nganong dala-dala sa bao ang iyang balay · Why the turtle carries his house | Sugilanon | Nang Pilar (III, optional) | Retold from *Cebuano Folktales 1* (Alburo, USC) |
+| ▶ Ang hara sa kagabhion · The queen of the night | Alamat | Lola (IV) | Alburo's *Dama de Noche* |
+| ▶ Ang alitaptap · The firefly | Alamat | Bebe (IV, optional) | Eugenio, 1996 (versions differ) |
+| ▶ Ang Banog ug ang Himungaan · The Hawk and the Hen | Pabula | Nang Iday (V, optional) | Visayan; Cole, 1916 |
 
-**People:** Lola Almira; Ikaw; Nang Iday, a neighbour who works around the yard; Bebe, a child of the neighbourhood.
+## Folk medicine: what the game says, and how
 
-**Side tales**, overheard and written at the back of the journal (optional):
-
-| Tale | Kind | Source given in the game |
-|---|---|---|
-| Ang Banog ug ang Himungaan · The Hawk and the Hen | Pabula | Visayan; Cole, 1916 |
-| Juan Pusong | Sugilanon | Visayan; Hart & Hart, 1974 |
-| Ang ilang-ilang | Alamat | Sevilla, 1908 (versions differ) |
-| Ang alitaptap · The firefly | Alamat | Eugenio, 1996 (versions differ) |
+Lola's remedies are the book's (each attributed, as Alburo does, to Lola Maya: *ni Lola pa*). Nang Pilar's game uses five of the ten plants the Department of Health promotes under the Traditional and Alternative Medicine Act (RA 8423, 1997; [text](https://wipolex-res.wipo.int/edocs/lexdocs/laws/en/ph/ph050en.pdf), [PITAHC](https://pitahc.gov.ph/)): lagundi (cough, asthma), akapulko (ringworm, athlete's foot), bayabas (washing wounds), yerba buena (aches), tsaang gubat (stomach ache). She teaches *tuob* (steam) and ends with the rule the game keeps everywhere: plant remedies do not replace a doctor when it is serious. The adelfa is always poison; nothing in the game tells a player to eat or drink a plant. The *mananambal* as a figure: Cebuano folk healers who use mostly plants alongside prayer; see `../references/README.md` § 13.
 
 ## The language
 

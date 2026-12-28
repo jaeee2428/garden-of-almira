@@ -45,13 +45,20 @@ The order things were made in, and what each stage was for. Details of every cha
 - Any skeleton walks, and a figure without one is given one (auto-rigging in the browser); the avatar chooser.
 - Phones always landscape.
 - **Joint limits**: every body keeps to what its skeleton can do; Ikaw jogs instead of sprinting.
-- No placeholder body while an avatar downloads; the journal hint only after meeting Lola; Esc only lets go of the mouse and closes panels (M is the menu, N the sound); Ikaw described without he or she.
+- No placeholder body while an avatar downloads; the journal hint only after meeting Lola; Esc only lets go of the mouse and closes panels (M is the menu, B the sound); Ikaw described without he or she.
 - This documentation folder, with the papers each decision rests on.
+
+## Stage 7 · The book (28 December 2026)
+
+- Erlinda K. Alburo's *Sinug-ang* (*i. Mga Bulak sa Hardin*) typed into the game (`public/js/story/book.js`) and made its anchor: the chapters follow Almira's garden, the ten book flowers show her poems in full (used with permission), the clues come from her text.
+- The rose as the story's secret; Nang Pilar, the mananambal, and her remedy game; the Flores de Mayo children; tales as karilyo shadow plays; side pages offered by the neighbours.
+- A calmer journal; Lola's hands and her cup at breakfast; the running stretch fixed; phones sharper and older iPhones started (earlier that day).
 
 ## What is next
 
 - A native Cebuano speaker checks the manuscript (`../knowledge/manuscript/manuscript-check.csv`).
-- Ma'am Alburo's poems, with her permission, in place of the placeholders.
+- The eight flowers the book does not have: keep our short verses, or ask Ma'am Alburo for more poems.
+- The copy's title page: confirm the edition (running head *Sinug-ang: Bag-ong haon*) before citing it in the thesis.
 - The healing-plant knowledge checked with elders and healers.
 - Tests on real phones (the frame rate panel: tap the fps number, then Copy).
 - The study itself: playtests with Cebuano students, the usability scale and the learning measures from the proposal.

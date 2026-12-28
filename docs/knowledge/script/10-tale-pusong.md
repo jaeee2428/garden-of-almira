@@ -1,6 +1,6 @@
 # Tale pusong · Juan Pusong · Sugilanon
 
-[← all scenes](README.md) · [← Tale hens](08-tale-hens.md) · [Tale ilang →](10-tale-ilang.md)
+[← all scenes](README.md) · [← Tale hens](09-tale-hens.md) · [Tale sunoy →](11-tale-sunoy.md)
 
 2 lines. Cebuano first, the English subtitle in italics under it.
 

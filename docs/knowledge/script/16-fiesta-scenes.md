@@ -1,8 +1,8 @@
 # Fiesta scenes · garland, the book, the ending
 
-[← all scenes](README.md) · [← Tale alitaptap](11-tale-alitaptap.md) · [Small talk →](13-small-talk.md)
+[← all scenes](README.md) · [← Tale alitaptap](15-tale-alitaptap.md) · [Small talk →](17-small-talk.md)
 
-26 lines. Cebuano first, the English subtitle in italics under it.
+27 lines. Cebuano first, the English subtitle in italics under it.
 
 **LOLA ALMIRA**  
 Maayong buntag, day. Fiesta na! Nadungog nimo ang tambor sa plaza?  
@@ -61,28 +61,32 @@ Pahina {n}. {name}. {line}
 *(page {n}: {en})*
 
 **LOLA ALMIRA**  
-Ang nataran. Daw makita nako ang adlaw sa buntag.  
-*The yard. I can almost see the morning sun.*
+Ang atabay. Daw madungog nako ang timba.  
+*The well. I can almost hear the bucket.*
 
 **LOLA ALMIRA**  
-Ang lim-aw. Tabi, tabi…  
-*The pond. Tabi, tabi…*
+Ang habog nga ganghaan. Ang mga kahoy nga nagpasigarbo.  
+*The high gate. The trees showing off.*
 
 **LOLA ALMIRA**  
-Ang mga tambal. Ug ang adelfa, ayaw kalimti.  
-*The remedies. And the adelfa, never forget.*
+Ang rosas. Salamat, day.  
+*The rose. Thank you, dear.*
 
 **LOLA ALMIRA**  
 Ang gabii nga walay suga. Ikaw ang akong suga niadto.  
 *The night without lights. You were my light then.*
 
 **IKAW**  
-Nahuman na, La. Napulog-walo ka pahina.  
-*It is finished, La. Eighteen pages.*
+Nahuman na, La. Ang tanang pahina.  
+*It is finished, La. Every page.*
 
 **LOLA ALMIRA**  
 Dili kini nahuman, day. Nagsugod pa lang.  
 *It is not finished, dear. It has only begun.*
+
+**LOLA ALMIRA**  
+Ang akong mga bulak, mobakwit na sa libro ug sa kalendaryo. Gawas sa bombil.  
+*My flowers will take shelter in books and calendars. All but the bougainvillea.*
 
 **LOLA ALMIRA**  
 Ang libro dili akoa na. Ang hardin, dili na akoa. Imo na kini.  

@@ -111,6 +111,49 @@ function rockMesh(seed, name) {
   G.obstacles.push({ x, z, r: 2.7 }); addHot(x, y + 2.2, z, 3.4, 'bahaykubo');
 })();
 
+/* ---------- Nang Pilar's tambalan by the shore: an open nipa shed where the mananambal works (story chapter III) ----------
+   Four bamboo posts and a thatched roof like the kubo's; a bamboo table with bottles of lana (oils steeped in coconut oil) and a mortar;
+   bundles of drying herbs hung from the front beam; a clay pot on three stones for tuob (steam). Her father's roses grow in pots behind it
+   (flora/garden-beds.js > gardenersRoses). Same low-poly build as the kubo, so it belongs to the same village. */
+(function tambalan() {
+  const { x, z, yaw } = L.tambalan, y = hFn(x, z) - .05, mb = new MB(), c = Math.cos(yaw), s = Math.sin(yaw), r = rng(57);
+  const W = (lx, ly, lz) => new V3(x + lx * c + lz * s, y + ly, z - lx * s + lz * c);
+  const pole = (a, b, rad, col = '#b39a62') => { const pts = [], n = Math.max(3, Math.round(V3.Distance(a, b) / .3)); for (let i = 0; i <= n; i++) pts.push(V3.Lerp(a, b, i / n)); mb.tube(pts, t => rad * (1 + .18 * Math.exp(-Math.pow(((t * n) % 1 - .5) * 6, 2))), 7, () => shade(rgb(col), .9 + .2 * r())); };
+  const HX = 1.6, HZ = 1.2, EY = 2.15;
+  for (const [lx, lz] of [[-HX, -HZ], [HX, -HZ], [-HX, HZ], [HX, HZ]]) pole(W(lx, -.2, lz), W(lx, EY + .1, lz), .06);
+  for (const lz of [-HZ, HZ]) pole(W(-HX - .2, EY, lz), W(HX + .2, EY, lz), .05);
+  for (const lx of [-HX, HX]) pole(W(lx, EY, -HZ - .2), W(lx, EY, HZ + .2), .05);
+  // the roof: thatch rows on four slopes up to a short ridge
+  const rf = (p00, p10, p01, p11, w, h) => mb.grid(Math.round(w / .08), Math.round(h / .16), (u, v) => { const a = V3.Lerp(p00, p10, u), b = V3.Lerp(p01, p11, u), p = V3.Lerp(a, b, v), row = Math.floor(v * h / .16); return [p.x + Math.sin(u * 140 + row) * .012, p.y - (v * h / .16 % 1) * .03, p.z]; }, (u, v) => shade(mixA(rgb('#a88a48'), rgb('#c8aa62'), G.vnoise(u * 30, v * 9)), .85 + .2 * ((v * 9) % 1)));
+  const ox = HX + .55, oz = HZ + .55, rY = EY + 1.6, rx = .5, e00 = W(-ox, EY - .15, -oz), e10 = W(ox, EY - .15, -oz), e01 = W(ox, EY - .15, oz), e11 = W(-ox, EY - .15, oz), r0 = W(-rx, rY, 0), r1 = W(rx, rY, 0);
+  rf(e00, e10, r0, r1, 4, 2.2); rf(e01, e11, r1, r0, 4, 2.2); rf(e11, e00, r0, r0, 2.8, 2.2); rf(e10, e01, r1, r1, 2.8, 2.2);
+  mb.tube([r0, r1], .1, 8, () => rgb('#8a7035'));
+  // the table: a bamboo top on four legs, at the back of the shed
+  const TY = .78, tz = .55;
+  for (const [lx, lz] of [[-1.05, tz - .32], [1.05, tz - .32], [-1.05, tz + .32], [1.05, tz + .32]]) pole(W(lx, 0, lz), W(lx, TY, lz), .03, '#8a6a3a');
+  for (let i = 0; i < 9; i++) pole(W(-1.15, TY, tz - .36 + i * .09), W(1.15, TY, tz - .36 + i * .09), .025, '#c7ad6c');
+  // bottles of lana: amber and green glass, corks; a stone mortar with its pestle; a folded white cloth
+  const bottle = (lx, lz, h, col) => { const p = W(lx, TY + .02, lz); mb.grid(10, 6, (u, v) => { const a = u * 6.283, rr = (v < .7 ? .045 : .045 - (v - .7) * .1) * (h / .22); return [p.x + Math.cos(a) * rr, p.y + v * h, p.z + Math.sin(a) * rr]; }, (u, v) => shade(rgb(col), .8 + .35 * Math.max(0, Math.cos(u * 6.283 - 1)))); mb.ellipsoid(p.x, p.y + h + .015, p.z, .014, .02, .014, 6, 4, () => rgb('#b48a5a')); };
+  [[-.85, .45, .22, '#a5671e'], [-.7, .62, .18, '#5f7a3a'], [-.55, .4, .25, '#8a4f1a'], [-.38, .6, .16, '#6f8a4a'], [.75, .62, .2, '#a5671e']].forEach(q => bottle(...q));
+  { const p = W(.15, TY + .02, .55); mb.grid(14, 4, (u, v) => { const a = u * 6.283, rr = .11 - v * .02 + (v > .8 ? .015 : 0); return [p.x + Math.cos(a) * rr, p.y + v * .09, p.z + Math.sin(a) * rr]; }, () => rgb('#8d8a80'));
+    mb.tube([p.add(new V3(0, .05, 0)), p.add(new V3(.06, .2, .04))], .018, 6, () => rgb('#a09c90')); }
+  { const p = W(.5, TY + .03, .45); mb.ellipsoid(p.x, p.y, p.z, .16, .015, .11, 10, 4, () => rgb('#efe8d8')); }
+  // bundles of herbs drying upside down from the front beam: greens of lagundi, akapulko, bayabas, yerba buena
+  const greens = ['#4f7a34', '#6b8a3a', '#3e6a3a', '#7a9a4a', '#5a7a2e', '#88a058'];
+  for (let i = 0; i < 7; i++) { const lx = -1.3 + i * .43, top = W(lx, EY - .02, -HZ), lowY = EY - .32 - r() * .12, g = greens[i % greens.length];
+    mb.tube([top, W(lx, EY - .12, -HZ)], .006, 3, () => rgb('#d8c9a0'));
+    for (let k = 0; k < 9; k++) { const a = k / 9 * 6.283, sp = .05 + r() * .03; mb.ellipsoid(top.x + Math.cos(a) * sp, y + lowY + r() * .08, top.z + Math.sin(a) * sp, .035, .09, .02, 5, 4, () => shade(rgb(g), .8 + .3 * r())); }
+    mb.ellipsoid(top.x, y + EY - .14, top.z, .03, .03, .03, 5, 4, () => rgb('#b48a5a')); }
+  // tuob: a clay pot on three stones in front of the shed
+  { const p = W(1.1, 0, -HZ - 1.1); for (let k = 0; k < 3; k++) { const a = k / 3 * 6.283; mb.ellipsoid(p.x + Math.cos(a) * .17, p.y + .07, p.z + Math.sin(a) * .17, .1, .08, .09, 6, 4, () => rgb('#8a857a')); }
+    mb.grid(14, 7, (u, v) => { const a = u * 6.283, rr = .2 * Math.sin(Math.PI * (.12 + v * .8)) + .04; return [p.x + Math.cos(a) * rr, p.y + .14 + v * .3, p.z + Math.sin(a) * rr]; }, (u, v) => shade(rgb('#a4552f'), .82 + .25 * v));
+    for (let k = 0; k < 5; k++) mb.ellipsoid(p.x + (r() - .5) * .2, p.y + .03, p.z + (r() - .5) * .2, .06, .02, .02, 5, 3, () => rgb('#3a2a1a')); }
+  const m = mb.build('tambalan'); G.cast(m);
+  for (const [lx, lz] of [[-HX, -HZ], [HX, -HZ], [-HX, HZ], [HX, HZ]]) { const p = W(lx, 0, lz); G.obstacles.push({ x: p.x, z: p.z, r: .12 }); }
+  { const p = W(0, 0, tz); G.obstacles.push({ box: true, x: p.x, z: p.z, hw: 1.15, hd: .4, yaw }); }
+  addHot(x, y + 1.6, z, 2.2, 'tambalan');
+})();
+
 /* ---------- tubod (the well) ---------- */
 (function well() {
   const { x, z } = L.well, y = hFn(x, z) - .05, mb = new MB(), r = rng(12), R0 = .95, H = .9;

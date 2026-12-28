@@ -8,9 +8,7 @@ G.flowerCard({
   "order": 3,
   "ceb": "Kalachuchi",
   "english": "frangipani, temple tree",
-  "names": [
-    "kalatsutsi"
-  ],
+  "names": ["kalatsutsi"],
   "sci": "Plumeria rubra",
   "family": "Apocynaceae (dogbane family)",
   "color": "#fff2d8",

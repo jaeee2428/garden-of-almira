@@ -102,6 +102,7 @@ const cup = new B.TransformNode('lolaCupN', scene); cup.parent = arms[1].el; cup
 part('lolaCup', cup, mb => { mb.grid(14, 3, (u, v) => { const a = u * 6.283, r = .026 + .008 * v; return [Math.cos(a) * r, v * .045, Math.sin(a) * r]; }, (u, v) => v > .85 ? [.25, .4, .7] : [.95, .95, .92]);
   mb.grid(14, 1, (u, v) => { const a = u * 6.283, r = .032 * (1 - v); return [Math.cos(a) * r, .038, Math.sin(a) * r]; }, () => [.22, .12, .07]); });   // white enamel tasa, blue rim, thick sikwate
 cup.setEnabled(false); let sipT = 3;
+L.cupNode = cup;   // people-body.js carries it in her own hand once her body has loaded
 L.breakfast = on => { L.atTable = !!on; cup.setEnabled(!!on); };
 L.smell = (dur = 2.4) => { L.smellT = dur; };
 L.clap = () => { L.clapT = 1.3; };

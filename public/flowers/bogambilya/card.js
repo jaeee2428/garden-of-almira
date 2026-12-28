@@ -8,10 +8,7 @@ G.flowerCard({
   "order": 6,
   "ceb": "Bogambilya",
   "english": "bougainvillea, paper flower",
-  "names": [
-    "bombi",
-    "bugambilya"
-  ],
+  "names": ["bombi", "bugambilya", "bombil"],
   "sci": "Bougainvillea",
   "family": "Nyctaginaceae (four-o’clock family)",
   "color": "#d1186a",

@@ -3,7 +3,7 @@
    The game in headless Chrome: does it boot, do the story chapters pass the game's own checks (public/js/dev/validate.js),
    are the animals solid and lively, does the menu work, can you switch bodies. Any page error, or a game system that switches
    itself off after an error, fails the test it happened in.
-     npm run test:game          quick set (chapters I, III, VI): about 5-10 minutes on a laptop without a GPU
+     npm run test:game          quick set (the prologue, chapter III and the fiesta): about 5-10 minutes on a laptop without a GPU
      npm run test:game:full     every chapter
      node tests/e2e/run.mjs animals menu      only the named tests
    ===================================================================== */
@@ -28,7 +28,7 @@ test('boot', 'boots to the title screen without errors', async ({ browser, base 
   return errors;
 });
 
-const CHAPTERS = FULL ? [1, 2, 3, 4, 5, 6] : [1, 3, 6];
+const CHAPTERS = FULL ? [1, 2, 3, 4, 5, 6, 7] : [1, 4, 7];
 for (const ch of CHAPTERS) test('chapter' + ch, `chapter ${ch}: the game's own checks pass`, async ({ browser, base }) => {
   for (let attempt = 1; ; attempt++) {                                                         // one retry: a hand can brush the body for a frame (known, harmless)
     const { page, errors, logs } = await open(browser, base, `story=1&fresh=1&nomusic=1&notitle=1&procavatar=1&storyshot=sub&validate=1&q=lite&chapter=${ch}`, { readyWhen: null });

@@ -8,9 +8,7 @@ G.flowerCard({
   "order": 2,
   "ceb": "Gumamela",
   "english": "Chinese hibiscus, shoeblack plant",
-  "names": [
-    "antulunga"
-  ],
+  "names": ["antulunga", "antulanga"],
   "sci": "Hibiscus rosa-sinensis",
   "family": "Malvaceae (mallow family)",
   "color": "#d3122c",

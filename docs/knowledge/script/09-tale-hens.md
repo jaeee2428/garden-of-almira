@@ -1,6 +1,6 @@
 # Tale hens · Ang Banog ug ang Himungaan · The Hawk and the Hen
 
-[← all scenes](README.md) · [← Fiesta](07-fiesta.md) · [Tale pusong →](09-tale-pusong.md)
+[← all scenes](README.md) · [← Fiesta](08-fiesta.md) · [Tale pusong →](10-tale-pusong.md)
 
 4 lines. Cebuano first, the English subtitle in italics under it.
 

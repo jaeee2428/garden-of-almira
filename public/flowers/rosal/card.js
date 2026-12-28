@@ -8,7 +8,7 @@ G.flowerCard({
   "order": 18,
   "ceb": "Rosal",
   "english": "gardenia, cape jasmine",
-  "names": [],
+  "names": ["gardenia"],
   "sci": "Gardenia jasminoides",
   "family": "Rubiaceae (coffee family)",
   "color": "#f6efd6",

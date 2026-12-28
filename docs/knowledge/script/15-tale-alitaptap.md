@@ -1,6 +1,6 @@
 # Tale alitaptap · Ang alitaptap · The firefly
 
-[← all scenes](README.md) · [← Tale ilang](10-tale-ilang.md) · [Fiesta scenes →](12-fiesta-scenes.md)
+[← all scenes](README.md) · [← Tale dama](14-tale-dama.md) · [Fiesta scenes →](16-fiesta-scenes.md)
 
 3 lines. Cebuano first, the English subtitle in italics under it.
 

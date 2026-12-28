@@ -7,5 +7,5 @@
    G.FLOWER_ORDER is the bayong (basket) order: collecting all of them awakens the garden.
    ===================================================================== */
 G.INFO = {};
-G.FLOWER_ORDER = ['sampaguita', 'gumamela', 'kalachuchi', 'santan', 'dama', 'bogambilya', 'kadena', 'ilangilang', 'rosas', 'canna', 'heliconia', 'kamia', 'orkidyas', 'liryo', 'adelfa', 'pukingan', 'tsampaka', 'rosal'];
+G.FLOWER_ORDER = ['sampaguita', 'gumamela', 'adelfa', 'pukingan', 'santan', 'kalachuchi', 'tsampaka', 'ilangilang', 'kadena', 'rosas', 'orkidyas', 'liryo', 'canna', 'heliconia', 'dama', 'kamia', 'rosal', 'bogambilya'];   // the book's order: the prologue, then the garden walk of Alburo's Almira (story/story-data.js), side pages beside their part
 G.flowerCard = c => { G.INFO[c.id] = c; };                               // called by flowers/<id>/card.js

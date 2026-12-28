@@ -56,19 +56,19 @@ Unsa may kolor, day?
 Kanus-a man kini mohumot?  
 *When does it smell sweetest?*
 
-**POEM (SAMPAGUITA, PLACEHOLDER)** (poem)  
+**POEM (SAMPAGUITA, OURS)** (poem)  
 Gagmay nga puti sa kilumkilom,  
 *Small white thing of the dusk,*
 
-**POEM (SAMPAGUITA, PLACEHOLDER)** (poem)  
+**POEM (SAMPAGUITA, OURS)** (poem)  
 humot nga dili magpataas sa tingog.  
 *a scent that never raises its voice.*
 
-**POEM (SAMPAGUITA, PLACEHOLDER)** (poem)  
+**POEM (SAMPAGUITA, OURS)** (poem)  
 Gitahi ko ikaw nga walay dagom,  
 *I threaded you without a needle,*
 
-**POEM (SAMPAGUITA, PLACEHOLDER)** (poem)  
+**POEM (SAMPAGUITA, OURS)** (poem)  
 sumpa nga wala pa matapos.  
 *a promise not yet finished.*
 
@@ -85,8 +85,8 @@ Sumpa kita, La. Atong humanon ni.
 *I promise, La. We'll finish this.*
 
 **LOLA ALMIRA**  
-Hapit na mosalop ang adlaw. Ugma sa buntag, mas klaro ang tanan.  
-*The sun is about to set. Tomorrow morning everything will be clearer.*
+Hapit na mosalop ang adlaw. Ugma sa buntag, sa karaang atabay ta magsugod.  
+*The sun is about to set. Tomorrow morning we begin at the old well.*
 
 **IKAW**  
 Sige, La. Ugma sa buntag.  

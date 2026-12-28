@@ -13,7 +13,7 @@ import vm from 'node:vm';
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..'), DIR = path.join(ROOT, 'docs/knowledge/manuscript');
 const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 const G = { INFO: {}, INFO_OTHER: {}, params: new URLSearchParams() }, ctx = vm.createContext({ G, window: {}, console });
-for (const f of ['story-data', 'story-poems']) vm.runInContext(read(`public/js/story/${f}.js`), ctx);
+for (const f of ['book', 'story-data', 'story-poems']) vm.runInContext(read(`public/js/story/${f}.js`), ctx);
 const cards = {}; vm.runInContext('G.flowerCard = c => { G.CARDS = G.CARDS || {}; G.CARDS[c.id] = c; }', ctx);
 for (const d of fs.readdirSync(path.join(ROOT, 'public/flowers'))) { const f = `public/flowers/${d}/card.js`; if (fs.existsSync(path.join(ROOT, f))) vm.runInContext(read(f), ctx); }
 Object.assign(cards, G.CARDS);
@@ -25,7 +25,7 @@ const add = (who, ceb, en, kind = 'spoken') => { if (!ceb && !en) return; out.pu
 const lines = a => (a || []).forEach(l => Array.isArray(l) && typeof l[1] === 'string' && add(l[0] || 'Narration', l[1], l[2], l[0] ? 'spoken' : 'narration'));
 
 // lines written directly in the code: ['Who', 'Cebuano', 'English'] (house, memories, small talk, the lamp)
-const WHO = '(?:Lola Almira|Ikaw|Nang Iday|Bebe|Radyo)', STR = `('(?:[^'\\\\]|\\\\.)*'|"(?:[^"\\\\]|\\\\.)*")`;
+const WHO = '(?:Lola Almira|Ikaw|Nang Iday|Nang Pilar|Bebe|Inday Tess|Dodong|Radyo)', STR = `('(?:[^'\\\\]|\\\\.)*'|"(?:[^"\\\\]|\\\\.)*")`;
 const inCode = f => { const src = read(`public/js/story/${f}.js`), re = new RegExp(`\\['(${WHO})',\\s*${STR},\\s*${STR}\\]`, 'g'), a = []; let m; while ((m = re.exec(src))) a.push([m[1], vm.runInNewContext(m[2]), vm.runInNewContext(m[3])]); return a; };
 
 sec('Titles · what each day is called');
@@ -42,7 +42,8 @@ for (const c of S.chapters) {
     for (const cl of pg.clues || []) if (cl.ceb) add(cl.who || 'Ikaw', cl.ceb, cl.en);
     if (pg.traits) { add(`Details, true (${name})`, pg.traits.yes.join(' / '), '(what you may tell Lola)', 'word'); add(`Details, false (${name})`, pg.traits.no.join(' / '), '(wrong choices)', 'word'); }
     for (const a of Object.values(pg.ask || {})) add('Lola Almira', a[0], a[1]);
-    const pm = S.POEMS && S.POEMS[id]; if (pm) pm.ceb.forEach((l, i) => add(`Poem (${name}, placeholder)`, l, pm.en[i], 'poem'));
+    const pm = S.poemFor(id); if (pm.book) add(`Poem (${pm.title}, Erlinda K. Alburo, pp. ${pm.page}-${pm.enPage})`, pm.ceb.join(' / '), pm.en.join(' / '), 'poem');   // her poem whole: her English does not follow it line for line
+    else if (S.POEMS && S.POEMS[id]) S.POEMS[id].ceb.forEach((l, i) => add(`Poem (${name}, ours)`, l, S.POEMS[id].en[i], 'poem'));
     lines(pg.after);
   }
   lines(c.outro);
@@ -68,6 +69,15 @@ for (const l of out) { if (l.section) { md.push('', `## ${l.section.replace(/ ·
 
 const files = [[path.join(DIR, 'manuscript.md'), md.join('\n').replace(/\n{3,}/g, '\n\n') + '\n'], [csvFile, csv.join('\n') + '\n']];
 
+/* ---------- the book: Alburo's text as the game carries it (story/book.js), for reading and for checking the game against the printed page ---------- */
+const BK = G.BOOK, BDIR = path.join(ROOT, 'docs/knowledge/book');
+{ const b = [`# ${BK.author}, *${BK.title}* · ${BK.section[0]} / ${BK.section[1]}`, '', 'The book the game is built on, **used with permission**: the frame story of Almira\'s garden and its ten flower poems, Cebuano with the book\'s own English, as printed (pp. 12-35). Typed from the physical copy into `public/js/story/book.js`, which the game reads; this page is written from that file by `npm run manuscript`. How the game uses it: [../README.md](../README.md). How Alburo writes: [LANGUAGE.md](LANGUAGE.md).', '',
+    `## ${BK.frame.title[0]} · ${BK.frame.title[1]}`, '', `*pp. ${BK.frame.pages[0].join('-')} (Cebuano), ${BK.frame.pages[1].join('-')} (English)*`, ''];
+  BK.frame.ceb.forEach((p, i) => b.push(p, '', '> ' + BK.frame.en[i], ''));
+  b.push('## The poems', '', '| Flower in the game | Poem | Scientific name | Pages |', '|---|---|---|---|'); BK.order.forEach(id => { const q = BK.poems[id]; b.push(`| ${cards[id] ? cards[id].ceb : id} | ${q.title}${q.ten ? ' / ' + q.ten : ''} | *${q.latin}* | ${q.page}, ${q.enPage} |`); }); b.push('');
+  BK.order.forEach(id => { const q = BK.poems[id]; b.push(`### ${q.title}${q.ten ? ' · ' + q.ten : ''}`, `*${q.latin}* · pp. ${q.page} (Cebuano), ${q.enPage} (English)`, '', '<table><tr><td valign="top">', '', q.ceb.join('<br>\n'), '', '</td><td valign="top">', '', q.en.join('<br>\n'), '', '</td></tr></table>', ''); if (q.note && q.note[1]) b.push(q.note[1], ''); });
+  files.push([path.join(BDIR, 'README.md'), b.join('\n').replace(/\n{3,}/g, '\n\n') + '\n']); }
+
 /* ---------- the script: one page per chapter, as a screenplay (who speaks, the Cebuano they say, the English subtitle under it) ---------- */
 const SDIR = path.join(ROOT, 'docs/knowledge/script'), KIND = { narration: 'narration', written: 'written in the journal', poem: 'poem', word: 'choice on screen', title: 'title on screen' };
 const scenes = []; for (const l of out) { if (l.section) scenes.push({ title: l.section.replace(/ · $/, ''), lines: [] }); else if (scenes.length) scenes.at(-1).lines.push(l); }
@@ -83,4 +93,4 @@ const noEn = all.filter(l => l.ceb && !l.en && l.kind !== 'title' && !l.ceb.star
 if (process.argv.includes('--check')) {
   noEn.forEach(l => console.error(`✗ no English subtitle: ${l.who}: ${l.ceb}`)); if (stale.length) console.error(`✗ the manuscript is out of date (${stale.join(', ')}): run npm run manuscript`);
   if (noEn.length || stale.length) process.exit(1); console.log(`✓ manuscript is up to date (${all.length} lines, ${checked} checked by a Cebuano speaker${fixes ? ', ' + fixes + ' corrections waiting' : ''})`);
-} else { fs.mkdirSync(SDIR, { recursive: true }); orphans.forEach(f => fs.unlinkSync(f)); files.forEach(([f, t]) => fs.writeFileSync(f, t)); console.log(`${all.length} lines · ${all.filter(l => question(l.ceb)).length} with a question · ${noEn.length} without English`); noEn.forEach(l => console.log('  no English:', l.who, l.ceb)); }
+} else { fs.mkdirSync(SDIR, { recursive: true }); fs.mkdirSync(BDIR, { recursive: true }); orphans.forEach(f => fs.unlinkSync(f)); files.forEach(([f, t]) => fs.writeFileSync(f, t)); console.log(`${all.length} lines · ${all.filter(l => question(l.ceb)).length} with a question · ${noEn.length} without English`); noEn.forEach(l => console.log('  no English:', l.who, l.ceb)); }

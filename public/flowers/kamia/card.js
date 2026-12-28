@@ -8,10 +8,7 @@ G.flowerCard({
   "order": 12,
   "ceb": "Kamia",
   "english": "white ginger lily, butterfly ginger",
-  "names": [
-    "katkatan",
-    "kamya"
-  ],
+  "names": ["katkatan", "kamya"],
   "sci": "Hedychium coronarium",
   "family": "Zingiberaceae (ginger family)",
   "color": "#ffffff",

@@ -2,67 +2,79 @@
 
 [← all scenes](README.md) · [Meeting →](01-meeting.md)
 
-18 lines. Cebuano first, the English subtitle in italics under it.
+21 lines. Cebuano first, the English subtitle in italics under it.
 
 **TITLE** (title on screen)  
 Pag-uli  
 *Coming home*
 
 **TITLE** (title on screen)  
-Kaniadto, ako ang nagtudlo nimo sa ngalan sa mga bulak.  
-*Long ago, I was the one who taught you the names of the flowers.*
+Si Lola Maya ang nagtudlo nako sa ngalan sa mga bulak. Karon, ikaw na.  
+*Lola Maya taught me the names of the flowers. Now it is your turn.*
 
 **GOAL** (title on screen)  
 Ang unang pahina  
 *the first page*
 
 **TITLE** (title on screen)  
-Ang nataran  
-*The yard*
+Ang karaang atabay  
+*The old well*
 
 **TITLE** (title on screen)  
-Sa buntag, klaro ang tanan. Para nimo, dili na para nako.  
-*In the morning everything is clear. For you, not for me anymore.*
+Dinhi niining hardin, makita nako ang kahayag bisan modulom akong mata.  
+*Here in this garden I see light, even as my sight dims.*
 
 **GOAL** (title on screen)  
-Lima ka bulak sa nataran  
-*five flowers of the yard*
+Ang mabulokon duol sa atabay  
+*the colourful ones by the old well*
 
 **TITLE** (title on screen)  
-Lim-aw ug baybayon  
-*The pond and the shore*
+Ang habog nga ganghaan  
+*The high gate*
 
 **TITLE** (title on screen)  
-Kaon na ta. Unya na ang bulak.  
-*Let's eat first. The flowers can wait.*
+Padulong sa habog nga ganghaan, ang mga kahoy nagpasigarbo sa ilang halad sa adlaw.  
+*Towards the high gate, the trees show off their offering to the day.*
 
 **GOAL** (title on screen)  
-Ang lim-aw ug ang baybayon  
-*the pond and the shore*
+Tulo ka kahoy sa ganghaan  
+*three trees by the high gate*
 
 **TITLE** (title on screen)  
-Tambal  
-*Remedies*
+Ang mananambal  
+*The healer*
 
 **TITLE** (title on screen)  
 Ang tambal dili lang tanom, day. Tawo pud.  
 *A remedy is not only a plant, dear. It is people too.*
 
 **GOAL** (title on screen)  
-Ang mga tambal  
-*the remedies*
+Si Nang Pilar sa baybayon  
+*Nang Pilar by the shore*
 
 **TITLE** (title on screen)  
-Brownout  
-*When the lights go out*
+Sa ilalom sa azotea  
+*Under the azotea*
 
 **TITLE** (title on screen)  
-Dili na ko makakita. Simhota, paminawa.  
-*I can't see anymore. Smell. Listen.*
+Pagkalalim hanggapon, ilabi na sa pagtakdol sa bulan.  
+*How lovely to breathe it in, under the full moon.*
 
 **GOAL** (title on screen)  
 Humot lang  
 *scent only*
+
+**TITLE** (title on screen)  
+Ang bombil  
+*The bougainvillea*
+
+**TITLE** (title on screen)  
+Siya ang katapusan sa linya, ug siya ang mopabilin.  
+*She is the last in the line, and she is the one who stays.*
+
+**GOAL** (title on screen)  
+Ang katapusang punteriya sa rigadera  
+*the last one the sprinkler reaches*
 
 **TITLE** (title on screen)  
 Pagmata  

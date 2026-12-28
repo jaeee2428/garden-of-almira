@@ -48,6 +48,16 @@ const SCENES = {
     G.geo.leaf(mb, .12, .07, G.basis(new V3(0, 1, .2).normalize(), V3.Up(), new V3(.06, .19, .07), 0), SEP(rgb('#2e6a2a')), SEP(rgb('#7aa24a')), { nu: 6, nv: 3, fold: .1, curl: .05, base: .5, sharp: .5, rib: SEP(rgb('#a8c87a')) });
     const ring = []; for (let k = 0; k <= 20; k++) { const a = k / 20 * 6.283; ring.push(new V3(.05 + Math.cos(a) * .035, .23 + Math.sin(a) * .035, .05)); } mb.tube(ring, .004, 4, col('#c9a64a')); mb.tube([new V3(.05, .195, .05), new V3(.06, .14, .04)], .005, 4, col('#5a3a22'));   // the lens and its handle
   },
+  rosas: mb => {                                                                               // the rose (Alburo's frame story): by the old well the gardener holds out the reddest rose to young Almira; her father turns away
+    mb.grid(24, 2, (u, v) => { const a = u * 6.283, r = .2 * (1 - v); return [Math.cos(a) * r, 0, Math.sin(a) * r]; }, col('#7a8a5a'));
+    mb.grid(16, 3, (u, v) => { const a = u * 6.283, r = .045; return [-.12 + Math.cos(a) * r, v * .05, -.08 + Math.sin(a) * r]; }, col('#a8a49a'));          // the old well
+    person(mb, -.02, .02, .8, '#e8dcc4', '#1a1410', false);                                    // Almira, fifteen
+    person(mb, .07, .02, .95, '#8a7a5a', '#2a221a', false);                                    // the gardener
+    mb.tube([new V3(.06, .19, .02), new V3(.01, .2, .025)], .0035, 4, col('#3e6a2a'));           // the stem, held out to her
+    mb.ellipsoid(.008, .207, .025, .013, .012, .013, 6, 5, () => rgb('#c0182a'));               // the rose: the only colour the memory keeps
+    person(mb, -.13, .1, 1.05, '#3a3a44', '#2a2a2a', false);                                   // her father, half turned away
+    mb.tube([new V3(-.12, .24, .1), new V3(-.17, .27, .08)], .005, 4, col('#3a3a44'));          // his arm, flung out
+  },
 };
 const built = {};
 function bubble(id) {

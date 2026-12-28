@@ -156,9 +156,51 @@ The full related-literature list of the study (plant awareness, knowledge erosio
 
 ---
 
+## 13. The story's anchor: the book, the tales, the healer, the shadow play (2026-12-28)
+
+**Alburo, E. K., Tapia, E. & Almerino, C. (2021). *Sinug-Ang: A Cebuano Trio*.** Cebu City: USC Publishing House. ISBN 978-971-539-182-5. [Publisher's page](https://publishinghouse.usc.edu.ph/Books/BookDetails/21). The copy used has the running head *SINUG-ANG: Bag-ong haon*; section *i. Mga Bulak sa Hardin / Garden Blooms*, pp. 12-35. First edition: Women in Literary Arts, Cebu, 1999 ([Cebuano Studies Center](https://www.cebuanostudiescenter.com/sinug-ang-a-cebuano-trio/)). **Used with permission.**  
+What we took: everything the story stands on. Almira's garden and its order (the old well, the gate's trees, the azotea, the bougainvillea over the gate), her dimming sight, Lola Maya, the gardener's rose, and the ten poems shown whole when their pages are done.  
+In code: `story/book.js` (the text), `story/story-data.js` (chapters and clues), `story/story-poems.js`; docs: `../knowledge/book/`.
+
+**Alburo, E. K. (ed. and tr.). *Cebuano Folktales 1: A Bilingual Reader for All Ages*.** Cebu City: San Carlos Publications, University of San Carlos (project director R. B. Mojares; art by F. C. Dimaya). Preview read on [Studocu](https://www.studocu.com/ph/document/mandaue-city-college/beed-general-content/cebuano-folktales-1-a-bilingual-reader-for-all-ages/153308305); the preview shows 5 of its 11 tales.  
+What we took: two tales, retold in our own words: why the rooster crows, why the turtle carries his house.  
+In code: `story/story-data.js` > `S.tales.sunoy`, `S.tales.bao`; played as shadow plays in `story/karilyo.js`.
+
+**Jenkins, H. (2004). Game design as narrative architecture.** In N. Wardrip-Fruin & P. Harrigan (eds.), *First Person*, MIT Press, 118–130. [Author's text](https://web.mit.edu/~21fms/People/henry3/games&narrative.html)  
+What we took: designers as "narrative architects" who spread a story through space. Here, the garden's layout itself tells the book (the well, the gate, the azotea, Nang Pilar's shed with her father's roses behind it) and each clue is found where it belongs.  
+In code: `world/layout.js` (`L.tambalan`), `world/props.js` (the tambalan), `flora/garden-beds.js` (no roses in Almira's beds; roses only at Nang Pilar's).
+
+**Carrillo (karilyo), Philippine shadow puppetry.** Cardboard figures on sticks behind a white cloth lit by a lamp, played in late 19th-century Pampanga, Manila and Nueva Ecija; Rizal staged one. Sources: [Wikipedia](https://en.wikipedia.org/wiki/Carrillo_(puppetry)), [NCCA](https://ncca.gov.ph/?p=2310), [World Encyclopedia of Puppetry Arts](https://wepa.unima.org/en/?p=6076).  
+What we took: the look of the animated tales. Dark paper figures with soft edges, a warm cloth that breathes like a lamp, figures that bob as if held on sticks. It is drawn in 2D with no image files, so it costs almost nothing on a phone.  
+In code: `story/karilyo.js`, `css/story.css` (`#karilyo`).
+
+**Magos, A. P. (1995). The binokot (kept-maiden) in a changing socio-cultural perspective.** *Edukasyon* (UP-ERP), UP Diliman; **Muyco, M. C. (2016). Binukot at nabukot: from myth to practice.** *Humanities Diliman* 13(2). [Article](https://www.journals.upd.edu.ph/index.php/humanitiesdiliman/article/view/5161); **Abrera, M. B. L. Seclusion and veiling of women: a historical and cultural approach.** *Philippine Social Sciences Review*. [PDF](https://journals.upd.edu.ph/index.php/pssr/article/download/1274/1630)  
+What we took: who the binukot of Alburo's *Ylang-Ylang* is (a maiden kept from view, who goes out veiled), so the shadow play shows her veiled in her room and never mocks the custom.  
+In code: `story/karilyo.js` > `binukot`; `story/story-data.js` > `S.tales.binukot`.
+
+**Republic Act No. 8423, Traditional and Alternative Medicine Act (1997).** [Text (WIPO Lex)](https://wipolex-res.wipo.int/edocs/lexdocs/laws/en/ph/ph050en.pdf); **PITAHC**, the institute it created, which promotes the Department of Health's ten medicinal plants: [pitahc.gov.ph](https://pitahc.gov.ph/); the ten plants with their uses: [Bureau of Plant Industry leaflet](https://buplant.da.gov.ph/wp-content/uploads/2025/03/10-Medicinal-Plants-Approved-by-DOH-IEC.pdf).  
+What we took: the five herbs and their uses in Nang Pilar's game (lagundi, akapulko, bayabas, yerba buena, tsaang gubat), and the rule that comes with them: if it does not get better, or it is serious, see a doctor.  
+In code: `story/story.js` > `HERBS`, `herbGame`.
+
+**On the mananambal.** Gaabucayan, S. (1971). The medicine men of Agusan in Mindanao, Philippines. *Asian Folklore Studies*. [PDF](https://asianethnology.org/article/1755/download); overview with sources: [Wikipedia, Mananambal](https://en.wikipedia.org/wiki/Mananambal).  
+What we took: the mananambal as a Cebuano healer whose medicines are mostly plants, consulted alongside doctors, often a relative or neighbour. Nang Pilar is drawn that way: a neighbour with a shed of drying herbs and lana, no sorcery.  
+In code: `story/people.js` (Nang Pilar), `world/props.js` (her tambalan).
+
+## 14. Hands and running (2026-12-28)
+
+**Magnenat-Thalmann, N., Laperrière, R. & Thalmann, D. (1988). Joint-dependent local deformations for hand animation and object grasping.** *Proc. Graphics Interface '88*, 26–33. [PDF](https://graphicsinterface.org/wp-content/uploads/gi1988-4.pdf)  
+What we took: a hand's fingers bend at the knuckles, each joint further along bending more, and a grasp closes the hand round the object. Our people's models have no finger bones, so on load the fingers are bent in the mesh itself into a relaxed curl, and a closed "grip" shape is kept as a morph target.  
+In code: `story/people-body.js` > `hands()`; Lola's cup in her own hand (`seatedLola`).
+
+**Lewis, J. P., Cordner, M. & Fong, N. (2000). Pose space deformation: a unified approach to shape interpolation and skeleton-driven deformation.** *Proc. SIGGRAPH 2000*, 165–172. doi:10.1145/344779.344862  
+What we took: a shape blended on top of a skinned mesh (a morph target) can do what the skeleton cannot. Here it is the grip.  
+In code: `story/people-body.js` (the `grip` targets, one per hand).
+
+Running: the stretched leg was a skinning artefact, not a stride. In Ikaw's file the foot bone hangs off the root, so when the joint limits (§ 3) turned the leg, the foot stayed behind and the skin stretched between them. The foot is now carried with its shin. In code: `avatar/body.js` (`footOn`).
+
 ## Recent work we are watching (not in the game yet)
 
 - **UniRig (2025)** and its successor SkinTokens: learned skeletons and skin weights for any character; see section 4.
 - **RigNet (2020)**: the first widely used learned rigging method; see section 4.
 
-Last checked against live sources: 28 December 2026.
+Last checked against live sources: 28 December 2026 (section 13 links opened that day).

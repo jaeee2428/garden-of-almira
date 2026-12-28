@@ -2,11 +2,25 @@
 
 What a player (or the person keeping the game running) will notice. Newest first.
 
+## 2026-12-28 (evening): the story now stands on Erlinda K. Alburo's book
+- **The garden is Almira's, as in her book.** The chapters walk it in her order: the colourful ones by the **old well** (antulanga, adelfa, pukingan), the **trees towards the high gate** (kalatsutsi, tsampaka, ylang-ylang), **under the azotea** at night (dama de noche, kamya, rosal), and the **bougainvillea** at dawn, last in the watering line. The prologue's sampaguita and the breakfast stay.
+- **Her poems, in full.** When one of the ten book flowers' pages is done, Lola reads Alburo's poem: her Cebuano and her own English side by side (used with permission). The clues and Lola's notes now come from the poems: Lola Maya's tea, the moth that finds no sweetness, Joy and Number Five, the binukot, the queen of the night, Flores de Mayo.
+- **A secret: the rose.** There are no roses in Lola's garden any more. A new chapter, **Ang mananambal**, takes Ikaw to **Nang Pilar**, the healer by the shore. She is the daughter of the gardener who once offered young Almira the reddest rose. Her shed has drying herbs, bottles of lana and a pot for tuob, and her father's roses grow behind it. Bring Lola a rose, and a memory comes back.
+- **Nang Pilar's remedies**, a small game: match the complaint to the herb (lagundi, akapulko, bayabas, yerba buena, tsaang gubat, from the Department of Health's ten). She always adds: if it is serious, see a doctor.
+- **The tales as shadow plays (karilyo):** Ylang the binukot, the queen of the night, why the rooster crows and why the turtle carries his house (both from Alburo's *Cebuano Folktales 1*), the firefly, the hawk and the hen. Paper puppets behind a lamp-lit cloth, above the subtitles.
+- **More people:** Nang Pilar; Inday Tess and Dodong, children in white who sing at the cross for the Flores de Mayo; Lola Maya in every remedy.
+- **Side pages:** six flowers that are not in the book (santan, kadena de amor, orchids, water lily, canna, heliconia) are offered by Bebe, Nang Iday and Nang Pilar. Take them or leave them.
+- **A calmer journal:** Lola's note taped in, what you found in your own hand with small ink marks, a frame to press the flower in, and a pencil note in place of the red stamp.
+- **Lola's hands** rest with curled fingers instead of stiff spread ones, and close round her cup, which now sits in her own hand at breakfast (it used to float beside her).
+- **Running looks right:** the leg no longer stretches when Ikaw runs (the foot was left behind its shin).
+- Keys: **B** is the sound now (N stays "next line"; M the menu).
+- Docs: the book's text and notes on how Alburo writes (`docs/knowledge/book/`), the script per chapter regenerated, new references with links (`docs/references/` § 13-14).
+
 ## 2026-12-28
 - **Sharper on phones:** the garden is drawn at 1.5 to 2.5 × the screen's points (it was 0.75 to 1.5 ×, which made it blurry and blocky), with edge smoothing. When a phone is slow it draws less far instead of blurrier.
 - **Older iPhones start the game:** a piece of code that Safari before iOS 16.4 could not read stopped the story from loading; older WebGL 1 phones also failed on the leaves. Both fixed, and small stand-ins cover what older Safari lacks.
 - **When a phone cannot start the garden it says why** (no 3D, an error, out of graphics memory, a very long load), with a button to copy the details, try again, or open the lightest garden. More in `docs/architecture/MOBILE.md`.
-- **Keys: M opens the menu, N turns the sound on or off. Esc only lets go of the mouse and closes what is open**, as it does everywhere else.
+- **Keys: M opens the menu, B turns the sound on or off. Esc only lets go of the mouse and closes what is open**, as it does everywhere else.
 - **The script, chapter by chapter**, in `docs/knowledge/script/`: who speaks, the Cebuano, the English subtitle, narration and journal pages marked. Written from the game, so it is always current.
 - **No more low-poly stand-in:** while your MANGOs avatar downloads you walk as Ikaw's real model, and yours takes over where you stand once it is ready. "Magsugod" appears once you have a body to walk in.
 - **Every body keeps to what its skeleton can do:** Ikaw jogs instead of leaping like a sprinter, and an avatar whose skeleton the game had to make (a statue, a scan, a generated model) swings and bends less, so its skin never tears or folds.

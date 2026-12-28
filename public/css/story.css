@@ -78,6 +78,13 @@ body.mata canvas#scene { filter:blur(6px) brightness(.55) saturate(.45); }
 @keyframes stin { from { transform:translateY(24px) rotate(-1deg); opacity:0; } to { transform:none; opacity:1; } }
 #st-poem h3 { font-size:34px; margin:0; font-weight:600; } #st-poem .sci { font-style:italic; color:#7a6346; }
 #st-poem .verse { font-style:italic; font-size:21px; color:#6b5236; border-top:1px solid #c8b088; border-bottom:1px solid #c8b088; padding:.8em 0; margin:.8em 0; line-height:1.8; }
+/* the book's poems: her Cebuano and her English as two whole columns, smaller so a long poem fits; scrolls on a small screen */
+#st-poem .sheet { max-height:92vh; overflow:auto; }
+#st-poem .verse.book { display:grid; grid-template-columns:1fr 1fr; gap:22px; text-align:left; font-size:15.5px; line-height:1.55; }
+#st-poem .verse.book .col.en { color:#7d6a52; font-size:14.5px; }
+#st-poem .verse.book .ln { margin:0 0 .15em; }
+#st-poem .verse.book .fn { grid-column:1/-1; font:12px system-ui,sans-serif; font-style:normal; color:#7a6346; margin:.4em 0 0; }
+@media (max-width:640px) { #st-poem .verse.book { grid-template-columns:1fr; font-size:14px; } }
 #st-poem .two { display:grid; grid-template-columns:1fr 1fr; gap:16px; text-align:left; font-size:15px; }
 #st-poem .two b { display:block; font:700 11px system-ui,sans-serif; letter-spacing:.14em; text-transform:uppercase; color:#8b6a3e; margin-bottom:3px; }
 #st-poem .kp { font-style:italic; color:#2f4f7a; }
@@ -245,3 +252,26 @@ body.cine #st-hud, body.st-jopen #st-hud { opacity:0; }
 #st-end .btns { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:14px; }
 #st-end .btns button { font:600 16px 'Cormorant Garamond', Georgia, serif; background:#3b2d1c; color:#fbf6ec; border:0; border-radius:2px; padding:8px 20px; cursor:pointer; }
 #st-end .btns .again { background:none; color:#3b2d1c; border:1px solid #3b2d1c; }
+
+/* Nang Pilar's remedies (story.js > herbGame): the garland's paper, herbs as chips with their scientific names, bundles in the bayong */
+#st-herb { position:absolute; left:50%; bottom:96px; transform:translateX(-50%); width:min(760px,92vw); display:none; pointer-events:auto; }
+#st-herb.on { display:block; }
+#st-herb .box { background:linear-gradient(160deg,#f6eedb,#eadcbc); color:#3b2d1c; border-radius:4px; padding:16px 20px 14px; box-shadow:0 20px 50px rgba(0,0,0,.45); }
+#st-herb .who { font:italic 15px 'Cormorant Garamond', Georgia, serif; color:#7a4f7c; }
+#st-herb .ceb { font:24px 'Cormorant Garamond', Georgia, serif; } #st-herb .en { font-style:italic; color:#7a6346; margin-bottom:.5em; }
+#st-herb .string { display:flex; flex-wrap:wrap; gap:6px; min-height:26px; margin:4px 0 10px; }
+#st-herb .bundle { font:13px 'Cormorant Garamond', Georgia, serif; background:#5f7a4a; color:#f6eedb; padding:3px 10px; border-radius:12px; animation:bead .45s cubic-bezier(.2,1.6,.4,1); }
+#st-herb .chips { display:grid; grid-template-columns:repeat(auto-fill,minmax(130px,1fr)); gap:6px; }
+#st-herb .chips button { display:flex; flex-direction:column; align-items:flex-start; font:17px 'Cormorant Garamond', Georgia, serif; border:1px solid #c8b088; background:#fffaf0; color:#4a3a26; border-radius:2px; padding:6px 10px; cursor:pointer; min-height:44px; }
+#st-herb .chips button i { font-size:12px; color:#8b6a3e; }
+#st-herb .chips button.got { opacity:.45; }
+#st-herb .chips button.bad { animation:stshake .4s; border-color:#b2473a; }
+#st-herb .bar { display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px; margin-top:10px; font:italic 14px 'Cormorant Garamond', Georgia, serif; color:#7a6346; }
+#st-herb .safe { color:#8a3d32; }
+
+/* the karilyo (story/karilyo.js): a lamp-lit cloth in a bamboo frame, top of the screen, the subtitles stay readable below */
+#karilyo { position:fixed; left:50%; top:calc(9vh + max(10px, env(safe-area-inset-top)));   /* below the letterbox bar */ transform:translate(-50%,-8px); opacity:0; pointer-events:none; z-index:12; transition:opacity .9s ease, transform .9s ease; }
+#karilyo.on { opacity:1; transform:translate(-50%,0); }
+#karilyo .frame { position:relative; padding:9px; background:linear-gradient(90deg,#8a6a3a,#b8955a 8%,#8a6a3a 16%,#b8955a 50%,#8a6a3a 84%,#b8955a 92%,#8a6a3a); border-radius:3px; box-shadow:0 18px 50px rgba(0,0,0,.55); }
+#karilyo canvas { display:block; border-radius:1px; }
+#karilyo .ttl { position:absolute; left:50%; bottom:-12px; transform:translateX(-50%); white-space:nowrap; font:italic 14px 'Cormorant Garamond', Georgia, serif; color:#f6ead2; background:#3b2a18; padding:2px 12px; border-radius:10px; }

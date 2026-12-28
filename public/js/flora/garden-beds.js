@@ -40,10 +40,10 @@ const kinds = [
   { sp: 'dama', v: 'n', w: 10, build: s => geo.dama(s), H: 1.5, sc: [.8, 1.05] },
   { sp: 'bogambilya', v: 'm', w: 5, build: s => geo.bougainvillea('magenta', s), H: 1.5, sc: [.85, 1.1] },
   { sp: 'bogambilya', v: 'o', w: 3, build: s => geo.bougainvillea('orange', s), H: 1.5, sc: [.85, 1.1] },
-  { sp: 'rosas', v: 'red', w: 7, build: s => geo.rosas('red', s), H: 1.0, sc: [.85, 1.25] },
-  { sp: 'rosas', v: 'pink', w: 6, build: s => geo.rosas('pink', s), H: 1.0, sc: [.85, 1.25] },
-  { sp: 'rosas', v: 'white', w: 4, build: s => geo.rosas('white', s), H: 1.0, sc: [.85, 1.25] },
-  { sp: 'rosas', v: 'yellow', w: 4, build: s => geo.rosas('yellow', s), H: 1.0, sc: [.85, 1.25] },
+  { sp: 'rosas', v: 'red', w: 0, build: s => geo.rosas('red', s), H: 1.0, sc: [.85, 1.25] },
+  { sp: 'rosas', v: 'pink', w: 0, build: s => geo.rosas('pink', s), H: 1.0, sc: [.85, 1.25] },
+  { sp: 'rosas', v: 'white', w: 0, build: s => geo.rosas('white', s), H: 1.0, sc: [.85, 1.25] },
+  { sp: 'rosas', v: 'yellow', w: 0, build: s => geo.rosas('yellow', s), H: 1.0, sc: [.85, 1.25] },
   { sp: 'canna', v: 'red', w: 5, build: s => geo.canna('red', s), H: 1.3, sc: [.85, 1.2] },
   { sp: 'canna', v: 'yellow', w: 4, build: s => geo.canna('yellow', s), H: 1.3, sc: [.85, 1.2] },
   { sp: 'heliconia', v: 'h', w: 5, build: s => geo.heliconia(s), H: 1.5, sc: [.85, 1.2] },
@@ -56,6 +56,7 @@ const kinds = [
   { sp: 'rosal', v: 'w', w: 0, build: s => geo.rosal(s), H: 1.1, sc: [.9, 1.2] },
 ];
 G.kinds = kinds;
+// no roses in Almira's garden (Alburo, Sinug-ang): w 0 keeps the rose models for Nang Pilar's pots, out of every bed
 const bag = kinds.flatMap((k, i) => Array(k.w).fill(i));
 G.plants = [];                                                     // every plant, for picking
 const groups = kinds.map(() => ({ list: [] }));
@@ -89,8 +90,13 @@ const idxOf = (sp, v) => kinds.findIndex(k => k.sp === sp && (!v || k.v === v));
 })(Math.round(430 * Q));
 G.potSpots = [];
 (function pottedPlants() {                                   // flowers in clay pots along the stairs and porch (the foot of the stairs is kept clear for walking)
-  const r = rng(77), spots = [[-6.0, -6.4], [-6.9, -5.2], [2.2, -6.5], [3.1, -6.6], [4.1, -6.2], [5.6, -6.0], [-.95, -7.75], [-6.6, -3.6], [6.3, -4.4], [0.6, -7.0]], opts = [['gumamela', 'red'], ['santan', 'red'], ['rosas', 'pink'], ['gumamela', 'yellow'], ['canna', 'red'], ['rosas', 'white'], ['santan', 'yellow'], ['rosas', 'red'], ['gumamela', 'orange'], ['canna', 'yellow']];
+  const r = rng(77), spots = [[-6.0, -6.4], [-6.9, -5.2], [2.2, -6.5], [3.1, -6.6], [4.1, -6.2], [5.6, -6.0], [-.95, -7.75], [-6.6, -3.6], [6.3, -4.4], [0.6, -7.0]], opts = [['gumamela', 'red'], ['santan', 'red'], ['rosal', null], ['gumamela', 'yellow'], ['canna', 'red'], ['kamia', null], ['santan', 'yellow'], ['gumamela', 'pink'], ['gumamela', 'orange'], ['canna', 'yellow']];
   spots.forEach(([lx, lz], i) => { const p = G.houseLocalToWorld(lx, 0, lz), gy = hFn(p.x, p.z), s = .46 + r() * .12; addPlant(idxOf(opts[i][0], opts[i][1]), p.x, p.z, { y: gy + .46 * 1.0, s }); G.potSpots.push({ x: p.x, z: p.z, y: gy, s: 1 + r() * .3 }); });
+})();
+(function gardenersRoses() {                              // Nang Pilar's pots of red roses, behind her hut by the shore: her father's roses (story: the rose that never reached Almira)
+  const T = G.L.tambalan, c = Math.cos(T.yaw), s = Math.sin(T.yaw), r = rng(1955);
+  [[-1.6, 2.3], [-.8, 2.6], [0, 2.75], [.8, 2.6], [1.6, 2.3]].forEach(([lx, lz], i) => { const x = T.x + lx * c + lz * s, z = T.z - lx * s + lz * c, gy = hFn(x, z), sc = .5 + r() * .1;
+    addPlant(idxOf('rosas', i === 2 ? 'red' : r() < .8 ? 'red' : 'pink'), x, z, { y: gy + .46, s: sc }); G.potSpots.push({ x, z, y: gy, s: 1.1 + r() * .25 }); });
 })();
 (function pathHedges() {                                   // Philippine yards are lined along the path: sampaguita hedges, santan borders, gumamela
   const pts = G.path.pts, r = rng(909); let acc = 0;

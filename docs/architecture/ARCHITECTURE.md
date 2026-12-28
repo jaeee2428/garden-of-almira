@@ -40,13 +40,14 @@ public/
     fx/                   particles.js (fireflies, petals), magic.js (parols, orbs, fairy ring, shooting stars)
     avatar/               your body: which skeleton it has, its clips, actions, steering by keys, pad or thumbs (own README.md)
     game/                 interaction.js (picking, card, bayong), world-physics.js (weight), loop.js
-    story/                Lola Almira, the journal, chapters, people (people-body.js: their models), the house, the fiesta
+    story/                Lola Almira, the journal, chapters, people (people-body.js: their models, hands), the house, the fiesta;
+                          book.js (Alburo's text, the anchor) · story-data.js (chapters, pages, tales) · karilyo.js (tales as shadow plays)
     ui/hud.js             the pause menu (time, sound, quality, camera, keys) · ui/account.js the MANGOs login link and Lawas (body) choice
     audio/soundscape.js   procedural environmental sound
     dev/debug.js          URL switches for screenshots and tests (inert without them)
 tests/                    unit/ (server), e2e/ (the game in headless Chrome + the performance budget), lib/, perf-budget.json
 scripts/                  check-code.mjs (fast checks), hooks/pre-commit, server.py + run.command (local, no Node), mac/ (older Mac helpers)
-docs/                     architecture/ (this file, PERFORMANCE.md), workflows/, development/, art/, references/ (papers), knowledge/ (story, plants, manuscript), media/ (see docs/README.md)
+docs/                     architecture/ (this file, PERFORMANCE.md, MOBILE.md), workflows/, development/, art/, references/ (papers), knowledge/ (story, the book, plants, manuscript, script), media/ (see docs/README.md)
 .github/                  workflows/ (Checks on every push, Nightly), issue forms, PR checklist, dependabot
 ```
 

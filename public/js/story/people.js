@@ -65,7 +65,12 @@ function person(id, o) {
 // their bodies (story/people-body.js): the jointed figure above is the acting, the model wears it. Until it has loaded (or if it cannot), the figure itself is shown
 const iday = person('iday', { h: 1.58, skin: [.66, .47, .34], hair: [.12, .1, .09], sole: [.2, .35, .55], dress: [.38, .5, .66], dot: [.92, .86, .74], legTop: .42, headR: .1, bun: true, towel: true, chore: 'wash' });
 const bebe = person('bebe', { h: 1.15, skin: [.7, .5, .36], hair: [.08, .06, .05], sole: [.85, .3, .4], shirt: [.95, .78, .28], shorts: [.72, .2, .2], legTop: .62, headR: .115, bob: true, sleeve: [.95, .78, .28], chore: 'play' });
+// Nang Pilar, the mananambal (chapter III): ~1.54 m, grey hair in a bun, a plum daster; she works at her tambalan by the shore and never wanders
+const pilar = person('pilar', { h: 1.54, skin: [.6, .42, .3], hair: [.62, .6, .57], sole: [.45, .3, .2], dress: [.46, .3, .46], dot: [.88, .8, .72], legTop: .42, headR: .1, bun: true, chore: 'stir' });
+// two children in white for the Flores de Mayo at the cross (chapter IV): they hold candles and sing; only there that night
+const kids = [['bata1', 'Inday Tess'], ['bata2', 'Dodong']].map(([id, name], i) => { const k = person(id, { h: 1.08 + i * .06, skin: [.69, .48, .33], hair: [.08, .06, .05], sole: [.8, .72, .55], shirt: [.96, .94, .9], shorts: [.93, .9, .83], legTop: .62, headR: .112, bob: !!i, bun: !i, sleeve: [.96, .94, .9], chore: 'candle' }); k.name = name; k.root.setEnabled(false); return k; });
 G.INFO_OTHER = G.INFO_OTHER || {};
+G.INFO_OTHER.bata1 = G.INFO_OTHER.bata2 = { ceb: 'Mga bata sa Flores', sci: 'Flores de Mayo · the May offering', fact: 'In May, children in white bring flowers to the Virgin every evening and sing. Lola Almira was one of them once: the rosal makes her an angel of May again.', color: '#e8dcc4' };
 G.INFO_OTHER.iday = { ceb: 'Nang Iday', sci: 'ang silingan · the neighbour who helps Lola', fact: 'She washes at the tubod, cooks at the kubo, lights the candles at the krus. She knows which plant is for what, and says it plainly.', color: '#6a8ab0' };
 G.INFO_OTHER.bebe = { ceb: 'Bebe', sci: 'anak ni Nang Iday · her daughter', fact: 'Seven years old, always asking why. Sucks the sweet from santan on the way home from school.', color: '#e8b83a' };
 
@@ -77,23 +82,25 @@ const L = G.L, SPOT = {
   arch: { x: L.arch.x + 2.6, z: 2.6, face: { x: L.arch.x + 6, z: 0 }, chore: 'sweep' },
   house: { x: L.house.x - 7.5, z: L.house.z - 3, face: L.house, chore: 'sweep' },
 };
-for (const k in SPOT) { const sp = SPOT[k], f = G.findFree(sp.x, sp.z, .45, () => true, 3); sp.x = f[0]; sp.z = f[1]; }
+{ const T = L.tambalan, c = Math.cos(T.yaw), sn = Math.sin(T.yaw); SPOT.tambalan = { x: T.x + .15 * sn, z: T.z + .15 * c, face: { x: T.x - 3 * sn, z: T.z - 3 * c }, chore: 'stir', fixed: true }; }   // inside her shed, facing out
+for (const k in SPOT) { if (SPOT[k].fixed) continue; const sp = SPOT[k], f = G.findFree(sp.x, sp.z, .45, () => true, 3); sp.x = f[0]; sp.z = f[1]; }
 const ikawXZ = () => { const A = G.avatar; return A && A.active ? [A.x, A.z] : [G.camera.position.x, G.camera.position.z]; };
 let idayAt = 'well', want = 'well', bebeMode = 'mother';
 function put(P, sp, off = 0) { const a = Math.atan2(sp.face.x - sp.x, sp.face.z - sp.z), ox = Math.cos(a) * off, oz = -Math.sin(a) * off; P.place(sp.x + ox, sp.z + oz, a); P.chore = sp.chore; }
-put(iday, SPOT.well); put(bebe, SPOT.well, 1.1); bebe.chore = 'play';
+put(iday, SPOT.well); put(bebe, SPOT.well, 1.1); bebe.chore = 'play'; put(pilar, SPOT.tambalan);
+G.people_flores = on => kids.forEach((k, i) => { k.root.setEnabled(!!on); if (on) { const sh = L.shrine, a = -.6 + i * 1.2, x = sh.x + Math.sin(a) * 1.9, z = sh.z - Math.cos(a) * 1.9; const f = G.findFree(x, z, .25, () => true, 2); k.place(f[0], f[1], Math.atan2(sh.x - f[0], sh.z - f[1])); k.chore = 'candle'; } });
 iday.goTo = k => { if (SPOT[k]) want = k; };
 const lolaSeat = () => { const lp = G.lola.pos(), y = G.lola.root.rotation.y, [x, z] = G.findFree(lp.x + Math.sin(y) * .9 + Math.cos(y) * .5, lp.z + Math.cos(y) * .9 - Math.sin(y) * .5, .3, () => true, 2.5); return { x, z, yaw: Math.atan2(lp.x - x, lp.z - z) }; };   // close in front of her, on the nearest free ground (never inside the papag)   // standing close in front of her, holding on
 bebe.withLola = on => { bebeMode = on ? 'lola' : 'mother'; };
-G.people = { iday, bebe, spot: k => SPOT[k], at: () => idayAt,
+G.people = { iday, bebe, pilar, kids, spot: k => SPOT[k], at: () => idayAt,
   // a scene can hold someone in place (indoors at breakfast): { x, y, z, yaw, chore, release() -> true when they may go back }
-  hold(k, h) { const P = k === 'iday' ? iday : bebe; P.held = h; if (h) { P.place(h.x, h.z, h.yaw, h.y); P.chore = h.chore; } } };
+  hold(k, h) { const P = k === 'iday' ? iday : k === 'pilar' ? pilar : bebe; P.held = h; if (h) { P.place(h.x, h.z, h.yaw, h.y); P.chore = h.chore; } } };
 
 /* ---------- per frame ---------- */
-const all = [iday, bebe];
+const all = [iday, bebe, pilar, ...kids];
 // they have weight too (game/world-physics.js): you cannot walk through them, and they feel a bump
-iday.name = 'Nang Iday'; bebe.name = 'Bebe';
-if (G.world) { G.world.addPerson(iday, { r: .22, mass: 60, h: 1.5 }); G.world.addPerson(bebe, { r: .17, mass: 21, h: 1.1 }); }
+iday.name = 'Nang Iday'; bebe.name = 'Bebe'; pilar.name = 'Nang Pilar';
+if (G.world) { G.world.addPerson(iday, { r: .22, mass: 60, h: 1.5 }); G.world.addPerson(bebe, { r: .17, mass: 21, h: 1.1 }); G.world.addPerson(pilar, { r: .22, mass: 55, h: 1.48 }); }
 for (const P of all) P.bumped = (b, v) => { P.startle = .9; P.lean.v -= Math.min(1.6, v * .5); P.nod.v += .8; if (P === bebe) { P.hop.v += 2.4; if (b.prop && b.prop.kind === 'bola') bebe.kickT = Math.min(bebe.kickT ?? 2, .5); } };
 // Bebe and the ball: when it comes near she kicks it, to you if you are close, else a little way off to run after with her eyes
 function playBall(t, dt, px, pz) { const ball = G.world && G.world.ball; if (!ball || bebe.held || bebe.sit) return; bebe.kickT = (bebe.kickT ?? 2) - dt; const dx = ball.x - bebe.x, dz = ball.z - bebe.z, d = Math.hypot(dx, dz);
@@ -109,8 +116,8 @@ G.systems.add('people', (t, dt) => {
   if (!bebe.held && bebeMode === 'mother' && bebe.sit) { bebe.sit = 0; put(bebe, SPOT[idayAt], 1.1); bebe.chore = 'play'; }
   playBall(t, dt, px, pz);
   const TL = G.talkLine;
-  for (const P of all) {
-    const dx = px - P.x, dz = pz - P.z, d = Math.hypot(dx, dz), name = P === iday ? 'Nang Iday' : 'Bebe', talking = G.talkName === name, lineT = TL && TL.who === name ? t - TL.t0 : 99;
+  for (const P of all) { if (!P.root.isEnabled()) continue;
+    const dx = px - P.x, dz = pz - P.z, d = Math.hypot(dx, dz), name = P.name, talking = G.talkName === name, lineT = TL && TL.who === name ? t - TL.t0 : 99;
     let want = 0; if (d < 7) { want = Math.atan2(dx, dz) - P.yaw; want = Math.atan2(Math.sin(want), Math.cos(want)); want = clamp(want, -1.2, 1.2) * G.smooth(7, 3, d); }
     const rolls = !talking && G.world && G.world.loud(P.x, P.z, 6); if (rolls) { const w = Math.atan2(rolls.x - P.x, rolls.z - P.z) - P.yaw; want = clamp(Math.atan2(Math.sin(w), Math.cos(w)), -1.2, 1.2); }   // something rolls by
     PH.stepSpring(P.look, want, 6, .8, dt);

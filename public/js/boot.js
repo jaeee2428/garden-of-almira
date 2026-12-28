@@ -15,7 +15,7 @@ if (/[?&]log=1/.test(location.search)) {
   addEventListener('error', e => put('UNCAUGHT', [e.message + ' @ ' + (e.filename || '').split('/js/')[1] + ':' + e.lineno]));
 }
 // the hero flowers: one folder each in public/flowers/<id>/ (card + model + renders)
-const FLOWERS = ['sampaguita', 'gumamela', 'kalachuchi', 'santan', 'dama', 'bogambilya', 'kadena', 'ilangilang', 'rosas', 'canna', 'heliconia', 'kamia', 'orkidyas', 'liryo', 'adelfa', 'pukingan', 'tsampaka', 'rosal'];
+const FLOWERS = ['sampaguita', 'gumamela', 'adelfa', 'pukingan', 'santan', 'kalachuchi', 'tsampaka', 'ilangilang', 'kadena', 'rosas', 'orkidyas', 'liryo', 'canna', 'heliconia', 'dama', 'kamia', 'rosal', 'bogambilya'];
 const MODULES = [
   // 1 · config + engine core
   'config/settings', 'config/quality', 'engine/engine', 'engine/systems', 'engine/frame-cost', 'engine/wind', 'engine/physics', 'engine/mesh-builder',
@@ -32,7 +32,7 @@ const MODULES = [
   'avatar/skeletons', 'avatar/autorig', 'avatar/motion', 'avatar/actions', 'avatar/hair', 'avatar/face', 'avatar/controls', 'avatar/ikaw', 'avatar/body', 'game/world-physics', 'avatar/life', 'game/interaction', 'ui/hud', 'ui/wardrobe', 'ui/account', 'avatar/touch', 'game/loop', 'ui/perf-card', 'audio/soundscape', 'dev/debug',
 ];
 // the story (Lola Almira, journal, chapters): on unless ?story=0
-if (STORY) { const only = /[?&]storymods=([^&]*)/.exec(location.search); let sm = ['story/story-data', 'story/story-poems', 'story/cine', 'story/lola', 'story/people', 'story/people-body', 'story/ikaw-story', 'story/house-story', 'story/house-interior', 'story/memories', 'story/story'];   // &storymods=a,b (dev): load only these story modules
+if (STORY) { const only = /[?&]storymods=([^&]*)/.exec(location.search); let sm = ['story/book', 'story/story-data', 'story/story-poems', 'story/karilyo', 'story/cine', 'story/lola', 'story/people', 'story/people-body', 'story/ikaw-story', 'story/house-story', 'story/house-interior', 'story/memories', 'story/story'];   // &storymods=a,b (dev): load only these story modules
   if (only) sm = sm.filter(m => only[1].split(',').includes(m.split('/')[1])); MODULES.push(...sm); const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/css/story.css'; document.head.appendChild(l); }
 { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/css/ui.css'; document.head.appendChild(l); }   // the look of every screen: always last, after story.css
 if (/[?&]validate=/.test(location.search)) MODULES.push('dev/validate');                  // ?validate=1 : model + UI checks (dev/validate.js, scripts/mac/validate.sh)
