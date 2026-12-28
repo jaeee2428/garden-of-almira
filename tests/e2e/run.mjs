@@ -219,7 +219,7 @@ test('physics', 'loose things fall, roll, float, tip and stop; people and animal
 test('touch', 'on a phone: a thumb walks and runs, the other looks around, buttons and dialogue work', async ({ browser, base }) => {
   const page = await browser.newPage(), errors = []; page.on('pageerror', e => errors.push('page error: ' + e.message));
   await page.setViewport({ width: 844, height: 390, isMobile: true, hasTouch: true, deviceScaleFactor: 1 });
-  await page.goto(base + '/?nomusic=1&fresh=1&phone=1&q=lite', { waitUntil: 'domcontentloaded' });
+  await page.goto(base + '/?nomusic=1&fresh=1&phone=1&q=lite&turn=0', { waitUntil: 'domcontentloaded' });
   await page.waitForFunction('window.G && G.avatar && G.avatar.motion === "ual" && document.getElementById("loading").classList.contains("hide")', { timeout: 300000, polling: 1000 });
   await page.tap('#begin'); await page.waitForFunction('G.began && !G.cine.active && !document.querySelector("#st-card.on") && G.player.mode === "walk"', { timeout: 200000, polling: 500 }); await wait(1500);
   const st = () => page.evaluate(() => ({ x: G.avatar.x, z: G.avatar.z, yaw: G.player.yaw, speed: G.avatar.speed, on: G.touch.on, run: G.touch.run })), a = await st(); if (!a.on) throw new Error('touch controls did not turn on');
@@ -235,6 +235,25 @@ test('touch', 'on a phone: a thumb walks and runs, the other looks around, butto
   await page.evaluate(() => { const l = G.lola.pos(), y = G.lola.root.rotation.y; G.avatar.enter(l.x + Math.sin(y) * 1.9, l.z + Math.cos(y) * 1.9, y + Math.PI); G.player.yaw = y + Math.PI; });
   await page.waitForFunction('document.querySelector("#st-sub.on")', { timeout: 60000 }); const line = await page.$eval('#st-sub .ceb', e => e.textContent); await wait(400); await page.tap('#st-sub'); await wait(1500);
   if (line === await page.$eval('#st-sub .ceb', e => e.textContent)) throw new Error('tapping the dialogue does not go on');
+  return errors;
+});
+
+test('landscape', 'a phone held upright still shows the garden wide: touches land where they should, and turning it reloads nothing', async ({ browser, base }) => {
+  const page = await browser.newPage(), errors = []; page.on('pageerror', e => errors.push('page error: ' + e.message)); const W = 390, H = 844, view = (width, height) => page.setViewport({ width, height, isMobile: true, hasTouch: true, deviceScaleFactor: 1 });
+  await view(W, H); await page.goto(base + '/?nomusic=1&fresh=1&phone=1&q=lite&mangos=failed', { waitUntil: 'domcontentloaded' }); if (/mangos/.test(page.url())) throw new Error('the address still says how the login went');
+  const el = await page.waitForSelector('#wide'), f = await el.contentFrame(); await f.waitForFunction('window.G && G.avatar && G.avatar.motion === "ual" && document.getElementById("loading").classList.contains("hide")', { timeout: 300000, polling: 1000 });
+  if (await page.evaluate(() => !!(window.G || window.BABYLON))) throw new Error('the holding page starts a second game');
+  const size = () => f.evaluate(() => ({ w: innerWidth, h: innerHeight, c: G.engine.getRenderWidth() > G.engine.getRenderHeight(), sl: getComputedStyle(document.documentElement).getPropertyValue('--sl') })), box = () => page.$eval('#wide', e => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].map(Math.round).join(); });
+  let s = await size(); if (s.w !== H || s.h !== W || !s.c) throw new Error('upright, the game is not wide: ' + JSON.stringify(s)); if (await box() !== `0,0,${W},${H}`) throw new Error('the picture does not fill the screen: ' + await box()); if (!/px/.test(s.sl)) throw new Error('the game is not told about the notch');
+  const at = (x, y) => [W - y, x], mid = async sel => at(...await f.$eval(sel, e => { const b = e.getBoundingClientRect(); return [b.x + b.width / 2, b.y + b.height / 2]; }));                       // a place in the wide picture -> on the glass
+  await page.evaluate(() => { window.asked = []; document.documentElement.requestFullscreen = async () => { window.asked.push('full'); }; ScreenOrientation.prototype.lock = async o => { window.asked.push(o); }; });
+  await page.touchscreen.tap(...await mid('#begin')); await f.waitForFunction('G.began && !G.cine.active && !document.querySelector("#st-card.on") && G.player.mode === "walk"', { timeout: 200000, polling: 500 }); await wait(1500);
+  const asked = await page.evaluate(() => window.asked.join()); if (asked !== 'full,landscape') throw new Error('"begin" did not ask for a full, wide screen: ' + asked);
+  const st = () => f.evaluate(() => ({ x: G.avatar.x, z: G.avatar.z, yaw: G.player.yaw })), a = await st(), t = await page.touchscreen.touchStart(...at(150, 280)); await t.move(...at(150, 190)); await f.waitForFunction('G.avatar.speed > 1', { timeout: 60000 }); await wait(2000); await t.end();
+  const b = await st(); if (Math.hypot(b.x - a.x, b.z - a.z) < .5) throw new Error('the joystick does not walk'); if (Math.abs(b.yaw - a.yaw) > .3) throw new Error('pushing up turns her: touches are not turned with the picture');
+  const r = await page.touchscreen.touchStart(...await mid('#touch .tr')); await f.waitForFunction(`G.player.yaw > ${b.yaw} + .3`, { timeout: 60000 }); await r.end();
+  await f.evaluate(() => { window.same = 1; }); await view(H, W); await wait(1500); s = await size(); if (s.w !== H || s.h !== W || await box() !== `0,0,${H},${W}`) throw new Error('held sideways it does not fit: ' + JSON.stringify(s) + ' ' + await box());
+  if (!(await f.evaluate(() => window.same && G.began))) throw new Error('turning the phone started the game again'); await view(W, H); await wait(1500); if (await box() !== `0,0,${W},${H}`) throw new Error('turned back upright it does not fit');
   return errors;
 });
 

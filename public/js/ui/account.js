@@ -23,7 +23,7 @@ function draw() {
   else { const a = document.createElement('button'); a.textContent = 'Log in with MANGOs'; a.onclick = go; title.append(a); title.append(' · optional'); }
   if (back && NOTE[back] && !user) { const s = document.createElement('small'); s.textContent = NOTE[back]; title.append(s); }
 }
-function go() { location.assign('/api/mangos/login'); }
+function go() { window.leaveTo('/api/mangos/login'); }
 // the bodies you can walk as: Ikaw, then each of your MANGOs avatars (your MANGOs default first)
 let bodies = []; const steps = on => { $('bodyprev').hidden = $('bodynext').hidden = !on; }; steps(false);
 const bodyLabel = id => { const b = id === 'mangos' ? bodies.find(x => x.def) || bodies[1] : bodies.find(x => x.id === id); return b ? b.name : 'Ikaw'; };   // plain 'mangos' (saved before Dec 22) = the default

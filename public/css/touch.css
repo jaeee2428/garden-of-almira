@@ -62,8 +62,9 @@ body.touch:has(#st-sub.on) #touch { opacity: 0; } body.touch:has(#st-sub.on) #to
 .touch #st-tell .box, .touch #st-garland .box, .touch #st-poem .sheet, .touch #st-end .sheet, .touch #card { max-height: 92dvh; overflow-y: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y; }
 .touch #card #cclose { width: 44px; height: 44px; }
 
-/* a phone held sideways: little height */
+/* a phone held sideways: little height (a phone is always shown like this: js/landscape.js) */
 @media (max-height: 480px) {
+  body.menu :is(#st-hud, #st-way) { opacity: 0 !important; }
   .touch #title .plate::before { margin-bottom: 4px; height: 18px; } .touch #title .emblem { width: 40px; height: 40px; margin-bottom: 2px; } .touch #title h1 { font-size: clamp(38px, 15vh, 64px); } .touch #title .ceb { margin-top: 0; font-size: 19px; } .touch #title .greet { font-size: 11px; margin: 0; }
   .touch #title .start { margin-top: 14px; } .touch #title .start button { font-size: 25px; } .touch #title .foot { bottom: calc(6px + var(--sb)); font-size: 12px; } .touch #tacct { margin-top: 8px; font-size: 13px; }
   .touch #st-chap b { font-size: 21px !important; } .touch #st-goal { font-size: 15px !important; max-width: 52vw !important; } .touch #st-steps { display: none !important; }

@@ -52,7 +52,7 @@ const extra = [...boot.matchAll(/MODULES\.push\('([a-z0-9/_.-]+)'\)/gi)].map(m =
 for (const m of [...listed, ...extra]) if (!fs.existsSync(path.join(ROOT, 'public/js', m + '.js'))) problems.push(`public/js/boot.js lists '${m}' but public/js/${m}.js does not exist`);
 const flowers = (boot.match(/const FLOWERS = \[(.*?)\];/) || ['', ''])[1].match(/'([a-z]+)'/g)?.map(s => s.slice(1, -1)) || [];
 for (const id of flowers) for (const part of ['card.js', 'model.js']) if (!fs.existsSync(path.join(ROOT, 'public/flowers', id, part))) problems.push(`flower '${id}' is listed in boot.js but public/flowers/${id}/${part} is missing`);
-const loadedElsewhere = new Set(['boot', 'cloud-save', 'avatar/rig-worker']);                                       // loaded straight from index.html
+const loadedElsewhere = new Set(['boot', 'landscape', 'cloud-save', 'avatar/rig-worker']);                                       // loaded straight from index.html
 for (const f of walk(path.join(ROOT, 'public/js')).filter(f => f.endsWith('.js'))) {
   const id = rel(f).replace(/^public\/js\//, '').replace(/\.js$/, '');
   if (!listed.includes(id) && !extra.includes(id) && !loadedElsewhere.has(id) && !boot.includes(`'${id}'`)) problems.push(`public/js/${id}.js is never loaded (add it to MODULES in public/js/boot.js, or delete it)`);

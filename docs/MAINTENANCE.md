@@ -76,6 +76,7 @@ pbcopy < ~/.ssh/almira_signing.pub
 Then paste it at https://github.com/settings/ssh/new with **Key type: Signing Key**. Never share or commit the file without `.pub`. If a computer is lost, delete its key on GitHub.
 
 ## Phones
+On a phone the game runs in a frame that `js/landscape.js` turns, so it is always wide; `?turn=0` opens it without the frame (then the upright layout shows). In the browser's phone view, pick the frame (`wide`) in the console's list to reach `G`.
 `?phone=1` gives a computer the phone's picture, `?touch=1` its controls. Look at both 844 x 390 and 390 x 844 (Chrome: F12, then the phone icon) after changing any screen. The numbers for phones are `quality.phone` and `quality.phoneTier` in `js/config/settings.js`.
 
 ## Checklist for new content (scenes, mini-games, flowers, people)

@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
 <title>The Garden of Almira</title>
+<script src="/js/landscape.js"></script>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="theme-color" content="#17120d">
@@ -70,9 +71,9 @@
   <div class="sep"></div>
 </div>
 
-<script src="/vendor/babylon.js"></script>
-<script src="/vendor/babylonjs.loaders.min.js"></script>
-<script src="/js/cloud-save.js"></script>
-<script src="/js/boot.js"></script>
+<script>
+// in this order; a phone's holding page (js/landscape.js) starts nothing itself: the game runs in its frame
+if (!window.TURNED) for (const src of ['/vendor/babylon.js', '/vendor/babylonjs.loaders.min.js', '/js/cloud-save.js', '/js/boot.js']) { const s = document.createElement('script'); s.src = src; s.async = false; document.body.appendChild(s); }
+</script>
 </body>
 </html>

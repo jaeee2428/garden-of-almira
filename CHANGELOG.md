@@ -2,6 +2,10 @@
 
 What a player (or the person keeping the game running) will notice. Newest first.
 
+## 2026-12-28
+- **Phones are always landscape:** open the game and it fills the screen sideways by itself, even with the phone's rotation locked. Turning the phone never reloads the game. On Android, "Magsugod" also goes full screen.
+- The arrow to Lola no longer shows while you choose an avatar, and on phones the goal no longer shows through the menu.
+
 ## 2026-12-27
 - **A new look for Ikaw:** kinder brows, brighter eyes with a fold above them, a fuller smile, a clearer jaw and nose, and her hair swept back into a braid that swings as she moves, with a red gumamela by her ear. Her dress has a smooth bodice, cream piping and a cream band at the hem.
 - **Nang Iday, Bebe and Lola Almira** have new hair in the same style: a bun with a red tie, a bob with a fringe, and a silver bun. No more jagged hairlines or locks across the face.

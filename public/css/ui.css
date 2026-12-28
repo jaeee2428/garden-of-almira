@@ -262,6 +262,7 @@ body.story #hint { display: none; }
 #lawaspick.waiting .who span { animation: waitglow 1.4s ease-in-out infinite; } @keyframes waitglow { 50% { opacity: .45; } } #lawaspick .card.bad { filter: grayscale(.8) brightness(.7); }
 #bodysee small { font: italic 400 .85em var(--serif); opacity: .8; } #bodyrow > button#bodysee { white-space: nowrap; }
 body.wardrobe #bag, body.wardrobe #title, body.wardrobe #st-hud, body.wardrobe #corner, body.wardrobe #st-prompt, body.wardrobe #fps, body.wardrobe #st-sub, body.wardrobe #hint { opacity: 0 !important; pointer-events: none !important; }
+body:has(#lawaspick.on) :is(#st-way, #st-hud) { opacity: 0 !important; }                                             /* the way to Lola waits while you choose */
 body:has(#lawaspick.on) #title .plate, body:has(#lawaspick.on) #title .foot { opacity: 0; transition: opacity .4s; }
 
 /* English under the Cebuano titles */
