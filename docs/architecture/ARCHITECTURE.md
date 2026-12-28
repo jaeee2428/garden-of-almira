@@ -48,7 +48,7 @@ public/
 tests/                    unit/ (server), e2e/ (the game in headless Chrome + the performance budget), lib/, perf-budget.json
 scripts/                  check-code.mjs (fast checks), hooks/pre-commit, server.py + run.command (local, no Node), mac/ (older Mac helpers)
 docs/                     architecture/ (this file, PERFORMANCE.md, MOBILE.md), workflows/, development/, art/, references/ (papers), knowledge/ (story, the book, plants, manuscript, script), media/ (see docs/README.md)
-.github/                  workflows/ (Checks on every push, Nightly), issue forms, PR checklist, dependabot
+.github/                  workflows/ (Checks on every push, Nightly), issue forms, PR checklist
 ```
 
 ## Rules of the road

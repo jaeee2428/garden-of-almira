@@ -32,7 +32,7 @@ cp .dev.vars.example .dev.vars   # then put the MANGOs client secret in it (only
 | every commit, on your computer | `scripts/hooks/pre-commit`: code checks, lint, server tests (seconds) | your terminal |
 | every push and pull request | **Checks** workflow: code + secret scan + Cloudflare dry run, then the game in Chrome, then the performance budget | GitHub → Actions → Checks (summary table at the bottom of each run) |
 | every night, 02:17 PH time (or Actions → Nightly → Run workflow) | **Nightly**: every chapter, the performance budget, and whether the live site and its MANGOs login answer | GitHub → Actions → Nightly |
-| Saturdays | **Dependabot** opens a pull request if wrangler / eslint / puppeteer-core have updates | Pull requests |
+| Once a month | Check for updates by hand: `npm outdated` (wrangler, eslint, puppeteer-core) and the action versions in `.github/workflows`; update in a commit of your own (no update bot: every commit in this repo is yours) | Commits |
 
 ## When a check fails
 - **"code after a // comment (it will never run)"**: a line ends with a `//` comment that swallowed code after it. Move the comment onto its own line, or use `/* */`. (This bug hid the tuned glow settings and the chapter-card quote for two days in Dec 2026.)
