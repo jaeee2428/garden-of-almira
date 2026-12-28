@@ -23,7 +23,7 @@ Ikaw is never called he or she: Lola Almira's grandchild (*apo*).
 | II | Udto | Ang habog nga ganghaan · The high gate | kalachuchi, tsampaka, ilang-ilang (kadena de amor, from Nang Iday) | The trees; the sungkit for tall flowers; Lola tells Ylang the binukot (shadow play) |
 | III | Hapon | Ang mananambal · The healer | rosas (orchids, water lily, canna, heliconia, from Nang Pilar) | Nang Pilar, the healer by the shore, daughter of the old gardener; her remedy game; the red rose and Lola's memory of it |
 | IV | Gabii | Sa ilalom sa azotea · Under the azotea | dama de noche, kamia, rosal | Brownout under a full moon; the queen of the night (shadow play); the Flores de Mayo children sing at the cross |
-| V | Kaadlawon | Ang bombil · The bougainvillea | bogambilya | Dawn, Ikaw carries the watering can; the last in the line, the one that stays |
+| V | Kaadlawon | Ang bombil · The bougainvillea | bogambilya | Dawn: the watering round, from the old well along the line, three plants a fill, refilled at the atabay, the bombil last (the book: she can go a week without water); the one that stays |
 | Fiesta | Buntag | Pagmata · Awakening | a garland, then the book | Ikaw reads Lola the whole book |
 
 **People:** Lola Almira; Ikaw; **Lola Maya** (her grandmother, in memories and in every remedy); Nang Iday, a neighbour who works around the yard; Bebe, her daughter; **Nang Pilar**, the mananambal by the shore, daughter of the gardener who offered the rose; **Inday Tess and Dodong**, children of the Flores de Mayo.

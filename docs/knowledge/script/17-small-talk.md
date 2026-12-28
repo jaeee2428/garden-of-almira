@@ -2,7 +2,7 @@
 
 [← all scenes](README.md) · [← Fiesta scenes](16-fiesta-scenes.md)
 
-19 lines. Cebuano first, the English subtitle in italics under it.
+27 lines. Cebuano first, the English subtitle in italics under it.
 
 **IKAW**  
 Bugnaw gihapon ang tubig sa banga.  
@@ -11,6 +11,38 @@ Bugnaw gihapon ang tubig sa banga.
 **IKAW**  
 Mingming, gimingaw ka nako?  
 *Mingming, did you miss me?*
+
+**LOLA ALMIRA**  
+Ang mga higala sa atabay, nakainom na. Paminaw: daw nagpasalamat sila.  
+*The friends by the well have had their drink. Listen: as if they are saying thank you.*
+
+**LOLA ALMIRA**  
+Ang mga kahoy, gamay ra ang ilang gusto. Lawom ang ilang gamot.  
+*The trees want only a little. Their roots go deep.*
+
+**LOLA ALMIRA**  
+Ang rosal, dili tubig sa gripo, ha! Tubig sa atabay ra.  
+*Not tap water for the rosal, remember! Only water from the well.*
+
+**LOLA ALMIRA**  
+Dili pa, day! Ang bombil ang katapusan. Makasugakod siya og usa ka semana nga walay inom.  
+*Not yet, dear! The bougainvillea is last. She can go a whole week without a drink.*
+
+**IKAW**  
+Walay tubig. Balik sa atabay.  
+*No water left. Back to the well.*
+
+**LOLA ALMIRA**  
+Ug ang bombil, katapusan. Hinol-hinola ang iyang mala-papel nga gihay, day.  
+*And the bougainvillea, last. Rub her papery petals gently, dear.*
+
+**IKAW**  
+Nahuman ang linya, La. Gikan sa atabay hangtod sa ganghaan.  
+*The line is done, La. From the well to the gate.*
+
+**IKAW**  
+Timba, unya punoa ang rigadera. Sama sa gibuhat ni Lola kaniadto.  
+*Draw the bucket, fill the can. Just as Lola used to.*
 
 **IKAW**  
 Humot kaayo. Pero si Lola una.  

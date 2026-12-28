@@ -11,7 +11,7 @@ What the player sees and hears, chapter by chapter: who speaks, what they say in
 | 4 | [Chapter II · Ang habog nga ganghaan · The high gate](04-chapter-ii.md) | 52 |
 | 5 | [Chapter III · Ang mananambal · The healer](05-chapter-iii.md) | 29 |
 | 6 | [Chapter IV · Sa ilalom sa azotea · Under the azotea](06-chapter-iv.md) | 52 |
-| 7 | [Chapter V · Ang bombil · The bougainvillea](07-chapter-v.md) | 20 |
+| 7 | [Chapter V · Ang bombil · The bougainvillea](07-chapter-v.md) | 21 |
 | 8 | [Fiesta · Pagmata · Awakening](08-fiesta.md) | 0 |
 | 9 | [Tale hens · Ang Banog ug ang Himungaan · The Hawk and the Hen](09-tale-hens.md) | 4 |
 | 10 | [Tale pusong · Juan Pusong · Sugilanon](10-tale-pusong.md) | 2 |
@@ -21,4 +21,4 @@ What the player sees and hears, chapter by chapter: who speaks, what they say in
 | 14 | [Tale dama · Ang hara sa kagabhion · The queen of the night](14-tale-dama.md) | 7 |
 | 15 | [Tale alitaptap · Ang alitaptap · The firefly](15-tale-alitaptap.md) | 3 |
 | 16 | [Fiesta scenes · garland, the book, the ending](16-fiesta-scenes.md) | 27 |
-| 17 | [Small talk · said around the garden and the house](17-small-talk.md) | 19 |
+| 17 | [Small talk · said around the garden and the house](17-small-talk.md) | 27 |

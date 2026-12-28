@@ -124,6 +124,7 @@ function refreshGoal() {
   const pg = page(id), pk = st.picked[id];
   const step = pk ? 'ihatod kang Lola (Enter) · <i>bring it to Lola</i>' : filled(id) ? 'pangitaa ug pupha ang bulak · <i>find the flower (hold O to smell for it)</i>' : si === 1 ? 'ablihi ang journal (J), pun-a ang pahina · <i>open the journal, fill the page</i>' : 'pangitaa ang mga timailhan · <i>follow the marker to the clues</i>';
   goal.innerHTML = '<b>Pahina ' + n + ' / ' + TOTAL() + '</b>' + (st.extra ? ' <span class="opt">dugang · extra</span>' : '') + (pg.placeholder ? ' <span class="ph">placeholder</span>' : '') + ' · ' + step;
+  if (waterOn()) goal.innerHTML += '<br><span class="opt">Rigadera · ' + '●'.repeat(st.can ?? CAN) + '○'.repeat(CAN - (st.can ?? CAN)) + ' · gitubigan ' + (st.watered || []).length + ' / ' + chapter().water.length + ' · watered</span>';
   { const ot = taleOpen(); if (ot) goal.innerHTML += '<br><span class="opt">Optional · ' + ({ iday: 'Nang Iday has a story to tell', radyo: 'the radio on the balcony is on', bebe: 'Bebe wants a story', pilar: 'Nang Pilar has a story to tell' })[OPT_BY[ot]] + '</span>'; }
   { const so = ['bebe', 'iday', 'pilar'].filter(b => sideOffers(b).length); if (so.length && !st.extra && briefed()) goal.innerHTML += '<br><span class="opt">Optional · ' + so.map(b => ({ bebe: 'Bebe', iday: 'Nang Iday', pilar: 'Nang Pilar' })[b]).join(', ') + ' has a flower for your book</span>'; }
 }
@@ -139,11 +140,36 @@ function spotsOf(id) {
   for (const h of G.hot) if (h.kind === 'plant' && h.sp === id && h.pos) out.push({ sp: id, x: h.pos.x, z: h.pos.z, y: h.pos.y - h.r * .5, H: Math.max(.6, h.r * .9), reach: Math.min(h.r, 3.2), hot: h });
   return _spots[id] = out;
 }
+/* ---------- the watering round (chapter V, Alburo's frame story): the rigadera from the old well along the line of flowers to the gate,
+   the bombil last "not only because she is last in the line but also because she can stay a whole week without drinking".
+   The can holds water for three; it is filled at the atabay. Until the round is done, the bombil's page waits. chapter.water = the line. ---------- */
+const CAN = 3;
+const waterOn = () => { const C = chapter(); return !!(C && C.water && st.met && briefed() && (st.watered || []).length < C.water.length); };
+const waterNext = () => chapter().water[(st.watered || []).length];
+function nearestSpot(id, max) { let best = null, bd = max; for (const p of spotsOf(id)) { const d = Math.hypot(p.x - G.avatar.x, p.z - G.avatar.z) - (p.reach || 0); if (d < bd) { bd = d; best = p; } } return best; }
+const WATER_SAY = {
+  3: ['Lola Almira', 'Ang mga higala sa atabay, nakainom na. Paminaw: daw nagpasalamat sila.', 'The friends by the well have had their drink. Listen: as if they are saying thank you.'],
+  6: ['Lola Almira', 'Ang mga kahoy, gamay ra ang ilang gusto. Lawom ang ilang gamot.', 'The trees want only a little. Their roots go deep.'],
+  9: ['Lola Almira', 'Ang rosal, dili tubig sa gripo, ha! Tubig sa atabay ra.', 'Not tap water for the rosal, remember! Only water from the well.'],
+};
+function waterAt(hit) {
+  const C = chapter(); st.watered = st.watered || []; if (st.can === undefined) st.can = CAN;
+  if (hit.early) { say([['Lola Almira', 'Dili pa, day! Ang bombil ang katapusan. Makasugakod siya og usa ka semana nga walay inom.', 'Not yet, dear! The bougainvillea is last. She can go a whole week without a drink.']]); return; }
+  if (st.can <= 0) { say([['Ikaw', 'Walay tubig. Balik sa atabay.', 'No water left. Back to the well.']]); return; }
+  st.can--; st.watered.push(hit.sp); save(); IK.examine(hit.pos); if (G.splash) G.splash(hit.pos.x, hit.pos.y + .3, hit.pos.z, 46);
+  const n = st.watered.length; if (WATER_SAY[n]) say([WATER_SAY[n]]);
+  if (n >= C.water.length) act([['Lola Almira', 'Ug ang bombil, katapusan. Hinol-hinola ang iyang mala-papel nga gihay, day.', 'And the bougainvillea, last. Rub her papery petals gently, dear.'], ['Ikaw', 'Nahuman ang linya, La. Gikan sa atabay hangtod sa ganghaan.', 'The line is done, La. From the well to the gate.']], refreshGoal);
+  else refreshGoal();
+}
+function refill() { st.can = CAN; save(); const w = G.L.well; if (G.splash) G.splash(w.x, G.hFn(w.x, w.z) + .8, w.z, 30); if (!st.fills) { st.fills = 1; say([['Ikaw', 'Timba, unya punoa ang rigadera. Sama sa gibuhat ni Lola kaniadto.', 'Draw the bucket, fill the can. Just as Lola used to.']]); } refreshGoal(); }
+
 function wayTarget0() {                                        // where the marker points: Lola, the lamp, the next clue place
   const lp = G.lola.pos(), lola = new V3(lp.x, lp.y + 1.1, lp.z);
   if (!st.met) return { pos: lola, lbl: 'Lola' };
   if (brownoutNow() && !st.lamp) return { pos: HS.lampPos(), lbl: 'lamparilla' };
   if (chapter().id === 'fiesta' || !briefed()) return { pos: lola, lbl: 'Lola' };
+  if (waterOn()) { if ((st.can ?? CAN) <= 0) { const w = G.L.well; return { pos: new V3(w.x, G.hFn(w.x, w.z) + 1.6, w.z), lbl: 'atabay' }; }
+    const sp = nearestSpot(waterNext(), 1e9); return sp ? { pos: new V3(sp.x, sp.y + sp.H + .4, sp.z), lbl: 'rigadera' } : null; }
   const id = pageId(); if (!id) return null;
   if (st.picked[id]) return { pos: lola, lbl: 'Lola' };
   if (filled(id)) { let fb = null, fd = 1e9; for (const p of spotsOf(id)) { const d = Math.hypot(p.x - G.avatar.x, p.z - G.avatar.z) - (p.reach || 0); if (d < fd) { fd = d; fb = p; } } return fb ? { pos: new V3(fb.x, fb.y + fb.H + .4, fb.z), lbl: 'bulak' } : null; }
@@ -381,6 +407,8 @@ G.storyLabel = (hit, inf) => { if (!inf) return ''; if (hit.kind === 'plant' && 
 G.storyPick = hit => {
   if (hit.kind === 'lola') { talkToLola(); return true; }
   if (hit.kind === 'lamparilla') { takeLamp(); return true; }
+  if (hit.kind === 'refill') { refill(); return true; }
+  if (hit.kind === 'water') { waterAt(hit); return true; }
   if (hit.kind === 'iday' || hit.kind === 'bebe' || hit.kind === 'pilar') { talkTo(hit.kind); return true; }
   if (hit.kind && hit.kind.startsWith('in_')) { const it2 = hit.it; if (it2 && it2.at) IK.faceTo(G.houseLocalToWorld(it2.at[0], it2.at[1], it2.at[2])); if (it2) it2.act(); else G.interior.pick(hit.kind.slice(3)); return true; }   // things in the house
   if (hit.kind === 'radyo') { if (chapter().id === 'II' && tale('pusong')) return true; return false; }
@@ -418,6 +446,10 @@ function reach() {
   if (brownoutNow() && !st.lamp) { const l = HS.lampPos(); if (near(l.x, l.z, 2.2)) return { kind: 'lamparilla', lbl: 'kuhaa ang lamparilla · take the lamp' }; }
   const it = G.interior && G.interior.near && G.interior.near(); if (it) { const lp2 = G.lola.pos(); if (!(near(lp2.x, lp2.z, 2.2))) return { kind: 'in_' + it.id, it, lbl: it.lbl }; }
   for (const k of ['iday', 'bebe', 'pilar']) { const q2 = PPL[k]; if (q2 && near(q2.x, q2.z, 2.4)) return { kind: k, lbl: 'makig-estorya kang ' + NAME[k] + ' · talk to ' + NAME[k] + (taleOpen() && OPT_BY[taleOpen()] === k ? ' (a story, optional)' : !st.extra && briefed() && sideOffers(k).length ? ' (a flower for the book)' : k === 'pilar' && !st.herbs && st.met ? ' (the healer)' : '') }; }
+  if (waterOn()) { const w = G.L.well; if ((st.can ?? CAN) < CAN && near(w.x, w.z, 2.6)) return { kind: 'refill', lbl: 'punoa ang rigadera · fill the watering can' };
+    const nx = waterNext(), sp = nearestSpot(nx, 2.6), C = chapter(); if (sp) return { kind: 'water', sp: nx, pos: new V3(sp.x, sp.y + sp.H * .6, sp.z), lbl: (st.can ?? CAN) > 0 ? 'tubigi ang ' + info(nx).ceb + ' · water it' : 'walay tubig · the can is empty' };
+    const last = C.water[C.water.length - 1], lb = nx !== last && nearestSpot(last, 2.6); if (lb) return { kind: 'water', sp: last, early: true, pos: new V3(lb.x, lb.y + lb.H * .6, lb.z), lbl: 'tubigi ang ' + info(last).ceb + ' · water it' };
+    return null; }
   const id = pageId(); if (st.met && id && !st.picked[id]) { let best = null, bd = 2.6; for (const p of spotsOf(id)) { const d = Math.hypot(p.x - G.avatar.x, p.z - G.avatar.z) - (p.reach || 0); if (d < bd) { bd = d; best = p; } }
     if (best) return { kind: 'plant', sp: id, p: best.hot ? null : best, pos: new V3(best.x, best.y + best.H * .6, best.z), lbl: filled(id) ? 'pupha ang bulak · pick the flower' : 'tan-awa, simhota · look closer' }; }
   if (taleOpen() === 'pusong') { const r = G.houseLocalToWorld(3.1, 0, -5); if (near(r.x, r.z, 3)) return { kind: 'radyo', lbl: 'paminawa ang radyo · listen to the radio' }; }

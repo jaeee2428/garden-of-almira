@@ -2,7 +2,7 @@
 
 [← all scenes](README.md) · [← Chapter IV](06-chapter-iv.md) · [Fiesta →](08-fiesta.md)
 
-20 lines. Cebuano first, the English subtitle in italics under it.
+21 lines. Cebuano first, the English subtitle in italics under it.
 
 **LOLA ALMIRA**  
 Kaadlawon na. Ikaw na ang magdala sa rigadera, day.  
@@ -19,6 +19,10 @@ Ug ang bombil, katapusan. Makasugakod siya og usa ka semana nga walay inom.
 **IKAW**  
 Mao diay nga siya ang katapusan, La.  
 *So that is why she is last, La.*
+
+**LOLA ALMIRA**  
+Tulo ra ka tanom matag puno sa rigadera. Balik sa atabay kon mahutdan.  
+*The can waters three plants a fill. Back to the well when it runs dry.*
 
 **LOLA'S PAGE (BOGAMBILYA)** (written in the journal)  
 Bombil. Nanambo lang siya kaniadto; karon miambak na sa koral. Walay humot, apan mabulokon, para sa mga lumalabay.  

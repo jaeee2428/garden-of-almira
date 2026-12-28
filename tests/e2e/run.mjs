@@ -202,7 +202,7 @@ test('chooser', 'every saved avatar is there; the arrows go on while one loads, 
 test('physics', 'loose things fall, roll, float, tip and stop; people and animals are solid and react', async ({ browser, base }) => {
   const { page, errors } = await open(browser, base, 'nomusic=1&hideui&walk&q=lite&u=.25&x=-15&z=0');
   const o = await page.evaluate(async () => {
-    await G.people.bodies; await new Promise(ok => { const w = () => (G.animals.length >= 3 ? ok() : setTimeout(w, 200)); w(); });
+    await G.people.bodies; if (G.people.later) await G.people.later; await new Promise(ok => { const w = () => (G.animals.length >= 3 ? ok() : setTimeout(w, 200)); w(); });   // every body loaded first: a body loading mid-test is a long frame
     const W = G.world, A = G.avatar, o = {}, names = ['worldJoin', 'chickens', 'animals', 'ducks', 'people', 'worldPhysics'], run = (sec, only) => { for (let i = 0; i < sec * 30; i++) { for (const n of only || names) { if (n === 'worldJoin' && i % 30) continue; const q = G.systems.get(n); if (q) q.fn(G.clock, 1 / 30, i); } G.clock += 1 / 30; } };
     const near = (x, z) => { A.x = x + 4; A.z = z; G.camera.position.set(x + 5, 2, z); }, put = (p, x, z, up = 0) => { p.x = x; p.z = z; p.y = G.hFn(x, z) + (p.K.up ? p.K.h / 2 : p.K.r) + up; p.vx = p.vy = p.vz = p.wx = p.wy = p.wz = 0; p.sleep = false; p.still = 0; }, loose = ['worldPhysics'];
     run(1); const ball = W.ball, pot = W.props.find(p => p.kind === 'kolon');
@@ -216,7 +216,7 @@ test('physics', 'loose things fall, roll, float, tip and stop; people and animal
     o.solid = ['iday', 'bebe', 'iro', 'baka', 'kabayo', 'hen'].filter(k => !G.bodies.some(q => q.tag === k)); return o; });
   const bad = []; const need = (ok, what) => { if (!ok) bad.push(what); };
   need(o.bounce > .15 && o.bounce < 1.2, 'the ball does not bounce right: ' + o.bounce); need(o.rolled > 1, 'the ball does not roll'); need(o.rest, 'the ball never comes to rest'); need(o.rocked, 'a small push knocks the pot over'); need(o.tipped, 'a hard push does not tip the pot'); need(o.righted, 'the pot cannot be set upright');
-  need(o.floats > -.4 && o.floats < .1, 'the ball does not float in the pond: ' + o.floats); need(o.throughTree > -.06, 'the ball went into a palm: ' + o.throughTree); need(o.henOut > .45, 'a hen stands inside the cow'); need(o.cowMoved < .3, 'a hen moved the cow'); need(o.chased, 'the dog ignores the ball'); need(o.kicked > 1.2, 'Bebe does not kick the ball'); need(!o.solid.length, 'you can walk through: ' + o.solid);
+  need(o.floats > -.4 && o.floats < .1, 'the ball does not float in the pond: ' + o.floats); need(o.throughTree > -.06, 'the ball went into a palm: ' + o.throughTree); need(o.henOut > .45, 'a hen stands inside the cow'); need(o.cowMoved < .3, 'a hen moved the cow: ' + (o.cowMoved || 0).toFixed(2) + ' m'); need(o.chased, 'the dog ignores the ball'); need(o.kicked > 1.2, 'Bebe does not kick the ball'); need(!o.solid.length, 'you can walk through: ' + o.solid);
   if (bad.length) throw new Error(bad.join('; ')); return errors;
 });
 
@@ -240,6 +240,30 @@ test('touch', 'on a phone: a thumb walks and runs, the other looks around, butto
   await page.waitForFunction('document.querySelector("#st-sub.on")', { timeout: 60000 }); const line = await page.$eval('#st-sub .ceb', e => e.textContent); await wait(400); await page.tap('#st-sub'); await wait(1500);
   if (line === await page.$eval('#st-sub .ceb', e => e.textContent)) throw new Error('tapping the dialogue does not go on');
   return errors;
+});
+
+test('watering', 'chapter V: the watering can goes from the old well along the book\'s line, three plants a fill, the bombil last', async ({ browser, base }) => {
+  const page = await browser.newPage(), errors = []; page.on('pageerror', e => errors.push('page error: ' + e.message)); await page.setViewport({ width: 960, height: 540 });
+  await page.goto(base + '/?story=1&fresh=1&nomusic=1&notitle=1&q=lite&chapter=6&walk&x=14&z=12', { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction('window.G && G.avatar && G.storyPick && document.getElementById("loading").classList.contains("hide")', { timeout: 300000, polling: 1000 });
+  const key = c => page.evaluate(k => { dispatchEvent(new KeyboardEvent('keydown', { code: k, bubbles: true })); dispatchEvent(new KeyboardEvent('keyup', { code: k, bubbles: true })); }, c);
+  await key('Backquote'); await new Promise(r => setTimeout(r, 1500));
+  // stand by a plant (or the well), let the game see it, press I; returns what the prompt said
+  const at = async (x, z) => { await page.evaluate((x, z) => { G.avatar.enter(x, z, G.avatar.yaw || 0); }, x, z); await new Promise(r => setTimeout(r, 1500)); const l = await page.evaluate(() => { const p = document.querySelector('#st-prompt'); return p ? p.querySelector('span').textContent + (p.classList.contains('on') ? '' : ' (hidden)') : ''; }); await key('KeyI'); await new Promise(r => setTimeout(r, 500)); return l; };
+  const spot = sp => page.evaluate(sp => { const L = G.lola.pos(), c = [...G.plants.filter(q => q.sp === sp).map(q => [q.x + .6, q.z]), ...G.hot.filter(h => h.kind === 'plant' && h.sp === sp && h.pos).map(h => [h.pos.x + Math.min(h.r, 3) * .8, h.pos.z])];   // the spot farthest from Lola, so 'talk to Lola' never wins
+    return c.sort((a, b) => Math.hypot(b[0] - L.x, b[1] - L.z) - Math.hypot(a[0] - L.x, a[1] - L.z))[0]; }, sp);
+  const line = ['gumamela', 'adelfa', 'pukingan', 'kalachuchi', 'tsampaka', 'ilangilang', 'dama', 'kamia', 'rosal', 'bogambilya'], log = [];
+  const early = await at(...await spot('bogambilya')); const st0 = await page.evaluate(() => JSON.parse(localStorage.getItem('almira.story') || '{}').watered || []);
+  if (st0.length) throw new Error('the bombil took water before the others');
+  for (const sp of line) {
+    let lbl = await at(...await spot(sp));
+    if (/walay tubig|empty/.test(lbl)) { const w = await page.evaluate(() => [G.L.well.x + 1.2, G.L.well.z]); log.push('refill: ' + await at(...w)); lbl = await at(...await spot(sp)); }
+    log.push(sp + ': ' + lbl);
+  }
+  const done = await page.evaluate(() => { const s = JSON.parse(localStorage.getItem('almira.story') || '{}'); return { watered: s.watered || [], can: s.can }; });
+  if (done.watered.join() !== line.join()) throw new Error('watered ' + done.watered.join(', ') + '\n' + log.join('\n') + '\nearly: ' + early);
+  if (log.filter(l => l.startsWith('refill')).length < 3) throw new Error('the can never ran dry: ' + log.join(' | '));
+  if (errors.length) throw new Error(errors.join('\n')); await page.close();
 });
 
 test('phonesharp', 'a phone draws sharp (never below 1.25 x, smoothing on), old-Safari stand-ins work, and a garden that cannot start says why', async ({ browser, base }) => {

@@ -2,6 +2,11 @@
 
 What a player (or the person keeping the game running) will notice. Newest first.
 
+## 2026-12-29
+- **The watering round at dawn (chapter V):** Ikaw carries Lola's rigadera from the old well along the book's line of flowers, the well's colourful ones, the gate's trees, the azotea's night flowers, and waters the bombil last, "because she can stay a whole week without drinking". The can waters three plants a fill; refill it at the atabay. The bombil's page opens once the line is done.
+- Nang Pilar's and the Flores children's bodies load one at a time, in quiet moments, so a slow phone does not stutter a few seconds into the game.
+- Dependabot is off and every commit in the repository is now under Princess Jaena's account.
+
 ## 2026-12-28 (evening): the story now stands on Erlinda K. Alburo's book
 - **The garden is Almira's, as in her book.** The chapters walk it in her order: the colourful ones by the **old well** (antulanga, adelfa, pukingan), the **trees towards the high gate** (kalatsutsi, tsampaka, ylang-ylang), **under the azotea** at night (dama de noche, kamya, rosal), and the **bougainvillea** at dawn, last in the watering line. The prologue's sampaguita and the breakfast stay.
 - **Her poems, in full.** When one of the ten book flowers' pages is done, Lola reads Alburo's poem: her Cebuano and her own English side by side (used with permission). The clues and Lola's notes now come from the poems: Lola Maya's tea, the moth that finds no sweetness, Joy and Number Five, the binukot, the queen of the night, Flores de Mayo.

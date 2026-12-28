@@ -2,7 +2,7 @@
 
 Every line the player hears or reads in the story, in play order. Written by `npm run manuscript` from the game's files: change the game, not this page.
 
-**352 lines · 0 checked by a Cebuano speaker.** The Cebuano is a draft until each line is marked ok in `manuscript-check.csv`. The poems are placeholders, not Erlinda K. Alburo's.
+**361 lines · 0 checked by a Cebuano speaker.** The Cebuano is a draft until each line is marked ok in `manuscript-check.csv`. The poems are placeholders, not Erlinda K. Alburo's.
 
 ## Titles · what each day is called
 
@@ -788,6 +788,9 @@ Every line the player hears or reads in the story, in play order. Written by `np
 **Ikaw**: Mao diay nga siya ang katapusan, La.  
 *So that is why she is last, La.*
 
+**Lola Almira**: Tulo ra ka tanom matag puno sa rigadera. Balik sa atabay kon mahutdan.  
+*The can waters three plants a fill. Back to the well when it runs dry.*
+
 **Lola's page (Bogambilya)**: Bombil. Nanambo lang siya kaniadto; karon miambak na sa koral. Walay humot, apan mabulokon, para sa mga lumalabay.  
 *Bougainvillea. She used to peer out; now she has climbed over the gate. No scent, but full of colour, for the passers-by.*
 
@@ -1044,6 +1047,30 @@ Every line the player hears or reads in the story, in play order. Written by `np
 
 **Ikaw**: Mingming, gimingaw ka nako?  
 *Mingming, did you miss me?*
+
+**Lola Almira**: Ang mga higala sa atabay, nakainom na. Paminaw: daw nagpasalamat sila.  
+*The friends by the well have had their drink. Listen: as if they are saying thank you.*
+
+**Lola Almira**: Ang mga kahoy, gamay ra ang ilang gusto. Lawom ang ilang gamot.  
+*The trees want only a little. Their roots go deep.*
+
+**Lola Almira**: Ang rosal, dili tubig sa gripo, ha! Tubig sa atabay ra.  
+*Not tap water for the rosal, remember! Only water from the well.*
+
+**Lola Almira**: Dili pa, day! Ang bombil ang katapusan. Makasugakod siya og usa ka semana nga walay inom.  
+*Not yet, dear! The bougainvillea is last. She can go a whole week without a drink.*
+
+**Ikaw**: Walay tubig. Balik sa atabay.  
+*No water left. Back to the well.*
+
+**Lola Almira**: Ug ang bombil, katapusan. Hinol-hinola ang iyang mala-papel nga gihay, day.  
+*And the bougainvillea, last. Rub her papery petals gently, dear.*
+
+**Ikaw**: Nahuman ang linya, La. Gikan sa atabay hangtod sa ganghaan.  
+*The line is done, La. From the well to the gate.*
+
+**Ikaw**: Timba, unya punoa ang rigadera. Sama sa gibuhat ni Lola kaniadto.  
+*Draw the bucket, fill the can. Just as Lola used to.*
 
 **Ikaw**: Humot kaayo. Pero si Lola una.  
 *It smells lovely. But Lola first.*
