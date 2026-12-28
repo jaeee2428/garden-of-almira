@@ -60,9 +60,9 @@ Settings → Rules → Rulesets → New branch ruleset → target `main`:
 - Optionally **Require status checks to pass** (Checks / Code) for pull requests, once you work mostly through pull requests.
 
 ## The manuscript (Cebuano and English)
-`docs/manuscript/manuscript.md` is every line of the story in play order; `manuscript-check.csv` is the same as a table to verify. Both are written from the game's files by `npm run manuscript`. After changing any line, run it and commit the result (the checks remind you).
+`docs/knowledge/manuscript/manuscript.md` is every line of the story in play order; `manuscript-check.csv` is the same as a table to verify. Both are written from the game's files by `npm run manuscript`. After changing any line, run it and commit the result (the checks remind you).
 1. Send the csv to a native Cebuano speaker (it opens in Google Sheets or Excel). They fill in **ok** (yes / no), **correction** and **checked by**. The **question** column points out words we are unsure of (`glossary.json`).
-2. Put the file back in `docs/manuscript/`, change the lines they corrected in the game, and run `npm run manuscript`. Lines marked ok stay ok until their Cebuano changes.
+2. Put the file back in `docs/knowledge/manuscript/`, change the lines they corrected in the game, and run `npm run manuscript`. Lines marked ok stay ok until their Cebuano changes.
 
 ## Verified commits
 Commits are signed with an SSH key, and GitHub shows **Verified** beside them. On your own computer, once:

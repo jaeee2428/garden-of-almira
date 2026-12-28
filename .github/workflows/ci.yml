@@ -1,5 +1,5 @@
 # Checks on every push and every pull request. Cloudflare deploys main by itself (its own GitHub link);
-# these checks are what tell you whether that push was safe. Details in docs/MAINTENANCE.md.
+# these checks are what tell you whether that push was safe. Details in docs/workflows/MAINTENANCE.md.
 name: Checks
 
 on:

@@ -10,8 +10,8 @@ Inspired by the title *Garden of Almira* by Erlinda K. Alburo.
 
 | | |
 | --- | --- |
-| ![The title screen at dusk](docs/screens/title.jpg) | ![A chapter card: Lim-aw ug baybayon](docs/screens/chapter.jpg) |
-| ![Ikaw walking the garden path in the afternoon](docs/screens/hapon.jpg) | ![The garden at night, with fireflies](docs/screens/gabii.jpg) |
+| ![The title screen at dusk](docs/media/screens/title.jpg) | ![A chapter card: Lim-aw ug baybayon](docs/media/screens/chapter.jpg) |
+| ![Ikaw walking the garden path in the afternoon](docs/media/screens/hapon.jpg) | ![The garden at night, with fireflies](docs/media/screens/gabii.jpg) |
 
 ## The idea
 *Mga bulak nga tambal*: flowers that heal. A garden of the plants Visayan healers (mananambal, herbolaryo) and grandmothers have known by heart. This knowledge was rarely written down. It lives in practice and is passed on by word of mouth: tuob (healing steam), palina (cleansing smoke), hilot with lana (herbal oil), the orasyon whispered over the herbs, "tabi" said before stepping near old trees or water, and the garlands, processions and stories that each flower belongs to.
@@ -61,7 +61,7 @@ Run them yourself with one word each, after `npm install` once:
 
 - **Before each commit** on your computer: `npm run hooks` once turns on `scripts/hooks/pre-commit` (code checks, lint, server tests).
 - **On GitHub**, every push and pull request runs the **Checks** workflow (code, game in Chrome, performance budget), and the **Nightly** workflow runs every chapter and checks the live site. Results are in the repo's **Actions** tab, with a summary table.
-- How to work, release, rotate the secret, and what to do when a check fails: **[docs/MAINTENANCE.md](docs/MAINTENANCE.md)**. Speed on phones and laptops: **[docs/PERFORMANCE.md](docs/PERFORMANCE.md)**. What changed: **[CHANGELOG.md](CHANGELOG.md)**.
+- How to work, release, rotate the secret, and what to do when a check fails: **[docs/workflows/MAINTENANCE.md](docs/workflows/MAINTENANCE.md)**. Speed on phones and laptops: **[docs/architecture/PERFORMANCE.md](docs/architecture/PERFORMANCE.md)**. What changed: **[CHANGELOG.md](CHANGELOG.md)**.
 
 ## How it's hosted (Cloudflare)
 - `wrangler.jsonc`: Cloudflare Workers serves `public/` as static files. A small worker, `src/worker/`, answers `/api/*` only.
@@ -93,7 +93,7 @@ Setup:
 Wind bends every plant on the GPU. Every plant is built at 3 levels of detail and drawn by distance; plants behind you or far away are skipped; grass is split into chunks that are culled; shadows are redrawn every few frames; lights that are off cost nothing; the pixel ratio is capped per quality level.
 
 ## Files
-The game's code is split by responsibility; **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)** has the full map and the rules for adding to it.
+The game's code is split by responsibility; **[docs/architecture/ARCHITECTURE.md](docs/architecture/ARCHITECTURE.md)** has the full map and the rules for adding to it.
 
 ```
 public/              the game exactly as served (paths here are the web addresses)
@@ -116,7 +116,14 @@ scripts/
   hooks/pre-commit     the check before each commit (npm run hooks)
   server.py · run.command    run the game locally without Node
   mac/                 older Mac-only helpers: screenshots, console, flower studio renders
-docs/                architecture, maintenance guide, proposal, concept note, story notes, screenshots, renders, the first prototype
+docs/                the map is docs/README.md
+  architecture/      how the code is built, and how fast it must be (ARCHITECTURE.md, PERFORMANCE.md)
+  workflows/         how to work on it, test it, release it, and what each automatic check does
+  development/       the stages the game went through, the story prototype, the proposal, the concept note, the first prototype
+  art/               the art style every model and screen follows
+  references/        the papers and sources the game is built on, cited, with where each is used in the code
+  knowledge/         the story, the poems, the Cebuano lines and the plant knowledge, with their sources; the manuscript
+  media/             screenshots and renders
 .github/             the Checks and Nightly workflows, bug and idea forms, pull request checklist, dependency updates
 wrangler.jsonc       Cloudflare config · package.json the commands · eslint.config.js lint rules
 ```

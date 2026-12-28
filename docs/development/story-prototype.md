@@ -1,6 +1,6 @@
 # Story prototype (branch `story-prototype`)
 
-A playable placeholder of the game flow and story from `docs/proposal/game-flow.html`.
+A playable placeholder of the game flow and story from `docs/development/proposal/game-flow.html`.
 It is **on by default**: the plain address plays it (`?story=0` opens the garden alone). The address bar is not rewritten.
 
 Run: `python3 scripts/server.py`, then open http://localhost:8765/ (add `?fresh=1` to start over)
@@ -10,7 +10,7 @@ Run: `python3 scripts/server.py`, then open http://localhost:8765/ (add `?fresh=
 - **The loop, every page:** Lola reads her note → follow the **waypoint** to the clue places (the well, the cross, the kubo, the gate) and press **E** near the flower to look closer → press **J**: Ikaw lifts the journal and reads; fill the blanks from the word bank → find and pick the flower (**E**: she turns, reaches down, the camera pushes in, the sprig is in her hand) → bring it to Lola (**E**: she reaches out and takes it, you tell her 3 true details, she smells it and claps) → her poem, line by line, Cebuano then English → next page.
 - **Four steps** are shown top left for every page: Timailhan · Pahina · Bulak · Lola.
 - **Chapters:** one day each. The chapter card runs over a day that passes: the light sweeps to the chapter's hour instead of snapping. **Every day begins at the house**: a shot from the balcony rail down the stairs and over the garden, then Ikaw at the foot of the steps. The window shutters slide open in the morning and shut at night; wood smoke rises from the kitchen chimney in the morning.
-- **Chapter IV, the brownout:** the porch light and the windows flicker and die. First task: take the **lamparilla** from the balcony (E). Ikaw carries it (a real light that swings from her wrist) through the dark pages.
+- **Chapter IV, the brownout:** the porch light and the windows flicker and die. First task: take the **lamparilla** from the balcony (E). Ikaw carries it (a real light that swings from Ikaw's wrist) through the dark pages.
 - **Fiesta (ending):** start at the house, walk to Lola. She asks for a garland for the Santo Niño: **Hikay og kuwintas**, pick 5 flowers that are fragrant and harm nothing (wrong picks, like adelfa, get her reason). Then Ikaw reads her the whole journal, a page turning for every flower, Lola's last words, the garden awakens, and an end card (keep walking or start again).
 - **Side tales:** overheard, not assigned. *Ang Banog ug ang Himungaan* near the hens (I), Juan Pusong on the radio: by the duyan or at the **radio on the balcony rail** (II), the ilang-ilang legend under the tree (III), the alitaptap in the brownout (IV). Kept under "Mga sugilanon" in the journal.
 - **Mata ni Lola:** hold **O**. The view goes soft and dim, and strong scents glow.
@@ -24,7 +24,7 @@ Every subtitle line sets a **talk beat** (`G.talkLine`: who, when it began, a se
 
 ## Staging
 - `story/cine.js`: shots on springs (never a cut while playing): over the shoulder on Lola while she speaks, a push-in on a picked flower, the balcony shot at the start of each day. Letterbox bars while a shot runs; keys that would move the camera are swallowed. `G.cine.timeTo` sweeps the time of day.
-- `story/ikaw-story.js`: Ikaw's bayong (swings with her stride), a pencil behind her ear, the journal (under her arm; in both hands while she reads, head down), the carried sprig, the lamparilla. Her head turns to Lola or the flower she is near; she nods and lifts a hand while she speaks; "examine" plays the model's Interact clip (or a crouch on the hand-built body).
+- `story/ikaw-story.js`: Ikaw's bayong (swings with each stride), a pencil behind the ear, the journal (under the arm; in both hands while reading, head down), the carried sprig, the lamparilla. Ikaw's head turns to Lola or the nearby flower; Ikaw nods and lifts a hand while speaking; "examine" plays the model's Interact clip (or a crouch on the hand-built body).
 - `story/lola.js`: she hands the book over, reaches for the flower, lifts it to her face and breathes in, claps three times when the page is right; her mouth moves while she speaks.
 - `story/house-story.js`: shutters, kitchen chimney + smoke, the radio (card `radyo`), the brownout (porch light + capiz glow off, lamparilla on the balcony), `G.house.startDay`.
 
@@ -57,4 +57,4 @@ Anyone who speaks is on screen: the camera frames them over Ikaw's shoulder (Lol
 Journal (J) → **Tanang pahina**: every day you have reached has *Sugdi pag-usab · restart*. It undoes that day and every later day (pages, clues, picked flowers, the day's side story) and reloads at the start of that day; earlier days stay solved. Restarting the prologue starts the whole story over.
 
 ## Checks
-`scripts/mac/validate.sh` (and `scripts/mac/validate.sh "chapter=5"`) runs `public/js/dev/validate.js` in the real scene: HUD overlap / off-screen / overflow, NaN transforms, Nang Iday and Bebe on the ground and not inside anything, Ikaw's hands outside her body, the bayong clear of her, story meshes above the ground. Run it after every model or UI change (skill `model-validator`). In a browser: `&validate=1&log=1&showlog=1`.
+`scripts/mac/validate.sh` (and `scripts/mac/validate.sh "chapter=5"`) runs `public/js/dev/validate.js` in the real scene: HUD overlap / off-screen / overflow, NaN transforms, Nang Iday and Bebe on the ground and not inside anything, Ikaw's hands outside the body, the bayong clear of Ikaw, story meshes above the ground. Run it after every model or UI change (skill `model-validator`). In a browser: `&validate=1&log=1&showlog=1`.

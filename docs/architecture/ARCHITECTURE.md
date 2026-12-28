@@ -12,6 +12,7 @@ src/worker/               the only server code: index.js (routes), mangos.js (OA
 public/
   index.html              markup only (loading flower, title, HUD, menu, card, bayong)
   css/garden.css          base page/HUD styles · css/ui.css the look of every screen (loaded last) · css/story.css
+  js/landscape.js         loaded first: on a phone the game runs in a frame turned to landscape (window.TURNED: the holding page starts no game)
   js/cloud-save.js        loaded before boot.js: brings a logged-in player's save down, sends changes up
   vendor/babylon.js       the engine (never edit)
   js/
@@ -44,7 +45,7 @@ public/
     dev/debug.js          URL switches for screenshots and tests (inert without them)
 tests/                    unit/ (server), e2e/ (the game in headless Chrome + the performance budget), lib/, perf-budget.json
 scripts/                  check-code.mjs (fast checks), hooks/pre-commit, server.py + run.command (local, no Node), mac/ (older Mac helpers)
-docs/                     this file, MAINTENANCE.md, screens/ + renders/ (pictures), proposal, concept note, archive/ (the first prototype, not loaded)
+docs/                     architecture/ (this file, PERFORMANCE.md), workflows/, development/, art/, references/ (papers), knowledge/ (story, plants, manuscript), media/ (see docs/README.md)
 .github/                  workflows/ (Checks on every push, Nightly), issue forms, PR checklist, dependabot
 ```
 
@@ -88,7 +89,7 @@ docs/                     this file, MAINTENANCE.md, screens/ + renders/ (pictur
 - **Everything with weight (game/world-physics.js):** still things (`G.obstacles`), movers (you, the neighbours, every animal, each with a real mass: a
   hen gives way to a cow) and loose things (ball, coconuts, mangoes, pail, clay pots) that fall, bounce, roll, float, rock and tip over in fixed 1/120 s
   steps. Things at rest sleep. The dog chases the ball, Bebe kicks it, hens peck at fallen mangoes and jump out of the way of whatever rolls.
-- **Frame cost (engine/frame-cost.js, docs/PERFORMANCE.md):** what is looked at each frame, and the phone's own low-poly garden (`G.QL.low`).
+- **Frame cost (engine/frame-cost.js, docs/architecture/PERFORMANCE.md):** what is looked at each frame, and the phone's own low-poly garden (`G.QL.low`).
 - **Who you are (ui/wardrobe.js, ui/account.js):** the stage where each body is shown before you walk as it.
 - **You (avatar/ikaw.js):** acceleration/deceleration, slower uphill, wading slows you and deep water turns you back,
   gravity + jump + landing that bends the knees, inelastic stop with a thud when you walk into something solid. The gait

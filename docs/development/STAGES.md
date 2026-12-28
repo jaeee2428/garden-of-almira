@@ -1,0 +1,57 @@
+# How the game was built: the stages
+
+The order things were made in, and what each stage was for. Details of every change are in [`../../CHANGELOG.md`](../../CHANGELOG.md) and the git history; this page is the overview.
+
+## Stage 1 · A garden to walk in (5–9 October 2026)
+
+- One browser page with Babylon.js: land, sky, sea, a day that passes, a garden of Philippine plants, wind in every leaf.
+- Split into modules by job (engine, world, flora, fauna, effects, game) with one load order in `boot.js`.
+- **Ikaw** arrives: first a hand-built body, then an animation pass following the principles of animation (springs and easing, anticipation, follow-through, lean, idle shifts). Gait solved from leg length so the feet do not skate.
+- One folder per hero flower (`public/flowers/<id>/`) with a card, a model and renders.
+- Then a ready-made CC0 body for Ikaw (Quaternius), driven by the game's own movement code.
+
+## Stage 2 · What the game is about (12–27 October 2026)
+
+- The concept note: a herbarium journal you complete by deduction, chapters by time of day, Cebu folklore around it.
+- **Lola Almira**, a botanist going blind, and her fading book of poems and knowledge; "be my eyes".
+- Each flower card gains *Sa naandan* (in tradition) and *Nakat-unan* (what we learned), from Visayan herbal practice and oral tradition.
+- The thesis proposal deck and the game-flow plan (`proposal/`), with the related literature.
+- The story prototype: chapters as days, the journal, the deduction loop, side tales.
+
+## Stage 3 · The story, played (1–2 November 2026)
+
+- Acted-out dialogue, camera staging, pacing as cutscene, play, cutscene.
+- The house: upstairs, stairs, balcony, breakfast of puto maya and sikwate, memories of Lola as a young botanist floating over the table, cats, a clock, curtains in the breeze.
+- Arms that never pass through the body; a validator that checks models and screens.
+
+## Stage 4 · Online, for everyone (21–22 December 2026)
+
+- Hosting moved to Cloudflare; quality levels for ordinary laptops; all 18 story pages and the fiesta ending.
+- Optional **Log in with MANGOs**: saves kept with the account, and any MANGOs avatar can walk in the garden.
+- An indie-game interface made from the house (capiz, narra, terracotta), then simplified to lettering over the garden.
+- Animals that are solid and move at the speed of their own feet.
+
+## Stage 5 · Kept safe and checkable (24 December 2026)
+
+- The repository reorganised; checks on every commit and push, and every night; the performance budget; signed commits; `main` protected.
+- The **manuscript**: every line of the story, written from the game, with a sheet for a Cebuano speaker.
+- Phones and tablets: thumbs, a low-poly garden of its own, a performance panel.
+- Real bodies for Nang Iday, Bebe and Lola, from the same CC0 pack as Ikaw.
+
+## Stage 6 · Bodies and faces (24–28 December 2026)
+
+- Sculpted faces that blink, look and speak; hair grown on the same head; true colours in sun and shade.
+- Physics: things roll, float and tip; people and animals are solid.
+- Any skeleton walks, and a figure without one is given one (auto-rigging in the browser); the avatar chooser.
+- Phones always landscape.
+- **Joint limits**: every body keeps to what its skeleton can do; Ikaw jogs instead of sprinting.
+- No placeholder body while an avatar downloads; the journal hint only after meeting Lola; Esc opens the menu even while the mouse is held; Ikaw described without he or she.
+- This documentation folder, with the papers each decision rests on.
+
+## What is next
+
+- A native Cebuano speaker checks the manuscript (`../knowledge/manuscript/manuscript-check.csv`).
+- Ma'am Alburo's poems, with her permission, in place of the placeholders.
+- The healing-plant knowledge checked with elders and healers.
+- Tests on real phones (the frame rate panel: tap the fps number, then Copy).
+- The study itself: playtests with Cebuano students, the usability scale and the learning measures from the proposal.
