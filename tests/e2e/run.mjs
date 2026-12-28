@@ -255,9 +255,11 @@ test('watering', 'chapter V: the watering can goes from the old well along the b
   const line = ['gumamela', 'adelfa', 'pukingan', 'kalachuchi', 'tsampaka', 'ilangilang', 'dama', 'kamia', 'rosal', 'bogambilya'], log = [];
   const early = await at(...await spot('bogambilya')); const st0 = await page.evaluate(() => JSON.parse(localStorage.getItem('almira.story') || '{}').watered || []);
   if (st0.length) throw new Error('the bombil took water before the others');
+  // wait until the game offers this plant (a slow machine takes a while to notice Ikaw moved), then press I
+  const offer = async (x, z, re) => { await page.evaluate((x, z) => { G.avatar.enter(x, z, G.avatar.yaw || 0); }, x, z); try { await page.waitForFunction(r => { const p = document.querySelector('#st-prompt span'); return p && new RegExp(r, 'i').test(p.textContent); }, { timeout: 20000, polling: 200 }, re); } catch (e) { /* the label tells what went wrong */ } const l = await page.evaluate(() => document.querySelector('#st-prompt span').textContent); await key('KeyI'); await page.waitForFunction(n => (JSON.parse(localStorage.getItem('almira.story') || '{}').watered || []).length >= n || true, {}, 0); await new Promise(r => setTimeout(r, 600)); return l; };
   for (const sp of line) {
-    let lbl = await at(...await spot(sp));
-    if (/walay tubig|empty/.test(lbl)) { const w = await page.evaluate(() => [G.L.well.x + 1.2, G.L.well.z]); log.push('refill: ' + await at(...w)); lbl = await at(...await spot(sp)); }
+    const name = await page.evaluate(sp => G.INFO[sp].ceb, sp); let lbl = await offer(...await spot(sp), name + '|walay tubig');
+    if (/walay tubig|empty/.test(lbl)) { const w = await page.evaluate(() => [G.L.well.x + 1.2, G.L.well.z]); log.push('refill: ' + await offer(...w, 'rigadera')); lbl = await offer(...await spot(sp), name); }
     log.push(sp + ': ' + lbl);
   }
   const done = await page.evaluate(() => { const s = JSON.parse(localStorage.getItem('almira.story') || '{}'); return { watered: s.watered || [], can: s.can }; });

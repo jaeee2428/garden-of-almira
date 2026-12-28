@@ -85,7 +85,7 @@ function onReady(why) {
   $('loading').classList.add('hide');
   // the start screen: its buttons appear once the garden is ready; links used for tests and screenshots begin at once
   if (['t', 'walk', 'notitle', 'storyshot', 'cam', 'at', 'atsp', 'specimen', 'hideui', 'validate'].some(k => params.has(k))) { G.begin(true); return; }
-  let saved = null; try { saved = JSON.parse(localStorage.getItem('almira.story')); } catch (e) { }
+  let saved = null; try { if (!params.has('fresh')) saved = JSON.parse(localStorage.getItem('almira.story')); } catch (e) { }   // ?fresh=1 starts clean, like the story does
   const t = $('title'), b = $('begin'), c = $('cont');
   if (saved && saved.met) { c.hidden = false; b.innerHTML = 'Bag-ong sugod <small>new game</small>'; b.classList.add('quiet'); c.onclick = () => G.begin(); b.onclick = () => { try { localStorage.removeItem('almira.story'); localStorage.removeItem('almira.bayong'); localStorage.setItem('almira.savedAt', String(Date.now())); } catch (e) { } if (window.AlmiraCloud) window.AlmiraCloud.push(); setTimeout(() => location.reload(), 400); }; setTimeout(() => c.focus(), 50); }
   else { b.onclick = () => G.begin(); setTimeout(() => b.focus(), 50); }

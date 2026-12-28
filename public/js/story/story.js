@@ -155,6 +155,7 @@ const WATER_SAY = {
 function waterAt(hit) {
   const C = chapter(); st.watered = st.watered || []; if (st.can === undefined) st.can = CAN;
   if (hit.early) { say([['Lola Almira', 'Dili pa, day! Ang bombil ang katapusan. Makasugakod siya og usa ka semana nga walay inom.', 'Not yet, dear! The bougainvillea is last. She can go a whole week without a drink.']]); return; }
+  if (hit.sp !== waterNext()) return;                              // a stale prompt (a slow frame, the plant just left): only the next in line takes water
   if (st.can <= 0) { say([['Ikaw', 'Walay tubig. Balik sa atabay.', 'No water left. Back to the well.']]); return; }
   st.can--; st.watered.push(hit.sp); save(); IK.examine(hit.pos); if (G.splash) G.splash(hit.pos.x, hit.pos.y + .3, hit.pos.z, 46);
   const n = st.watered.length; if (WATER_SAY[n]) say([WATER_SAY[n]]);
