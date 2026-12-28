@@ -13,6 +13,7 @@ public/
   index.html              markup only (loading flower, title, HUD, menu, card, bayong)
   css/garden.css          base page/HUD styles · css/ui.css the look of every screen (loaded last) · css/story.css
   js/landscape.js         loaded first: on a phone the game runs in a frame turned to landscape (window.TURNED: the holding page starts no game)
+  js/trouble.js           loaded next, before Babylon: stand-ins for older Safari, and a panel that says why when the garden cannot start (docs/architecture/MOBILE.md)
   js/cloud-save.js        loaded before boot.js: brings a logged-in player's save down, sends changes up
   vendor/babylon.js       the engine (never edit)
   js/

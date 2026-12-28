@@ -28,7 +28,7 @@ The limits are in `tests/perf-budget.json` and are checked on every push. Frame 
 
 - **Low-poly garden:** every plant is built from its simplest shape, leaves have half the triangles, the land and sea are coarser away from the path, fewer kinds of wildflowers and butterflies. People, animals and the story are the same.
 - **Nothing outside the picture is drawn**, and small things (lids, lips, brows, hens, butterflies) only close by.
-- **Three steps** (`quality.phoneSteps` in `js/config/settings.js`): Near, Mid, Far. It starts at Mid. Under 40 fps the picture first gets softer, then the garden is drawn nearer; at a steady 55 or more it gets sharper, then draws farther. The step is remembered on that phone. `?reach=0`, `1` or `2` holds one.
+- **Three steps** (`quality.phoneSteps` in `js/config/settings.js`): Near, Mid, Far. It starts at Mid. Under 40 fps the picture gets at most half a pixel softer, then the garden is drawn nearer; at a steady 55 or more it gets sharper, then draws farther. A phone draws at 1.5 to 2.5 × and never below 1.25 × (why: [`MOBILE.md`](MOBILE.md)). The step is remembered on that phone. `?reach=0`, `1` or `2` holds one.
 - **Less work for the processor, on every device** (`js/engine/frame-cost.js`): only things that are switched on are looked at each frame.
 
-Try it on a computer: `?phone=1&q=lite`, with the browser's phone view.
+Try it on a computer: `?phone=1&q=lite`, with the browser's phone view. Everything about phones (sharpness, iPhones, the trouble panel, testing): [`MOBILE.md`](MOBILE.md).

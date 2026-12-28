@@ -33,13 +33,13 @@ function windStep(t) {
 let fpsT = 0, lowCount = 0, highCount = 0, slowFor = 0, stepped = false;
 function setRatio(r) {
   G.renderRatio = clamp(r, G.minRatio, G.maxRatio); engine.setHardwareScalingLevel(G.QUAL.scale / G.renderRatio);
-  G.pipe.fxaaEnabled = (G.QL.fxaa && G.renderRatio < 1.5 && G.pipe.samples < 2) || G.params.has('nomsaa');
+  G.pipe.fxaaEnabled = (G.QL.fxaa && G.renderRatio < (G.QL.fxaaBelow || 1.5) && G.pipe.samples < 2) || G.params.has('nomsaa');
 }
 const SLOW = G.CONFIG.quality.slowFps;
 /* a phone has three steps of its own (settings.js > quality.phoneSteps): slow even at its softest picture -> draw nearer; smooth at its sharpest -> draw
    farther. The step it settled on is remembered, so the next visit starts there. ?reach=0|1|2 holds one still for testing. */
 const STEPS = G.QL.low ? G.CONFIG.quality.phoneSteps : null; let still = 0;
-G.setReach = (i, keep) => { if (!STEPS) return; G.reach = clamp(i, 0, STEPS.length - 1); const S = STEPS[G.reach]; Object.assign(G.QUAL, S, { name: 'Lite' }); G.maxRatio = Math.max(G.minRatio, Math.min(S.ratio, window.devicePixelRatio || 1)); if (G.renderRatio > G.maxRatio) setRatio(G.maxRatio);
+G.setReach = (i, keep) => { if (!STEPS) return; G.reach = clamp(i, 0, STEPS.length - 1); const S = STEPS[G.reach]; Object.assign(G.QUAL, S, { name: 'Lite' }); G.maxRatio = Math.max(G.minRatio, Math.min(S.ratio, window.devicePixelRatio || 1)); G.stepFloor = Math.max(G.minRatio, G.maxRatio - .5);   /* each step softens by at most half a pixel, then the next step draws nearer */ if (G.renderRatio > G.maxRatio) setRatio(G.maxRatio);
   G.updateCover(); G.updateTrees(); lowCount = highCount = 0; still = 0; if (keep) try { localStorage.setItem('almira.reach', G.reach); } catch (e) { } };
 if (STEPS) { let v = parseInt(params.get('reach') ?? '', 10); if (Number.isNaN(v)) { v = 1; try { const k = parseInt(localStorage.getItem('almira.reach'), 10); if (k >= 0) v = k; } catch (e) { } } G.setReach(v); }
 G.systems.add('holdStill', () => { G.holdStill(); G.systems.set('holdStill', { enabled: false }); }, { order: 98, every: 90 });
@@ -56,9 +56,10 @@ function perfStep(dt, frame) {
   // sharpness follows the frame rate: a little less when it is slow, back up when there is room, never below minRatio
   const [lo, hi] = (STEPS && G.CONFIG.quality.phoneFps) || G.CONFIG.quality.targetFps || [30, 55];
   if (STEPS && !params.has('reach') && document.body.classList.contains('playing')) {
-    still = f < lo && G.renderRatio <= G.minRatio + .01 ? Math.min(0, still) - fpsT0 : f > hi && G.renderRatio >= G.maxRatio - .01 ? Math.max(0, still) + fpsT0 : 0;
+    const floor = G.stepFloor || G.minRatio;
+    still = f < lo && G.renderRatio <= floor + .01 ? Math.min(0, still) - fpsT0 : f > hi && G.renderRatio >= G.maxRatio - .01 ? Math.max(0, still) + fpsT0 : 0;
     if (still < -5 && G.reach > 0) G.setReach(G.reach - 1, true); else if (still > 40 && G.reach < STEPS.length - 1 && !G.steppedBack) { G.setReach(G.reach + 1, true); G.steppedUp = G.clock; } else if (still < -3 && G.steppedUp) G.steppedBack = true; }
-  if (f < lo) { highCount = 0; if (++lowCount >= 2 && G.renderRatio > G.minRatio) { lowCount = 0; setRatio(G.renderRatio - (STEPS ? .3 : .15)); } }
+  if (f < lo) { highCount = 0; if (++lowCount >= 2 && G.renderRatio > (STEPS ? G.stepFloor || G.minRatio : G.minRatio) + .01) { lowCount = 0; setRatio(Math.max(STEPS ? G.stepFloor || G.minRatio : G.minRatio, G.renderRatio - (STEPS ? .25 : .15))); } }
   else if (f > hi) { lowCount = 0; if (++highCount >= 3 && G.renderRatio < G.maxRatio) { highCount = 0; setRatio(G.renderRatio + .1); } }
   else { lowCount = 0; highCount = 0; }
 }

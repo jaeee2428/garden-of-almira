@@ -242,6 +242,22 @@ test('touch', 'on a phone: a thumb walks and runs, the other looks around, butto
   return errors;
 });
 
+test('phonesharp', 'a phone draws sharp (never below 1.25 x, smoothing on), old-Safari stand-ins work, and a garden that cannot start says why', async ({ browser, base }) => {
+  const page = await browser.newPage(), errors = []; page.on('pageerror', e => errors.push('page error: ' + e.message));
+  await page.setViewport({ width: 844, height: 390, isMobile: true, hasTouch: true, deviceScaleFactor: 3 });
+  await page.goto(base + '/?nomusic=1&fresh=1&phone=1&q=lite&turn=0', { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction('window.G && G.avatar && document.getElementById("loading").classList.contains("hide")', { timeout: 300000, polling: 1000 });
+  const r = await page.evaluate(() => ({ ratio: G.renderRatio, min: G.minRatio, max: G.maxRatio, w: G.engine.getRenderWidth(), fxaa: G.pipe.fxaaEnabled, at: [1, 2, 3].at(-1) + 'ab'.at(0) + new Float32Array([4]).at(-1), own: Object.hasOwn({ a: 1 }, 'a'), panel: !!document.getElementById('trouble'), fn: typeof G.trouble }));
+  if (r.min < 1.25 || r.ratio < 1.25) throw new Error('a phone may draw blurry: ' + JSON.stringify(r));
+  if (r.w < 844 * 1.25) throw new Error('the picture is smaller than the screen allows: ' + JSON.stringify(r));
+  if (r.ratio < 2 && !r.fxaa) throw new Error('no edge smoothing below 2 x: ' + JSON.stringify(r));
+  if (r.at !== '3a4' || !r.own) throw new Error('the stand-ins for old Safari do not work: ' + JSON.stringify(r));
+  if (r.panel || r.fn !== 'function') throw new Error('the trouble panel is shown while the game runs, or missing: ' + JSON.stringify(r));
+  await page.evaluate(() => G.trouble('lost')); const txt = await page.$eval('#trouble', e => e.innerText);
+  if (!/graphics memory/.test(txt) || !/Copy/.test(txt) || !/WebGL/.test(txt)) throw new Error('the trouble panel does not explain: ' + txt.slice(0, 200));
+  if (errors.length) throw new Error(errors.join('\n')); await page.close();
+});
+
 test('landscape', 'a phone held upright still shows the garden wide: touches land where they should, and turning it reloads nothing', async ({ browser, base }) => {
   const page = await browser.newPage(), errors = []; page.on('pageerror', e => errors.push('page error: ' + e.message)); const W = 390, H = 844, view = (width, height) => page.setViewport({ width, height, isMobile: true, hasTouch: true, deviceScaleFactor: 1 });
   await view(W, H); await page.goto(base + '/?nomusic=1&fresh=1&phone=1&q=lite&mangos=failed', { waitUntil: 'domcontentloaded' }); if (/mangos/.test(page.url())) throw new Error('the address still says how the login went');
@@ -261,7 +277,7 @@ test('landscape', 'a phone held upright still shows the garden wide: touches lan
   return errors;
 });
 
-test('limits', 'every body keeps to what its skeleton can do: Ikaw jogs, a made skeleton bends less; Esc opens the menu even while the mouse is held; no hint before Lola', async ({ browser, base }) => {
+test('limits', 'every body keeps to what its skeleton can do: Ikaw jogs, a made skeleton bends less; Esc only lets go of the mouse and closes, M opens the menu; no hint before Lola', async ({ browser, base }) => {
   const { page, errors } = await open(browser, base, 'nomusic=1&fresh=1&notitle=1&q=lite&x=-26&z=-2');
   await page.waitForFunction('G.began && G.player.mode === "walk" && !G.cine.active', { timeout: 200000, polling: 500 }).catch(() => {});
   const info = await page.evaluate(() => G.bodyInfo()); if (info.limits !== 'human') throw new Error('Ikaw has no limits: ' + JSON.stringify(info));
@@ -272,9 +288,11 @@ test('limits', 'every body keeps to what its skeleton can do: Ikaw jogs, a made 
   await page.waitForFunction('window.__legs.t > 3', { timeout: 120000, polling: 200 }); const worst = await page.evaluate(() => window.__legs.worst);
   await page.keyboard.up('ShiftLeft'); await page.keyboard.up('KeyW'); if (worst > .7) throw new Error('running, a thigh swings ' + worst.toFixed(2) + ' rad (a jog: about .62, the feet on uneven ground add a little)'); if (worst < .25) throw new Error('the legs hardly move: ' + worst);
   const { made, skirt } = await page.evaluate(() => ({ made: G.actions.LIMITS.made['UpperLeg.L'][0], skirt: G.actions.LIMITS.skirt['UpperLeg.L'][0] })); if (!(made < .62 && skirt < made)) throw new Error('a made skeleton is not held tighter than a person');
-  // Esc while the mouse is held: the browser only lets the mouse go; that must open the menu
-  const menu = await page.evaluate(async () => { document.querySelectorAll('#st-sub.on').forEach(e => e.classList.remove('on')); G.player.locked = true; document.dispatchEvent(new Event('pointerlockchange')); await new Promise(ok => setTimeout(ok, 100)); const on = document.body.classList.contains('menu'); G.hud.closeMenu(); return on; });
-  if (!menu) throw new Error('letting go of the mouse (Esc) did not open the menu');
+  // Esc keeps its own job: letting go of the mouse opens nothing; M opens the menu, Esc closes it
+  const keys = await page.evaluate(async () => { const tick = () => new Promise(ok => setTimeout(ok, 120)), key = code => { dispatchEvent(new KeyboardEvent('keydown', { code, bubbles: true })); dispatchEvent(new KeyboardEvent('keyup', { code, bubbles: true })); }, on = () => document.body.classList.contains('menu');
+    G.player.locked = true; document.dispatchEvent(new Event('pointerlockchange')); await tick(); const afterRelease = on();
+    key('Escape'); await tick(); const afterEsc = on(); key('KeyM'); await tick(); const afterM = on(); key('Escape'); await tick(); return { afterRelease, afterEsc, afterM, closed: !on() }; });
+  if (keys.afterRelease || keys.afterEsc) throw new Error('Esc (or letting go of the mouse) opened the menu: ' + JSON.stringify(keys)); if (!keys.afterM) throw new Error('M did not open the menu'); if (!keys.closed) throw new Error('Esc did not close the menu');
   const line = await page.evaluate(async () => { const p = G.plants.find(q => q.sp === G.FLOWER_ORDER[3]) || G.plants.find(q => G.FLOWER_ORDER.includes(q.sp)); G.storyPick({ kind: 'plant', sp: p.sp, pos: new BABYLON.Vector3(p.x, p.y || 0, p.z), p }); await new Promise(ok => setTimeout(ok, 400)); return document.querySelector('#st-sub .ceb') ? document.querySelector('#st-sub .ceb').textContent : ''; });
   if (!/Lola una/.test(line)) throw new Error('before meeting Lola, a flower should send Ikaw to Lola first: "' + line + '"');
   if (/journal/i.test(line) || /Wala pa ni/.test(line)) throw new Error('before meeting Lola, Ikaw already talks about the journal: ' + line);

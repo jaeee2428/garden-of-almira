@@ -341,7 +341,9 @@ function ending() {
   if (ended) return; ended = true; fiestaBusy = true; refreshGoal();
   if (!cine.busy()) cine.lolaShot({ hold: Infinity });
   const order = G.FLOWER_ORDER.filter(f => st.solved.includes(f)), pages = st.solved.length ? st.solved : order, lines = [];
-  pages.forEach((id, i) => { const n = i + 1, pg = page(id), first = (pg.note[0] || '').split(/(?<=[.!?])\s/)[0], firstEn = (pg.note[1] || '').split(/(?<=[.!?])\s/)[0];
+  // the first sentence (no lookbehind in the pattern: iPhones before iOS 16.4 cannot even load a file that has one)
+  const firstSentence = t => { const m = /^[\s\S]*?[.!?](?=\s|$)/.exec(t || ''); return m ? m[0] : (t || ''); };
+  pages.forEach((id, i) => { const n = i + 1, pg = page(id), first = firstSentence(pg.note[0]), firstEn = firstSentence(pg.note[1]);
     lines.push(() => showLeaf(id, n));
     lines.push([FS.read[0], FS.read[1].replace('{n}', n).replace('{name}', info(id).ceb).replace('{line}', first), FS.read[2].replace('{n}', n).replace('{en}', firstEn)]);
     if (FS.between[n]) lines.push(FS.between[n]); });

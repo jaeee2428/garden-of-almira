@@ -74,13 +74,15 @@ window.GARDEN_CONFIG = {
       { density: 1,   lowPoly: false, maxPixelRatio: 2,   minPixelRatio: 1,   msaa: 4, fxaa: false, shadowSize: 2048, cascades: 3 },
     ],
     // Lite on a phone or tablet (?phone=1 to try it on a computer): its own low-poly garden (low: the simplest model of every plant, coarser land and sea,
-    // half the butterflies), at most 1.5 x sharpness (a phone's 3 x is 4 times the work) and no smoothing pass
-    phone: { low: true, density: .2, maxPixelRatio: 1.5, minPixelRatio: .75, fxaa: false },
+    // half the butterflies). Sharp first: a phone's screen has 2 to 3 pixels per point, and below about 1.25 the picture is visibly soft and its
+    // edges jagged (it was 0.75 to 1.5 until 2026-12-28, and players saw a blurry, pixelated garden). The savings come from drawing less far, not
+    // from fewer pixels. A light edge-smoothing pass (FXAA) runs while the picture is drawn below 2 x. Why and how: docs/architecture/MOBILE.md
+    phone: { low: true, density: .2, maxPixelRatio: 2.5, minPixelRatio: 1.25, fxaa: true, fxaaBelow: 2.01 },
     // how far a phone draws. It starts at the middle step and moves by itself with the frame rate (game/loop.js); `ratio` is its sharpest picture
     phoneSteps: [
-      { name: 'Near', d1: 0, cull: 17, grass: 5,  trees: .2, life: 14, ratio: 1 },
-      { name: 'Mid',  d1: 0, cull: 26, grass: 12, trees: .3, life: 22, ratio: 1.5 },
-      { name: 'Far',  d1: 0, cull: 40, grass: 24, trees: .5, life: 34, ratio: 2 },
+      { name: 'Near', d1: 0, cull: 17, grass: 5,  trees: .2, life: 14, ratio: 1.5 },
+      { name: 'Mid',  d1: 0, cull: 26, grass: 12, trees: .3, life: 22, ratio: 2 },
+      { name: 'Far',  d1: 0, cull: 40, grass: 24, trees: .5, life: 34, ratio: 2.5 },
     ],
     targetFps: [30, 55], // below the first: draw a little less sharp; above the second: a little sharper again (the frame rate decides, not a guess)
     phoneFps: [40, 55],   // the same two on a phone, where it starts lighter and has further to go

@@ -25,6 +25,8 @@ const gameJs = [...walk(path.join(ROOT, 'public/js')), ...walk(path.join(ROOT, '
 for (const f of gameJs) { try { new vm.Script(fs.readFileSync(f, 'utf8'), { filename: f }); } catch (e) { problems.push(`${rel(f)}: does not parse: ${e.message}`); } }
 const workerJs = [...walk(path.join(ROOT, 'src')).filter(f => f.endsWith('.js')), ...walk(path.join(ROOT, 'public/js')).filter(isModule)];
 const toolJs = [...walk(path.join(ROOT, 'tests')), ...walk(path.join(ROOT, 'scripts'))].filter(f => /\.m?js$/.test(f));
+// 2b. nothing an iPhone cannot load: one regular expression with a lookbehind makes Safari before iOS 16.4 refuse the whole file (docs/architecture/MOBILE.md)
+for (const f of gameJs) { const src = fs.readFileSync(f, 'utf8'); src.split('\n').forEach((l, n) => { if (/\(\?<[=!]/.test(l)) problems.push(`${rel(f)}:${n + 1}: a regular expression with a lookbehind (?<= or (?<! : older iPhones cannot load this file at all. Match forward instead.`); }); }
 for (const f of toolJs) { try { execSync(`node --check ${JSON.stringify(f)}`, { stdio: ['pipe', 'pipe', 'pipe'] }); } catch (e) { problems.push(`${rel(f)}: does not parse: ${String(e.stderr || e.message).split('\n').find(l => /Error/.test(l)) || 'syntax error'}`); } }
 for (const f of workerJs) { try { execSync(`node --check --input-type=module`, { input: fs.readFileSync(f), stdio: ['pipe', 'pipe', 'pipe'] }); } catch (e) { problems.push(`${rel(f)}: does not parse: ${String(e.stderr || e.message).split('\n').find(l => /Error/.test(l)) || 'syntax error'}`); } }
 
@@ -52,7 +54,7 @@ const extra = [...boot.matchAll(/MODULES\.push\('([a-z0-9/_.-]+)'\)/gi)].map(m =
 for (const m of [...listed, ...extra]) if (!fs.existsSync(path.join(ROOT, 'public/js', m + '.js'))) problems.push(`public/js/boot.js lists '${m}' but public/js/${m}.js does not exist`);
 const flowers = (boot.match(/const FLOWERS = \[(.*?)\];/) || ['', ''])[1].match(/'([a-z]+)'/g)?.map(s => s.slice(1, -1)) || [];
 for (const id of flowers) for (const part of ['card.js', 'model.js']) if (!fs.existsSync(path.join(ROOT, 'public/flowers', id, part))) problems.push(`flower '${id}' is listed in boot.js but public/flowers/${id}/${part} is missing`);
-const loadedElsewhere = new Set(['boot', 'landscape', 'cloud-save', 'avatar/rig-worker']);                                       // loaded straight from index.html
+const loadedElsewhere = new Set(['boot', 'landscape', 'trouble', 'cloud-save', 'avatar/rig-worker']);                                       // loaded straight from index.html
 for (const f of walk(path.join(ROOT, 'public/js')).filter(f => f.endsWith('.js'))) {
   const id = rel(f).replace(/^public\/js\//, '').replace(/\.js$/, '');
   if (!listed.includes(id) && !extra.includes(id) && !loadedElsewhere.has(id) && !boot.includes(`'${id}'`)) problems.push(`public/js/${id}.js is never loaded (add it to MODULES in public/js/boot.js, or delete it)`);

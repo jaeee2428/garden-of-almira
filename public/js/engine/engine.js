@@ -5,7 +5,7 @@
 (() => {
 let G_SCALE;
 const B = BABYLON, V3 = B.Vector3, C3 = B.Color3, M4 = B.Matrix;
-const G = window.G = { B, V3, C3, M4, CONFIG: window.GARDEN_CONFIG, QL: window.GARDEN_QUALITY };
+const G = window.G = { B, V3, C3, M4, CONFIG: window.GARDEN_CONFIG, QL: window.GARDEN_QUALITY, trouble: window.G && window.G.trouble, troubleDetails: window.G && window.G.troubleDetails };   // trouble.js came first
 const canvas = document.getElementById('scene');
 const engine = new B.Engine(canvas, true, { preserveDrawingBuffer: false, stencil: false, antialias: false, powerPreference: 'high-performance' }, false);
 G.maxRatio = Math.min(window.devicePixelRatio || 1, G.QL.maxPixelRatio);                         // the screen's own sharpness, up to this level's cap

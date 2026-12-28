@@ -118,7 +118,7 @@ class LeafDetailPlugin extends B.MaterialPluginBase {
       CUSTOM_FRAGMENT_UPDATE_DIFFUSE: 'float lk_ = step(1.5, vLeafUV.x) * (1.0 - smoothstep(0.015, 0.06, fwidth(vLeafUV.x))); vec3 ld_ = texture2D(leafDetailSampler, vLeafUV).rgb * 1.09; ' + (G.params.has('leafdebug') ? 'baseColor.rgb = mix(vec3(1.0, 0.0, 1.0), ld_, lk_);' : 'float d_ = ld_.r - 1.0; baseColor.rgb *= 1.0 + lk_ * min(d_, 0.0) * 1.7; baseColor.rgb += lk_ * max(d_, 0.0) * vec3(0.2, 0.22, 0.11);') + '\n' };
   }
 }
-G.leafDetail = !G.params.has('noleaftex');
+G.leafDetail = !G.params.has('noleaftex') && G.engine.webGLVersion > 1;      // fwidth needs WebGL 2 (an iPhone before iOS 15 has only WebGL 1: plain leaves there, not missing ones)
 // tree canopies (thousands of small leaves seen from afar) get no vein texture and no shine: both only glittered up there
 const CANOPY = ['tree', 'palm', 'banana', 'hang'];
 G.windMat = (name, o, k) => { const can = CANOPY.includes(k), m = G.mat(name, { emissive: new C3(.035, .03, .025), specular: can ? new C3(.01, .01, .01) : new C3(.045, .045, .04), power: 20 }); m.__wind = new WindPlugin(m, o); if (G.leafDetail && !can) m.__leaf = new LeafDetailPlugin(m); return m; };
