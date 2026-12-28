@@ -234,9 +234,16 @@ function build(res, custom, id) {
   const bend = (n, ang) => { const b = bone[n]; if (!b || !b.rotationQuaternion || Math.abs(ang) < 1e-4) return; B.Quaternion.RotationAxisToRef(X, ang, qx); b.rotationQuaternion.multiplyInPlace(qx); };
   const tr = body.turn = G.actions.turner(A); let waveK = 0, v0 = 0, yaw0 = 0; const push = PH.spring(0), sway = PH.spring(0);
   const K = { thigh: G.params.has('ikawflip') ? 1 : -1 };                                     // bend direction of the leg bones (dev switch to flip)
+  const footOn = { L: new B.Matrix(), R: new B.Matrix() }, _shInv = new B.Matrix(), _ftW = new B.Matrix(), _ftL = new B.Matrix(), _ftS = new V3();   // a free foot, measured on its shin
   scene.onAfterAnimationsObservable.add(() => {
     if (!A.glb || !A.active || !live()) return;
-    lim.apply(Math.max(W.wave, W.jump, W.interact, W.dance, W.kneel, (A.crouch || 0), A.seat ? 1 : 0));   // first the limits on what the clips did; the poses below are the game's own
+    // first the limits on what the clips did; the poses below are the game's own. A foot that hangs off the root (Ikaw's file) is not carried by its shin:
+    // when the limits turn a leg, the foot is put back where it was on that shin, or the skin between them stretches (the long leg seen when running)
+    const freeFeet = ['L', 'R'].filter(sd => bone['Foot.' + sd] && bone['LowerLeg.' + sd] && bone['Foot.' + sd].parent !== bone['LowerLeg.' + sd]);
+    for (const sd of freeFeet) { const sh = bone['LowerLeg.' + sd], ft = bone['Foot.' + sd]; sh.computeWorldMatrix(true); ft.computeWorldMatrix(true); sh.getWorldMatrix().invertToRef(_shInv); ft.getWorldMatrix().multiplyToRef(_shInv, footOn[sd]); }
+    if (lim.apply(Math.max(W.wave, W.jump, W.interact, W.dance, W.kneel, (A.crouch || 0), A.seat ? 1 : 0)) && freeFeet.length) { updLegs();
+      for (const sd of freeFeet) { const sh = bone['LowerLeg.' + sd], ft = bone['Foot.' + sd]; footOn[sd].multiplyToRef(sh.getWorldMatrix(), _ftW); ft.parent.computeWorldMatrix(true).invertToRef(_shInv); _ftW.multiplyToRef(_shInv, _ftL);
+        if (!ft.rotationQuaternion) ft.rotationQuaternion = new B.Quaternion(); _ftL.decompose(_ftS, ft.rotationQuaternion, ft.position); ft.computeWorldMatrix(true); } }
     const ck = G.ease.inOutSine(clamp(A.crouch || 0, 0, 1)), sk = A.seat ? G.ease.inOutSine(clamp(A.sitK || 0, 0, 1)) : 0;
     const lounge = A.seat && A.seat.lounge, th = (lounge ? 1.75 : 1.5) * sk, kn = (lounge ? .22 : 1.5) * sk, ft = 0;   // in the duyan the legs lie out along the cloth
     if (!body.shins && bone['Foot.L']) { body.shins = { L: 0, R: 0 }; if (G.learnShins) G.learnShins(bone); }

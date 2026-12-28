@@ -93,9 +93,9 @@ function limits(bone, profile) {
   const P = LIMITS[profile] || LIMITS.human, list = Object.entries(P).filter(([n]) => bone[n]).map(([n, r]) => { const b = bone[n]; if (!b.rotationQuaternion) b.rotationQuaternion = B.Quaternion.FromEulerVector(b.rotation); return { b, r, rest: b.rotationQuaternion.clone() }; });
   const inv = new B.Quaternion(), rel = new B.Quaternion();
   const off = G.params && G.params.has('nolimits');                                        // dev: see the clips unlimited
-  const apply = (open = 0) => { if (off) return; for (const { b, r, rest } of list) { const q = b.rotationQuaternion; if (!q || !Number.isFinite(q.w + rest.w)) continue; B.Quaternion.InverseToRef(rest, inv); inv.multiplyToRef(q, rel);
+  const apply = (open = 0) => { let n = 0; if (off) return n; for (const { b, r, rest } of list) { const q = b.rotationQuaternion; if (!q || !Number.isFinite(q.w + rest.w)) continue; B.Quaternion.InverseToRef(rest, inv); inv.multiplyToRef(q, rel);
       const ang = 2 * Math.acos(Math.min(1, Math.abs(rel.w))), max = r[0] + (r[1] - r[0]) * clamp(open, 0, 1), a0 = .65 * max; if (ang <= a0) continue;
-      const want = a0 + (max - a0) * Math.tanh((ang - a0) / (max - a0)); B.Quaternion.SlerpToRef(rest, q, want / ang, q); } };
+      const want = a0 + (max - a0) * Math.tanh((ang - a0) / (max - a0)); B.Quaternion.SlerpToRef(rest, q, want / ang, q); n++; } return n; };   // how many joints it held back
   const angles = () => Object.fromEntries(list.map(({ b, rest }) => { B.Quaternion.InverseToRef(rest, inv); inv.multiplyToRef(b.rotationQuaternion, rel); return [b.name.replace(/^@/, ''), +(2 * Math.acos(Math.min(1, Math.abs(rel.w)))).toFixed(2)]; }));   // tests
   const rests = () => list.map(e => [e.b.name, e.rest.asArray().map(v => +v.toFixed(3))]);
   const rebase = pose => { for (const e of list) { const q = pose.get(e.b); if (q && Number.isFinite(q.w)) e.rest.copyFrom(q); } };   // measure from a standing pose: Map(node -> quaternion)

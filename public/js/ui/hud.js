@@ -53,7 +53,7 @@ function setMenu(on) { menu.classList.toggle('open', on); document.body.classLis
 $('resume').onclick = () => setMenu(false);
 $('cmenu').onclick = () => setMenu(!menu.classList.contains('open'));
 const press = code => { dispatchEvent(new KeyboardEvent('keydown', { code, bubbles: true })); dispatchEvent(new KeyboardEvent('keyup', { code, bubbles: true })); };
-$('csound').onclick = () => press('KeyN');
+$('csound').onclick = () => press('KeyB');
 $('cjournal').onclick = () => press('KeyJ');
 menu.addEventListener('pointerdown', e => { if (e.target === menu) setMenu(false); });
 
