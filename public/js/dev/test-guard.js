@@ -8,7 +8,7 @@ const own = k => !/^almira\./.test(k) || /^almira\.test\./.test(k), set = Storag
 Storage.prototype.setItem = function (k, v) { if (own(k)) set.call(this, k, v); };
 Storage.prototype.removeItem = function (k) { if (own(k)) del.call(this, k); };
 const css = document.createElement('style');                     // the look shared by both test pages: plain, readable, over the garden
-css.textContent = `body.testing > *:not(canvas):not(.test):not(#loading):not(script){display:none!important}
+css.textContent = `body.testing > *:not(canvas):not(.test):not(#loading):not(#trouble):not(script){display:none!important}
 .test{position:fixed;z-index:40;background:#fffdf7;color:#1d2a20;font:15px/1.45 system-ui,sans-serif;box-shadow:0 6px 30px #0006;border-radius:10px;padding:18px 20px;overflow:auto;-webkit-user-select:text;user-select:text}
 .test h2{font:700 21px/1.2 system-ui,sans-serif;margin:0 0 6px}.test h3{font:700 15px/1.3 system-ui,sans-serif;margin:14px 0 4px}.test p{margin:6px 0}
 .test button,.test select,.test input[type=text]{font:15px system-ui,sans-serif;color:#1d2a20;background:#fff;border:1px solid #b9c4b8;border-radius:7px;min-height:40px;padding:6px 12px}
