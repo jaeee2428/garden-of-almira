@@ -46,7 +46,7 @@ test('ask: the AI gets only the notes that were found, and its answer comes back
 });
 test('ask: no AI for emergencies, crises, poison, doses, or when nothing is written', async () => { for (const [q, k] of [...NEVER, ['what is the capital of france', 'blank']]) { const r = await post(q); assert.equal(r.k, k, q); assert.equal(r.ai, false); } assert.equal(runs.length, 0); });
 test('ask: an answer that cannot be trusted is thrown away and the notes answer instead', async () => {
-  let i = 0; for (const bad of ['Lagundi is good for cough.', 'Use it [9].', 'Drink 2 cups of lagundi [1].', 'Take it three times a day [1].', 'Gabon also helps with cough [1].', 'NOT IN THE JOURNAL', '', 'See https://x.example [1]', 'x'.repeat(800) + ' [1]', new Error('out of neurons')]) { env.SAVES = kv(); say(bad); const r = await post('what is good for a cough' + ' '.repeat(i++)); assert.equal(r.ai, false, String(bad)); assert.match(r.say, /Lagundi leaves/); }
+  let i = 0; for (const bad of ['Lagundi is good for cough.', 'Use it [9].', 'Drink 2 cups of lagundi [1].', 'Take it three times a day [1].', 'Gabon also helps with cough [1].', 'NOT IN THE JOURNAL', 'Healers named lagundi leaves for cough [1].', 'A study proved lagundi for cough [1].', '', 'See https://x.example [1]', 'x'.repeat(800) + ' [1]', new Error('out of neurons')]) { env.SAVES = kv(); say(bad); const r = await post('what is good for a cough' + ' '.repeat(i++)); assert.equal(r.ai, false, String(bad)); assert.match(r.say, /Lagundi leaves/); }
 });
 test('ask: limits', async () => {
   say('It was used so [1].');

@@ -30,7 +30,7 @@ Settings in `wrangler.jsonc`: `ASK_AI` (`"off"` turns the model off), `ASK_PER_D
 ## What it must never do
 
 - **Emergencies, crises, poison and doses never reach the model** (`guard`): they get fixed words, with 911 and the 1553 crisis line. Dengue always goes to the hospital.
-- **An answer is thrown away** (`check`) if it cites no note, cites one that was not given, names a plant that is not in the notes, gives an amount or a frequency, or contains a link. The notes answer instead.
+- **An answer is thrown away** (`check`) if it cites no note, cites one that was not given, names a plant or credits a source (healers, a study, the Department of Health) that is not in the notes, gives an amount or a frequency, or contains a link. The notes answer instead.
 - No doses anywhere. The page says that answers can be wrong and are not medical advice.
 - Questions are not logged. A finished answer is kept for 30 days under a hash of the question, so the same question costs nothing twice.
 
