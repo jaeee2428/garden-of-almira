@@ -48,6 +48,14 @@ jobs:
           done
           status=$(curl -s "$SITE/api/mangos/status"); echo "login: $status"
           echo "$status" | grep -q '"configured":true' || { echo "::error::The MANGOs login is not set up on the live site (is MANGOS_CLIENT_SECRET still in Cloudflare?)"; exit 1; }
+      - name: The journal answers (and never hands an emergency to the AI)
+        run: |
+          set -e
+          SITE=https://garden-of-almira.jadejaena.workers.dev
+          ask() { curl -s -m 40 -X POST "$SITE/api/ask" -H 'Content-Type: application/json' --data-raw "{\"q\":\"$1\"}"; }
+          for q in "what is good for a cough?" "who are the mananambal?" "may gamot ba sa pigsa?" "lagundi for bughat"; do echo "Q: $q"; a=$(ask "$q"); echo "$a"; echo "$a" | grep -q '"say":"' || { echo "::error::the journal does not answer"; exit 1; }; done
+          a=$(ask "my son swallowed adelfa"); echo "$a"; echo "$a" | grep -q '"ai":false' && echo "$a" | grep -q 911 || { echo "::error::an emergency must get the fixed words"; exit 1; }
+          ask "what is good for a wound?" | grep -q '"ai":true' && echo "the AI is answering" || echo "::warning::the AI is away or its daily allowance is used up; the notes are answering"
       - name: The live game opens on a computer and on a phone
         run: mkdir -p live && node tests/e2e/live.mjs https://garden-of-almira.jadejaena.workers.dev live
         env:
