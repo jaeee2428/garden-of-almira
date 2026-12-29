@@ -5,6 +5,7 @@ What a player (or the person keeping the game running) will notice. Newest first
 ## 2026-12-29
 - **Test page** (`/test`): an asset test that shows every plant, person, animal, building, object and sound one at a time, and a performance test that records the average frames per second and the 95% floor on any device.
 - **Full detail is much lighter:** about half the triangles (18.9 to 9.6 million in the test view) for the same picture, and 14 to 19% fewer at the other levels. The leaves of the mango trees and the bamboo are simpler, and triangles that covered nothing are gone from every plant.
+- **The garden opens about a third sooner** (10.2 to 6.5 seconds of building on the same machine, Balanced): laying out the plants asked for the distance to the path in a slow way.
 - **Plants no longer change size or brightness** as you walk up to them.
 - **Found by the asset test and mended:** wedelia's flowers floated beside the plant, the orchid's stem did not reach its leaves, candle tops were lit from the wrong side, the shoulder towel stood out behind Nang Iday and Nang Pilar, and a hoof of the horse or cow could snap across when it changed from walking to standing.
 - **The living ink**, a new page in the journal: help a patient a day on an ink map of the garden, or ask it anything. Rules based on studies decide, a search finds the notes, and a free AI model words the answer, drawn as small sketches. `docs/architecture/LIVING-INK.md`.

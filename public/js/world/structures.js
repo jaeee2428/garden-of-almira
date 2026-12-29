@@ -89,7 +89,8 @@ const woodC = (k = 1) => shade(rgb('#6b4a30'), k);
 /* ---------- the stone path from the beach to the house ---------- */
 const pathCtrl = [[-41, -1.2], [-33.5, 0], [-25, 2.2], [-17, -.6], [-9, -3.4], [-1, -.3], [6.5, 3.6], [11.3, 6.2]].map(([x, z]) => new V3(x, 0, z));
 const pathPts = B.Curve3.CreateCatmullRomSpline(pathCtrl, 40, false).getPoints();
-G.path = { pts: pathPts, dist(x, z) { let d = 1e9; for (let i = 0; i < pathPts.length; i += 2) d = Math.min(d, Math.hypot(x - pathPts[i].x, z - pathPts[i].z)); return d; }, at(u) { const f = clamp(u, 0, .9999) * (pathPts.length - 1), i = Math.floor(f); return V3.Lerp(pathPts[i], pathPts[i + 1], f - i); } };
+const pathXZ = Float64Array.from(pathPts.filter((_, i) => i % 2 === 0).flatMap(p => [p.x, p.z]));         // asked tens of thousands of times while the plants are laid out: plain numbers, one root at the end
+G.path = { pts: pathPts, dist(x, z) { let d = 1e18; for (let i = 0; i < pathXZ.length; i += 2) { const a = x - pathXZ[i], b = z - pathXZ[i + 1], q = a * a + b * b; if (q < d) d = q; } return Math.sqrt(d); }, at(u) { const f = clamp(u, 0, .9999) * (pathPts.length - 1), i = Math.floor(f); return V3.Lerp(pathPts[i], pathPts[i + 1], f - i); } };
 (function stonePath() {
   // weathered coral-stone slabs: domed tops sunk into the lawn, grey-buff with lichen flecks, a mossy rim where they meet the grass
   const mb = new MB(), r = rng(12), step = 1.0, moss = rgb('#56703a'), lichen = rgb('#b7a86a'); let acc = 0;

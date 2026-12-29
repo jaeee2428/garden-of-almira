@@ -13,8 +13,9 @@
    ===================================================================== */
 (() => {
 const LIST = [], A = (group, id, name, meshes, size, o = {}) => LIST.push({ group, id, name, meshes, size, ...o });
-/* the most triangles one asset of a kind may have, at full, medium and far detail (Groves: every tree of its kind together); and the largest file, in KB */
-const LIMITS = { Flowers: [60000, 9000, 3500], Trees: [90000, 40000, 20000], Groves: [400000], 'Small plants': [4000, 4000, 4000], People: [30000], Animals: [10000], Buildings: [30000], Objects: [12000], 'Inside the house': [8000], Land: [90000], fileKB: 700 };
+/* the most triangles one asset of a kind may have, at full, medium and far detail (Groves: every tree of its kind together;
+   People: smoother skin and faces at Balanced and Full, so more than at Lite); and the largest file, in KB */
+const LIMITS = { Flowers: [60000, 9000, 3500], Trees: [90000, 40000, 20000], Groves: [400000], 'Small plants': [4000, 4000, 4000], People: [G.QL.lowPoly ? 30000 : 50000], Animals: [10000], Buildings: [30000], Objects: [12000], 'Inside the house': [8000], Land: [90000], fileKB: 700 };
 
 /* ---------- the 18 flowers of the story, every colour ---------- */
 const COLOUR = { gumamela: { red: 'red', pink: 'pink', yellow: 'yellow', orange: 'orange' }, kalachuchi: { white: 'white', pink: 'pink' }, santan: { red: 'red', yellow: 'yellow' }, bogambilya: { m: 'magenta', o: 'orange' }, rosas: { red: 'red', pink: 'pink', white: 'white', yellow: 'yellow' }, canna: { red: 'red', yellow: 'yellow' }, adelfa: { pink: 'pink', white: 'white' } };

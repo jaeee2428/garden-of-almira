@@ -44,19 +44,17 @@ for (const ch of CHAPTERS) test('chapter' + ch, `chapter ${ch}: the game's own c
 
 test('animals', 'animals are solid, chickens scatter, the dog greets and plays', async ({ browser, base }) => {
   const { page, errors } = await open(browser, base, 'story=0&walk&hideui&q=lite', { readyWhen: 'window.G && G.avatar && G.avatar.motion === "ual" && G.animals && G.animals.length === 3 && G.chicken && G.ducks' });
-  const bump = async which => {   // walk straight at an animal for 4 s: never inside its body, never out the other side
-    const r = await page.evaluate(which => { const a = eval(which); a.state = a.root ? 'crow' : 'rest'; a.timer = 99; a.spd = 0; const ax = a.x, az = a.z, ang = 1.1, x = ax + Math.sin(ang) * 3, z = az + Math.cos(ang) * 3;
-      G.avatar.enter(x, z, ang + Math.PI); G.player.yaw = ang + Math.PI; G.player.mode = 'walk'; return { ax, az }; }, which);
-    await page.keyboard.down('KeyW'); let min = 99;
-    for (let i = 0; i < 8; i++) { await wait(500); min = Math.min(min, await page.evaluate((ax, az) => Math.hypot(G.avatar.x - ax, G.avatar.z - az), r.ax, r.az)); }
-    await page.keyboard.up('KeyW');
-    const through = await page.evaluate((ax, az) => (G.avatar.x - ax) * Math.sin(1.1) + (G.avatar.z - az) * Math.cos(1.1) < 0, r.ax, r.az);
-    return { min, through };
-  };
-  // the limits are just inside touching (half the animal's width + your 0.3 m)
-  for (const [name, which, inside] of [['cow', 'G.animals.find(a => a.kind === "baka")', .65], ['horse', 'G.animals.find(a => a.kind === "kabayo")', .58], ['dog', 'G.animals.find(a => a.kind === "iro")', .4], ['hen', 'G.chicken.find(c => c.kind === "hen")', .3]]) {
+  const bump = async which => {   // walk straight at an animal for 4 s, and look on every frame how deep you are inside its body (sliding round it is fine: that is what a solid thing does)
+    await page.evaluate(which => { const a = eval(which); a.state = a.root ? 'crow' : 'rest'; a.timer = 99; a.spd = 0; const ang = 1.1, x = a.x + Math.sin(ang) * 3, z = a.z + Math.cos(ang) * 3;
+      G.avatar.enter(x, z, ang + Math.PI); G.player.yaw = ang + Math.PI; G.player.mode = 'walk'; const box = G.bodies.find(b => b.box && b.tag === a.kind), out = window.__bump = { deep: -9, near: 99 };
+      if (window.__bumpOb) G.scene.onAfterRenderObservable.remove(window.__bumpOb);
+      window.__bumpOb = G.scene.onAfterRenderObservable.add(() => { const dx = G.avatar.x - a.x, dz = G.avatar.z - a.z; out.near = Math.min(out.near, Math.hypot(dx, dz));
+        if (box) { const s = Math.sin(a.yaw), c = Math.cos(a.yaw); out.deep = Math.max(out.deep, Math.min(box.hw - Math.abs(dx * c - dz * s), box.hd - Math.abs(dx * s + dz * c))); } else out.deep = Math.max(out.deep, .25 - Math.hypot(dx, dz)); }); }, which);
+    await page.keyboard.down('KeyW'); await wait(4000); await page.keyboard.up('KeyW'); return page.evaluate(() => window.__bump); };
+  for (const [name, which] of [['cow', 'G.animals.find(a => a.kind === "baka")'], ['horse', 'G.animals.find(a => a.kind === "kabayo")'], ['dog', 'G.animals.find(a => a.kind === "iro")'], ['hen', 'G.chicken.find(c => c.kind === "hen")']]) {
     const b = await bump(which);
-    if (b.through || b.min < inside) throw new Error(`you walked through the ${name} (closest ${b.min.toFixed(2)} m from its middle)`);
+    if (b.near > 2) throw new Error(`you never reached the ${name} (closest ${b.near.toFixed(2)} m)`);
+    if (b.deep > 0) throw new Error(`you walked into the ${name} (${(b.deep * 100).toFixed(0)} cm inside its body)`);
   }
   await page.evaluate(() => { for (const c of G.chicken) { c.state = 'idle'; c.timer = 1; } const c = G.chicken.find(q => q.kind === 'chick'); G.avatar.enter(c.x - 3, c.z, Math.PI / 2); G.player.yaw = Math.PI / 2; });
   await page.keyboard.down('ShiftLeft'); await page.keyboard.down('KeyW');
@@ -65,9 +63,12 @@ test('animals', 'animals are solid, chickens scatter, the dog greets and plays',
   await page.waitForFunction('window.__chick.has("flee")', { timeout: 30000, polling: 200 }).catch(() => {}); for (const k of await page.evaluate(() => [...window.__chick])) chickSeen.add(k);
   await page.keyboard.up('KeyW'); await page.keyboard.up('ShiftLeft');
   if (!chickSeen.has('flee')) throw new Error('a chased chick did not run (it was: ' + [...chickSeen].join(', ') + ')');
-  await page.evaluate(() => { const d = G.animals.find(a => a.kind === 'iro'); d.state = 'idle'; d.timer = 2; d.greetT = 0; G.avatar.enter(d.x + 5, d.z, -Math.PI / 2); G.player.yaw = -Math.PI / 2; });
-  await page.keyboard.down('KeyW'); const seen = new Set();
-  for (let i = 0; i < 8; i++) { await wait(500); seen.add(await page.evaluate(() => G.animals.find(a => a.kind === 'iro').state)); }
+  await page.evaluate(() => { const d = G.animals.find(a => a.kind === 'iro'); d.state = 'idle'; d.timer = 2; d.greetT = 0;
+    // from a side with a clear way to it: the dog wanders near the house, and a start against a wall or a tree goes nowhere
+    const clear = ang => { for (let r = 1; r <= 5; r += .25) { const x = d.x + Math.sin(ang) * r, z = d.z + Math.cos(ang) * r; if (G.blocked(x, z, .5) || G.obstacles.some(o => Number.isFinite(o.r) ? Math.hypot(o.x - x, o.z - z) < o.r + .5 : false)) return false; } return true; };
+    let ang = Math.PI / 2; for (let k = 0; k < 24; k++) if (clear(k * .2618)) { ang = k * .2618; break; }
+    G.avatar.enter(d.x + Math.sin(ang) * 5, d.z + Math.cos(ang) * 5, ang + Math.PI); G.player.yaw = ang + Math.PI; window.__dog = new Set(); G.systems.add('dogWatch', () => window.__dog.add(d.state), { order: 999 }); });
+  await page.keyboard.down('KeyW'); await page.waitForFunction('window.__dog.has("react") || window.__dog.has("follow")', { timeout: 20000, polling: 200 }).catch(() => {}); const seen = new Set(await page.evaluate(() => [...window.__dog]));
   await page.keyboard.up('KeyW');
   if (!seen.has('react') && !seen.has('follow')) throw new Error('the dog neither greeted nor followed you (' + [...seen].join(', ') + ')');
   const ducks = await page.evaluate(() => G.ducks.filter(d => !d.leader).map(d => d.v));
@@ -401,7 +402,7 @@ test('assets', 'the asset test page: every asset loads, is under its limit, stan
 test('perftest', 'the performance test page: runs its plan through by itself, measures all three paths and changes no setting', async ({ browser, base }) => {
   const { page, errors } = await open(browser, base, 'perftest&home=1&fresh=1&notitle=1&nomusic=1&walk=1&x=-41&z=-3.6&q=auto&sec=1.5&warm=.6', { readyWhen: 'window.G && G.perfTest && document.querySelector(".test.home")' });
   const s = await page.evaluate(() => G.frameStats([10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 20, 100])); if (Math.abs(s.avg - 66.67) > .1 || Math.abs(s.floor95 - 50) > .1) throw new Error('the sums are wrong: ' + JSON.stringify(s));   // 20 frames in 300 ms; the 19th slowest-first is 20 ms
-  const before = await page.evaluate(SAVES); await page.evaluate(() => { document.querySelector('#pt-name').value = 'test machine'; document.querySelector('[data-v=full]').checked = false; document.querySelector('[data-runs="1"]').click(); });
+  const before = await page.evaluate(SAVES); await page.evaluate(() => { document.querySelector('#pt-name').value = 'test machine'; document.querySelector('#pt-kind').value = 'Other'; document.querySelector('[data-v=full]').checked = false; document.querySelector('[data-runs="1"]').click(); });
   await page.waitForFunction('window.G && G.perfTest && G.perfTest.read().done && document.querySelector("#pt-down")', { timeout: 600000, polling: 1000 });
   const after = await page.evaluate(SAVES), r = await page.evaluate(() => { const st = G.perfTest.read(); return { rows: st.rows.map(q => [q.version, q.path, q.avg > 0 && q.floor95 > 0 && q.triangles > 1e5 && q.draw_calls > 10 && !q.broken]), lines: G.perfTest.csv(st).split('\n').length }; });
   if (r.rows.length !== 6 || r.rows.some(q => !q[2]) || r.lines !== 7) throw new Error('not every path was measured: ' + JSON.stringify(r)); if (after !== before) throw new Error('the test changed the save'); return errors;
@@ -417,7 +418,7 @@ for (const t of pick) {
   for (let go = 0; go < (process.env.RETRY === '0' ? 1 : 2); go++) {
     try { const errs = await t.fn({ browser, base: server.url }); err = errs && errs.length ? new Error([...new Set(errs)].slice(0, 6).join('\n')) : null; } catch (e) { err = e; }
     for (const p of await browser.pages()) if (p.url() !== 'about:blank') await p.close().catch(() => { });
-    if (!err) break; if (!go) { first = err; console.log(`  … ${t.id} failed once, trying again: ${String(err.message || err).split('\n')[0]}`); }
+    if (!err) break; if (!go && process.env.RETRY !== '0') { first = err; console.log(`  … ${t.id} failed once, trying again: ${String(err.message || err).split('\n')[0]}`); }
   }
   const again = first && !err;
   const s = ((Date.now() - t0) / 1000).toFixed(0) + 's';
