@@ -68,7 +68,7 @@ const cell = v => /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v, all 
 const csv = ['\uFEFFid,scene,who,kind,Cebuano,English,question,ok,correction,checked by']; let sc = '';
 for (const l of out) { if (l.section) { sc = l.section; continue; } const k = old.get(l.who + '|' + l.ceb) || ['', '', '']; l.ok = k[0]; if (/^y/i.test(k[0])) checked++; if (k[1]) fixes++; csv.push([l.id, sc, l.who, l.kind, l.ceb, l.en, question(l.ceb), ...k].map(v => cell(v || '')).join(',')); }
 const md = [`# The Garden of Almira · manuscript`, '', `Every line the player hears or reads in the story, in play order. Written by \`npm run manuscript\` from the game's files: change the game, not this page.`, '',
-  `**${all.length} lines · ${checked} checked by a Cebuano speaker.** The Cebuano is a draft until each line is marked ok in \`manuscript-check.csv\`. The poems are placeholders, not Erlinda K. Alburo's.`, ''];
+  `**${all.length} lines · ${checked} checked by a Cebuano speaker.** The Cebuano is a draft until each line is marked ok in \`manuscript-check.csv\`. Poem lines marked *ours* were written for the game. Erlinda K. Alburo's own poems are in [\`../book/\`](../book/README.md).`, ''];
 for (const l of out) { if (l.section) { md.push('', `## ${l.section.replace(/ · $/, '')}`, ''); continue; } md.push(`**${l.who}**${/^y/i.test(l.ok) ? ' ✓' : ''}: ${l.ceb}  \n*${l.en}*`, ''); }
 
 const files = [[path.join(DIR, 'manuscript.md'), md.join('\n').replace(/\n{3,}/g, '\n\n') + '\n'], [csvFile, csv.join('\n') + '\n']];

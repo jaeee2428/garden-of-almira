@@ -2,7 +2,7 @@
 
 Every line the player hears or reads in the story, in play order. Written by `npm run manuscript` from the game's files: change the game, not this page.
 
-**416 lines · 0 checked by a Cebuano speaker.** The Cebuano is a draft until each line is marked ok in `manuscript-check.csv`. The poems are placeholders, not Erlinda K. Alburo's.
+**416 lines · 0 checked by a Cebuano speaker.** The Cebuano is a draft until each line is marked ok in `manuscript-check.csv`. Poem lines marked *ours* were written for the game. Erlinda K. Alburo's own poems are in [`../book/`](../book/README.md).
 
 ## Titles · what each day is called
 
