@@ -360,8 +360,9 @@ test('landscape', 'a phone held upright still shows the garden wide: touches lan
   const st = () => f.evaluate(() => ({ x: G.avatar.x, z: G.avatar.z, yaw: G.player.yaw })), a = await st(), t = await page.touchscreen.touchStart(...at(150, 280)); await t.move(...at(150, 190)); await f.waitForFunction('G.avatar.speed > 1', { timeout: 60000 }); await wait(2000); await t.end();
   const b = await st(); if (Math.hypot(b.x - a.x, b.z - a.z) < .5) throw new Error('the joystick does not walk'); if (Math.abs(b.yaw - a.yaw) > .3) throw new Error('pushing up turns her: touches are not turned with the picture');
   const r = await page.touchscreen.touchStart(...await mid('#touch .tr')); await f.waitForFunction(`G.player.yaw > ${b.yaw} + .3`, { timeout: 60000 }); await r.end();
-  await f.evaluate(() => { window.same = 1; }); await view(H, W); await wait(1500); s = await size(); if (s.w !== H || s.h !== W || await box() !== `0,0,${H},${W}`) throw new Error('held sideways it does not fit: ' + JSON.stringify(s) + ' ' + await box());
-  if (!(await f.evaluate(() => window.same && G.began))) throw new Error('turning the phone started the game again'); await view(W, H); await wait(1500); if (await box() !== `0,0,${W},${H}`) throw new Error('turned back upright it does not fit');
+  await f.evaluate(() => { window.same = 1; }); const fits = async (w, h) => { for (let i = 0; i < 60; i++) { if (await box() === `0,0,${w},${h}`) { const q = await size(); if (q.w === H && q.h === W) return true; } await wait(500); } return false; };   // a slow machine takes longer to lay the page out again
+    const t0 = Date.now(); await view(H, W); await fits(H, W); s = await size(); if (s.w !== H || s.h !== W || await box() !== `0,0,${H},${W}`) throw new Error('held sideways it does not fit: ' + JSON.stringify(s) + ' ' + await box());
+  if (!(await f.evaluate(() => window.same && G.began))) throw new Error('turning the phone started the game again'); await view(W, H); if (!(await fits(W, H))) throw new Error('turned back upright it does not fit: ' + JSON.stringify(await size()) + ' ' + await box()); if (process.env.TIMES) console.log('    turned and back in ' + (Date.now() - t0) + ' ms');
   return errors;
 });
 
