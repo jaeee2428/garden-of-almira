@@ -2,6 +2,12 @@
 
 What a player (or the person keeping the game running) will notice. Newest first.
 
+## 2026-12-30
+- **Nightly: a watch for tests that only pass sometimes.** The quick tests run once more with no second try, on a machine made four times slower. A test that quietly waits a fixed number of seconds now fails there, where it is expected, instead of failing a push at random.
+- The animal test no longer depends on where the dog and the cow happen to stand, or on how fast the machine is: it pushes until you stop getting nearer and then measures how deep inside the body you are.
+- The performance recorder marks a run that recorded fewer than 20 frames, so a device that stalls is visible in the results instead of quietly giving a wrong average.
+- The first trial runs of both test tools are in [docs/testing/2026-12-30](docs/testing/2026-12-30/).
+
 ## 2026-12-29
 - **Test page** (`/test`): an asset test that shows every plant, person, animal, building, object and sound one at a time, and a performance test that records the average frames per second and the 95% floor on any device.
 - **Full detail is much lighter:** about half the triangles (18.9 to 9.6 million in the test view) for the same picture, and 14 to 19% fewer at the other levels. The leaves of the mango trees and the bamboo are simpler, and triangles that covered nothing are gone from every plant.

@@ -1,4 +1,5 @@
-# Every night (and by hand from the Actions tab): every story chapter, the performance budget, and a look at the live site.
+# Every night (and by hand from the Actions tab): every story chapter, the performance budget, a look at the live site,
+# and a watch for tests that only pass sometimes.
 name: Nightly
 
 on:
@@ -27,6 +28,25 @@ jobs:
       - run: npm run perf
         env:
           CHROME_PATH: /usr/bin/google-chrome
+
+  flaky:
+    name: No test depends on how fast the machine is
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # No second try, and the machine made four times slower. A test that needs the retry, or that quietly waits a fixed
+      # number of seconds, fails here - where it is expected - instead of failing a push at random and sending a false alarm.
+      - run: npm run test:game
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+          RETRY: '0'
+          SLOW: '4'
 
   live:
     name: Live site is up and playable

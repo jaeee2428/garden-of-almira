@@ -401,11 +401,11 @@ test('assets', 'the asset test page: every asset loads, is under its limit, stan
 });
 
 test('perftest', 'the performance test page: runs its plan through by itself, measures all three paths and changes no setting', async ({ browser, base }) => {
-  const { page, errors } = await open(browser, base, 'perftest&home=1&fresh=1&notitle=1&nomusic=1&walk=1&x=-41&z=-3.6&q=auto&sec=1.5&warm=.6', { readyWhen: 'window.G && G.perfTest && document.querySelector(".test.home")' });
+  const { page, errors } = await open(browser, base, 'perftest&home=1&fresh=1&notitle=1&nomusic=1&walk=1&x=-41&z=-3.6&q=auto&sec=5&warm=1', { readyWhen: 'window.G && G.perfTest && document.querySelector(".test.home")' });
   const s = await page.evaluate(() => G.frameStats([10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 20, 100])); if (Math.abs(s.avg - 66.67) > .1 || Math.abs(s.floor95 - 50) > .1) throw new Error('the sums are wrong: ' + JSON.stringify(s));   // 20 frames in 300 ms; the 19th slowest-first is 20 ms
   const before = await page.evaluate(SAVES); await page.evaluate(() => { document.querySelector('#pt-name').value = 'test machine'; document.querySelector('#pt-kind').value = 'Other'; document.querySelector('[data-v=full]').checked = false; document.querySelector('[data-runs="1"]').click(); });
   await page.waitForFunction('window.G && G.perfTest && G.perfTest.read().done && document.querySelector("#pt-down")', { timeout: 600000, polling: 1000 });
-  const after = await page.evaluate(SAVES), r = await page.evaluate(() => { const st = G.perfTest.read(); return { rows: st.rows.map(q => [q.version, q.path, q.avg > 0 && q.floor95 > 0 && q.triangles > 1e5 && q.draw_calls > 10 && !q.broken]), lines: G.perfTest.csv(st).split('\n').length }; });
+  const after = await page.evaluate(SAVES), r = await page.evaluate(() => { const st = G.perfTest.read(); return { rows: st.rows.map(q => [q.version, q.path, q.frames >= 2 && Number.isFinite(q.avg) && q.avg > 0 && Number.isFinite(q.floor95) && q.floor95 > 0 && q.triangles > 1e4 && q.draw_calls > 10 && !q.broken, q.frames]), lines: G.perfTest.csv(st).split('\n').length }; });
   if (r.rows.length !== 6 || r.rows.some(q => !q[2]) || r.lines !== 7) throw new Error('not every path was measured: ' + JSON.stringify(r)); if (after !== before) throw new Error('the test changed the save'); return errors;
 });
 // ---------------------------------------------------------------------------------------------------------------

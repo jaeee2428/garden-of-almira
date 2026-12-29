@@ -48,4 +48,6 @@ Three recorded camera paths, 60 seconds each: *Walk to the house*, *Close to the
 - `load_s` is the time to open the garden. After the first run the files are already saved in the browser, so test loading on a 10 Mbps connection separately, in a private window.
 - On phones, *Full detail* starts unticked, because it can run out of memory and close the page.
 
+Finished runs are kept in [`docs/testing/<date>/`](../testing/). 
+
 `npm run test:game -- assets perftest` runs both tools on GitHub's machines, with short paths. Those machines have no graphics card, so their frame rates mean nothing. Only the results from real devices go in the paper.
