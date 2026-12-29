@@ -206,5 +206,8 @@ G.systems.add('animals', (t, dt) => { dt = G.faunaKit.dt(dt); for (const a of G.
 const _ax = new V3(), _inv = new B.Matrix(), _q = new B.Quaternion();
 const turnUp = (n, ang, a) => { if (!n || !n.rotationQuaternion || !n.parent || Math.abs(ang) < 1e-3) return; n.parent.computeWorldMatrix(true); n.parent.getWorldMatrix().invertToRef(_inv);
   a.holder.getWorldMatrix(); V3.TransformNormalToRef(V3.Up(), a.holder.getWorldMatrix(), _ax); V3.TransformNormalToRef(_ax, _inv, _ax); _ax.normalize(); B.Quaternion.RotationAxisToRef(_ax, ang, _q); _q.multiplyToRef(n.rotationQuaternion, n.rotationQuaternion); };
-scene.onAfterAnimationsObservable.add(() => { for (const a of G.animals) { if (!a.holder.isEnabled() || Math.abs(a.look) < .01) continue; a.holder.computeWorldMatrix(true); turnUp(a.neck, a.look * .45, a); turnUp(a.head, a.look * .55, a); } });
+scene.onAfterAnimationsObservable.add(() => { const dt = scene.getEngine().getDeltaTime() / 1000; for (const a of G.animals) { if (!a.holder.isEnabled()) continue;
+  if (Math.abs(a.look) >= .01) { a.holder.computeWorldMatrix(true); turnUp(a.neck, a.look * .45, a); turnUp(a.head, a.look * .55, a); }
+  // passing from one clip to another (or round the end of one), a hoof or the tip of the tail could snap across in a single frame: no joint may (avatar/actions.js)
+  if (!a.calm && G.actions) a.calm = G.actions.calmer(a.holder.getChildTransformNodes(false).filter(n => n.rotationQuaternion && !n.getTotalVertices && !/_end$|^PoleTarget/.test(n.name)), { rate: 70, top: 18 }); if (a.calm) a.calm(dt); } });
 })();
