@@ -24,7 +24,7 @@ function progress(data) {
 
 let user = null, lastSent = null, timer = null;
 async function push(keepalive) {
-  if (!user) return;
+  if (!user || /[?&](perftest|assets)\b/.test(location.search)) return;     // a test page never writes to the account
   const data = local(), body = JSON.stringify({ data, savedAt: Date.now() });
   if (body.slice(0, body.lastIndexOf(',"savedAt"')) === lastSent) return;   // nothing new
   try {

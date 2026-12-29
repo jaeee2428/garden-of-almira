@@ -17,13 +17,14 @@ edit  ->  look at it locally  ->  npm run verify  ->  commit (signed, the pre-co
 | Game tests | `npm run test:game` (`--full` for every chapter) | the real game in headless Chrome: boot, chapters, animals, menu, bodies, faces, physics, the chooser, phones, landscape, joint limits |
 | Performance | `npm run perf` | triangles, visible meshes, shadow casters and download size against `tests/perf-budget.json`, for the phone and each quality level |
 | All of it | `npm run verify` | the four above |
+| Asset and performance tests for the paper | the page `/test` ([TESTING.md](TESTING.md)) | every asset one by one; average fps and the 95% floor on a real device |
 | Like a slow machine | `SLOW=4 node tests/e2e/run.mjs limits animals` | the same tests with the processor four times slower, to make sure a test waits on the game and not on the clock |
 | Manuscript | `npm run manuscript` | rewrites `docs/knowledge/manuscript/` from the game's own lines |
 
 ## Automatic checks
 
 - **Before each commit** (`scripts/hooks/pre-commit`, turn on once with `npm run hooks`): fast checks, manuscript, lint, server tests. Refuses to commit `.dev.vars` or `.env`.
-- **Checks** (`.github/workflows/ci.yml`, every push and pull request): code, the game in Chrome (quick set), the performance budget, a secret scan of the whole history, a Cloudflare build without deploying.
+- **Checks** (`.github/workflows/ci.yml`, every push and pull request): code, the game in Chrome (quick set), the performance budget, a secret scan of the whole history, a Cloudflare build without deploying. A game test that fails is tried once more on a fresh page; a pass on the second try shows as ⚠ in the summary. A real fault fails twice.
 - **Nightly** (`.github/workflows/nightly.yml`, 02:17 Philippine time, or by hand: Actions > Nightly > Run workflow): every chapter and the performance budget, then the **live** site opened on a computer and on an upright phone, with screenshots kept as an artifact.
 
 ## Assets

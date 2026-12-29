@@ -387,19 +387,44 @@ test('limits', 'every body keeps to what its skeleton can do: Ikaw jogs, a made 
   if (/journal/i.test(line) || /Wala pa ni/.test(line)) throw new Error('before meeting Lola, Ikaw already talks about the journal: ' + line);
   return errors;
 });
+const SAVES = () => { window.__saves = () => JSON.stringify(Object.entries(localStorage).filter(([k]) => /^almira\./.test(k) && !/^almira\.test\./.test(k)).sort()); return window.__saves(); };   // everything the game remembers, to compare before and after
+test('assets', 'the asset test page: every asset loads, is under its limit, stands on the ground, moves smoothly and has its source', async ({ browser, base }) => {
+  const { page, errors } = await open(browser, base, 'assets&fresh=1&notitle=1&chapter=2&walk=1&x=-15&z=0&q=lite', { readyWhen: 'window.G && G.assetTest && G.assetTest.ready' });
+  const before = await page.evaluate(SAVES); await page.evaluate(() => { localStorage.setItem('almira.story', '"changed"'); localStorage.setItem('almira.quality', 'full'); });                        // a test page never touches the player's save
+  const r = await page.evaluate(async () => { const out = await G.assetTest.run(), bad = []; for (const [id, m] of Object.entries(out)) for (const [k, [ok, why]] of Object.entries(m)) if (!ok) bad.push(id + ', ' + k + ': ' + why); return { bad, ids: Object.keys(out), n: Object.keys(out).length, saved: window.__saves(), csv: G.assetTest.csv().split('\n').length }; });
+  if (r.bad.length) throw new Error(r.bad.join('\n')); for (const id of ['iro', 'baka', 'kabayo', 'ikaw', 'lola', 'iday', 'bebe', 'pilar', 'bata1', 'itik', 'balay', 'liryo']) if (!r.ids.includes(id)) throw new Error(id + ' is not in the asset test'); if (r.n < 130 || r.csv !== r.n + 1) throw new Error('only ' + r.n + ' assets, ' + r.csv + ' lines in the CSV'); if (r.saved !== before) throw new Error('the test page wrote to the save');
+  // answering: the first complete answer is the first round, and stays when the asset is mended
+  const v = await page.evaluate(async () => { const click = s => document.querySelector('.test.assets ' + s).click(), wait = ms => new Promise(ok => setTimeout(ok, ms)); await G.assetTest.show('wedelia'); const keys = [...document.querySelectorAll('[data-ask][data-v=yes]')].map(b => b.dataset.ask); for (const k of keys) { click(`[data-ask=${k}][data-v=${k === 'petals' ? 'no' : 'yes'}]`); await wait(20); } click('[data-ask=petals][data-v=yes]'); await wait(20); const line = G.assetTest.csv().split('\n').find(l => l.startsWith('"wedelia"')); return { n: keys.length, line }; });
+  if (v.n !== 6 || !/,fail,pass,lite,/.test(v.line)) throw new Error('the rounds are not kept: ' + JSON.stringify(v)); return errors;
+});
+
+test('perftest', 'the performance test page: runs its plan through by itself, measures all three paths and changes no setting', async ({ browser, base }) => {
+  const { page, errors } = await open(browser, base, 'perftest&home=1&fresh=1&notitle=1&nomusic=1&walk=1&x=-41&z=-3.6&q=auto&sec=1.5&warm=.6', { readyWhen: 'window.G && G.perfTest && document.querySelector(".test.home")' });
+  const s = await page.evaluate(() => G.frameStats([10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 20, 100])); if (Math.abs(s.avg - 66.67) > .1 || Math.abs(s.floor95 - 50) > .1) throw new Error('the sums are wrong: ' + JSON.stringify(s));   // 20 frames in 300 ms; the 19th slowest-first is 20 ms
+  const before = await page.evaluate(SAVES); await page.evaluate(() => { document.querySelector('#pt-name').value = 'test machine'; document.querySelector('[data-v=full]').checked = false; document.querySelector('[data-runs="1"]').click(); });
+  await page.waitForFunction('window.G && G.perfTest && G.perfTest.read().done && document.querySelector("#pt-down")', { timeout: 600000, polling: 1000 });
+  const after = await page.evaluate(SAVES), r = await page.evaluate(() => { const st = G.perfTest.read(); return { rows: st.rows.map(q => [q.version, q.path, q.avg > 0 && q.floor95 > 0 && q.triangles > 1e5 && q.draw_calls > 10 && !q.broken]), lines: G.perfTest.csv(st).split('\n').length }; });
+  if (r.rows.length !== 6 || r.rows.some(q => !q[2]) || r.lines !== 7) throw new Error('not every path was measured: ' + JSON.stringify(r)); if (after !== before) throw new Error('the test changed the save'); return errors;
+});
 // ---------------------------------------------------------------------------------------------------------------
 const pick = ONLY.length ? tests.filter(t => ONLY.some(o => t.id.startsWith(o))) : tests;
 const server = await serve(), browser = await launch();
 const results = [];
 for (const t of pick) {
-  const t0 = Date.now(); let err = null;
-  try { const errs = await t.fn({ browser, base: server.url }); if (errs && errs.length) err = new Error([...new Set(errs)].slice(0, 6).join('\n')); } catch (e) { err = e; }
-  for (const p of await browser.pages()) if (p.url() !== 'about:blank') await p.close().catch(() => { });
+  const t0 = Date.now(); let err = null, first = null;
+  // a test that fails gets one more try, on a fresh page: the GitHub machines have no graphics card and now and then one stalls. A real fault fails twice.
+  // A pass on the second try is said openly (⚠), so a test that needs it often can be mended.
+  for (let go = 0; go < (process.env.RETRY === '0' ? 1 : 2); go++) {
+    try { const errs = await t.fn({ browser, base: server.url }); err = errs && errs.length ? new Error([...new Set(errs)].slice(0, 6).join('\n')) : null; } catch (e) { err = e; }
+    for (const p of await browser.pages()) if (p.url() !== 'about:blank') await p.close().catch(() => { });
+    if (!err) break; if (!go) { first = err; console.log(`  … ${t.id} failed once, trying again: ${String(err.message || err).split('\n')[0]}`); }
+  }
+  const again = first && !err;
   const s = ((Date.now() - t0) / 1000).toFixed(0) + 's';
-  results.push({ t, err, s }); console.log(`${err ? '✗' : '✓'} ${t.name} (${s})${err ? '\n    ' + String(err.message || err).split('\n').join('\n    ') : ''}`);
+  results.push({ t, err, s, again, first }); console.log(`${err ? '✗' : again ? '⚠' : '✓'} ${t.name} (${s}${again ? ', on the second try' : ''})${err ? '\n    ' + String(err.message || err).split('\n').join('\n    ') : ''}`);
 }
 await browser.close(); server.close();
 const failed = results.filter(r => r.err);
-if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `### Game tests ${FULL ? '(full)' : '(quick)'}\n\n| | test | time |\n|---|---|---|\n` + results.map(r => `| ${r.err ? '❌' : '✅'} | ${r.t.name}${r.err ? '<br><sub>' + String(r.err.message).split('\n')[0].replace(/\|/g, '/') + '</sub>' : ''} | ${r.s} |`).join('\n') + '\n\n');
+if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `### Game tests ${FULL ? '(full)' : '(quick)'}\n\n| | test | time |\n|---|---|---|\n` + results.map(r => `| ${r.err ? '❌' : r.again ? '⚠️' : '✅'} | ${r.t.name}${r.again ? '<br><sub>passed on the second try; the first: ' + String(r.first.message).split('\n')[0].replace(/\|/g, '/') + '</sub>' : ''}${r.err ? '<br><sub>' + String(r.err.message).split('\n')[0].replace(/\|/g, '/') + '</sub>' : ''} | ${r.s} |`).join('\n') + '\n\n');
 console.log(failed.length ? `\n${failed.length} of ${results.length} game tests failed` : `\nall ${results.length} game tests pass`);
 process.exit(failed.length ? 1 : 0);

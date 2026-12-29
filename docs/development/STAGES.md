@@ -54,11 +54,16 @@ The order things were made in, and what each stage was for. Details of every cha
 - The rose as the story's secret; Nang Pilar, the mananambal, and her remedy game; the Flores de Mayo children; tales as karilyo shadow plays; side pages offered by the neighbours.
 - A calmer journal; Lola's hands and her cup at breakfast; the running stretch fixed; phones sharper and older iPhones started (earlier that day).
 
+## Stage 8 · Testing for the paper (29 December 2026)
+
+- An asset test page and a performance recorder (`/test`, [how to use them](../workflows/TESTING.md)), matching the tests in Chapter 3 of the proposal.
+- The first run of the asset test found and mended: floating wedelia flowers, an orchid stem apart from its leaves, candle tops lit from the wrong side, a stiff shoulder towel, far versions that did not match the full plant, and leaves with far too many triangles.
+
 ## What is next
 
+- The asset test answered by eye for all assets, and the performance test on a low-end laptop, a mid-range laptop and a phone.
 - A native Cebuano speaker checks the manuscript (`../knowledge/manuscript/manuscript-check.csv`).
 - The eight flowers the book does not have: keep our short verses, or ask Ma'am Alburo for more poems.
 - The copy's title page: confirm the edition (running head *Sinug-ang: Bag-ong haon*) before citing it in the thesis.
 - The healing-plant knowledge checked with elders and healers.
-- Tests on real phones (the frame rate panel: tap the fps number, then Copy).
 - The study itself: playtests with Cebuano students, the usability scale and the learning measures from the proposal.

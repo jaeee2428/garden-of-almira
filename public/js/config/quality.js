@@ -41,6 +41,7 @@ function guess(gpu) {
 
 const params = new URLSearchParams(location.search);
 let level = parse(params.get('q')), source = 'url', gpu = gpuName();
+if (params.get('q') === 'auto') { level = guess(gpu); source = 'auto'; }                 // ?q=auto : what a first visit gets, whatever this browser remembers (dev/perf-test.js)
 if (level < 0) { level = parse(ls('almira.quality')); source = 'chosen'; }
 if (level < 0) { const a = parse(ls('almira.quality.auto')), g = guess(gpu); level = a >= 0 ? Math.min(a, g) : g; source = 'auto'; }
 window.GARDEN_QUALITY = Object.assign({ level, name: NAMES[level], source, gpu, phone: mobile }, QC.levels[level], mobile && level === 0 ? QC.phone : null);

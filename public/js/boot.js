@@ -35,10 +35,11 @@ const MODULES = [
 if (STORY) { const only = /[?&]storymods=([^&]*)/.exec(location.search); let sm = ['story/book', 'story/story-data', 'story/story-words', 'story/story-poems', 'story/apothecary-kb', 'story/apothecary', 'story/ink', 'story/ink-page', 'story/karilyo', 'story/cine', 'story/lola', 'story/people', 'story/people-body', 'story/ikaw-story', 'story/house-story', 'story/house-interior', 'story/memories', 'story/story'];   // &storymods=a,b (dev): load only these story modules
   if (only) sm = sm.filter(m => only[1].split(',').includes(m.split('/')[1])); MODULES.push(...sm); const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/css/story.css'; document.head.appendChild(l); }
 { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/css/ui.css'; document.head.appendChild(l); }   // the look of every screen: always last, after story.css
+if (/[?&](perftest|assets)\b/.test(location.search)) { MODULES.unshift('dev/test-guard'); MODULES.push(/[?&]assets\b/.test(location.search) ? 'dev/asset-list' : 'dev/perf-test'); if (/[?&]assets\b/.test(location.search)) MODULES.push('dev/asset-test'); }   // the two test pages (/test)
 if (/[?&]validate=/.test(location.search)) MODULES.push('dev/validate');                  // ?validate=1 : model + UI checks (dev/validate.js, scripts/mac/validate.sh)
 const t = window.__t = window.__t || [];
 // logged in with MANGOs? bring that account's save down first (cloud-save.js; at most ~2 s, nothing for guests)
-const ready = window.AlmiraCloud && !/[?&](fresh|chapter|validate)=?/.test(location.search) ? window.AlmiraCloud.pull() : Promise.resolve();
+const ready = window.AlmiraCloud && !/[?&](fresh|chapter|validate|perftest|assets)=?/.test(location.search) ? window.AlmiraCloud.pull() : Promise.resolve();
 ready.then(() => { for (const m of MODULES) {
   const s = document.createElement('script'); s.src = m.startsWith('flowers/') ? `/${m}.js` : `/js/${m}.js`; s.async = false;
   s.onload = () => t.push([m, Math.round(performance.now())]);

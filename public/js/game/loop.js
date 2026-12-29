@@ -43,7 +43,10 @@ G.setReach = (i, keep) => { if (!STEPS) return; G.reach = clamp(i, 0, STEPS.leng
   G.updateCover(); G.updateTrees(); lowCount = highCount = 0; still = 0; if (keep) try { localStorage.setItem('almira.reach', G.reach); } catch (e) { } };
 if (STEPS) { let v = parseInt(params.get('reach') ?? '', 10); if (Number.isNaN(v)) { v = 1; try { const k = parseInt(localStorage.getItem('almira.reach'), 10); if (k >= 0) v = k; } catch (e) { } } G.setReach(v); }
 G.systems.add('holdStill', () => { G.holdStill(); G.systems.set('holdStill', { enabled: false }); }, { order: 98, every: 90 });
+const FIXED = params.get('fixed');                                      // ?fixed=max|min : the picture stays at its sharpest or softest and nothing adapts (dev/perf-test.js)
+if (FIXED) setRatio(FIXED === 'min' ? G.minRatio : G.maxRatio);
 function perfStep(dt, frame) {
+  if (FIXED) return;
   fpsT += dt; if (fpsT <= 2 || frame <= 120 || document.hidden) return; const f = engine.getFps(), base = G.baseScale * G.QUAL.scale;
   // too slow for ~10 s (and the player didn't pick this level themselves): switch off the costly effects now, start lighter next time
   if (!stepped && G.QL.source === 'auto' && G.qLevel > 0) {

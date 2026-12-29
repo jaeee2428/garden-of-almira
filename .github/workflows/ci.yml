@@ -10,7 +10,7 @@ on:
 
 concurrency:
   group: checks-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}   # on main every run finishes, so a quick second push does not send a "cancelled" notice
 
 permissions:
   contents: read

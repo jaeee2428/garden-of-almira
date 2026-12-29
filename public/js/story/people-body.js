@@ -61,9 +61,22 @@ function hands(mesh) {
   const mm = mesh.morphTargetManager || (mesh.morphTargetManager = new B.MorphTargetManager(scene)); out.target = {};
   for (const sd in grips) { const tg = new B.MorphTarget('grip' + sd, 0, scene); tg.setPositions(grips[sd]); tg.setNormals(normalsOf(grips[sd])); mm.addTarget(tg); out.target[sd] = tg; } return out;
 }
+/* Nang Iday's towel: the file hangs it on one stiff bone, so when she leaned to work it stood out behind her like a board.
+   Each of its points is laid on the dress under it (the thickness of a cloth away) and moves with that part of the dress. */
+function drape(meshes) {
+  const by = n => meshes.find(m => m.material && m.getTotalVertices && m.getTotalVertices() && new RegExp(n).test(m.material.name)), tw = by('Towel'), dress = by('Dress'); if (!tw || !dress) return;
+  const P = Float32Array.from(tw.getVerticesData('position')), D = dress.getVerticesData('position'), N = dress.getVerticesData('normal'), I = dress.getVerticesData('matricesIndices'), W = dress.getVerticesData('matricesWeights'); if (!N || !I || !W) return;
+  const ji = Float32Array.from(tw.getVerticesData('matricesIndices')), jw = Float32Array.from(tw.getVerticesData('matricesWeights')); let size = 0; for (let j = 0; j < 3; j++) { let lo = 1e9, hi = -1e9; for (let i = j; i < P.length; i += 3) { lo = Math.min(lo, P[i]); hi = Math.max(hi, P[i]); } size = Math.max(size, hi - lo); }
+  const thick = size / .277 * .02;                                                             // the towel is 27.7 cm long as made: that gives the file's own scale
+  for (let i = 0; i < P.length; i += 3) { P[i] *= .82; const near = [];                                                             // a little nearer the neck, clear of the sleeve
+    for (let k = 0; k < D.length; k += 3) { const d = (P[i] - D[k]) ** 2 + (P[i + 1] - D[k + 1]) ** 2 + (P[i + 2] - D[k + 2]) ** 2; if (near.length < 5 || d < near[4][0]) { near.push([d, k]); near.sort((a, c) => a[0] - c[0]); if (near.length > 5) near.pop(); } }
+    const b = near[0][1], n = [0, 0, 0]; let deep = 0, all = 0; for (const [d, k] of near) { const w = 1 / (d + thick * thick); all += w; for (let j = 0; j < 3; j++) n[j] += w * N[k + j]; deep += w * ((P[i] - D[k]) * N[k] + (P[i + 1] - D[k + 1]) * N[k + 1] + (P[i + 2] - D[k + 2]) * N[k + 2]); }
+    const l = Math.hypot(...n) || 1, off = thick - deep / all; for (let j = 0; j < 3; j++) P[i + j] += n[j] / l * off; for (let j = 0; j < 4; j++) { ji[i / 3 * 4 + j] = I[b / 3 * 4 + j]; jw[i / 3 * 4 + j] = W[b / 3 * 4 + j]; } }
+  const nr = []; B.VertexData.ComputeNormals(P, tw.getIndices(), nr); tw.setVerticesData('position', P); tw.setVerticesData('normal', nr); tw.setVerticesData('matricesIndices', ji); tw.setVerticesData('matricesWeights', jw);
+}
 /* one person: { file, colours, parent (their root), size (scale inside it), y, hide (the figure's meshes), clips, act(rig, t, dt) } */
 async function wear(o) {
-  const res = await B.SceneLoader.ImportMeshAsync(null, '/assets/people/', o.file + '.glb', scene), top = res.meshes[0];
+  const res = await B.SceneLoader.ImportMeshAsync(null, '/assets/people/', o.file + '.glb', scene), top = res.meshes[0]; if (o.file === 'iday') drape(res.meshes);
   const holder = new B.TransformNode('body_' + o.file, scene); holder.parent = o.parent; top.parent = holder; holder.setEnabled(false);
   holder.scaling.setAll(o.size); holder.position.set(0, o.y || 0, o.z || 0);
   res.meshes.slice().forEach(m => { if (!m.getTotalVertices || !m.getTotalVertices() || !m.material) return; if (m.material.name === 'Hair' && o.face.style) { m.dispose(); res.meshes.splice(res.meshes.indexOf(m), 1); return; } const side = m.material.sideOrientation, mt = mat(m.material.name, o.colours[m.material.name] || '#ff00ff'); if (side !== undefined && side !== null) mt.sideOrientation = side; m.material = mt; m.isPickable = false; m.receiveShadows = true; G.cast(m); m.alwaysSelectAsActiveMesh = false;

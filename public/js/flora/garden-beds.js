@@ -172,9 +172,10 @@ G.TIERS = G.CONFIG.lodTiers;
 G.QUAL = G.TIERS[G.QL.level];
 // every plant kind is built three times (full, medium, far) and drawn by distance
 kinds.forEach((k, ki) => {
-  const g = groups[ki]; if (!g.list.length) return; g.lod = [];
+  const g = groups[ki]; if (!g.list.length) return; g.lod = []; const built = [];
   for (let l = 0; l < 3; l++) {
     G.setLOD(G.QL.lowPoly ? Math.max(l, 1) : l); const mbs = k.build(100 + ki * 7), meshes = mbs.map((mb, mi) => { const m = mb.build(k.sp + k.v + mi + 'L' + l, G.mats.shrub); m.alwaysSelectAsActiveMesh = true; if (k.sp === 'dama' && mi === 1) m.material = G.damaMat; return m; });
+    built.push(meshes); if (l === 2) G.matchLOD(built);
     if (G.params.has('perf')) console.log('LODTRI ' + k.sp + k.v + ' L' + l + ' n=' + g.list.length + ' tris/plant=' + Math.round(meshes.reduce((a, m) => a + m.getTotalIndices() / 3, 0)));
     const buf = new Float32Array(g.list.length * 16); meshes.forEach(m => { m.thinInstanceSetBuffer('matrix', buf, 16, false); m.isVisible = false; }); g.lod.push({ meshes, buf, n: 0 });
   }
@@ -240,8 +241,8 @@ G.sparseTwin = (m, arr) => {
 /* ---------- bougainvillea & kadena de amor on the entrance arch ---------- */
 (function archVines() {
   const a = G.arch, r = rng(21), cols = [G.geo.BOUGAIN.magenta, G.geo.BOUGAIN.magenta, G.geo.BOUGAIN.orange, G.geo.BOUGAIN.white];
-  const clusters = cols.map((c, i) => { const m = new MB(); geo.bougainBract(m, basis(new V3(0, 0, 1), V3.Up(), V3.Zero(), 0, 1.6), c, rng(i + 30)); return m.build('cl' + i, G.mats.vine); });
-  const leafM = (() => { const m = new MB(); geo.leaf(m, .09, .06, basis(new V3(0, 0, 1), V3.Up(), V3.Zero()), rgb('#2b6a30'), rgb('#59a042'), { nu: 4, nv: 2, base: .6, sharp: .6, fold: .3 }); return m.build('bl', G.mats.vine); })();
+  G.setLOD(1); const clusters = cols.map((c, i) => { const m = new MB(); geo.bougainBract(m, basis(new V3(0, 0, 1), V3.Up(), V3.Zero(), 0, 1.6), c, rng(i + 30)); return m.build('cl' + i, G.mats.vine); });
+  const leafM = (() => { const m = new MB(); geo.leaf(m, .09, .06, basis(new V3(0, 0, 1), V3.Up(), V3.Zero()), rgb('#2b6a30'), rgb('#59a042'), { nu: 4, nv: 2, base: .6, sharp: .6, fold: .3 }); return m.build('bl', G.mats.vine); })(); G.setLOD(0);
   const buf = clusters.map(() => []), lb = [], tmp = new B.Matrix(), vines = new MB();
   for (let k = 0; k < 4; k++) { const off = (k % 2 ? 1 : -1) * .06, pts = a.curve.map((p, i) => new V3(p.x + off + Math.sin(i * 1.3 + k) * .08, p.y + Math.sin(i * .9 + k * 2) * .1, p.z + Math.cos(i * 1.1 + k) * .08)); vines.tube(pts, [.018, .012], 5, () => rgb('#5a4a30')); }
   const down = [[-1.75, 0], [1.75, 0]]; for (const [dz] of down) { const pts = []; for (let i = 0; i <= 10; i++) pts.push(new V3(a.ax + Math.sin(i + dz) * .1, a.ay + 2.3 * (1 - i / 10), a.az + dz + Math.cos(i) * .1)); vines.tube(pts, .02, 5, () => rgb('#5a4a30')); }
@@ -259,7 +260,7 @@ G.sparseTwin = (m, arr) => {
 const trees = [];
 (function bigTrees() {
   if (NO.includes('trees')) { G.trees = []; return; }
-  const buildLODs = (fn) => [0, 1, 2].map(l => { G.setLOD(l); const r = fn(); return r; }), done = () => G.setLOD(0);
+  const buildLODs = (fn) => { const L = [0, 1, 2].map(l => { G.setLOD(l); return fn(); }); G.matchLOD(L.map(m => [].concat(m))); return L; }, done = () => G.setLOD(0);
   const addTree = (x, z, levels, th, sway) => { levels.forEach((ms, i) => ms.forEach(m => { m.setEnabled(false); if (m.isInstance === undefined) { } G.cast(m.sourceMesh || m); })); trees.push({ x, z, levels, t: th, cur: -1, sway, ph: rand() * 6.28 }); };
   const place = (x, z, seed) => { const y = hFn(x, z); const lv = buildLODs(() => geo.ilangIlang(seed).map((mb, i) => { const m = mb.build('ilang' + seed + i, G.mats.tree); m.position.set(x, y, z); m.receiveShadows = false; return m; })); done(); addTree(x, z, lv, [24, 60, 150], false); G.obstacles.push({ x, z, r: .55 }); G.hot.push({ pos: new V3(x, y + 4.4, z), r: 2.6, kind: 'plant', sp: 'ilangilang' }); };
   place(T.x, T.z, 11); place(T.x - 15, T.z + 12, 12); place(18, -8, 13);

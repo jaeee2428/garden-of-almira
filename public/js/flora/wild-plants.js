@@ -63,7 +63,7 @@ function wedelia(seed) {
   for (let k = 0; k < 7; k++) { const yaw = k / 7 * 6.283 + Rr(-.3, .3, r), len = Rr(.3, .5, r), pts = [ORG, new V3(Math.sin(yaw) * len * .5, .04, Math.cos(yaw) * len * .5), new V3(Math.sin(yaw) * len, .06, Math.cos(yaw) * len)];
     mb.tube(pts, [.004, .002], 3, () => rgb('#5a7a34'));
     for (let l = 0; l < 6; l++) { const t = .15 + l * .14, p = ptAt(pts, t), d = tanAt(pts, t), s = sideDir(d, 1.57 + (l % 2) * 3.14); leaf(mb, .05, .028, basis(s.add(new V3(0, .25, 0)), UP, p, 0), rgb('#2a6a2a'), rgb('#5a9a3a'), { ser: .15, base: .5, sharp: .55, fold: .2, curl: .05 }); }
-    if (k % 2 === 0) { const p = pts[2].add(new V3(0, .035, 0)); for (let q = 0; q < 8; q++) petal(mb, .02, .008, pm(dirOn(1.38, q * .785), AX, p).multiply(basis(UP, new V3(1, 0, 0), ORG)), [rgb('#ffcc22'), rgb('#ffd83a'), rgb('#ffe05a')], { cup: .1, nu: 2, nv: 2, throat: .1, veins: 0 }); puff(mb, p.add(new V3(0, .004, 0)), .008, rgb('#e8a010'), 5); } }
+    if (k % 2 === 0) { const p = pts[2].add(new V3(0, .035, 0)); mb.tube([pts[2], p], [.002, .002], 3, () => rgb('#5a7a34')); for (let q = 0; q < 8; q++) petal(mb, .02, .008, pm(dirOn(1.38, q * .785), AX, ORG).multiply(basis(UP, new V3(1, 0, 0), p)), [rgb('#ffcc22'), rgb('#ffd83a'), rgb('#ffe05a')], { cup: .1, nu: 2, nv: 2, throat: .1, veins: 0 }); puff(mb, p.add(new V3(0, .004, 0)), .008, rgb('#e8a010'), 5); } }
   return [mb];
 }
 const COS = [['#ff4f9c', '#ffa0cc'], ['#ff8a1f', '#ffc060'], ['#ffffff', '#ffd6ec']];
@@ -124,7 +124,7 @@ function portulaca(seed, pal) {                                                 
   const r = rng(seed), mb = new MB(), c = PORT[pal % 4];
   for (let k = 0; k < 9; k++) { const yaw = k / 9 * 6.283 + Rr(-.3, .3, r), len = Rr(.1, .22, r), pts = [ORG, new V3(Math.sin(yaw) * len * .5, .02, Math.cos(yaw) * len * .5), new V3(Math.sin(yaw) * len, .035, Math.cos(yaw) * len)]; mb.tube(pts, [.0035, .0025], 3, () => rgb('#b0506a'));
     for (let l = 0; l < 5; l++) { const p = ptAt(pts, .2 + l * .17), d = tanAt(pts, .2 + l * .17); leaf(mb, .03, .011, basis(sideDir(d, l * 2.2 + k).add(new V3(0, .5, 0)), UP, p, 0), rgb('#3a8a3a'), rgb('#7acb5a'), { nu: 3, nv: 2, fold: 0, curl: .05, base: .6, sharp: .5 }); }
-    if (k % 2 === 0) { const e = pts[2].add(new V3(0, .02, 0)); for (let q = 0; q < 5; q++) petal(mb, .022, .02, pm(dirOn(1.2, q * 1.257), AX, ORG).multiply(basis(UP, new V3(1, 0, 0), e)), [rgb(c[1]), rgb(c[0]), rgb(c[0])], { cup: .3, curl: .1, notch: .25, nu: 3, nv: 3, throat: .2, veins: .3 }); puff(mb, e.add(new V3(0, .004, 0)), .005, rgb('#f6c020'), 4); } }
+    if (k % 2 === 0) { const e = pts[2].add(new V3(0, .02, 0)); mb.tube([pts[2], e], [.0025, .0025], 3, () => rgb('#b0506a')); for (let q = 0; q < 5; q++) petal(mb, .022, .02, pm(dirOn(1.2, q * 1.257), AX, ORG).multiply(basis(UP, new V3(1, 0, 0), e)), [rgb(c[1]), rgb(c[0]), rgb(c[0])], { cup: .3, curl: .1, notch: .25, nu: 3, nv: 3, throat: .2, veins: .3 }); puff(mb, e.add(new V3(0, .004, 0)), .005, rgb('#f6c020'), 4); } }
   return [mb];
 }
 function dayflower(seed) {
@@ -145,7 +145,7 @@ function bidens(seed) {
   const r = rng(seed), mb = new MB();
   for (let k = 0; k < 5; k++) { const yaw = k / 5 * 6.283 + Rr(-.4, .4, r), h = Rr(.28, .5, r), pts = [ORG, new V3(Math.sin(yaw) * .04, h * .55, Math.cos(yaw) * .04), new V3(Math.sin(yaw) * .09, h, Math.cos(yaw) * .09)]; mb.tube(pts, [.0035, .002], 3, () => rgb('#6a8a4a'));
     for (let l = 0; l < 4; l++) { const p = ptAt(pts, .15 + l * .2), d = tanAt(pts, .15 + l * .2); for (let q = 0; q < 3; q++) leaf(mb, .035, .012, basis(d.scale(.3).add(sideDir(d, l * 2 + q * 1.1 + k)).normalize(), UP, p, 0), rgb('#2a6a2a'), rgb('#5aa04a'), { ser: .2, nu: 3, nv: 2, fold: .2, curl: .05, base: .6, sharp: .5 }); }
-    const e = pts[2], M0 = basis(new V3(Math.sin(yaw) * .3, 1, Math.cos(yaw) * .3), UP, e, Rr(0, 6, r), 1); for (let q = 0; q < 5; q++) petal(mb, .015, .008, pm(dirOn(1.4, q * 1.257), AX, ORG).multiply(M0), [rgb('#ffffff'), rgb('#ffffff'), rgb('#f4f0e8')], { cup: .1, nu: 2, nv: 2, throat: .1, veins: 0 }); puff(mb, e.add(new V3(0, .004, 0)), .006, rgb('#f0c020'), 5); }
+    const e = pts[2], M0 = basis(new V3(Math.sin(yaw) * .3, 1, Math.cos(yaw) * .3), UP, e, Rr(0, 6, r), 1); for (let q = 0; q < 5; q++) petal(mb, .02, .012, pm(dirOn(1.4, q * 1.257), AX, ORG).multiply(M0), [rgb('#ffffff'), rgb('#ffffff'), rgb('#f4f0e8')], { cup: .1, nu: 2, nv: 2, throat: .1, veins: 0 }); puff(mb, e.add(new V3(0, .004, 0)), .006, rgb('#f0c020'), 5); }
   return [mb];
 }
 function clover(seed) {

@@ -6,6 +6,9 @@
 const { B, V3, C3, M4, scene } = G; if (G.QL.low) G.LODV = 2;                                   // a phone: everything is built from its simplest shape
 /* ---------- MB: a tiny mesh builder so every petal/leaf/trunk is real geometry ---------- */
 const _t = new V3();
+// a petal's tip and a ball's poles are rows of points at one place: the triangles between them cover nothing, so they are left out (about a quarter of a flower's triangles)
+function solid(p, I) { const out = []; for (let k = 0; k < I.length; k += 3) { const a = I[k] * 3, b = I[k + 1] * 3, c = I[k + 2] * 3, ux = p[b] - p[a], uy = p[b + 1] - p[a + 1], uz = p[b + 2] - p[a + 2], vx = p[c] - p[a], vy = p[c + 1] - p[a + 1], vz = p[c + 2] - p[a + 2], x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx;
+  if (x * x + y * y + z * z > 1e-17) out.push(I[k], I[k + 1], I[k + 2]); } return out; }
 class MB {
   constructor() { this.p = []; this.i = []; this.c = []; this.uv = []; this.su = 1; this.sv = 1; }
   scaleUV(su, sv) { this.su = su; this.sv = sv; return this; }
@@ -40,7 +43,7 @@ class MB {
     }
     const w = sides + 1;
     for (let k = 0; k < N - 1; k++) for (let s = 0; s < sides; s++) { const a = base + k * w + s, b = a + 1, c = a + w, d = c + 1; this.i.push(a, c, b, b, c, d); }
-    if (capEnd) { const e = pts[N - 1]; if (M) { V3.TransformCoordinatesFromFloatsToRef(e.x, e.y, e.z, M, _t); this.p.push(_t.x, _t.y, _t.z); } else this.p.push(e.x, e.y, e.z); const cc = cfn(1, 0); this.c.push(cc[0], cc[1], cc[2], 1); this.uv.push(0, 1); const tip = this.n - 1, r0 = base + (N - 1) * w; for (let s = 0; s < sides; s++) this.i.push(r0 + s, r0 + s + 1, tip); }
+    if (capEnd) { const e = pts[N - 1]; if (M) { V3.TransformCoordinatesFromFloatsToRef(e.x, e.y, e.z, M, _t); this.p.push(_t.x, _t.y, _t.z); } else this.p.push(e.x, e.y, e.z); const cc = cfn(1, 0); this.c.push(cc[0], cc[1], cc[2], 1); this.uv.push(0, 1); const tip = this.n - 1, r0 = base + (N - 1) * w; for (let s = 0; s < sides; s++) this.i.push(r0 + s + 1, r0 + s, tip); }
     return this;
   }
   ellipsoid(cx, cy, cz, rx, ry, rz, nu, nv, cfn, M) {
@@ -48,12 +51,22 @@ class MB {
     return this.grid(nu, nv, (u, v) => { const th = u * Math.PI * 2, ph = v * Math.PI; return [cx + Math.cos(th) * Math.sin(ph) * rx, cy + Math.cos(ph) * ry, cz + Math.sin(th) * Math.sin(ph) * rz]; }, cfn, M);
   }
   build(name, material) {
-    const m = new B.Mesh(name, scene), vd = new B.VertexData(), n = [];
-    vd.positions = this.p; vd.indices = this.i; vd.colors = this.c; B.VertexData.ComputeNormals(this.p, this.i, n); vd.normals = n; if (this.uv.length / 2 === this.n) vd.uvs = this.uv; vd.applyToMesh(m);
+    const m = new B.Mesh(name, scene), vd = new B.VertexData(), n = [], i = /^av_/.test(name) ? this.i : solid(this.p, this.i);   // av_: the cloth and hair change shape as they move
+    vd.positions = this.p; vd.indices = i; vd.colors = this.c; B.VertexData.ComputeNormals(this.p, i, n); vd.normals = n; if (this.uv.length / 2 === this.n) vd.uvs = this.uv; vd.applyToMesh(m);
     m.material = material || G.vc; m.isPickable = false; return m;
   }
 }
 G.MB = MB; G.LODV = 0;
+/* The simpler versions of a plant are drawn from fewer branches and petals, so they came out a little shorter, narrower or paler than the
+   full one, and the plant jumped as you walked up to it. levels = [[meshes], [meshes], [meshes]], full first: the others take its height, width and brightness. */
+G.matchLOD = levels => {
+  const of = L => { let y0 = 1e9, y1 = -1e9, w = 0, area = 0, lum = 0; for (const m of L) { const p = m.getVerticesData('position'), c = m.getVerticesData('color'), I = m.getIndices(); for (let i = 0; i < p.length; i += 3) { y0 = Math.min(y0, p[i + 1]); y1 = Math.max(y1, p[i + 1]); w = Math.max(w, Math.abs(p[i]), Math.abs(p[i + 2])); }
+      for (let i = 0; i < I.length; i += 3) { const a = I[i], b = I[i + 1], d = I[i + 2], ux = p[b * 3] - p[a * 3], uy = p[b * 3 + 1] - p[a * 3 + 1], uz = p[b * 3 + 2] - p[a * 3 + 2], vx = p[d * 3] - p[a * 3], vy = p[d * 3 + 1] - p[a * 3 + 1], vz = p[d * 3 + 2] - p[a * 3 + 2], s = Math.hypot(uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx); area += s; lum += s * (c[a * 4] + c[a * 4 + 1] + c[a * 4 + 2]); } }
+    return { h: y1 - Math.min(0, y0), w, lum: lum / (area || 1) }; };
+  const full = of(levels[0]), near = (v, d) => G.clamp(Number.isFinite(v) ? v : 1, 1 - d, 1 + d);
+  for (const L of levels.slice(1)) { const q = of(L), h = near(full.h / q.h, .3), w = near(full.w / q.w, .3), l = near(full.lum / q.lum, .2); if (Math.abs(h - 1) + Math.abs(w - 1) + Math.abs(l - 1) < .01) continue;
+    for (const m of L) { const p = m.getVerticesData('position'), c = m.getVerticesData('color'); for (let i = 0; i < p.length; i += 3) { p[i] *= w; p[i + 1] *= h; p[i + 2] *= w; } for (let i = 0; i < c.length; i += 4) { c[i] *= l; c[i + 1] *= l; c[i + 2] *= l; } m.setVerticesData('position', p); m.setVerticesData('color', c); m.refreshBoundingInfo(); } }
+  return levels; };
 
 // placement matrix: local +z -> zdir, local +y as close to yhint as possible, then rolled, then moved to pos
 G.basis = (zdir, yhint, pos, roll = 0, scale = 1) => {

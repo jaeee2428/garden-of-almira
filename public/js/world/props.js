@@ -52,8 +52,8 @@ function rockMesh(seed, name) {
 (function mangoes() {
   const trunk = new MB(), r = rng(66), leafG = new MB(), leafC = new MB(), fruit = new MB();
   const cl = (mb, cA, cB) => { for (let i = 0; i < 9; i++) { const a = i / 9 * 6.283 + Rr(-.2, .2, r), el = .35 + Rr(0, .5, r); geo.leaf(mb, .3, .07, basis(new V3(Math.sin(a) * Math.cos(el), Math.sin(el), Math.cos(a) * Math.cos(el)), UP, ORG0, 0), cA, cB, { nu: G.QL.lowPoly ? 3 : 6, nv: 2, fold: .25, curl: -.15, base: .7, sharp: .5, rib: shade(cB, 1.12) }); } };   // subtle midrib: the bright yellow one glittered at a distance
-  const ORG0 = V3.Zero(); cl(leafG, rgb('#1c4a22'), rgb('#3f8a34')); cl(leafC, rgb('#6a2a1e'), rgb('#b0602e'));
-  const f = fruit; f.ellipsoid(0, -.1, 0, .055, .095, .045, 12, 8, (u, v) => mixA(mixA(rgb('#7ab030'), rgb('#ffc02a'), v), rgb('#e0602a'), Math.max(0, u - .6) * .8)); f.tube([new V3(0, -.0, 0), new V3(0, .12, 0)], .004, 3, () => rgb('#5a6a2a'));
+  const ORG0 = V3.Zero(); G.setLOD(1); cl(leafG, rgb('#1c4a22'), rgb('#3f8a34')); cl(leafC, rgb('#6a2a1e'), rgb('#b0602e'));   // a crown holds thousands of leaves: each one is simple, at every quality
+  const f = fruit; f.ellipsoid(0, -.1, 0, .055, .095, .045, 12, 8, (u, v) => mixA(mixA(rgb('#7ab030'), rgb('#ffc02a'), v), rgb('#e0602a'), Math.max(0, u - .6) * .8)); f.tube([new V3(0, -.0, 0), new V3(0, .12, 0)], .004, 3, () => rgb('#5a6a2a')); G.setLOD(0);
   const gb = [], cb = [], fb = [], centers = [];
   for (const [x, z] of L.mango) {
     const y = hFn(x, z) - .05, tr = [new V3(x, y, z), new V3(x + .06, y + 1.0, z - .04), new V3(x - .05, y + 1.9, z + .05), new V3(x + .04, y + 2.5, z)];
@@ -73,7 +73,7 @@ function rockMesh(seed, name) {
 /* ---------- bamboo clumps ---------- */
 (function bamboo() {
   const culms = new MB(), spray = new MB(), r = rng(515), sb = [];
-  for (let k = 0; k < 9; k++) { const a = k / 9 * 6.283; geo.leaf(spray, .3, .032, basis(new V3(Math.sin(a) * .8, -.15 + (k % 3) * .25, Math.cos(a) * .8), UP, V3.Zero(), 0), rgb('#4a7a2a'), rgb('#9ac24a'), { nu: 4, nv: 2, fold: .15, curl: -.15, base: .5, sharp: .4, rib: rgb('#9ac24a') }); }
+  G.setLOD(1); for (let k = 0; k < 9; k++) { const a = k / 9 * 6.283; geo.leaf(spray, .3, .032, basis(new V3(Math.sin(a) * .8, -.15 + (k % 3) * .25, Math.cos(a) * .8), UP, V3.Zero(), 0), rgb('#4a7a2a'), rgb('#9ac24a'), { nu: 4, nv: 2, fold: .15, curl: -.15, base: .5, sharp: .4, rib: rgb('#9ac24a') }); }
   for (const [cx, cz] of L.bamboo) {
     const y0 = hFn(cx, cz) - .1;
     for (let k = 0; k < Math.round(15 * Math.max(.7, G.Q)); k++) {
@@ -84,7 +84,7 @@ function rockMesh(seed, name) {
     }
     G.obstacles.push({ x: cx, z: cz, r: 1.5 }); addHot(cx, y0 + 3, cz, 2.8, 'kawayan');
   }
-  const cm = culms.build('bambooCulms', G.mats.palm); G.cast(cm); const sm = spray.build('bambooLeaves', G.mats.palm); sm.thinInstanceSetBuffer('matrix', new Float32Array(sb), 16, true); sm.thinInstanceRefreshBoundingInfo(true);
+  G.setLOD(0); const cm = culms.build('bambooCulms', G.mats.palm); G.cast(cm); const sm = spray.build('bambooLeaves', G.mats.palm); sm.thinInstanceSetBuffer('matrix', new Float32Array(sb), 16, true); sm.thinInstanceRefreshBoundingInfo(true);
 })();
 
 /* ---------- bahay kubo (nipa hut) ---------- */
