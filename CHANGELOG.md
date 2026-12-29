@@ -3,6 +3,7 @@
 What a player (or the person keeping the game running) will notice. Newest first.
 
 ## 2026-12-29
+- **A hen can no longer push the cow:** animals now make way for each other by weight. A walking cow used to slide 30 cm aside for a hen (the nightly test caught it).
 - **Nothing walks through solid things any more:** rocks taller than a shin, the trunks of the kalachuchi and tsampaka trees and banana stems are now solid, with a small gap so skin never touches stone or bark. Flowers and leaves stay soft and part as you pass. The rules: `docs/architecture/COLLISION.md`.
 - **Ikaw's braid stays out of the body:** it used to sink 5 to 15 cm into the back when running or looking up; now it is turned back out.
 - **Lola keeps her own low-poly hands** (the finger reshaping is off; her cup still sits in her hand).

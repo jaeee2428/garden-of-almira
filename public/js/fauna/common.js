@@ -34,7 +34,7 @@ function steer(a, dt, rad, others) {
   for (const o of OFF) { for (const sd of o ? (a.side ? [a.side, -a.side] : [1, -1]) : [1]) { const h = a.yaw + o * sd; if (freeFor(a.x + Math.sin(h) * look, a.z + Math.cos(h) * look, rad)) { best = h; if (o) { a.side = sd; a.sideT = .8; } break; } } if (best !== null) break; }
   if (best === null) best = a.yaw + Math.PI;                                            // boxed in: turn round
   const dy = wrap(best - a.yaw); a.yaw += dy * (1 - Math.exp(-dt * 7));                   // turn smoothly onto the free heading
-  let sx = 0, sz = 0; if (others) for (const b of others) if (b !== a) { const dx = a.x - b.x, dz = a.z - b.z, d = Math.hypot(dx, dz), m = rad + (b.rad || rad); if (d < m && d > 1e-3) { sx += dx / d * (m - d); sz += dz / d * (m - d); } }   // personal space
+  let sx = 0, sz = 0; if (others) for (const b of others) if (b !== a) { const dx = a.x - b.x, dz = a.z - b.z, d = Math.hypot(dx, dz), m = rad + (b.rad || rad); if (d < m && d > 1e-3) { const k = (m - d) / d * (b.give ?? 1); sx += dx * k; sz += dz * k; } }   // personal space
   const v = a.spd * (.45 + .55 * Math.max(0, Math.cos(dy)));                              // slow down while turning hard
   const nx = a.x + Math.sin(a.yaw) * v * dt + sx * Math.min(1, dt * 6), nz = a.z + Math.cos(a.yaw) * v * dt + sz * Math.min(1, dt * 6), p = avoid(a, nx, nz, rad);
   a.moved = (a.moved || 0) * Math.exp(-dt) + Math.hypot(p[0] - a.x, p[1] - a.z); a.x = p[0]; a.z = p[1];

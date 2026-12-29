@@ -38,7 +38,8 @@ function moversApart(dt) {                                        // two bodies 
       const ia = a.shift ? 1 / a.mass : 0, ib = b.shift ? 1 / b.mass : 0, s = ia + ib, k = Math.min(1, dt * 14); if (s > 0) { if (ia) a.shift(nx * best * ia / s * k, nz * best * ia / s * k); if (ib) b.shift(-nx * best * ib / s * k, -nz * best * ib / s * k); }
       const v = Math.hypot(a.vx - b.vx, a.vz - b.vz); if (v > .25) { if (a.hit && a.hitT <= 0) { a.hitT = 1.2; a.hit(b, v, nx, nz); } if (b.hit && b.hitT <= 0) { b.hitT = 1.2; b.hit(a, v, -nx, -nz); } } } } }
 // for steering: everyone near who is not part of its own flock (rad = how wide they are)
-W.around = (a, reach = 4) => W.movers.filter(m => !m.away && m.ref !== a && Math.abs(m.x - a.x) < reach && Math.abs(m.z - a.z) < reach).flatMap(m => m.c.map(q => ({ x: q.x, z: q.z, rad: m.r })));
+// give = how much a makes way for it, by weight: a cow hardly notices a hen, a hen steps right aside for a cow
+W.around = (a, reach = 4) => { const me = W.movers.find(m => m.ref === a); return W.movers.filter(m => !m.away && m.ref !== a && Math.abs(m.x - a.x) < reach && Math.abs(m.z - a.z) < reach).flatMap(m => { const give = me ? Math.min(1, 2 * m.mass / (m.mass + me.mass)) : 1; return m.c.map(q => ({ x: q.x, z: q.z, rad: m.r, give })); }); };
 
 /* ---------- loose things ---------- */
 const KIND = {   // e bounce · mu grip · roll rolling resistance · float: how much of its weight water carries (over 1 it floats)
