@@ -44,13 +44,14 @@ for (const ch of CHAPTERS) test('chapter' + ch, `chapter ${ch}: the game's own c
 
 test('animals', 'animals are solid, chickens scatter, the dog greets and plays', async ({ browser, base }) => {
   const { page, errors } = await open(browser, base, 'story=0&walk&hideui&q=lite', { readyWhen: 'window.G && G.avatar && G.avatar.motion === "ual" && G.animals && G.animals.length === 3 && G.chicken && G.ducks' });
-  const bump = async which => {   // walk straight at an animal for 4 s, and look on every frame how deep you are inside its body (sliding round it is fine: that is what a solid thing does)
+  const bump = async which => {   // walk straight at an animal and keep pushing, and look on every frame how deep you are inside its body (sliding round it is fine: that is what a solid thing does)
     await page.evaluate(which => { const a = eval(which); a.state = a.root ? 'crow' : 'rest'; a.timer = 99; a.spd = 0; const ang = 1.1, x = a.x + Math.sin(ang) * 3, z = a.z + Math.cos(ang) * 3;
-      G.avatar.enter(x, z, ang + Math.PI); G.player.yaw = ang + Math.PI; G.player.mode = 'walk'; const box = G.bodies.find(b => b.box && b.tag === a.kind), out = window.__bump = { deep: -9, near: 99 };
+      G.avatar.enter(x, z, ang + Math.PI); G.player.yaw = ang + Math.PI; G.player.mode = 'walk'; const box = G.bodies.find(b => b.box && b.tag === a.kind), out = window.__bump = { deep: -9, near: 99, pushed: 0 };
       if (window.__bumpOb) G.scene.onAfterRenderObservable.remove(window.__bumpOb);
-      window.__bumpOb = G.scene.onAfterRenderObservable.add(() => { const dx = G.avatar.x - a.x, dz = G.avatar.z - a.z; out.near = Math.min(out.near, Math.hypot(dx, dz));
+      window.__bumpOb = G.scene.onAfterRenderObservable.add(() => { const dx = G.avatar.x - a.x, dz = G.avatar.z - a.z; const near = Math.hypot(dx, dz); out.near = Math.min(out.near, near); if (out.near < 2) out.pushed += Math.min(.1, G.engine.getDeltaTime() / 1000);
         if (box) { const s = Math.sin(a.yaw), c = Math.cos(a.yaw); out.deep = Math.max(out.deep, Math.min(box.hw - Math.abs(dx * c - dz * s), box.hd - Math.abs(dx * s + dz * c))); } else out.deep = Math.max(out.deep, .25 - Math.hypot(dx, dz)); }); }, which);
-    await page.keyboard.down('KeyW'); await wait(4000); await page.keyboard.up('KeyW'); return page.evaluate(() => window.__bump); };
+    // timed by the game's own clock from the moment you are close: on a slow machine 4 s of real time is only a step or two
+    await page.keyboard.down('KeyW'); await page.waitForFunction('window.__bump.pushed >= 3', { timeout: 90000, polling: 100 }).catch(() => {}); await page.keyboard.up('KeyW'); return page.evaluate(() => window.__bump); };
   for (const [name, which] of [['cow', 'G.animals.find(a => a.kind === "baka")'], ['horse', 'G.animals.find(a => a.kind === "kabayo")'], ['dog', 'G.animals.find(a => a.kind === "iro")'], ['hen', 'G.chicken.find(c => c.kind === "hen")']]) {
     const b = await bump(which);
     if (b.near > 2) throw new Error(`you never reached the ${name} (closest ${b.near.toFixed(2)} m)`);
