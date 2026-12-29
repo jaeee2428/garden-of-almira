@@ -123,11 +123,23 @@ K.hasBook = on => { K.book = !!on; };
 K.reading = on => { K.readT = on ? 1 : 0; };
 K.faceTo = pos => { if (!pos) return; K.face = Math.atan2(pos.x - A.x, pos.z - A.z); K.faceT = 1.4; K.look(pos); setTimeout(() => { if (K.lookAt && Math.hypot(K.lookAt.x - pos.x, K.lookAt.z - pos.z) < .01) K.look(null); }, 2500); };   // turn to something you use (the cat, the altar)
 K.look = v => { K.lookAt = v ? (K.lookAt || new V3()).copyFrom(v) : null; };
-K.examine = pos => {                                                       // Ikaw turns to it, then reaches down (clip) or crouches (hand-built body); pressing again while Ikaw is at it does nothing
-  if (K.exam > 0 || (A.interactT || 0) > 0) return;
+K.examine = (pos, grab) => {                                                       // Ikaw turns to it, then reaches down (clip) or crouches (hand-built body); pressing again while Ikaw is at it does nothing
+  if (K.exam > 0 || (A.interactT || 0) > 0 || K.stepTo) return;
   if (pos) { K.face = Math.atan2(pos.x - A.x, pos.z - A.z); K.faceT = 1.2; }
-  K.exam = A.glb && A.interact ? A.interact() || 1.2 : 1.3; if (!A.glb) { K.crouchHold = true; setTimeout(() => { K.crouchHold = false; }, 1000); }
+  const arm = A.glb && A.glbBone && A.glbBone['UpperArm.R'] && A.glbBone['Wrist.R'];
+  K.withT = 0;
+  // too far for an arm: first the last steps up to it (a plant is soft: its leaves part), then the reach
+  if (arm && pos && !K.near && !A.seat && A.active) { const d = Math.hypot(pos.x - A.x, pos.z - A.z); if (d > .7 && d < 3.2) { K.exam = 0; K.stepTo = { x: pos.x, z: pos.z, yaw: K.face, t: 2, then: () => { K.near = true; K.examine(pos, grab); K.near = false; } }; return; } }
+  K.grab = grab || null; if (grab && !(arm && pos)) { setTimeout(grab, 700); K.grab = null; }
+  if (arm && pos) { K.exam = PICK; K.examAt = pos.clone(); const low = pos.y - A.y < .5; if (low) { K.crouchHold = true; setTimeout(() => { K.crouchHold = false; }, 900); } return; }   // the hand goes to the flower itself (afterPose below)
+  K.examAt = null; K.exam = A.glb && A.interact ? A.interact() || 1.2 : 1.3; if (!A.glb) { K.crouchHold = true; setTimeout(() => { K.crouchHold = false; }, 1000); }
 };
+/* the right hand: one path, no jumps. K.arm.p is where the hand should be in the body's own frame (right, up from the feet, forward); it glides
+   from wherever the hand is to the flower, waits there a moment, then brings it to the chest to look at, and lets go as smoothly */
+const PICK = 1.5; K.arm = { k: 0, p: new V3(), want: new V3(), lean: 0 };
+/* whoever Ikaw is speaking with: Ikaw turns the whole body to them, not only the eyes */
+const headFor = n => { const Q = G.people || {}, P = n === 'Lola Almira' ? null : [Q.iday, Q.bebe, Q.pilar, ...(Q.kids || [])].find(p => p && p.name === n); if (P) return P.root.isEnabled() ? P.headPos() : null; if (n === 'Lola Almira' && G.lola) { G.lola.head.computeWorldMatrix(true); return G.lola.head.getAbsolutePosition().add(new V3(0, .08, 0)); } return null; };
+K.speakWith = n => { K.with = n || null; K.withT = 4; };
 let pvx = 0, pvz = 0;
 const q = new B.Quaternion(), yawOf = () => A.yaw;
 const EAR = new V3(-.097, .008, -.016), TUCK = B.Quaternion.RotationYawPitchRoll(.12, .16, 0), earP = new V3(), earS = new V3(), earQ = new B.Quaternion();   // where a pencil sits on a sculpted head
@@ -142,7 +154,13 @@ G.systems.add('ikawStory', (t, dt) => {
   const idt = 1 / Math.max(dt, 1e-3), ax = (A.vx - pvx) * idt, az = (A.vz - pvz) * idt; pvx = A.vx; pvz = A.vz;
   const alx = clamp(ax * rx + az * rz, -10, 10), alz = clamp(ax * fx + az * fz, -10, 10), m = clamp(A.speed / 1.7, 0, 1);
   // turn to face what Ikaw examines (only while standing)
+  if (K.stepTo) { const s = K.stepTo, d = Math.hypot(s.x - A.x, s.z - A.z); s.yaw = Math.atan2(s.x - A.x, s.z - A.z); s.t -= dt; s.still = A.speed < .08 ? (s.still || 0) + dt : 0; if (d < .62 || s.t <= 0 || s.still > .5) { K.stepTo = null; s.then(); } }
+  if (K.grab && K.exam > 0 && K.exam < PICK - .72) { const f = K.grab; K.grab = null; f(); }              // the hand is on it now
   if (K.faceT > 0) { K.faceT -= dt; if (A.speed < .3) { let d = K.face - A.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); A.yaw += d * (1 - Math.exp(-dt * 6)); } }
+  if (G.talkName && G.talkName !== 'Ikaw') K.speakWith(G.talkName); else if (G.talkName) K.withT = Math.max(K.withT || 0, 1.2);
+  K.withT = Math.max(0, (K.withT || 0) - dt); const other = K.with && K.withT > 0 && !K.eating && !A.seat ? headFor(K.with) : null, near = other && Math.hypot(other.x - A.x, other.z - A.z) < 6.5;
+  if (near && K.exam <= 0 && !K.stepTo) { K.lookAt = (K.lookAt || new V3()).copyFrom(other); if (A.speed < .3) { K.face = Math.atan2(other.x - A.x, other.z - A.z); K.faceT = .2; } }
+  if (K.exam > 0 && K.examAt) K.lookAt = (K.lookAt || new V3()).copyFrom(K.examAt);
   // reading: arms come up, head tips down (eased, with a little overshoot)
   PH.stepSpring(readS, K.readT, 6, .8, dt); K.read = clamp(readS.x, 0, 1.05);
   // looking at Lola / the flower: the head leads, the neck follows, never snaps
@@ -216,7 +234,15 @@ A.afterPose = (bone, bend, tr) => {                                             
   if (kk > .001 && !wave) for (const s of ['L', 'R']) { sw('UpperArm.' + s, 'fwd', .7 * kk); sw('UpperArm.' + s, 'out', -.12 * kk); sw('LowerArm.' + s, 'fwd', 1.2 * kk); }   // the journal held up in front
   if (gest.x > .001 && !wave) { sw('UpperArm.R', 'fwd', .25 * gest.x); sw('LowerArm.R', 'fwd', .45 * gest.x); }
   const eat = K.eating ? Math.max(0, Math.sin(G.clock * 1.1)) ** 2 : 0; if (eat > .001) { sw('UpperArm.R', 'fwd', .55 * eat); sw('UpperArm.R', 'out', -.15 * eat); sw('LowerArm.R', 'fwd', 1.75 * eat); }   // a bite of puto maya, a sip
-  const shw = clamp(showS.x, 0, 1) * (1 - (K.eating ? 0 : sit)); if (shw > .001 && !wave) { sw('UpperArm.R', 'fwd', .8 * shw); sw('UpperArm.R', 'out', .1 * shw); sw('LowerArm.R', 'fwd', 1.25 * shw); }   // holding the flower up to look at it
+  const shw = clamp(showS.x, 0, 1) * (1 - (K.eating ? 0 : sit)), canReach = bone['UpperArm.R'] && bone['Wrist.R'];
+  if (canReach) { const ar = K.arm, dt = Math.min(.05, scene.getEngine().getDeltaTime() / 1000), c = Math.cos(A.yaw), s = Math.sin(A.yaw), feet = A.y, loc = (v, o) => { const x = v.x - A.x, z = v.z - A.z; return o.set(x * c - z * s, v.y - feet, x * s + z * c); }, picking = K.exam > 0 && K.examAt && A.speed < .6, going = picking && PICK - K.exam < .85, S2 = A.root ? A.root.scaling.y || 1 : 1;
+    if (ar.k < .02) { bone['Wrist.R'].computeWorldMatrix(true); loc(bone['Wrist.R'].getAbsolutePosition(), ar.p); }
+    if (going) { loc(K.examAt, ar.want); ar.want.y -= .05; ar.want.z = Math.max(ar.want.z, .15); } else ar.want.set(.13, 1.12 * S2, .3);   // the flower, or in front of the chest
+    const on = !wave && kk < .3 && (picking || K.showT > 0) ? 1 - sit : 0; ar.k = PH.damp(ar.k, on, on ? 6 : 4, dt); const g = 1 - Math.exp(-dt * (going ? 6.5 : 4.5)); V3.LerpToRef(ar.p, ar.want, g, ar.p);
+    ar.lean = PH.damp(ar.lean, going ? clamp((1.25 - ar.want.y) * .55, 0, .5) + clamp(ar.want.z - .55, 0, .4) * .5 : 0, 5, dt);   // bends to it: more for a low or a far flower
+    if (ar.lean > .004) { const T = tr || (K.turner || (K.turner = G.actions.turner(A))); T(bone['Abdomen'], 'pitch', ar.lean * .45); T(bone['Torso'], 'pitch', ar.lean * .35); T(bone['Chest'], 'pitch', ar.lean * .2); T(bone['Neck'], 'pitch', -ar.lean * .4); }
+    if (ar.k > .005) { const p = ar.p; G.actions.reach(bone, 'R', new V3(A.x + p.x * c + p.z * s, feet + p.y, A.z - p.x * s + p.z * c), G.ease.inOutSine(clamp(ar.k, 0, 1)), A.yaw); } }
+  else if (shw > .001 && !wave) { sw('UpperArm.R', 'fwd', .8 * shw); sw('UpperArm.R', 'out', .1 * shw); sw('LowerArm.R', 'fwd', 1.25 * shw); }   // holding the flower up to look at it
   const g = wave ? 0 : gestG.x * (1 - sit), gi = K.gi;                                         // this line's gesture
   if (g > .001) for (const s of ['L', 'R']) { const R = s === 'R';
     if (gi === 0) { sw('UpperArm.' + s, 'fwd', .35 * g); sw('UpperArm.' + s, 'out', .3 * g); sw('LowerArm.' + s, 'fwd', .8 * g); }      // open hands

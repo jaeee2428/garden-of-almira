@@ -15,8 +15,10 @@ const col = c => () => c;
 
 // root on the left half of the papag, facing the same way as the bench
 const yaw = seat.yaw, c = Math.cos(yaw), s = Math.sin(yaw), lx = -.62;
-const root = new B.TransformNode('lola', scene);
-root.position.set(seat.x + lx * c - .06 * s, seat.y - .02, seat.z - lx * s - .06 * c); root.rotation.y = yaw;
+// as big as Ikaw (her shoulders, arms and back measure the same): the whole figure grows, and sits a little higher so her feet still stand on the ground
+const SIZE = 1.14, RAISE = .055;
+const root = new B.TransformNode('lola', scene); root.scaling.setAll(SIZE);
+root.position.set(seat.x + lx * c - .06 * s, seat.y - .02 + RAISE, seat.z - lx * s - .06 * c); root.rotation.y = yaw;
 const node = (name, parent, x, y, z) => { const n = new B.TransformNode(name, scene); n.parent = parent; n.position.set(x, y, z); return n; };
 const part = (name, parent, fill) => { const mb = new MB(); fill(mb); const m = mb.build(name); m.parent = parent; G.cast && G.cast(m); return m; };
 const tube = (mb, a, b, r, cf, sides = 9) => mb.tube([new V3(...a), new V3(...b)], Array.isArray(r) ? r : [r, r], sides, cf);
@@ -94,7 +96,7 @@ const L = G.lola = { root, head, talking: 0, hot, pos: () => root.position, gest
 L.take = (dur = 1.6) => { L.reachT = dur; };
 // she can be moved for a scene (breakfast at the dining table) and back to her papag
 const home = { p: root.position.clone(), yaw: root.rotation.y };
-L.moveTo = (p, yawW) => { root.position.copyFrom(p); root.rotation.y = yawW; };
+L.moveTo = (p, yawW) => { root.position.copyFrom(p); root.position.y += RAISE; root.rotation.y = yawW; };
 L.home = () => { root.position.copyFrom(home.p); root.rotation.y = home.yaw; L.breakfast(false); };
 L.yaw = () => root.rotation.y;
 // breakfast: a tasa of sikwate in her right hand; now and then she lifts it and breathes it in before she sips (she finds it by touch)
@@ -133,7 +135,7 @@ G.systems.add('lola', (t, dt) => {
   PH.stepSpring(sway, talk * .03 * Math.sin(t * 1.15 + seed) + listen * .012 * Math.sin(t * .8), 3, .9, dt);
   const br = E.inOutSine((Math.sin(t * 1.6) + 1) / 2);                                     // ~4 s breath
   torso.rotation.x = lean.x + br * .018; torso.rotation.z = sway.x; neck.rotation.x = -lean.x * .55 - br * .01 + nod.x;
-  torso.rotation.y = look.x * .22 * talk; neck.rotation.y = look.x * .3; head.rotation.y = look.x * (.65 - .2 * talk) + (gi === 1 ? .12 : 0) * gestS.x; head.rotation.z = tilt.x * Math.sign(look.x || 1) + listen * .08 * Math.sin(t * .6) - sway.x * .5;
+  const turnTo = PH.damp(L.turnTo || 0, G.talkName && dist < 6 ? 1 : 0, 3.5, dt); L.turnTo = turnTo; torso.rotation.y = look.x * .42 * turnTo; neck.rotation.y = look.x * (.3 - .06 * turnTo); head.rotation.y = look.x * (.65 - .33 * turnTo) + (gi === 1 ? .12 : 0) * gestS.x; head.rotation.z = tilt.x * Math.sign(look.x || 1) + listen * .08 * Math.sin(t * .6) - sway.x * .5;
   // threading by touch: hands work in turns, with small rests
   pause -= dt; if (pause < 0 && Math.random() < dt * .25) pause = G.R(1.2, 2.6);
   if (L.atTable && !G.lolaTalk) { sipT -= dt; if (sipT < 0) { sipT = G.R(5, 9); L.smellT = 2.2; } }
@@ -152,9 +154,9 @@ G.systems.add('lola', (t, dt) => {
     if (clap > 0) { a.sh.rotation.x -= .45; a.el.rotation.x -= 1.2; a.el.rotation.y += a.sx * (.55 - .5 * clap); }
     // the gesture of this line: 0 open hands (a question), 1 pointing (right hand), 2 hand to her chest, 3 an emphatic chop
     const g = gestS.x * (1 - busy), R = a.sx > 0; a.sh.rotation.z = 0;
-    if (g > .001) { if (gi === 0) { a.sh.rotation.x -= .4 * g; a.sh.rotation.z = a.sx * .32 * g; a.el.rotation.x -= .9 * g; a.el.rotation.y += a.sx * .45 * g; }
-      else if (R && gi === 1) { a.sh.rotation.x -= 1.0 * g; a.el.rotation.x -= .25 * g; a.el.rotation.y -= a.sx * .15 * g; }
-      else if (R && gi === 2) { a.sh.rotation.x -= .35 * g; a.el.rotation.x -= 1.7 * g; a.el.rotation.y -= a.sx * .55 * g; }
+    if (g > .001) { if (gi === 0) { a.sh.rotation.x -= .28 * g; a.sh.rotation.z = a.sx * .2 * g; a.el.rotation.x -= .5 * g; a.el.rotation.y += a.sx * .3 * g; }
+      else if (R && gi === 1) { a.sh.rotation.x -= .6 * g; a.el.rotation.x -= .25 * g; a.el.rotation.y -= a.sx * .15 * g; }
+      else if (R && gi === 2) { a.sh.rotation.x -= .25 * g; a.el.rotation.x -= 1.2 * g; a.el.rotation.y -= a.sx * .5 * g; }
       else if (R && gi === 3) { a.sh.rotation.x -= .6 * g; a.el.rotation.x -= 1.05 * g; } }
   }
   neck.rotation.x += .22 * smell.x; PH.stepSpring(brow, smell.x * .5 + clap * .3 + emph * .6 + (gi === 0 ? .4 : 0) * gestS.x, 9, .7, dt);

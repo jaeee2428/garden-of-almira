@@ -28,6 +28,7 @@ const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catc
 const chapter = () => S.chapters[st.ch], pageId = () => st.extra || (chapter() && chapter().pages[st.pg]);   // st.extra: a side page somebody offered, done before the day goes on
 // side pages offered so far and not yet written (a flower offered in an earlier part can still be taken later)
 const sideOffers = by => S.chapters.slice(0, st.ch + 1).flatMap(c => c.side || []).filter(o => o.by === by && !st.solved.includes(o.id) && o.id !== st.extra);
+const EN = w => S.EN[w] || w;                                      // the English of a word the player picks (story-words.js)
 const TOTAL = () => G.FLOWER_ORDER.length;
 const info = id => G.INFO[id];
 
@@ -43,7 +44,7 @@ function seedWords(id) {                                      // chapter flower 
   [...ch.pages, ...(ch.side || []).map(o => o.id)].forEach(p => w.push(info(p).ceb)); if (ch.pages.length < 3) ['Gumamela', 'Santan'].forEach(n => w.includes(n) || w.push(n));
   const pg = page(id); pg.blanks.slice(1).forEach(([k]) => (k === 'Gamit' ? S.decoys.Gamit : k === 'Asa' ? (S.decoys.Asa || S.decoys.Kanus) : S.decoys.Kanus).forEach(d => w.includes(d) || w.push(d)));
 }
-const addWord = (id, w) => { const a = words(id); if (w && !a.includes(w)) { a.push(w); toast('Bag-ong pulong · <b>' + esc(w) + '</b>'); save(); } };
+const addWord = (id, w) => { const a = words(id); if (w && !a.includes(w)) { a.push(w); toast('New words · <b>' + esc(EN(w)) + '</b>'); save(); } };
 const filled = id => page(id).blanks.every(([k, a]) => (st.fill[id] || {})[k] === a);
 const brownoutNow = () => !!(chapter() && chapter().brownout);
 
@@ -59,13 +60,13 @@ ui.innerHTML = `
 <div id="st-black"></div>
 <div id="st-card"><div class="n"></div><div class="t"></div><div class="l"></div><div class="e"></div><div class="f"></div></div>
 <div id="st-brown"></div><div id="st-scent"></div>
-<div id="st-journal"><div class="book"><div class="pg left"></div><div class="pg right"></div></div><div class="tabs"></div><button class="x">Sirado<span class="k"> · J</span></button></div>
-<div id="st-tell"><div class="box"><div class="who">Lola Almira</div><div class="ceb"></div><div class="en"></div><div class="chips"></div><div class="bar"><span class="cnt"></span><button class="go">Isulti</button></div></div></div>
-<div id="st-poem"><div class="sheet"><span class="stamp">Nahuman</span><h3></h3><div class="sci"></div><div class="verse"></div><div class="note"></div><div class="two"><div><b>Sa naandan</b><span class="tr"></span></div><div><b>Nakat-unan</b><span class="kp"></span></div></div><button class="ok">Sunod · next</button></div><aside class="done"></aside></div>
-<div id="st-garland"><div class="box"><div class="who">Lola Almira · hikay og kuwintas</div><div class="ceb"></div><div class="en"></div><div class="string"></div><div class="chips"></div><div class="bar"><span class="cnt"></span><button class="undo">Kuhaa ang katapusan · undo</button></div></div></div>
+<div id="st-journal"><div class="book"><div class="pg left"></div><div class="pg right"></div></div><div class="tabs"></div><button class="x">Close</button></div>
+<div id="st-tell"><div class="box"><div class="paper"><canvas aria-hidden="true"></canvas></div><div class="talk"><div class="who">Lola Almira</div><div class="ceb"></div><div class="en"></div><div class="chips"></div><p class="mine" aria-live="polite"></p><div class="bar"><span class="cnt"></span><button class="go">Tell Lola</button></div></div></div></div>
+<div id="st-poem"><aside class="done"></aside><div class="sheet"><h3></h3><div class="sci"></div><div class="verse"></div><div class="by"></div><p class="kp"></p><button class="ok">Next</button><details><summary>About this flower</summary><p class="tr"></p><p class="cr"></p></details></div></div>
+<div id="st-garland"><div class="box"><div class="who">Lola Almira</div><div class="ceb"></div><div class="en"></div><div class="string"></div><div class="chips"></div><div class="bar"><span class="cnt"></span><button class="undo">Undo</button></div></div></div>
 <div id="st-book"><div class="leaf"><span class="num"></span><img alt=""><h4></h4><p class="c"></p><p class="e"></p></div></div>
-<div id="st-end"><div class="sheet"><span class="stamp">Katapusan</span><h3></h3><p class="c"></p><p class="e"></p><div class="day"></div><p class="note"></p><div class="btns"><button class="walk">Lakaw-lakaw · keep walking</button><button class="again">Sugdi pag-usab · start again</button></div></div></div>
-<div id="st-keys"><b>Enter</b> talk to Lola · <b>I</b> pick, take · <b>J</b> journal · hold <b>O</b> Mata ni Lola · <b>N</b> next line · <b>\`</b> skip page</div>`;
+<div id="st-end"><div class="sheet"><h3></h3><p class="c"></p><p class="e"></p><div class="day"></div><p class="note"></p><div class="btns"><button class="walk">Keep walking</button><button class="again">Start again</button></div></div></div>
+<div id="st-keys"><b>Enter</b> talk · <b>I</b> pick · <b>J</b> journal · <b>O</b> smell · <b>N</b> next</div>`;
 const goalEl = $('st-goal'), goal = { set innerHTML(v) { goalEl.innerHTML = G.sayTouch ? G.sayTouch(v) : v; }, get innerHTML() { return goalEl.innerHTML; } };   // on a phone the line talks about thumbs, not keys
 const sub = $('st-sub'), card = $('st-card'), jr = $('st-journal'), tell = $('st-tell'), poem = $('st-poem'), steps = $('st-steps'), way = $('st-way'), prompt = $('st-prompt');
 
@@ -100,7 +101,7 @@ function act(lines, cb) { const sp = lines.find(l => Array.isArray(l) && l[0] &&
 G.systems.add('storySub', (t, dt) => { if (cur && (subT -= dt) <= 0) next(); }, { order: 92 });
 
 function chapterCard(ch, cb) {                                // the title card over a day that passes: the light sweeps to the chapter's hour
-  card.querySelector('.n').textContent = ch.n; { const t = card.querySelector('.t'); t.textContent = ch.title; if (ch.ten && ch.ten !== ch.title) { const s2 = document.createElement('small'); s2.className = 'te'; s2.textContent = ch.ten; t.appendChild(s2); } } /* the title, and its English under it */ card.querySelector('.l').textContent = '“' + ch.line[0] + '”'; card.querySelector('.e').textContent = ch.line[1];
+  card.querySelector('.n').textContent = ch.id === 'prologue' ? 'Prologue' : ch.id === 'fiesta' ? 'Fiesta' : 'Chapter ' + ch.id; { const t = card.querySelector('.t'); t.textContent = ch.title; if (ch.ten && ch.ten !== ch.title) { const s2 = document.createElement('small'); s2.className = 'te'; s2.textContent = ch.ten; t.appendChild(s2); } } /* the title, and its English under it */ card.querySelector('.l').textContent = '“' + ch.line[0] + '”'; card.querySelector('.e').textContent = ch.line[1];
   card.querySelector('.f').textContent = ch.fresh || ''; card.classList.add('on'); G.autoTime = false;
   if (params.get('storyshot') === 'card') { G.hud.setTime(ch.u); return; }
   if (Math.abs(G.timeU - ch.u) < .02) G.hud.setTime(ch.u); else cine.timeTo(ch.u, 5.2);
@@ -113,18 +114,18 @@ const STEPS = [['Timailhan', 'clues'], ['Pahina', 'fill the page'], ['Bulak', 'f
 function stepIndex(id) { if (!id) return -1; if (st.picked[id]) return 3; if (filled(id)) return 2; const pg = page(id), f = st.found[id] || []; return f.length >= pg.clues.filter(c => c.kind !== 'lola').length ? 1 : 0; }
 function refreshGoal() {
   const id = pageId(), n = st.solved.length + 1, chId = chapter().id, C = chapter();
-  $('st-chap').innerHTML = '<span>' + esc(C.n) + '</span><b>' + esc(C.title) + (C.ten && C.ten !== C.title ? ' <small>' + esc(C.ten) + '</small>' : '') + '</b>' + (C.goal ? '<i>' + esc(C.goal[0]) + ' · ' + esc(C.goal[1]) + '</i>' : '');
+  $('st-chap').innerHTML = '<b>' + esc(C.title) + (C.ten && C.ten !== C.title ? ' <small>' + esc(C.ten) + '</small>' : '') + '</b>';
   steps.innerHTML = ''; const si = st.met && id ? stepIndex(id) : -1;
-  if (si >= 0) STEPS.forEach(([c, e], i) => { const d = el('span', i < si ? 'done' : i === si ? 'now' : '', c); d.title = e; steps.appendChild(d); });
-  if (!st.met) { goal.innerHTML = 'Adto kang Lola sa papag ilawom sa ilang-ilang · <i>go to Lola on the bamboo bench</i>'; return; }
-  if (brownoutNow() && !st.lamp) { goal.innerHTML = '<b>Brownout</b> · kuhaa ang lamparilla sa balkon · <i>take the lamp from the balcony</i>'; return; }
-  if (chId === 'fiesta') { goal.innerHTML = st.done ? '<b>Pagmata</b> · imo na ning hardin · <i>the garden is yours now</i>' : st.garland ? '<b>Fiesta</b> · basaha kang Lola ang libro · <i>read Lola the book</i>' : '<b>Fiesta</b> · adto kang Lola · <i>go to Lola, thread her a garland</i>'; return; }
-  if (!briefed()) { steps.innerHTML = ''; goal.innerHTML = 'Adto kang Lola sa papag · <i>go to Lola, she will tell you about today</i>'; return; }
+  if (si >= 0) STEPS.forEach(([, e], i) => { const d = el('span', i < si ? 'done' : i === si ? 'now' : '', ''); d.title = e; steps.appendChild(d); });
+  if (!st.met) { goal.innerHTML = 'Go to Lola, on the bamboo bench'; return; }
+  if (brownoutNow() && !st.lamp) { goal.innerHTML = 'The lights are out. Take the lamp from the balcony'; return; }
+  if (chId === 'fiesta') { goal.innerHTML = st.done ? 'The garden is yours now' : st.garland ? 'Read Lola the book' : 'Go to Lola and thread her a garland'; return; }
+  if (!briefed()) { steps.innerHTML = ''; goal.innerHTML = 'Go to Lola. She will tell you about today'; return; }
   if (!id) { goal.innerHTML = '<b>' + esc(chapter().title) + '</b>' + (chapter().ten ? ' <small>' + esc(chapter().ten) + '</small>' : ''); return; }
   const pg = page(id), pk = st.picked[id];
-  const step = pk ? 'ihatod kang Lola (Enter) · <i>bring it to Lola</i>' : filled(id) ? 'pangitaa ug pupha ang bulak · <i>find the flower (hold O to smell for it)</i>' : si === 1 ? 'ablihi ang journal (J), pun-a ang pahina · <i>open the journal, fill the page</i>' : 'pangitaa ang mga timailhan · <i>follow the marker to the clues</i>';
-  goal.innerHTML = '<b>Pahina ' + n + ' / ' + TOTAL() + '</b>' + (st.extra ? ' <span class="opt">dugang · extra</span>' : '') + (pg.placeholder ? ' <span class="ph">placeholder</span>' : '') + ' · ' + step;
-  if (waterOn()) goal.innerHTML += '<br><span class="opt">Rigadera · ' + '●'.repeat(st.can ?? CAN) + '○'.repeat(CAN - (st.can ?? CAN)) + ' · gitubigan ' + (st.watered || []).length + ' / ' + chapter().water.length + ' · watered</span>';
+  const step = pk ? 'Bring it to Lola' : filled(id) ? 'Find the flower and pick it (hold O to smell for it)' : si === 1 ? 'Open the journal (J) and fill in the page' : 'Follow the marker to the clues';
+  goal.innerHTML = step + ' <span class="opt">' + n + ' / ' + TOTAL() + '</span>';
+  if (waterOn()) goal.innerHTML += '<br><span class="opt">Water ' + '●'.repeat(st.can ?? CAN) + '○'.repeat(CAN - (st.can ?? CAN)) + ' · ' + (st.watered || []).length + ' / ' + chapter().water.length + ' plants</span>';
   { const ot = taleOpen(); if (ot) goal.innerHTML += '<br><span class="opt">Optional · ' + ({ iday: 'Nang Iday has a story to tell', radyo: 'the radio on the balcony is on', bebe: 'Bebe wants a story', pilar: 'Nang Pilar has a story to tell' })[OPT_BY[ot]] + '</span>'; }
   { const so = ['bebe', 'iday', 'pilar'].filter(b => sideOffers(b).length); if (so.length && !st.extra && briefed()) goal.innerHTML += '<br><span class="opt">Optional · ' + so.map(b => ({ bebe: 'Bebe', iday: 'Nang Iday', pilar: 'Nang Pilar' })[b]).join(', ') + ' has a flower for your book</span>'; }
 }
@@ -167,13 +168,13 @@ function refill() { st.can = CAN; save(); const w = G.L.well; if (G.splash) G.sp
 function wayTarget0() {                                        // where the marker points: Lola, the lamp, the next clue place
   const lp = G.lola.pos(), lola = new V3(lp.x, lp.y + 1.1, lp.z);
   if (!st.met) return { pos: lola, lbl: 'Lola' };
-  if (brownoutNow() && !st.lamp) return { pos: HS.lampPos(), lbl: 'lamparilla' };
+  if (brownoutNow() && !st.lamp) return { pos: HS.lampPos(), lbl: 'lamp' };
   if (chapter().id === 'fiesta' || !briefed()) return { pos: lola, lbl: 'Lola' };
-  if (waterOn()) { if ((st.can ?? CAN) <= 0) { const w = G.L.well; return { pos: new V3(w.x, G.hFn(w.x, w.z) + 1.6, w.z), lbl: 'atabay' }; }
-    const sp = nearestSpot(waterNext(), 1e9); return sp ? { pos: new V3(sp.x, sp.y + sp.H + .4, sp.z), lbl: 'rigadera' } : null; }
+  if (waterOn()) { if ((st.can ?? CAN) <= 0) { const w = G.L.well; return { pos: new V3(w.x, G.hFn(w.x, w.z) + 1.6, w.z), lbl: 'the well' }; }
+    const sp = nearestSpot(waterNext(), 1e9); return sp ? { pos: new V3(sp.x, sp.y + sp.H + .4, sp.z), lbl: 'water' } : null; }
   const id = pageId(); if (!id) return null;
   if (st.picked[id]) return { pos: lola, lbl: 'Lola' };
-  if (filled(id)) { let fb = null, fd = 1e9; for (const p of spotsOf(id)) { const d = Math.hypot(p.x - G.avatar.x, p.z - G.avatar.z) - (p.reach || 0); if (d < fd) { fd = d; fb = p; } } return fb ? { pos: new V3(fb.x, fb.y + fb.H + .4, fb.z), lbl: 'bulak' } : null; }
+  if (filled(id)) { let fb = null, fd = 1e9; for (const p of spotsOf(id)) { const d = Math.hypot(p.x - G.avatar.x, p.z - G.avatar.z) - (p.reach || 0); if (d < fd) { fd = d; fb = p; } } return fb ? { pos: new V3(fb.x, fb.y + fb.H + .4, fb.z), lbl: 'flower' } : null; }
   const pg = page(id), f = st.found[id] || [], px = G.avatar.x, pz = G.avatar.z; let best = null, bd = 1e9;
   pg.clues.forEach((c, i) => { if (c.kind !== 'place' || f.includes(i) || !where[c.at]) return; if (c.who === 'Nang Iday' || c.who === 'Nang Pilar') { const q2 = c.who === 'Nang Iday' ? PPL.iday : PPL.pilar; if (!q2) return; const d = Math.hypot(q2.x - px, q2.z - pz); if (d < bd) { bd = d; best = { pos: q2.headPos().add(new V3(0, .5, 0)), lbl: c.who }; } return; } const w = where[c.at], d = Math.hypot(w.x - px, w.z - pz); if (d < bd) { bd = d; best = { pos: new V3(w.x, G.hFn(w.x, w.z) + 1.6, w.z), lbl: NAMES[c.at] || c.at }; } });
   return best;
@@ -192,43 +193,45 @@ G.systems.add('storyWay', () => {
 
 /* ---------- journal (J) ---------- */
 let jTab = 'page', pick = null;
-function openJournal(on = !jr.classList.contains('on')) { jr.classList.toggle('on', on); document.body.classList.toggle('st-jopen', on); IK.reading(on); if (on) { if (document.pointerLockElement) document.exitPointerLock(); renderJournal(); } }
+function openJournal(on = !jr.classList.contains('on')) { jr.classList.toggle('on', on); document.body.classList.toggle('st-jopen', on); IK.reading(on); if (on) { if (document.pointerLockElement) document.exitPointerLock(); renderJournal(); } else G.inkPage.leave(); }
 jr.querySelector('.x').onclick = () => openJournal(false);
 function renderJournal() {
   const L = jr.querySelector('.left'), R = jr.querySelector('.right'), tabs = jr.querySelector('.tabs'), id = pageId();
-  tabs.innerHTML = ''; [['page', 'Pahina'], ['all', 'Ang libro'], ['tales', 'Mga sugilanon']].forEach(([k, n]) => { const b = el('button', jTab === k ? 'on' : '', n); b.onclick = () => { jTab = k; renderJournal(); }; tabs.appendChild(b); });
+  tabs.innerHTML = ''; G.inkPage.leave(); jr.classList.toggle('inky', jTab === 'ink');
+  [['page', 'Page'], ['all', 'Book'], ['tales', 'Stories'], ...(st.met ? [['ink', 'Living ink']] : [])].forEach(([k, n]) => { const b = el('button', (jTab === k ? 'on' : '') + (k === 'ink' && G.inkPage.waiting(st) ? ' waits' : ''), n); if (k === 'ink') b.title = 'Living ink: help a patient, or ask the journal'; b.onclick = () => { jTab = k; renderJournal(); }; tabs.appendChild(b); });
+  if (jTab === 'ink' && st.met) { L.scrollTop = R.scrollTop = 0; G.inkPage.render(L, R, { st, save, known: k => st.solved.includes(k) }); return; }
   if (jTab === 'tales') {
-    L.innerHTML = '<h4>Mga sugilanon nga akong nadungog</h4><p class="dim">Stories I heard</p>' + Object.entries(S.tales).map(([k, t]) => st.tales.includes(k) ? `<p class="tale"><b>${esc(t.title)}</b>${t.ten ? ` <span class="ten">${esc(t.ten)}</span>` : ''} <span class="dim">· ${t.type} · ${esc(t.src)}</span></p>` : '<p class="dim">· · · (wala pa madungog · not yet heard)</p>').join('');
+    L.innerHTML = '<h4>Stories I heard</h4>' + Object.entries(S.tales).map(([k, t]) => st.tales.includes(k) ? `<p class="tale"><b>${esc(t.title)}</b>${t.ten ? ` <span class="ten">${esc(t.ten)}</span>` : ''}</p>` : '<p class="dim">Not heard yet</p>').join('');
     R.innerHTML = st.tales.length ? st.tales.map(k => `<p class="lolahand">${S.tales[k].lines.map(l => esc(l[1])).join(' ')}</p>`).join('') : '<p class="dim">Walk past people in the garden at the right hour, or sit with them (L).</p>'; return;
   }
   if (jTab === 'all') {
-    L.innerHTML = '<h4>Ang libro ni Lola</h4><p class="dim">' + st.solved.length + ' / ' + TOTAL() + ' ka pahina · pages</p><div class="dots">' + G.FLOWER_ORDER.map((f, i) => `<span class="${st.solved.includes(f) ? 'ok' : f === id ? 'now' : ''}" title="${st.solved.includes(f) ? esc(info(f).ceb) : '?'}"${st.solved.includes(f) ? ` style="background-image:url(/flowers/${f}/photo.jpg)"` : ''}>${st.solved.includes(f) ? '' : i + 1}</span>`).join('') + '</div>' +
-      (st.solved.length ? '<p class="hd">Mga balak · poems</p>' + st.solved.map(f => { const pm = S.poemFor(f); return `<p class="lolahand"><b>${esc(info(f).ceb)}</b> · ${esc(pm.ceb[0])}</p>`; }).join('') : '');
-    R.innerHTML = S.chapters.map((c, i) => `<p class="${i === st.ch ? 'now' : ''}"><b>${esc(c.n)}</b> · ${esc(c.title)}${c.ten && c.ten !== c.title ? ` <span class="ten">(${esc(c.ten)})</span>` : ''}${i <= st.ch ? ` <button class="redo" data-ch="${i}">Sugdi pag-usab · restart</button>` : ''}<br><span class="dim">${c.pages.map(p => st.solved.includes(p) ? esc(info(p).ceb) : '???').join(' · ') || '·'}</span></p>`).join('');
+    L.innerHTML = '<h4>Lola’s book</h4><p class="dim">' + st.solved.length + ' of ' + TOTAL() + ' pages</p><div class="dots">' + G.FLOWER_ORDER.map((f, i) => `<span class="${st.solved.includes(f) ? 'ok' : f === id ? 'now' : ''}" title="${st.solved.includes(f) ? esc(info(f).ceb) : '?'}"${st.solved.includes(f) ? ` style="background-image:url(/flowers/${f}/photo.jpg)"` : ''}>${st.solved.includes(f) ? '' : i + 1}</span>`).join('') + '</div>' +
+      (st.solved.length ? '<p class="hd">Poems</p>' + st.solved.map(f => { const pm = S.poemFor(f); return `<p class="lolahand"><b>${esc(info(f).ceb)}</b> · ${esc(pm.ceb[0])}</p>`; }).join('') : '');
+    R.innerHTML = S.chapters.map((c, i) => `<p class="${i === st.ch ? 'now' : ''}"><b>${esc(c.n)}</b> · ${esc(c.title)}${c.ten && c.ten !== c.title ? ` <span class="ten">(${esc(c.ten)})</span>` : ''}${i <= st.ch ? ` <button class="redo" data-ch="${i}">Restart</button>` : ''}<br><span class="dim">${c.pages.map(p => st.solved.includes(p) ? esc(info(p).ceb) : '???').join(' · ') || '·'}</span></p>`).join('');
     R.querySelectorAll('.redo').forEach(b => b.onclick = () => restartChapter(+b.dataset.ch)); return;
   }
-  if (!st.met || !id) { L.innerHTML = '<h4>Ang libro ni Lola</h4><p class="dim">Wala pa ihatag ni Lola ang iyang libro · Lola has not given you her book yet.</p>'; R.innerHTML = ''; return; }
+  if (!st.met || !id) { L.innerHTML = '<h4>Lola’s book</h4><p class="dim">Lola has not given you her book yet.</p>'; R.innerHTML = ''; return; }
   // one page: on the left Lola's slip (and her riddle) and what Ikaw found, in Ikaw's hand; on the right the pressed flower and the page to fill
   const pg = page(id), F = st.fill[id] = st.fill[id] || {}, found = st.found[id] || [], ch = S.chapters.find(c => c.pages.includes(id) || (c.side || []).some(o => o.id === id));
   const ICON = { lola: '<svg viewBox="0 0 20 20"><path d="M4 3h9l3 3v11H4z M13 3v3h3 M7 9h6 M7 12h6 M7 15h4"/></svg>', sense: '<svg viewBox="0 0 20 20"><path d="M2 10c3-5 13-5 16 0-3 5-13 5-16 0z"/><circle cx="10" cy="10" r="2.4"/></svg>',
     heard: '<svg viewBox="0 0 20 20"><path d="M6 8a4 4 0 1 1 7 2.6c-1.4 1.2-2 2-2 3.4a2.3 2.3 0 0 1-4.5.4 M9 8.3a1.4 1.4 0 0 1 2.6.2"/></svg>', place: '<svg viewBox="0 0 20 20"><path d="M10 18s-5-5.2-5-9a5 5 0 0 1 10 0c0 3.8-5 9-5 9z"/><circle cx="10" cy="9" r="1.8"/></svg>' };
   const clueLine = c => { const k = c.kind === 'lola' ? 'lola' : c.kind === 'sense' ? 'sense' : c.who && c.who !== 'Ikaw' ? 'heard' : 'place';
-    return `<li class="found ${k}"><i class="ic">${ICON[k]}</i><div>${c.kind === 'lola' ? `<b>${esc(c.word)}</b> <span class="dim">· sa pahina ni Lola</span>` : `${c.who && c.who !== 'Ikaw' ? `<span class="who">${esc(c.who)}</span> ` : ''}<span class="c">${esc(c.ceb || '')}</span><span class="e">${esc(c.en || '')}</span>`}</div></li>`; };
-  L.innerHTML = `<p class="kicker">${ch ? esc(ch.title) + (st.extra === id ? ' · dugang nga pahina' : '') : ''}</p><h4>Pahina ${st.solved.length + 1}${pg.placeholder ? ' <span class="ph">placeholder</span>' : ''}</h4>
+    return `<li class="found ${k}"><i class="ic">${ICON[k]}</i><div>${c.kind === 'lola' ? `<span class="c">${esc(c.word)}</span><span class="e">${esc(EN(c.word))}</span>` : `${c.who && c.who !== 'Ikaw' ? `<span class="who">${esc(c.who)}</span> ` : ''}<span class="c">${esc(c.ceb || '')}</span><span class="e">${esc(c.en || '')}</span>`}</div></li>`; };
+  L.innerHTML = `<p class="kicker">${ch ? esc(ch.ten || ch.title) : ''}</p><h4>Page ${st.solved.length + 1}</h4>
     <div class="slip"><span class="tape"></span><p class="lolahand">${esc(pg.note[0])}</p><p class="lolahand en">${esc(pg.note[1])}</p><span class="sig">— A.</span></div>
     ${pg.tigmo ? `<div class="riddle"><span class="q">?</span><p class="c">${esc(pg.tigmo[0])}</p><p class="e">${esc(pg.tigmo[1])}</p></div>` : ''}
-    <p class="hd">Ang akong nakit-an <span>· what I found</span></p>
-    ${found.length ? '<ul class="finds">' + found.map(i => clueLine(pg.clues[i])).join('') + '</ul>' : '<p class="ikawhand soft">Wala pa. Sunda ang timaan sa hardin; duol sa bulak, pindota ang I.<br><span>Nothing yet. Follow the marker; near the flower, press I.</span></p>'}`;
-  const solvedNow = filled(id), left = pg.blanks.filter(([k, a]) => F[k] !== a).length, LBL = { Ngalan: 'name', 'Kanus-a': 'when', Asa: 'where', Gamit: 'its use' };
-  R.innerHTML = `<div class="frame${st.picked[id] ? ' got' : ''}"><span class="tape"></span>${st.picked[id] ? `<img src="/flowers/${id}/photo.jpg" alt="">` : '<svg viewBox="0 0 60 60"><path d="M30 46c0-10 0-16 0-22 M30 34c-6-2-10-6-10-12 6 0 10 4 10 10 M30 30c5-2 9-6 9-11-6 0-9 4-9 9"/><circle cx="30" cy="16" r="6"/></svg>'}<span class="cap">${st.picked[id] ? esc(info(id).ceb) : 'ipitpit dinhi · press it here'}</span></div>
-    <p class="hd">Pun-a ang pahina <span>· fill in Lola’s page</span></p>` +
-    pg.blanks.map(([k, a]) => `<p class="ln"><span class="lb">${esc(k)}<small>${LBL[k] || ''}</small></span><span class="slot ${F[k] === a ? 'ok' : ''}" data-k="${esc(k)}">${F[k] === a ? esc(a) : ''}</span></p>`).join('') +
-    '<p class="hd">Mga pulong nga akong natigom <span>· tap a word, then a line</span></p><div class="bank">' + words(id).map(w => `<button class="${Object.values(F).includes(w) ? 'used' : ''}">${esc(w)}</button>`).join('') + '</div>' +
-    `<p class="pencil ${solvedNow ? 'ok' : ''}">${st.picked[id] ? 'Dad-a kang Lola! · bring it to Lola' : solvedNow ? 'Kompleto! Pangitaa ang bulak sa hardin. · Find the flower in the garden.' : 'Kulang pa ' + left + ' · ' + left + ' to go'}</p>`;
-  R.querySelectorAll('.bank button').forEach(b => b.onclick = () => { R.querySelectorAll('.bank button').forEach(x => x.classList.remove('sel')); pick = b.textContent; b.classList.add('sel'); });
+    <p class="hd">What I found</p>
+    ${found.length ? '<ul class="finds">' + found.map(i => clueLine(pg.clues[i])).join('') + '</ul>' : '<p class="ikawhand soft">Nothing yet. Follow the marker in the garden.</p>'}`;
+  const solvedNow = filled(id), left = pg.blanks.filter(([k, a]) => F[k] !== a).length, LBL = { Ngalan: 'Name', 'Kanus-a': 'When', Asa: 'Where', Gamit: 'Used for' };
+  R.innerHTML = `<div class="frame${st.picked[id] ? ' got' : ''}"><span class="tape"></span>${st.picked[id] ? `<img src="/flowers/${id}/photo.jpg" alt="">` : '<svg viewBox="0 0 60 60"><path d="M30 46c0-10 0-16 0-22 M30 34c-6-2-10-6-10-12 6 0 10 4 10 10 M30 30c5-2 9-6 9-11-6 0-9 4-9 9"/><circle cx="30" cy="16" r="6"/></svg>'}<span class="cap">${st.picked[id] ? esc(info(id).ceb) : 'press it here'}</span></div>
+    <p class="hd">Fill in Lola’s page</p>` +
+    pg.blanks.map(([k, a]) => `<p class="ln"><span class="lb">${LBL[k] || esc(k)}</span><span class="slot ${F[k] === a ? 'ok' : ''}" data-k="${esc(k)}">${F[k] === a ? esc(EN(a)) + (EN(a) === a ? '' : `<small>${esc(a)}</small>`) : ''}</span></p>`).join('') +
+    '<p class="hd">Tap a word, then a line</p><div class="bank">' + words(id).map(w => `<button data-w="${esc(w)}" class="${Object.values(F).includes(w) ? 'used' : ''}">${esc(EN(w))}${EN(w) === w ? '' : `<small>${esc(w)}</small>`}</button>`).join('') + '</div>' +
+    `<p class="pencil ${solvedNow ? 'ok' : ''}">${st.picked[id] ? 'Bring it to Lola!' : solvedNow ? 'Done! Now find the flower.' : left + ' to go'}</p>`;
+  R.querySelectorAll('.bank button').forEach(b => b.onclick = () => { R.querySelectorAll('.bank button').forEach(x => x.classList.remove('sel')); pick = b.dataset.w; b.classList.add('sel'); });
   R.querySelectorAll('.slot').forEach(sl => sl.onclick = () => {
     if (!pick) return; const k = sl.dataset.k, a = pg.blanks.find(b => b[0] === k)[1];
-    if (pick === a) { F[k] = a; pick = null; save(); renderJournal(); refreshGoal(); if (filled(id)) toast('Kompleto ang pahina · <b>find the flower</b>'); }
+    if (pick === a) { F[k] = a; pick = null; save(); renderJournal(); refreshGoal(); if (filled(id)) toast('The page is done · <b>find the flower</b>'); }
     else { sl.classList.remove('bad'); void sl.offsetWidth; sl.classList.add('bad'); }
   });
 }
@@ -236,33 +239,39 @@ function renderJournal() {
 /* ---------- tell Lola ---------- */
 let chosen = new Set();
 function openTell() {
+  IK.speakWith('Lola Almira');
   const id = pageId(), pg = page(id); if (!pg.traits) { solvePage(); return; }
   if (document.pointerLockElement) document.exitPointerLock();
   chosen = new Set(); const all = [...pg.traits.yes, ...pg.traits.no].sort((a, b) => (a.length * 7 + a.charCodeAt(0)) % 5 - (b.length * 7 + b.charCodeAt(0)) % 5);
-  tell.querySelector('.ceb').textContent = '“Unsa man ang imong nakita, day? Isulti kanako.”'; tell.querySelector('.en').textContent = 'What did you see, dear? Tell me. (pick 3)';
-  const box = tell.querySelector('.chips'); box.innerHTML = ''; all.forEach(w => { const b = el('button', null, esc(w)); b.onclick = () => { if (chosen.has(w)) chosen.delete(w); else if (chosen.size < 3) chosen.add(w); b.classList.toggle('on', chosen.has(w)); tell.querySelector('.cnt').textContent = chosen.size < 3 ? 'pick ' + (3 - chosen.size) + ' more' : 'ready'; }; box.appendChild(b); });
-  tell.querySelector('.cnt').textContent = 'pick 3'; tell.classList.add('on'); G.lolaTalk = true; setTimeout(() => { G.lolaTalk = false; }, 1600);
+  tell.querySelector('.ceb').textContent = '“Unsa may hitsura niya, day? Isulti kanako.”'; tell.querySelector('.en').textContent = 'What is she like, dear? My eyes are tired. Tell me three true things.';
+  // the flower itself is drawn beside the words, so the player can look and choose (Lola cannot see it: that is why she asks)
+  const box = tell.querySelector('.chips'); box.innerHTML = ''; all.forEach(w => { const b = el('button', null, esc(EN(w)) + (EN(w) === w ? '' : `<small>${esc(w)}</small>`)); b.dataset.w = w; b.onclick = () => { if (chosen.has(w)) chosen.delete(w); else if (chosen.size < 3) chosen.add(w); tellShow(); }; box.appendChild(b); });
+  tellShow(); tell.classList.add('on'); if (tellPen) tellPen.stop(); tellPen = G.ink.pen(tell.querySelector('canvas')); if (tellPen.has(id)) tellPen.plant(id).then(() => tellPen.colour());
+  G.lolaTalk = true; setTimeout(() => { G.lolaTalk = false; }, 1600);
 }
+let tellPen = null;
+function tellShow() { tell.querySelectorAll('.chips button').forEach(b => b.classList.toggle('on', chosen.has(b.dataset.w))); const left = 3 - chosen.size, w = [...chosen].map(EN);
+  tell.querySelector('.cnt').textContent = left ? 'Choose ' + left + ' more' : ''; tell.querySelector('.go').disabled = !!left; tell.querySelector('.mine').textContent = w.length ? '“Lola: ' + w.join(', ') + (left ? '…' : '.') + '”' : ''; }
 tell.querySelector('.go').onclick = () => {
   const id = pageId(), pg = page(id); if (chosen.size < 3) return;
-  const good = [...chosen].filter(w => pg.traits.yes.includes(w)).length;
-  if (good >= 3) { tell.classList.remove('on'); G.lola.smell(2.6); setTimeout(() => G.lola.clap(), 2300); say([['Lola Almira', 'Mao na! Ang ' + info(id).ceb + '.', "That's it! The " + info(id).ceb + '.']], solvePage); return; }
-  const miss = pg.traits.yes.find(w => !chosen.has(w)), a = (pg.ask && pg.ask[miss]) || ['Hmm. Sulti pa, day. Unsa pa?', 'Hmm. Tell me more, dear. What else?'];
+  const good = [...chosen].filter(w => pg.traits.yes.includes(w));
+  if (good.length >= 3) { tell.classList.remove('on'); if (tellPen) tellPen.stop(); G.lola.smell(2.6); setTimeout(() => G.lola.clap(), 2300); say([['Lola Almira', 'Mao na! Ang ' + info(id).ceb + '.', "That's it! The " + info(id).ceb + '.']], solvePage); return; }
+  const miss = pg.traits.yes.find(w => !chosen.has(w)), a = (pg.ask && pg.ask[miss]) || ['Hmm. Tan-awa pag-usab, day.', 'Hmm. Look again, dear.'];
   tell.querySelector('.ceb').textContent = '“' + a[0] + '”'; tell.querySelector('.en').textContent = a[1];
-  chosen.clear(); tell.querySelectorAll('.chips button').forEach(b => b.classList.remove('on')); tell.querySelector('.cnt').textContent = 'pick 3'; G.lolaTalk = true; setTimeout(() => { G.lolaTalk = false; }, 1800);
+  chosen = new Set(good); tellShow(); tell.querySelector('.cnt').textContent = good.length ? 'Right so far. Choose ' + (3 - good.length) + ' more' : 'Look at the flower again'; G.lolaTalk = true; setTimeout(() => { G.lolaTalk = false; }, 1800);   // what was right stays
 };
 
 /* ---------- solving a page: her poem (line by line, Cebuano then English) + the card, then the next page or chapter ---------- */
 function solvePage() {
   const id = pageId(), I = info(id), pg = page(id), pm = S.poemFor(id);
-  poem.querySelector('h3').textContent = I.ceb; poem.querySelector('.sci').textContent = I.sci + ' · Pahina ' + (st.solved.length + 1);
+  poem.querySelector('h3').textContent = I.ceb; poem.querySelector('.sci').textContent = (I.english || '').split(',')[0];
   // the book's poems: her Cebuano and her English side by side, each whole (they do not match line for line); our short verses: line by line
   const V = poem.querySelector('.verse'); V.classList.toggle('book', !!pm.book);
-  V.innerHTML = pm.book ? ['ceb', 'en'].map((k, c) => `<div class="col ${k}">${pm[k].map((l, i) => `<p class="ln" style="animation-delay:${(.6 + c * 1.2 + i * .45).toFixed(2)}s">${esc(l)}</p>`).join('')}</div>`).join('') + (pm.note && pm.book && G.BOOK.poems[id].note && G.BOOK.poems[id].note[1] ? `<p class="fn">${esc(G.BOOK.poems[id].note[1])}</p>` : '')
+  V.innerHTML = pm.book ? ['ceb', 'en'].map((k, c) => `<div class="col ${k}">${pm[k].map((l, i) => `<p class="ln" style="animation-delay:${(.6 + c * 1.2 + i * .45).toFixed(2)}s">${esc(l)}</p>`).join('')}</div>`).join('')
     : pm.ceb.map((l, i) => `<p class="ln" style="animation-delay:${.6 + i * 1.1}s"><span class="c">${esc(l)}</span><span class="e">${esc(pm.en[i] || '')}</span></p>`).join('');
-  if (pm.book) poem.querySelector('h3').textContent = pm.title + (pm.ten ? ' · ' + pm.ten : '');
-  poem.querySelector('.note').textContent = pm.note[0] + (pm.note[1] ? ' · ' + pm.note[1] : '');
-  poem.querySelector('.tr').textContent = I.tradition || I.fact; poem.querySelector('.kp').textContent = I.keep || '';
+  poem.querySelector('.by').textContent = pm.book ? G.BOOK.author : '';                             // whose poem it is; everything else is one tap away
+  poem.querySelector('.kp').textContent = pm.book ? '' : I.keep || ''; poem.querySelector('details').open = false; const note = pm.book && G.BOOK.poems[id].note;
+  poem.querySelector('.tr').textContent = (I.tradition || I.fact) + (note && note[1] ? ' ' + note[1] : ''); poem.querySelector('.cr').textContent = I.sci + (pm.book ? ' · ' + pm.note[0] : '');
   doneCard(id);
   poem.classList.add('on'); G.lolaTalk = true; G.petalBurst && G.petalBurst(G.lola.pos().add(new V3(0, 1, 0)), 60);
   if (!cine.busy() && P.mode === 'walk') cine.lolaShot({ hold: Infinity });
@@ -280,20 +289,15 @@ function restartChapter(i) {                                    // start chapter
   st.tales = st.tales.filter(k => !S.chapters.slice(i).some(c => tl[c.id] === k)); if (i === 0) { st.met = false; st.tales = []; }
   delete st.garland; delete st.done; save(); const u = new URL(location.href); u.searchParams.delete('chapter'); u.searchParams.delete('fresh'); location.href = u.toString();
 }
-// Nahuman: a card beside the poem, the flower's photo (styled to the game) and what this page was; after the day's last page, the whole day
+// the flower beside the poem: the pen draws it, colour washes in, and the drawing becomes the photograph
 const photoCredit = {};
 const credit = id => photoCredit[id] || (photoCredit[id] = fetch('/flowers/' + id + '/photo.json').then(r => r.ok ? r.json() : null).catch(() => null));
 function doneCard(id) {
-  const box = poem.querySelector('.done'), ch = chapter(), I = info(id), pg = page(id), F = st.fill[id] || {}, f = st.found[id] || [];
-  const solvedNow = [...st.solved, id], left = ch.pages.filter(p => !solvedNow.includes(p)), last = !left.length;
-  const heard = f.map(i => pg.clues[i]).filter(c => c && c.kind !== 'lola' && c.who && c.who !== 'Ikaw').map(c => esc(c.who));
-  box.innerHTML = `<p class="k">Nahuman · ${esc(ch.n)}</p>
-    <figure><img src="/flowers/${id}/photo.jpg" alt="${esc(I.ceb)}"><figcaption class="cr"></figcaption></figure>
-    <h4>${esc(I.ceb)} <span>${esc(I.english || '')}</span></h4>
-    <dl>${pg.blanks.map(([k, a]) => `<dt>${esc(k)}</dt><dd>${esc(F[k] || a)}</dd>`).join('')}${heard.length ? `<dt>Nakadungog</dt><dd>${[...new Set(heard)].join(', ')}</dd>` : ''}</dl>
-    ${last ? `<p class="k">Nahuman ang ${esc(ch.title)} · the day is done</p><div class="day">${ch.pages.map(p => `<img src="/flowers/${p}/photo.jpg" alt="${esc(info(p).ceb)}" title="${esc(info(p).ceb)}">`).join('')}</div>`
-           : `<p class="prog">${ch.pages.length - left.length} / ${ch.pages.length} karong adlawa · today</p>`}`;
-  credit(id).then(c => { const el = box.querySelector('.cr'); if (el && c) el.textContent = 'Photo: ' + c.author + ' · ' + c.license + ' · Wikimedia Commons (edited)'; });
+  const box = poem.querySelector('.done'), I = info(id); box.classList.remove('photo');
+  box.innerHTML = `<figure><canvas aria-hidden="true"></canvas><img src="/flowers/${id}/photo.jpg" alt="${esc(I.ceb)}"></figure>`;
+  const fig = box.firstElementChild, pen = G.ink.pen(box.querySelector('canvas')), show = () => { if (fig.isConnected) box.classList.add('photo'); };
+  requestAnimationFrame(() => { if (!pen.has(id)) return show(); pen.plant(id, 3000).then(() => { pen.colour(); setTimeout(show, 2600); }); });
+  credit(id).then(c => { const e = poem.querySelector('.cr'); if (e && c && fig.isConnected) e.textContent += ' · Photo: ' + c.author + ', ' + c.license + ', Wikimedia Commons (edited)'; });
 }
 function advance() {
   if (pageId()) { cine.release(); setTimeout(openPage, 600); return; }
@@ -308,7 +312,7 @@ function nextDay() {                                            // the day chang
   black(true);
   setTimeout(() => { if (cine.busy()) cine.end(); placePeople(); chapterCard(ch, () => {
     const up = ch.id === 'I' ? 2200 : 400;                       // breakfast: stay dark long enough that her move to the chair is never seen
-    dayStart(ch, ch.id === 'I' ? morning : () => { refreshGoal(); toast('<b>' + esc(ch.title) + '</b> · adto kang Lola · go to Lola'); });
+    dayStart(ch, ch.id === 'I' ? morning : () => { refreshGoal(); toast('<b>' + esc(ch.title) + '</b> · go to Lola'); });
     setTimeout(() => { $('st-black').classList.add('slow'); black(false); setTimeout(() => $('st-black').classList.remove('slow'), 2000); }, up); }); }, 1550);   // only once the black fully covers the screen (1.3 s fade) does anything move
 }
 function dayStart(ch, cb) { if (ch.id === 'I' && G.interior && G.interior.breakfast) { G.interior.breakfast(cb); return; } if (G.interior && G.interior.setTable) G.interior.setTable('plain'); if (G.lola.atTable) G.lola.home(); HS.startDay(cb); }   // chapter I begins at breakfast inside the house
@@ -321,13 +325,13 @@ function brief() {                                              // Lola tells yo
   const intro = ch.intro || [], mem = ch.id === 'I' && G.memories ? G.memories.breakfast() : [];   // at breakfast they remember, after the small talk (memAt lines)
   const at = ch.memAt || 2, lines = [...intro.slice(0, at), ...mem, ...intro.slice(at), ...extra];
   if (ch.id === 'I' && G.interior && G.interior.talkShot && G.ikaw && G.ikaw.eating) { G.interior.talkShot(); say(lines, briefDone); } else act(lines, briefDone);
-  function briefDone() { st.briefed[ch.id] = true; save(); briefing = false; if (ch.brownout) toast('Hold <b>O</b> · Mata ni Lola · smell the way');
-    if (ch.id === 'I' && G.interior && G.interior.toDoor) openPage(() => setTimeout(() => G.interior.toDoor(() => setTimeout(() => say(ch.door ? [ch.door] : [], () => toast('Pangitaa ang mga timailhan · <b>go and find the clues</b>')), 900)), 1100)); else openPage(); }
+  function briefDone() { st.briefed[ch.id] = true; save(); briefing = false; if (ch.brownout) toast('Hold <b>O</b> to smell the way');
+    if (ch.id === 'I' && G.interior && G.interior.toDoor) openPage(() => setTimeout(() => G.interior.toDoor(() => setTimeout(() => say(ch.door ? [ch.door] : [], () => toast('Go and find the clues')), 900)), 1100)); else openPage(); }
 }
 function openPage(cb) {
   const id = pageId(); if (!id) return advance(); seedWords(id); const pg = page(id);
   (pg.clues.map((c, i) => c.kind === 'lola' ? i : -1).filter(i => i >= 0)).forEach(i => { foundClue(id, i, true); });
-  refreshGoal(); toast('Bag-ong pahina · <b>Pahina ' + (st.solved.length + 1) + '</b> · press J');
+  refreshGoal(); toast('A new page · press J');
   const lp = G.lola.pos(), nearLola = Math.hypot(lp.x - G.avatar.x, lp.z - G.avatar.z) < 9;
   placePeople();
   if (nearLola) act([['Lola Almira', pg.note[0], pg.note[1]]], cb);
@@ -398,7 +402,7 @@ function showEnd() {
   endEl.querySelector('.day').innerHTML = (st.solved.length ? st.solved : G.FLOWER_ORDER).map(p => `<img src="/flowers/${p}/photo.jpg" alt="${esc(info(p).ceb)}" title="${esc(info(p).ceb)}">`).join('');
   if (document.pointerLockElement) document.exitPointerLock(); endEl.classList.add('on');
 }
-endEl.querySelector('.walk').onclick = () => { endEl.classList.remove('on'); toast('Imo na ning hardin · <b>the garden is yours</b>'); };
+endEl.querySelector('.walk').onclick = () => { endEl.classList.remove('on'); toast('The garden is yours'); };
 endEl.querySelector('.again').onclick = () => restartChapter(0);
 
 
@@ -418,11 +422,12 @@ G.storyPick = hit => {
   if (!st.met) { say([['Ikaw', 'Humot kaayo. Pero si Lola una.', 'It smells lovely. But Lola first.']]); return true; }   // no journal yet: Lola gives it when you meet (the story starts there)
   if (hit.sp !== id) { say([['Ikaw', 'Unsa kaha ni nga bulak? Wala pa ni sa journal.', "I wonder what this flower is. It's not in the journal yet."]]); return true; }
   if (!filled(id)) { IK.examine(hit.pos); const si = page(id).clues.findIndex(c => c.kind === 'sense'); if (si >= 0 && !(st.found[id] || []).includes(si)) { if (!cine.busy() && P.mode === 'walk') cine.flowerShot(hit.pos, { hold: 2.4 }); foundClue(id, si); } else say([['Ikaw', 'Mao kaha ni?', 'Could this be it?']]); return true; }
-  if (!st.picked[id]) { st.picked[id] = true; save(); if (hit.p) hit.p.pulse = 1; IK.examine(hit.pos); if (!cine.busy() && P.mode === 'walk') cine.flowerShot(hit.pos, { hold: .9, cb: () => { if (P.mode === 'walk' && !cine.busy()) cine.handShot({ hold: 2.6 }); } }); setTimeout(() => { G.petalBurst && G.petalBurst(hit.pos, 30); IK.carry(id); }, 700); setTimeout(() => say([['Ikaw', 'Mao diay ni ang ' + info(id).ceb + '.', 'So this is the ' + info(id).ceb + '.'], ['Ikaw', 'Ihatod ni nako kang Lola.', "I'll bring this to Lola."]]), 1500); refreshGoal(); }   // said over the close-up on her hand
+  if (!st.picked[id]) { st.picked[id] = true; save(); if (hit.p) hit.p.pulse = 1; if (!cine.busy() && P.mode === 'walk') cine.flowerShot(hit.pos, { hold: 4.2 }); IK.examine(hit.pos, () => { G.petalBurst && G.petalBurst(hit.pos, 30); IK.carry(id); setTimeout(() => say([['Ikaw', 'Mao diay ni ang ' + info(id).ceb + '.', 'So this is the ' + info(id).ceb + '.'], ['Ikaw', 'Ihatod ni nako kang Lola.', "I'll bring this to Lola."]]), 800); }); refreshGoal(); }   // said over the close-up on her hand
   return true;
 };
-function takeLamp() { if (!brownoutNow() || st.lamp) return; if (HS.takeLamp()) { st.lamp = true; save(); toast('Lamparilla · <b>dala na nimo</b> · you carry the light now'); say([['Ikaw', 'Hala, naa ra diay ang lamparilla sa balkon.', 'Oh, the lamp was right here on the balcony.']]); refreshGoal(); } }
+function takeLamp() { if (!brownoutNow() || st.lamp) return; if (HS.takeLamp()) { st.lamp = true; save(); toast('You carry the lamp now'); say([['Ikaw', 'Hala, naa ra diay ang lamparilla sa balkon.', 'Oh, the lamp was right here on the balcony.']]); refreshGoal(); } }
 function talkToLola() {
+  IK.speakWith('Lola Almira');
   if (!st.met) return meet();
   if (chapter().id === 'fiesta') return fiesta();
   if (brownoutNow() && !st.lamp) { say([['Lola Almira', 'Ngitngit kaayo, day. Kuhaa una ang lamparilla sa balkon.', 'It is so dark, dear. Get the lamp from the balcony first.']]); return; }
@@ -435,7 +440,7 @@ let telling = false;
 function meet() {
   if (st.met || meeting) return; meeting = true;
   if (!cine.busy() && P.mode === 'walk') cine.lolaShot({ hold: Infinity, dur: 1.8 });
-  const L = S.prologue; say([L[0], L[1], () => G.lola.giveBook(() => IK.hasBook(true)), L[2], L[3], ...(chapter().intro || [])], () => { st.met = true; st.briefed[chapter().id] = true; save(); meeting = false; cine.release(); toast('Imo na ang journal · <b>J</b> to read it'); openPage(); });
+  const L = S.prologue; say([L[0], L[1], () => G.lola.giveBook(() => IK.hasBook(true)), L[2], L[3], ...(chapter().intro || [])], () => { st.met = true; st.briefed[chapter().id] = true; save(); meeting = false; cine.release(); toast('The journal is yours · <b>J</b> to read it'); openPage(); });
 }
 let meeting = false;
 
@@ -443,17 +448,17 @@ let meeting = false;
 const near = (x, z, r) => { const A = G.avatar, cam = scene.activeCamera, px = A && A.active ? A.x : cam.position.x, pz = A && A.active ? A.z : cam.position.z; return Math.hypot(px - x, pz - z) < r; };
 function reach() {
   if (P.mode !== 'walk' || cine.active || jr.classList.contains('on') || tell.classList.contains('on') || poem.classList.contains('on')) return null;
-  const lp = G.lola.pos(); if (near(lp.x, lp.z, 3.2)) return { kind: 'lola', lbl: st.met ? (pageId() && st.picked[pageId()] ? 'ihatag kang Lola · give it to Lola' : 'makig-estorya kang Lola · talk to Lola') : 'mano kang Lola · greet Lola' };
-  if (brownoutNow() && !st.lamp) { const l = HS.lampPos(); if (near(l.x, l.z, 2.2)) return { kind: 'lamparilla', lbl: 'kuhaa ang lamparilla · take the lamp' }; }
+  const lp = G.lola.pos(); if (near(lp.x, lp.z, 3.2)) return { kind: 'lola', lbl: st.met ? (pageId() && st.picked[pageId()] ? 'Give it to Lola' : 'Talk to Lola') : 'Greet Lola' };
+  if (brownoutNow() && !st.lamp) { const l = HS.lampPos(); if (near(l.x, l.z, 2.2)) return { kind: 'lamparilla', lbl: 'Take the lamp' }; }
   const it = G.interior && G.interior.near && G.interior.near(); if (it) { const lp2 = G.lola.pos(); if (!(near(lp2.x, lp2.z, 2.2))) return { kind: 'in_' + it.id, it, lbl: it.lbl }; }
-  for (const k of ['iday', 'bebe', 'pilar']) { const q2 = PPL[k]; if (q2 && near(q2.x, q2.z, 2.4)) return { kind: k, lbl: 'makig-estorya kang ' + NAME[k] + ' · talk to ' + NAME[k] + (taleOpen() && OPT_BY[taleOpen()] === k ? ' (a story, optional)' : !st.extra && briefed() && sideOffers(k).length ? ' (a flower for the book)' : k === 'pilar' && !st.herbs && st.met ? ' (the healer)' : '') }; }
-  if (waterOn()) { const w = G.L.well; if ((st.can ?? CAN) < CAN && near(w.x, w.z, 2.6)) return { kind: 'refill', lbl: 'punoa ang rigadera · fill the watering can' };
-    const nx = waterNext(), sp = nearestSpot(nx, 2.6), C = chapter(); if (sp) return { kind: 'water', sp: nx, pos: new V3(sp.x, sp.y + sp.H * .6, sp.z), lbl: (st.can ?? CAN) > 0 ? 'tubigi ang ' + info(nx).ceb + ' · water it' : 'walay tubig · the can is empty' };
-    const last = C.water[C.water.length - 1], lb = nx !== last && nearestSpot(last, 2.6); if (lb) return { kind: 'water', sp: last, early: true, pos: new V3(lb.x, lb.y + lb.H * .6, lb.z), lbl: 'tubigi ang ' + info(last).ceb + ' · water it' };
+  for (const k of ['iday', 'bebe', 'pilar']) { const q2 = PPL[k]; if (q2 && near(q2.x, q2.z, 2.4)) return { kind: k, lbl: 'Talk to ' + NAME[k] + (taleOpen() && OPT_BY[taleOpen()] === k ? ' (a story, optional)' : !st.extra && briefed() && sideOffers(k).length ? ' (a flower for the book)' : k === 'pilar' && !st.herbs && st.met ? ' (the healer)' : '') }; }
+  if (waterOn()) { const w = G.L.well; if ((st.can ?? CAN) < CAN && near(w.x, w.z, 2.6)) return { kind: 'refill', lbl: 'Fill the watering can' };
+    const nx = waterNext(), sp = nearestSpot(nx, 2.6), C = chapter(); if (sp) return { kind: 'water', sp: nx, pos: new V3(sp.x, sp.y + sp.H * .6, sp.z), lbl: (st.can ?? CAN) > 0 ? 'Water the ' + info(nx).ceb : 'The can is empty' };
+    const last = C.water[C.water.length - 1], lb = nx !== last && nearestSpot(last, 2.6); if (lb) return { kind: 'water', sp: last, early: true, pos: new V3(lb.x, lb.y + lb.H * .6, lb.z), lbl: 'Water the ' + info(last).ceb };
     return null; }
   const id = pageId(); if (st.met && id && !st.picked[id]) { let best = null, bd = 2.6; for (const p of spotsOf(id)) { const d = Math.hypot(p.x - G.avatar.x, p.z - G.avatar.z) - (p.reach || 0); if (d < bd) { bd = d; best = p; } }
-    if (best) return { kind: 'plant', sp: id, p: best.hot ? null : best, pos: new V3(best.x, best.y + best.H * .6, best.z), lbl: filled(id) ? 'pupha ang bulak · pick the flower' : 'tan-awa, simhota · look closer' }; }
-  if (taleOpen() === 'pusong') { const r = G.houseLocalToWorld(3.1, 0, -5); if (near(r.x, r.z, 3)) return { kind: 'radyo', lbl: 'paminawa ang radyo · listen to the radio' }; }
+    if (best) return { kind: 'plant', sp: id, p: best.hot ? null : best, pos: new V3(best.x, best.y + best.H * .6, best.z), lbl: filled(id) ? 'Pick the flower' : 'Look closer' }; }
+  if (taleOpen() === 'pusong') { const r = G.houseLocalToWorld(3.1, 0, -5); if (near(r.x, r.z, 3)) return { kind: 'radyo', lbl: 'Listen to the radio' }; }
   return null;
 }
 let inReach = null;
@@ -471,7 +476,7 @@ const OPT_BY = { sunoy: 'iday', hens: 'iday', pusong: 'radyo', bao: 'pilar', ali
 const taleOpen = () => { const k = chapter() && chapter().optTale; return k && !st.tales.includes(k) ? k : null; };
 const SMALL = { iday: [['Nang Iday', 'Kumusta si Lola nimo, day? Ayaw siya pasagdi.', 'How is your Lola, dear? Do not leave her alone.'], ['Nang Iday', 'Init kaayo karon. Inom og tubig, ha.', 'It is so hot today. Drink some water, okay.']], bebe: [['Bebe', 'Ate, dula ta human!', 'Ate, let us play later!'], ['Bebe', 'Unsa man na nga bulak, Ate?', 'What flower is that, Ate?']] , pilar: [['Nang Pilar', 'Ang tambal dili lang sa botelya, day. Sa hardin usab.', 'Medicine is not only in bottles, dear. It is in the garden too.'], ['Nang Pilar', 'Kumusta ang mata sa imong Lola? Ipainom siyag tsa sa pukingan.', 'How are your Lola’s eyes? Have her drink pukingan tea.']] };
 const NAME = { iday: 'Nang Iday', bebe: 'Bebe', pilar: 'Nang Pilar' };
-function talkTo(k) { const id = pageId(), pg = id && page(id), f = id ? (st.found[id] || []) : [], who = NAME[k];
+function talkTo(k) { IK.speakWith(NAME[k]); const id = pageId(), pg = id && page(id), f = id ? (st.found[id] || []) : [], who = NAME[k];
   if (k === 'pilar' && !st.herbs && briefed()) { herbGame(); return; }                     // first visit: she teaches her remedies, then the rest
   const ci = pg ? pg.clues.findIndex((c, i) => c.who === who && !f.includes(i)) : -1; if (ci >= 0 && st.briefed[chapter().id]) { foundClue(id, ci); return; }
   if (taleOpen() && OPT_BY[taleOpen()] === k) { tale(taleOpen()); return; }
@@ -489,7 +494,7 @@ const HERBS = [
   { h: 'Yerba buena', sci: 'Clinopodium douglasii', for: ['sakit sa ulo ug lawas', 'headache and body pain'], how: ['Tsa sa dahon, o dugmoka ug ipahid.', 'A tea of the leaves, or crushed and rubbed on.'] },
   { h: 'Tsaang gubat', sci: 'Ehretia microphylla', for: ['sakit sa tiyan', 'stomach ache'], how: ['Pabukali ang dahon, imna.', 'Boil the leaves, drink it.'] },
 ];
-const herbEl = el('div', null); herbEl.id = 'st-herb'; herbEl.innerHTML = '<div class="box"><div class="who">Nang Pilar · hikay og tambal</div><div class="ceb"></div><div class="en"></div><div class="string"></div><div class="chips"></div><div class="bar"><span class="cnt"></span><span class="safe">Kon grabe, adto gihapon sa doktor · if it is serious, see a doctor</span></div></div>';
+const herbEl = el('div', null); herbEl.id = 'st-herb'; herbEl.innerHTML = '<div class="box"><div class="who">Nang Pilar</div><div class="ceb"></div><div class="en"></div><div class="string"></div><div class="chips"></div><div class="bar"><span class="cnt"></span><span class="safe">If it is serious, see a doctor</span></div></div>';
 ui.appendChild(herbEl);
 function herbGame() {
   let k = 0; const order = HERBS.map((_, i) => i).sort(() => Math.random() - .5), bag = herbEl.querySelector('.string'), chips = herbEl.querySelector('.chips');
@@ -497,7 +502,7 @@ function herbGame() {
   function ask() {
     if (k >= order.length) return done(); const H = HERBS[order[k]];
     herbEl.querySelector('.ceb').textContent = 'Kon ' + H.for[0] + '?'; herbEl.querySelector('.en').textContent = 'For ' + H.for[1] + '?';
-    herbEl.querySelector('.cnt').textContent = k + ' / ' + HERBS.length + ' sa bayong · in the bayong'; chips.innerHTML = '';
+    herbEl.querySelector('.cnt').textContent = k + ' / ' + HERBS.length + ''; chips.innerHTML = '';
     HERBS.forEach((C, ci) => { const b = el('button', st.herbsGot && st.herbsGot.includes(ci) ? 'got' : '', '<b>' + esc(C.h) + '</b><i>' + esc(C.sci) + '</i>'); b.onclick = () => {
       if (C === H) { (st.herbsGot = st.herbsGot || []).push(ci); bag.appendChild(el('span', 'bundle', esc(C.h))); say([['Nang Pilar', H.how[0], H.how[1]]]); k++; setTimeout(ask, 900); }
       else { b.classList.remove('bad'); void b.offsetWidth; b.classList.add('bad'); say([['Nang Pilar', 'Dili kana, day. Ang ' + C.h + ', para sa ' + C.for[0] + '.', 'Not that one, dear. ' + C.h + ' is for ' + C.for[1] + '.']]); } };

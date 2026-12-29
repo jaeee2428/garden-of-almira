@@ -45,7 +45,8 @@ C.end = () => { const cb = shot && shot.cb; shot = null; C.active = false; P.mod
 const _p = new V3(), _l = new V3();
 const STILL = { fwd: 0, strafe: 0, run: false, jump: false, sit: false, crouch: false, wave: false, yaw: 0, pitch: 0 };
 G.systems.add('cine', (t, dt) => {
-  { const A = G.avatar; if (shot && A && A.active && P.mode === 'static') { STILL.yaw = P.yaw; STILL.pitch = P.pitch; A.step(dt, STILL, t); } }   // during a shot she still lives: placed, seated, breathing (the walk code does not run in a shot)
+  { const A = G.avatar; if (shot && A && A.active && P.mode === 'static') { const to = G.ikaw && G.ikaw.stepTo; STILL.fwd = to ? .75 : 0; STILL.yaw = to ? to.yaw : P.yaw; STILL.pitch = P.pitch;   /* except the last steps up to a flower */
+    A.step(dt, STILL, t); } }   // during a shot she still lives: placed, seated, breathing (the walk code does not run in a shot)
   if (tw) {                                                              // the day moves on: a sweep, eased, always forward around the clock
     tw.k += dt / tw.dur; const k = Math.min(1, tw.k), u = (tw.u0 + (tw.u1 - tw.u0) * E.inOutSine(k)) % 1;
     G.hud.setTime(u); if (k >= 1) { const cb = tw.cb; tw = null; if (cb) cb(); }
@@ -67,7 +68,11 @@ C.personShot = (lh, o = {}) => {                                        // over 
   const pos = lh.add(d.scale(Math.min(1.9, Math.max(1.3, len - .3)))).add(side.scale(.5)); pos.y = lh.y + .22;
   return C.shot(pos, lh, { dur: o.dur ?? 1.5, hold: o.hold ?? 4, cb: o.cb });
 };
+C.pickShot = (pos, o = {}) => {                                          // Ikaw and the flower from the side: the step, the hand, the flower brought up to look at, all in one calm shot
+  const A = G.avatar, d = new V3(pos.x - A.x, 0, pos.z - A.z); if (d.length() < .05) d.set(Math.sin(A.yaw), 0, Math.cos(A.yaw)); d.normalize(); const side = new V3(d.z, 0, -d.x), c = camera.position, s = (c.x - pos.x) * side.x + (c.z - pos.z) * side.z < 0 ? -1 : 1;
+  const mid = new V3(pos.x - d.x * .42, A.y + 1.12, pos.z - d.z * .42), p = mid.add(side.scale(1.75 * s)).add(d.scale(.55)); p.y = A.y + 1.42; return C.shot(p, mid, { dur: o.dur ?? 1.5, hold: o.hold ?? 3, cb: o.cb }); };
 C.flowerShot = (pos, o = {}) => {                                        // a slow push-in on the flower, from the side you came from
+  if (G.avatar && G.avatar.active && Math.hypot(pos.x - G.avatar.x, pos.z - G.avatar.z) < 3.4 && pos.y - G.avatar.y < 2.2) return C.pickShot(pos, o);   // Ikaw is standing there: never through their head
   const d = camera.position.subtract(pos); d.y = 0; const len = d.length() || 1; d.scaleInPlace(1 / len);
   const side = new V3(d.z, 0, -d.x), p = pos.add(d.scale(1.25)).add(side.scale(.35)); p.y = pos.y + .45;
   return C.shot(p, pos, { dur: o.dur ?? 1.3, hold: o.hold ?? 2.2, cb: o.cb });

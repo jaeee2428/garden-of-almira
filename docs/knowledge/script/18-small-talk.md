@@ -1,6 +1,6 @@
 # Small talk · said around the garden and the house
 
-[← all scenes](README.md) · [← Fiesta scenes](16-fiesta-scenes.md)
+[← all scenes](README.md) · [← Fiesta scenes](17-fiesta-scenes.md)
 
 27 lines. Cebuano first, the English subtitle in italics under it.
 

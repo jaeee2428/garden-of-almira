@@ -18,8 +18,17 @@
   "vars": {
     "MANGOS_CLIENT_ID": "25e3da00-c5d1-4d44-baed-4f36375a7942",
     "MANGOS_API": "https://api.mangosgo.com/api/v1",
-    "MANGOS_LOGIN_PAGE": "https://mangosgo.com/oauth-login"
+    "MANGOS_LOGIN_PAGE": "https://mangosgo.com/oauth-login",
+    // the journal's AI (src/worker/ask.js): "off" turns it off (the journal then answers from its notes alone)
+    "ASK_AI": "on",
+    "ASK_PER_DAY": "200"
   },
+  // Workers AI, free up to 10,000 neurons a day; one answer takes about 40
+  "ai": { "binding": "AI" },
+  // at most 8 questions a minute from one visitor
+  "ratelimits": [
+    { "name": "ASK_LIMIT", "namespace_id": "1001", "simple": { "limit": 8, "period": 60 } }
+  ],
   // saved games and player profiles, under the MANGOs user id (Cloudflare dashboard > Storage & databases > Workers KV > garden-of-almira-saves)
   "kv_namespaces": [
     { "binding": "SAVES", "id": "507e62d1848940f99661cc4d5043ab00" }

@@ -101,5 +101,18 @@ function limits(bone, profile) {
   const rebase = pose => { for (const e of list) { const q = pose.get(e.b); if (q && Number.isFinite(q.w)) e.rest.copyFrom(q); } };   // measure from a standing pose: Map(node -> quaternion)
   return { apply, angles, rebase, rests, profile, ranges: P };
 }
-G.actions = { turner, point, freeBody, limits, LIMITS };
+/* calm joints: whatever poses a body (clips, springs, a hand put on a cup), no joint may jump. Each one follows its pose through a short
+   glide and never turns faster than a person could. calmer(bones)(dt) is called last, after everything else has posed them. */
+function calmer(bones, { rate = 15, top = 5.2 } = {}) { const L = bones.filter(Boolean).map(b => ({ b, q: null })), inv = new B.Quaternion(), rel = new B.Quaternion();
+  return dt => { if (dt <= 0) return; for (const e of L) { const q = e.b.rotationQuaternion; if (!q) continue; if (!e.q || dt > .25) { e.q = q.clone(); continue; }
+    B.Quaternion.InverseToRef(e.q, inv); inv.multiplyToRef(q, rel); const ang = 2 * Math.acos(Math.min(1, Math.abs(rel.w))); if (ang < 1e-5) { e.q.copyFrom(q); continue; }
+    const k = Math.min(1 - Math.exp(-dt * rate), top * dt / ang); B.Quaternion.SlerpToRef(e.q, q, k, e.q); q.copyFrom(e.q); } }; }
+// reach: shoulder and elbow turned so that the hand gets to a place (world), the elbow hanging down and a little out. k = how much (0..1)
+const _p1 = new V3(), _p2 = new V3(), _q0 = new B.Quaternion(), at = n => { n.computeWorldMatrix(true); return n.getAbsolutePosition(); };
+function aimAt(b, child, to, k) { const p = at(b).clone(); at(child).subtractToRef(p, _p1); to.subtractToRef(p, _p2); if (_p1.length() < 1e-5 || _p2.length() < 1e-5) return; _p1.normalize(); _p2.normalize(); const ax = V3.Cross(_p1, _p2); if (ax.length() < 1e-5) return; const ang = Math.acos(clamp(V3.Dot(_p1, _p2), -1, 1)) * k;
+  const P = b.parent.computeWorldMatrix(true), s = P.determinant() < 0 ? -1 : 1; P.invertToRef(_inv); V3.TransformNormalToRef(ax.normalize(), _inv, _ax); _ax.normalize(); B.Quaternion.RotationAxisToRef(_ax, ang * s, _q0); _q0.multiplyToRef(b.rotationQuaternion, b.rotationQuaternion); b.computeWorldMatrix(true); }
+function reach(bone, side, to, k, yaw) { const u = bone['UpperArm.' + side], l = bone['LowerArm.' + side], w = bone['Wrist.' + side]; if (!u || !l || !w || k < .005) return false; const S = at(u).clone(), a = V3.Distance(S, at(l)), b = V3.Distance(at(l), at(w)); if (a < .01 || b < .01) return false;
+  const d = to.subtract(S), D = clamp(d.length(), Math.abs(a - b) + .03, (a + b) * .97), n = d.normalize(), T = S.add(n.scale(D)), sd = side === 'R' ? 1 : -1, pole = new V3(Math.cos(yaw) * sd * .45, -1, -Math.sin(yaw) * sd * .45); pole.subtractInPlace(n.scale(V3.Dot(pole, n))); if (pole.length() < 1e-3) return false; pole.normalize();
+  const h = (a * a - b * b + D * D) / (2 * D), E = S.add(n.scale(h)).add(pole.scale(Math.sqrt(Math.max(0, a * a - h * h)))); aimAt(u, l, E, k); aimAt(l, w, T, k); return true; }
+G.actions = { turner, point, freeBody, limits, LIMITS, calmer, reach };
 })();

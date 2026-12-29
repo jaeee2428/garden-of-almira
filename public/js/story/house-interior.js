@@ -223,8 +223,8 @@ G.camLimit = (cp, tg) => { const w = where(); if (w !== 'inside' && w !== 'balco
 /* ---------- where the arrow should point when the target is on the other side of a wall ---------- */
 const targetInside = v => { const [lx, lz] = toLocal(v.x, v.z); return v.y > UP && inRoom(lx, lz); };
 G.interior.route = tg => { if (!tg) return tg; const w = where(), tin = targetInside(tg.pos);
-  if (tin && w !== 'inside') { if (w === 'balcony' || w === 'stairs') return { pos: Hw(0, FLOOR + 1.2, -HD - .2), lbl: 'pultahan · door' }; return { pos: Hw((SX0 + SX1) / 2, .9, SZ0 - .3), lbl: 'hagdan · stairs' }; }
-  if (!tin && w === 'inside') return { pos: Hw(0, FLOOR + 1.2, -HD + .2), lbl: 'pultahan · door' };
+  if (tin && w !== 'inside') { if (w === 'balcony' || w === 'stairs') return { pos: Hw(0, FLOOR + 1.2, -HD - .2), lbl: 'Door' }; return { pos: Hw((SX0 + SX1) / 2, .9, SZ0 - .3), lbl: 'Stairs' }; }
+  if (!tin && w === 'inside') return { pos: Hw(0, FLOOR + 1.2, -HD + .2), lbl: 'Door' };
   return tg; };
 
 /* ---------- chapter I: breakfast inside ---------- */
@@ -387,17 +387,17 @@ const apaDoors = [[.3 + .06, .85 - .02, -1], [.85 + .02, 1.4 - .06, 1]].map(([a,
   box6(mb, (sd < 0 ? (b - a) - .05 : -(b - a) + .03), 1.0, -.03, (sd < 0 ? (b - a) - .03 : -(b - a) + .05), 1.1, -.015, rgb('#c9a64a'));   // brass pull
   const m = mb.build('in_apaDoor', IN); m.parent = n; m.isPickable = false; G.cast(m); meshes.push(m); return { n, sd }; });
 const ITEMS = [
-  { id: 'altar', at: [AX, AY + .2, AZ - .3], r: 1.3, lbl: 'ang altar · the Santo Nino', act: () => { candlesLit = !candlesLit; altarFlames.forEach(f => f.setEnabled(candlesLit));
+  { id: 'altar', at: [AX, AY + .2, AZ - .3], r: 1.3, lbl: 'The Santo Nino', act: () => { candlesLit = !candlesLit; altarFlames.forEach(f => f.setEnabled(candlesLit));
       card('Santo Niño', 'ang altar ni Lola · her home altar', candlesLit ? 'You light the two candles again. In Cebu the Santo Niño is everyone’s: Lola dances the Sinulog for him every January, slowly, two steps forward and one back.' : 'You snuff the candles. Lola keeps them lit at night for the ones who are away, Ikaw included.', '#b8202a'); } },
-  { id: 'aparador', at: [.85, FLOOR + 1.0, HD - .7], r: 1.2, lbl: 'ablihi ang aparador · open the wardrobe', act: () => { apaWant = apaWant ? 0 : 1;
+  { id: 'aparador', at: [.85, FLOOR + 1.0, HD - .7], r: 1.2, lbl: 'Open the wardrobe', act: () => { apaWant = apaWant ? 0 : 1;
       if (apaWant) card('Aparador', 'the narra wardrobe', 'Folded inside: her baro’t saya for the fiesta, the good tablecloth for visitors, and the smell of naphthalene balls that every lola’s aparador has.', '#7a4a2a'); } },
-  { id: 'banga', at: [-4.2, FLOOR + .5, 2.3], r: 1.1, lbl: 'inom og tubig · drink from the banga', act: () => { G.ikaw && G.ikaw.examine(Hw(-4.2, FLOOR + .5, 2.3)); G.story && G.story.say([['Ikaw', 'Bugnaw gihapon ang tubig sa banga.', 'The water in the clay jar is still cool.']]); } },
-  { id: 'lamp', at: [TX, F2 - 1.1, TZ], r: 1.6, lbl: 'ang suga sa kisame · the capiz lamp', act: () => { lampOn = !lampOn; lampM.emissiveColor.scaleInPlace(lampOn ? 3 : 1 / 3); card('Suga sa capiz', 'the lamp over the table', lampOn ? 'Capiz shells from the sea at the foot of the garden, cut thin enough to let the light through.' : 'Off. In the day the windows give enough light.', '#fff1d2'); } },
-  { id: 'sewing', at: [-3.4, FLOOR + .9, -3.05], r: 1.1, lbl: 'ang makina · the sewing machine', act: () => { wheel = 3; card('Makina sa tahi', 'a treadle sewing machine', 'Lola sewed every school uniform in the family on this, pedalling with both feet. The wheel still turns.', '#2a2a2a'); } },
-  { id: 'photos', at: [-HW + .3, FLOOR + 1.9, -.3], r: 1.4, lbl: 'tan-awa ang mga litrato · look at the photos', act: () => card('Mga litrato', 'family photographs', 'Lola young in the garden with a basket of flowers; Lolo in his barong on their wedding day; a little girl on Lola’s lap, which must be you.', '#7a6a5a') },
-  { id: 'clock', at: [clk.x, clk.y - .2, clk.z - .2], r: 1.1, lbl: 'ang orasan · the clock', act: () => card('Orasan', 'the pendulum clock', 'It runs a little fast. Lola sets it by the church bells on Sunday.', '#4a2e1a') },
-  { id: 'cat', at: [.55, FLOOR + .15, -1.85], r: 1.0, lbl: 'hikapa si Mingming · pet the cat', act: () => { C2.petT = 3; C2.state = 'sit'; C2.t = 4; C2.meowT = .9; G.story && G.story.say([['Ikaw', 'Mingming, gimingaw ka nako?', 'Mingming, did you miss me?']]); } },
-  { id: 'calendar', at: [-.2, FLOOR + 1.7, HD - .2], r: 1.0, lbl: 'ang kalendaryo · the calendar', act: () => card('Kalendaryo', 'from the sari-sari store', 'Free with every sack of rice. The fiesta is circled in red.', '#c43a2e') },
+  { id: 'banga', at: [-4.2, FLOOR + .5, 2.3], r: 1.1, lbl: 'Drink from the banga', act: () => { G.ikaw && G.ikaw.examine(Hw(-4.2, FLOOR + .5, 2.3)); G.story && G.story.say([['Ikaw', 'Bugnaw gihapon ang tubig sa banga.', 'The water in the clay jar is still cool.']]); } },
+  { id: 'lamp', at: [TX, F2 - 1.1, TZ], r: 1.6, lbl: 'The capiz lamp', act: () => { lampOn = !lampOn; lampM.emissiveColor.scaleInPlace(lampOn ? 3 : 1 / 3); card('Suga sa capiz', 'the lamp over the table', lampOn ? 'Capiz shells from the sea at the foot of the garden, cut thin enough to let the light through.' : 'Off. In the day the windows give enough light.', '#fff1d2'); } },
+  { id: 'sewing', at: [-3.4, FLOOR + .9, -3.05], r: 1.1, lbl: 'The sewing machine', act: () => { wheel = 3; card('Makina sa tahi', 'a treadle sewing machine', 'Lola sewed every school uniform in the family on this, pedalling with both feet. The wheel still turns.', '#2a2a2a'); } },
+  { id: 'photos', at: [-HW + .3, FLOOR + 1.9, -.3], r: 1.4, lbl: 'Look at the photos', act: () => card('Mga litrato', 'family photographs', 'Lola young in the garden with a basket of flowers; Lolo in his barong on their wedding day; a little girl on Lola’s lap, which must be you.', '#7a6a5a') },
+  { id: 'clock', at: [clk.x, clk.y - .2, clk.z - .2], r: 1.1, lbl: 'The clock', act: () => card('Orasan', 'the pendulum clock', 'It runs a little fast. Lola sets it by the church bells on Sunday.', '#4a2e1a') },
+  { id: 'cat', at: [.55, FLOOR + .15, -1.85], r: 1.0, lbl: 'Pet the cat', act: () => { C2.petT = 3; C2.state = 'sit'; C2.t = 4; C2.meowT = .9; G.story && G.story.say([['Ikaw', 'Mingming, gimingaw ka nako?', 'Mingming, did you miss me?']]); } },
+  { id: 'calendar', at: [-.2, FLOOR + 1.7, HD - .2], r: 1.0, lbl: 'The calendar', act: () => card('Kalendaryo', 'from the sari-sari store', 'Free with every sack of rice. The fiesta is circled in red.', '#c43a2e') },
 ];
 const RK = { x: 1.1, z: -2.5 };
 ITEMS.forEach(it => { G.INFO_OTHER['in_' + it.id] = { ceb: it.lbl.split(' · ')[1] || it.lbl, sci: '', fact: '', color: '#c9a464' }; const h = { pos: new V3(), local: new V3(...it.at), r: 0, r2: .45, kind: 'in_' + it.id, it }; G.hot.push(h); if (it.id === 'cat') { catItem = it; catHot = h; } });

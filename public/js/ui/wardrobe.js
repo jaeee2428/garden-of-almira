@@ -35,7 +35,7 @@ async function keep(id) { if (get(key(id)) || !G.bodyOf(id)) return; for (let i 
 
 /* ---------- the page ---------- */
 function build() {
-  el = document.createElement('div'); el.id = 'lawaspick'; el.innerHTML = `<div class="head"><small>Lawas · your body in the garden</small><h3>Kinsa ang molakaw sa hardin?</h3><p>Who walks in the garden?</p></div>
+  el = document.createElement('div'); el.id = 'lawaspick'; el.innerHTML = `<div class="head"><h3>Who walks in the garden?</h3></div>
     <button class="step prev" aria-label="previous">‹</button><button class="step next" aria-label="next">›</button><div class="who"><b></b><span></span></div>
     <div class="row" role="listbox"></div><div class="foot"><button class="go">Molakaw <small>walk</small></button><button class="mg"></button></div>`;
   document.body.appendChild(el); $('.go').onclick = close; $('.row').addEventListener('wheel', e => { if (!e.deltaX && $('.row').scrollWidth > $('.row').clientWidth) $('.row').scrollLeft += e.deltaY; }, { passive: true }); $('.mg').onclick = () => location.assign('/api/mangos/login'); $('.prev').onclick = () => go(-1); $('.next').onclick = () => go(1);
@@ -53,7 +53,7 @@ function faces(move) {
   $('.who span').textContent = note[cur] || (A.bodyId !== cur ? 'nagpangandam … getting ready' : cur === 'ikaw' ? "Lola Almira's grandchild" : (me && me.twin ? 'your digital twin: ' : '') + (body && body.kind === 'humanoid' ? (body.made ? 'came as a statue; the garden gave it a skeleton, so it walks, runs and crouches' : 'walks, runs, sits and waves') : body && body.kind === 'creature' ? 'moves on its own legs, wings or back' : 'floats, leans and hops'));
   $('.prev').hidden = $('.next').hidden = list.length < 2; el.classList.toggle('waiting', A.bodyId !== cur && !note[cur]);
 }
-G.onBodyLoad = (id, got, total) => { if (open && id === cur && A.bodyId !== cur) $('.who span').textContent = 'nagpangandam … getting ready · ' + (total ? Math.min(99, Math.round(got / total * 100)) + '%' : (got / 1e6).toFixed(1) + ' MB'); };
+G.onBodyLoad = (id, got, total) => { if (open && id === cur && A.bodyId !== cur) $('.who span').textContent = 'Getting ready · ' + (total ? Math.min(99, Math.round(got / total * 100)) + '%' : (got / 1e6).toFixed(1) + ' MB'); };
 // you can go on to another one while this one is still on its way: the last one you chose takes the stage
 function choose(id) { if (id === cur && !note[id]) return; const me = ++pick, b = list.find(q => q.id === id); if (!b) return; cur = id; delete note[id]; faces(true);
   G.setBody(id, { quiet: true }).then(() => { if (me !== pick) return; if (A.bodyFailed) note[id] = b.name + ' could not be opened. Tap it to try again, or choose another (Ikaw stands in)'; if (!open) return; faces(); if (!note[id]) { turn = -.5; spin = 0; wave = .3; setTimeout(() => keep(id), 1800); } }, e => { if (me === pick) { note[id] = b.name + ' could not be opened'; if (open) faces(); console.warn('[wardrobe]', e && e.message); } }); }

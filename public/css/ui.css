@@ -308,3 +308,61 @@ body:has(#lawaspick.on) #title .plate, body:has(#lawaspick.on) #title .foot { op
 #st-journal .dots span { width: 38px !important; height: 38px !important; background-size: cover !important; background-position: center !important; font: 600 .7em var(--sans); }
 #st-journal .dots span.ok { box-shadow: 0 0 0 2px #fbf5e6, 0 0 0 3px #2f6b35; }
 @media (max-width: 720px), (max-height: 460px) { #st-journal .frame { width: 26%; } #st-journal .pg { font-size: 14px !important; } }
+
+/* ---------- the living ink page (story/ink-page.js): old paper, brown ink, words that seep in ---------- */
+#st-journal .tabs button.waits::after { content: ''; display: inline-block; width: 7px; height: 7px; margin-left: 7px; border-radius: 50%; background: var(--gold); vertical-align: 2px; }
+#st-journal.inky .pg { background: linear-gradient(165deg, #f0e3c4, #ddcba0) !important; }
+#st-journal .ink { min-height: 100%; display: flex; flex-direction: column; } #st-journal .ink h4 { margin: 0 0 .15em; font: 600 1.9em/1.05 var(--hand) !important; }
+#st-journal .ink .c { display: block; font: 1.28em/1.16 var(--hand); color: #4a2412; } #st-journal .ink .e { display: block; font-style: italic; font-size: .92em; line-height: 1.3; color: #6d4f30; }
+#st-journal .ink .act { margin: .5em 0 1em; } #st-journal .ink i { font-style: inherit; opacity: 0; animation: inkin .5s forwards; }
+@keyframes inkin { from { opacity: 0; filter: blur(3px); } to { opacity: 1; filter: none; } }
+#st-journal .ink .said .c { font-size: 1.45em; } #st-journal .ink .said .e { font-size: 1.05em; color: #3a2413; }
+#st-journal .ink .said.ok .c { color: #2f6b35; } #st-journal .ink .said.bad .c, #st-journal .ink .said.bad .e { color: #9c2016; } #st-journal .ink .said.wait { opacity: .6; }
+#st-journal .ink .row { display: flex; flex-wrap: wrap; gap: .2em 1.1em; margin-top: .5em; }
+#st-journal .ink button, #st-journal .inkmap button { font: 600 1.25em/1.05 var(--hand); color: #3a2413; background: none; border: 0; cursor: pointer; }
+#st-journal .ink button small, #st-journal .inkmap button small { display: block; font: italic 500 .68em/1.1 var(--serif); color: #6d4f30; }
+#st-journal .ink .row button { min-height: 44px; padding: .2em .1em; text-align: left; border-bottom: 1.5px solid rgba(109,79,48,.5); } #st-journal .ink .row button.doc { color: #2f4f7a; }
+#st-journal .ink button:hover, #st-journal .inkmap button:hover { color: #9c2016; } #st-journal .ink :focus-visible, #st-journal .inkmap :focus-visible { outline: 2px solid #9c2016; outline-offset: 2px; }
+#st-journal .ink details { margin-top: .8em; border-top: 1px solid rgba(109,79,48,.3); } #st-journal .ink summary { cursor: pointer; font: 600 1.12em var(--hand); padding: .5em 0; text-decoration: underline; text-underline-offset: 4px; list-style: none; } #st-journal .ink summary span { font: italic .78em var(--serif); }
+#st-journal .ink .why { list-style: none; margin: 0 0 .5em; padding: 0; font-size: .88em; } #st-journal .ink .why li::before { content: '· '; } #st-journal .ink .why .ok::before { content: '✓ '; color: #2f6b35; } #st-journal .ink .why .no::before { content: '✕ '; color: #9c2016; }
+#st-journal .ink .src { font-size: .84em; color: #6d4f30; } #st-journal .ink .src .one { display: block; margin-bottom: .35em; } #st-journal .ink .src a { color: #2f4f7a; } #st-journal .ink .tier { display: block; font-weight: 700; color: #b5532e; margin-bottom: .2em; }
+#st-journal .ink .days { display: flex; gap: .4em; margin-top: auto; } #st-journal .ink .days[hidden] { display: none; } #st-journal .ink .days button { width: 34px; height: 34px; border-radius: 50%; border: 1px solid #b89a66; font-size: 1em; } #st-journal .ink .days .ok { background: rgba(47,107,53,.16); border-color: #2f6b35; } #st-journal .ink .days .now { border: 2px solid #b5532e; }
+#st-journal .ink form { margin-top: .4em; } #st-journal .ink .line { display: flex; gap: .7em; align-items: end; } #st-journal .ink input { flex: 1; min-width: 0; min-height: 44px; font: 1.25em var(--hand); color: #2f4f7a; background: none; border: 0; border-bottom: 1.5px solid rgba(109,79,48,.55); border-radius: 0; padding: 0 .1em; outline-offset: 2px; } #st-journal .ink input::placeholder { color: #8f7650; }
+#st-journal .ink .line button { min-height: 44px; } #st-journal .ink .fine { font-size: .78em; line-height: 1.25; color: #6d4f30; margin: .5em 0 0 !important; }
+#st-journal .inkmap { position: relative; width: min(100%, 72vh); aspect-ratio: 1; margin: 0 auto; } #st-journal .inkmap canvas { position: absolute; inset: 0; width: 100%; height: 100%; transition: opacity .42s; }
+#st-journal .inkmap .spot { position: absolute; transform: translate(-50%, -50%); min-height: 40px; padding: 4px 8px; white-space: nowrap; text-align: center; text-shadow: 0 0 4px #f0e3c4, 0 0 4px #f0e3c4, 0 0 8px #f0e3c4, 0 0 8px #f0e3c4; animation: inkin .6s both; } #st-journal .inkmap .spot small { font-size: .62em; } #st-journal .inkmap .spot.on { color: #9c2016; } #st-journal .inkmap .spot.dim { opacity: .6; }
+#st-journal .inkmap .tabi { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font-size: 3.4em; color: #6d4f30; padding: .3em .5em; } #st-journal .inkmap .tabi small { font-size: .3em; margin-top: .4em; }
+#st-journal .inkmap .stamp { position: absolute; right: 2%; top: 2%; color: #2f6b35; border: 2px solid #2f6b35; } #st-journal .inkmap .stamp[hidden] { display: none; }
+@media (max-width: 900px), (max-height: 460px) { #st-journal .inkmap .spot { font-size: 16px; padding: 2px 5px; } #st-journal .inkmap { width: min(100%, 78vh); } }
+@media (prefers-reduced-motion: reduce) { #st-journal .ink i, #st-journal .inkmap .spot { animation: none; opacity: 1; } }
+#st-journal .ink h4 small { font: italic 500 .5em var(--serif); color: #6d4f30; margin-left: .5em; } #st-journal .ink form { margin-top: auto; padding-top: .6em; } #st-journal .ink form[hidden], #st-journal .ink .patient[hidden] { display: none; } #st-journal .ink .days { margin: 0 0 .4em; }
+#st-journal .ink .row button.ask { font: italic 500 1.08em/1.15 var(--serif); color: #2f4f7a; }
+#st-journal .inkmap .cap { position: absolute; transform: translate(-50%, -50%); font: 600 1.2em/1 var(--hand); color: #4a2412; white-space: nowrap; animation: inkin .6s both; text-shadow: 0 0 5px #f0e3c4, 0 0 5px #f0e3c4; } #st-journal .inkmap .stamp { top: auto; bottom: 1%; }
+#st-journal .bank button small, #st-journal .slot small { display: block; font: italic 500 .62em/1.1 var(--serif); color: #8b6a3e; } #st-journal .slot.ok { line-height: 1.05; }
+
+/* ---------- telling Lola: the flower drawn on a slip of paper, true things to choose in English with the Cebuano under them ---------- */
+#st-tell { width: min(980px, 94vw) !important; bottom: 7vh !important; } #st-tell .box { display: grid; grid-template-columns: minmax(150px, 230px) 1fr; gap: 34px; align-items: center; padding: 30px 40px !important; }
+#st-tell .paper { aspect-ratio: 1; background: linear-gradient(160deg, #f7edd6, #ecdcb8); box-shadow: 0 10px 30px rgba(0,0,0,.45); transform: rotate(-2deg); padding: 6px; } #st-tell .paper canvas { width: 100%; height: 100%; display: block; transition: opacity .4s; }
+#st-tell .ceb { font-size: 21px !important; } #st-tell .en { font-size: 18px; margin: 2px 0 12px !important; }
+#st-tell .chips button { text-align: left; font-size: 19px !important; line-height: 1.1; min-height: 44px; } #st-tell .chips button small { display: block; font: italic 13px/1.2 var(--serif); opacity: .65; }
+#st-tell .mine { min-height: 1.5em; margin: 12px 0 0; font: 21px var(--hand); color: var(--cream); } #st-tell .bar { font: 15px var(--serif) !important; margin-top: 4px !important; } #st-tell .go:disabled { opacity: .35; pointer-events: none; }
+@media (max-width: 640px) { #st-tell .box { grid-template-columns: 1fr; gap: 12px; padding: 20px 22px !important; } #st-tell .paper { width: 128px; margin: 0 auto; } }
+@media (max-height: 480px) { #st-tell { bottom: 2vh !important; } #st-tell .box { grid-template-columns: 130px 1fr; gap: 20px; } #st-tell .chips { gap: 4px 14px !important; } #st-tell .chips button { font-size: 16px !important; min-height: 40px; } }
+
+/* ---------- a finished page: the flower drawn, coloured, then photographed, beside her poem; nothing else ---------- */
+#st-poem.on { gap: 5vw !important; background: rgba(12,9,5,.72) !important; }
+#st-poem .done { width: min(380px, 34vw) !important; padding: 0 !important; background: none !important; box-shadow: none !important; overflow: visible !important; } #st-poem .done::before, #st-poem .sheet::before { display: none; }
+#st-poem .done figure { position: relative; aspect-ratio: 4 / 5; margin: 0; padding: 14px; background: linear-gradient(160deg, #f7edd6, #ecdcb8); box-shadow: 0 24px 60px rgba(0,0,0,.55); transform: rotate(-1.4deg); }
+#st-poem .done canvas { position: absolute; left: 4%; right: 4%; top: 50%; width: 92%; aspect-ratio: 1; transform: translateY(-50%); transition: opacity 1.8s ease !important; }
+#st-poem .done figure img { width: 100%; height: 100%; object-fit: cover; opacity: 0; filter: sepia(.7) saturate(.6) brightness(1.08); transition: opacity 2.4s ease, filter 3.4s ease; box-shadow: none !important; } #st-poem .done.photo figure img { opacity: 1; filter: none; } #st-poem .done.photo canvas { opacity: 0 !important; }
+#st-poem .sheet { width: min(600px, 52vw) !important; padding: 10px 0 !important; background: none !important; box-shadow: none !important; text-align: left !important; } #st-poem h3 { font-size: clamp(38px, 4.4vw, 60px) !important; line-height: 1; } #st-poem .sci { font-size: 20px; margin: 4px 0 0; }
+#st-poem .verse { border: 0 !important; margin: 22px 0 6px !important; padding: 0 !important; } #st-poem .verse .c { color: var(--cream) !important; font-size: 23px; } #st-poem .verse .e, #st-poem .verse.book .col.en { color: var(--dim) !important; font-size: 17px !important; } #st-poem .verse.book { font-size: 17px !important; }
+#st-poem .by { font-style: italic; color: var(--gold) !important; } #st-poem .kp { font-size: 18px; font-style: italic; color: var(--dim) !important; margin: 14px 0 0; } #st-poem .by:empty, #st-poem .kp:empty { display: none; }
+#st-poem .ok { margin: 22px 0 0 !important; } #st-poem details { margin-top: 14px; font-size: 15px; } #st-poem summary { cursor: pointer; color: var(--dim) !important; list-style: none; text-decoration: underline; text-underline-offset: 4px; min-height: 32px; } #st-poem details p { color: var(--dim) !important; margin: 6px 0; line-height: 1.35; }
+@media (max-width: 760px) and (orientation: portrait) { #st-poem.on { flex-direction: column !important; justify-content: flex-start !important; overflow-y: auto; } #st-poem .done { width: min(260px, 60vw) !important; flex: none; } #st-poem .sheet { width: 100% !important; max-height: none !important; padding: 0 8px 24px !important; } }
+@media (max-height: 480px) { .touch #st-poem .done { display: block !important; width: min(210px, 28vw) !important; } #st-poem h3 { font-size: 32px !important; } #st-poem .verse { margin: 8px 0 4px !important; } .touch #st-poem .sheet { padding: 6px 0 !important; } }
+#st-steps span { width: 8px; height: 8px; padding: 0 !important; }
+@media (prefers-reduced-motion: reduce) { #st-journal .inkmap .cap { animation: none; } #st-poem .done figure img, #st-poem .done canvas { transition: none !important; } }
+body:has(#st-tell.on, #st-poem.on) #st-sub { opacity: 0 !important; pointer-events: none; }
+@media (max-width: 900px) and (orientation: landscape) { #st-poem.on { flex-direction: row !important; align-items: center !important; padding: 12px 28px !important; gap: 32px !important; } #st-poem .sheet { max-height: 92vh !important; width: 58vw !important; } #st-poem .done { flex: none; } }
+@media (max-width: 900px) and (orientation: landscape) { #st-poem .verse.book, #st-poem .verse.book .col.en { font-size: 14px !important; } }

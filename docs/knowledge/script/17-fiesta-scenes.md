@@ -1,6 +1,6 @@
 # Fiesta scenes · garland, the book, the ending
 
-[← all scenes](README.md) · [← Tale alitaptap](15-tale-alitaptap.md) · [Small talk →](17-small-talk.md)
+[← all scenes](README.md) · [← The living ink](16-the-living-ink.md) · [Small talk →](18-small-talk.md)
 
 27 lines. Cebuano first, the English subtitle in italics under it.
 

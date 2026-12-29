@@ -20,5 +20,6 @@ What the player sees and hears, chapter by chapter: who speaks, what they say in
 | 13 | [Tale binukot · Si Ylang nga binukot · Ylang, the cloistered maiden](13-tale-binukot.md) | 7 |
 | 14 | [Tale dama · Ang hara sa kagabhion · The queen of the night](14-tale-dama.md) | 7 |
 | 15 | [Tale alitaptap · Ang alitaptap · The firefly](15-tale-alitaptap.md) | 3 |
-| 16 | [Fiesta scenes · garland, the book, the ending](16-fiesta-scenes.md) | 27 |
-| 17 | [Small talk · said around the garden and the house](17-small-talk.md) | 27 |
+| 16 | [The living ink · patients and answers (the journal, optional)](16-the-living-ink.md) | 55 |
+| 17 | [Fiesta scenes · garland, the book, the ending](17-fiesta-scenes.md) | 27 |
+| 18 | [Small talk · said around the garden and the house](18-small-talk.md) | 27 |

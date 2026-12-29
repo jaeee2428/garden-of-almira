@@ -56,24 +56,27 @@ function build(L, { M, S, put, side, lite, node, neck }) {
     f.tube([[0, 0, .004], [.001, .002, .02], [.002, .006, .036]], v => .0014 * (1 - .3 * v), 6, [.95, .72, .4]); for (let i = 0; i < 12; i++) { const a = i * 2.4, z = .024 + .001 * i; f.grid(5, 4, (u, v) => { const b = -u * TAU, t = v * Math.PI; return [.0015 + Math.cos(a) * .0042 + .0015 * Math.sin(t) * Math.cos(b), .003 + Math.sin(a) * .0042 + .0015 * Math.sin(t) * Math.sin(b), z + .0015 * Math.cos(t)]; }, [1, .84, .3]); }
     for (const s of [-1, 1]) f.grid(6, 6, (u, v) => { const w = (u - .5) * .022 * Math.sin(Math.PI * Math.min(1, v * .92 + .06)); return [s * (.02 + .036 * v), -.016 - .012 * v + w, -.004 + .004 * Math.sin(v * 3) - Math.abs(w) * .3]; }, (u, v) => mul([.2, .42, .16], .8 + .4 * v)); const fm = f.build('face_flower', mat); put(fm, n0); }
 
-  /* the braid hangs: it lags behind when Ikaw turns or starts, and settles */
-  const sx = PH.spring(0), sz = PH.spring(0), p0 = new V3(), v0 = new V3(), inv = new B.Matrix(), a = new V3(), d = new V3(), dl = new V3(); let first = true;
-  return { gather, gap: () => lastGap, step(dt) { if (!swing.length || dt <= 0) return; const p = node.getAbsolutePosition(); if (first || V3.DistanceSquared(p, p0) > 4) { first = false; p0.copyFrom(p); v0.setAll(0); return; } p.subtractToRef(p0, a); a.scaleInPlace(1 / dt); a.subtractToRef(v0, d); v0.copyFrom(a); p0.copyFrom(p); node.getWorldMatrix().invertToRef(inv);
-      dl.set(0, -1, 0); V3.TransformNormalToRef(dl, inv, dl); dl.normalize(); const acc = d.scaleInPlace(1 / dt * .035); V3.TransformNormalToRef(acc, inv, acc);   // down, and the push of their own movement, in the head's space
-      PH.stepSpring(sx, clamp(-Math.atan2(dl.z, -dl.y) * .8 + clamp(acc.z, -.35, .35), -.5, .32), 9, .35, dt); PH.stepSpring(sz, clamp(Math.atan2(dl.x, -dl.y) * .8 - clamp(acc.x, -.35, .35), -.5, .5), 8, .3, dt); for (const n of swing) n.rotation.set(sx.x, 0, sz.x);
-      if (neck && tipL) keepOut(); } };
+  /* the braid hangs: it lags a little behind when Ikaw turns or starts, and settles, without ever trembling: the push comes from a smoothed
+     speed (a raw one jumps with every frame), and the springs do not ring */
+  const sx = PH.spring(0), sz = PH.spring(0), p0 = new V3(), v0 = new V3(), v1 = new V3(), inv = new B.Matrix(), a = new V3(), d = new V3(), dl = new V3(); let first = true, push = 0, outS = 0;
+  return { gather, gap: () => lastGap, step(dt) { if (!swing.length || dt <= 0) return; const p = node.getAbsolutePosition(); if (first || V3.DistanceSquared(p, p0) > 4) { first = false; p0.copyFrom(p); v0.setAll(0); return; }
+      p.subtractToRef(p0, a); a.scaleInPlace(1 / dt); p0.copyFrom(p); v1.copyFrom(v0); V3.LerpToRef(v0, a, 1 - Math.exp(-dt * 7), v0); v0.subtractToRef(v1, d); node.getWorldMatrix().invertToRef(inv);
+      dl.set(0, -1, 0); V3.TransformNormalToRef(dl, inv, dl); dl.normalize(); const acc = d.scaleInPlace(1 / dt * .03); V3.TransformNormalToRef(acc, inv, acc);   // down, and the push of their own movement, in the head's space
+      PH.stepSpring(sx, clamp(-Math.atan2(dl.z, -dl.y) * .8 + clamp(acc.z, -.25, .25), -.5, .32), 6, .9, dt); PH.stepSpring(sz, clamp(Math.atan2(dl.x, -dl.y) * .8 - clamp(acc.x, -.25, .25), -.4, .4), 6, .9, dt);
+      for (const n of swing) n.rotation.set(sx.x, 0, sz.x); if (neck && tipL) keepOut(dt); } };
   /* the braid never goes into the body: its tip stays behind the back (a plane through the neck, facing the way the body faces, set back by
-     about the depth of the upper back). When the head looks up or turns, a braid swung in is turned back out, and the spring goes on from there. */
-  function keepOut() {
+     about the depth of the upper back). The exact turn that puts the tip on that plane is found by halving, so it changes as smoothly as the
+     body moves; it is added on top of the spring (never written into it), eased in fast and out slowly. Test: tests/e2e/run.mjs smooth. */
+  function keepOut(dt) {
     const bn = swing[0]; let root = node; while (root.parent) root = root.parent;
-    const np = neck.getAbsolutePosition(), hp = node.getAbsolutePosition(), back = .65 * V3.Distance(np, hp) + .02;
+    const np = neck.getAbsolutePosition(), hp = node.getAbsolutePosition(), back = .65 * V3.Distance(np, hp) + .035;
     const rf = root.getDirection(V3.Forward()); rf.y = 0; if (rf.lengthSquared() < 1e-6) return; rf.normalize();
     if (!faceSign) { const ff = V3.TransformNormal(new V3(0, 0, 1), node.getWorldMatrix()); faceSign = V3.Dot(ff, rf) < 0 ? -1 : 1; } rf.scaleInPlace(faceSign);   // which way the body faces, from how the face sat at the start
-    const inside = () => { bn.computeWorldMatrix(true); return V3.Dot(V3.TransformCoordinates(tipL, bn.getWorldMatrix()).subtract(np), rf) + back; };
-    let d = inside(); lastGap = -d; if (d <= 0 || G.params.has('nokeepout')) return;   // ?nokeepout: measure only (to compare)
-    for (const [n, step] of [[sx, .07], [sz, .07]]) { for (let k = 0; k < 8 && d > 0; k++) { const x0 = n.x; n.x = x0 + step; bn.rotation.set(sx.x, 0, sz.x); const up = inside(); n.x = x0 - step; bn.rotation.set(sx.x, 0, sz.x); const dn = inside();
-      n.x = up < dn ? x0 + step : x0 - step; d = Math.min(up, dn); bn.rotation.set(sx.x, 0, sz.x); n.v = 0; } }
-    lastGap = -d;
+    const inside = k => { bn.rotation.set(sx.x + k, 0, sz.x); bn.computeWorldMatrix(true); return V3.Dot(V3.TransformCoordinates(tipL, bn.getWorldMatrix()).subtract(np), rf) + back; };
+    if (!outS) outS = inside(.2) < inside(-.2) ? 1 : -1;                                       // which way of turning takes the tip out of the back
+    let need = 0; if (inside(0) > 0) { let lo = 0, hi = 1.2; for (let i = 0; i < 9; i++) { const m = (lo + hi) / 2; if (inside(outS * m) > 0) lo = m; else hi = m; } need = hi; }
+    if (G.params.has('nokeepout')) need = 0;                                                      // ?nokeepout: measure only (to compare)
+    push += (need - push) * (1 - Math.exp(-dt * (need > push ? 16 : 4))); lastGap = .015 - inside(outS * push);
   }
 }
 G.hair = { build };

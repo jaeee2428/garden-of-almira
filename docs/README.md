@@ -2,7 +2,7 @@
 
 | Folder | What is in it |
 |---|---|
-| [`architecture/`](architecture/) | How the code is built: [`ARCHITECTURE.md`](architecture/ARCHITECTURE.md) (every module, the load order, the rules for adding to it) [`PERFORMANCE.md`](architecture/PERFORMANCE.md) (the budget, quality levels) and [`MOBILE.md`](architecture/MOBILE.md) (phones: sharpness, iPhones, what to do when it will not start) and [`COLLISION.md`](architecture/COLLISION.md) (what is solid, what is soft, what must never overlap) |
+| [`architecture/`](architecture/) | How the code is built: [`ARCHITECTURE.md`](architecture/ARCHITECTURE.md) (every module, the load order, the rules for adding to it) [`PERFORMANCE.md`](architecture/PERFORMANCE.md) (the budget, quality levels) and [`MOBILE.md`](architecture/MOBILE.md) (phones: sharpness, iPhones, what to do when it will not start) and [`COLLISION.md`](architecture/COLLISION.md) (what is solid, what is soft, what must never overlap) and [`LIVING-INK.md`](architecture/LIVING-INK.md) (the journal's AI: how it reasons, the free model, what it must never do) |
 | [`workflows/`](workflows/README.md) | How work reaches the live game: commands, automatic checks, assets, releasing ([`MAINTENANCE.md`](workflows/MAINTENANCE.md) has the full how-to) |
 | [`development/`](development/STAGES.md) | The stages the game went through and what is next; the story prototype notes, the thesis proposal deck, the concept note and the first prototype |
 | [`art/`](art/ART-STYLE.md) | The art style every model, face and screen follows |

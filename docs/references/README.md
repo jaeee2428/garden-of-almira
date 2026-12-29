@@ -198,6 +198,36 @@ In code: `story/people-body.js` (the `grip` targets, one per hand).
 
 Running: the stretched leg was a skinning artefact, not a stride. In Ikaw's file the foot bone hangs off the root, so when the joint limits (§ 3) turned the leg, the foot stayed behind and the skin stretched between them. The foot is now carried with its shin. In code: `avatar/body.js` (`footOn`).
 
+## 15. The journal's AI: the living ink (2026-12-29)
+
+How it fits together: [`../architecture/LIVING-INK.md`](../architecture/LIVING-INK.md).
+
+**Buchanan, B. G. & Shortliffe, E. H. (eds.) (1984). *Rule-Based Expert Systems: The MYCIN Experiments of the Stanford Heuristic Programming Project*.** Addison-Wesley.  
+What we took: knowledge kept as separate rules, apart from the engine that reasons with them, and a system that can say why.  
+In code: `story/apothecary-kb.js` (rules), `story/apothecary.js > reason` (the steps under "How does it know?").
+
+**Robertson, S. & Zaragoza, H. (2009). The probabilistic relevance framework: BM25 and beyond.** *Foundations and Trends in Information Retrieval* 3(4), 333-389. doi:10.1561/1500000019  
+What we took: the ranking of the journal's notes for a typed question.  
+In code: `story/apothecary.js > search`.
+
+**Lewis, P. et al. (2020). Retrieval-augmented generation for knowledge-intensive NLP tasks.** *NeurIPS 2020*. [arXiv:2005.11401](https://arxiv.org/abs/2005.11401)  
+What we took: find the passages first, then let the model write only from them.  
+In code: `src/worker/ask.js`.
+
+**Ng, R. et al. (2025). SEA-LION: Southeast Asian Languages in One Network.** *IJCNLP-AACL 2025*. [arXiv:2504.05747](https://arxiv.org/abs/2504.05747)  
+What we took: the model that words the answers. Open, made for 11 languages of the region, Filipino among them (not Cebuano).  
+In code: `src/worker/ask.js > MODEL`; [Cloudflare's page](https://developers.cloudflare.com/workers-ai/models/gemma-sea-lion-v4-27b-it), [free allowance](https://developers.cloudflare.com/workers-ai/platform/pricing/).
+
+**Miano, R. S., Picardal, J. P., Alonso, C. A. G. & Reuyan, D. (2011). Ethnobotanical inventory and assessment of medically-important plant roots in Cebu Island, Philippines.** *Asian Journal of Biodiversity* 2(1), 81-102. [doi:10.7828/ajob.v2i1.93](https://doi.org/10.7828/ajob.v2i1.93)  
+What we took: what 100 healers in Argao, Naga, San Fernando and San Remigio named: lagundi root for relapse, gabon root for wind and aching joints, guava root for loose bowels, mangagaw for dengue in all four towns; and that relapse (*bughat*) was their most named complaint. The study covers roots only.  
+In code: the rules marked `tier: 'cebu'`.
+
+**Roediger, H. L. & Karpicke, J. D. (2006). Test-enhanced learning: taking memory tests improves long-term retention.** *Psychological Science* 17(3), 249-255. doi:10.1111/j.1467-9280.2006.01693.x  
+What we took: now and then the journal asks the player, instead of only telling.  
+In code: `story/ink-page.js > test`.
+
+Plant pages read for the rules: StuartXchange on [gumamela](https://www.stuartxchange.org/Gumamela), [tsampaka](https://stuartxchange.com/TsampakangPula.html), [santan](https://www.stuartxchange.org/Santan.html), [sampaguita](https://www.stuartxchange.org/Sampagita.html), [kamia](https://www.stuartxchange.org/Kamia.html), [rosal](https://www.stuartxchange.org/Rosal.html), [adelfa](https://www.stuartxchange.org/Adelfa.html). Still from the game's own cards only, to be checked: canna, kadena de amor.
+
 ## Recent work we are watching (not in the game yet)
 
 - **UniRig (2025)** and its successor SkinTokens: learned skeletons and skin weights for any character; see section 4.

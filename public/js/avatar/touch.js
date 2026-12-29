@@ -24,7 +24,7 @@ function build() {
   const arrow = (c, l, p) => `<button class="${c}" aria-label="${l}">${icon(`<path d="${p}"/>`)}</button>`, L = 'M15 4.5 7.5 12l7.5 7.5', Rr = 'M9 4.5 16.5 12 9 19.5';
   ui.innerHTML = `<div class="stick" aria-hidden="true"><i></i></div>
     ${arrow('turn tl', 'turn left', L)}${arrow('turn tr', 'turn right', Rr)}
-    <div class="dpad">${arrow('pu', 'walk', 'M4.5 15 12 7.5l7.5 7.5')}${arrow('pl', 'turn left', L)}${arrow('pr', 'turn right', Rr)}${arrow('pd', 'step back', 'M4.5 9 12 16.5 19.5 9')}</div><div class="hintl">lakaw · walk</div><div class="hintr">tan-aw · look</div>
+    <div class="dpad">${arrow('pu', 'walk', 'M4.5 15 12 7.5l7.5 7.5')}${arrow('pl', 'turn left', L)}${arrow('pr', 'turn right', Rr)}${arrow('pd', 'step back', 'M4.5 9 12 16.5 19.5 9')}</div><div class="hintl">walk</div><div class="hintr">look</div>
     <button class="act" data-key="" aria-label="talk, pick or take">${icon('<path d="M8 13V6.5a1.5 1.5 0 0 1 3 0V11m0-1V5a1.5 1.5 0 0 1 3 0v6m0-4a1.5 1.5 0 0 1 3 0v6.5c0 3.6-2.2 6-5.4 6-2.6 0-3.9-1.1-5.1-3.2L4.7 13a1.5 1.5 0 0 1 2.5-1.6L8 13"/>')}<span></span></button>
     <button class="jump" aria-label="jump">${icon('<path d="M12 19V6M6.5 11.5 12 6l5.5 5.5"/>')}</button>
     <button class="sit" aria-label="sit down or stand up">${icon('<path d="M7 4v9h9M16 13v7M7 13v7M7 13h9"/>')}<span></span></button>

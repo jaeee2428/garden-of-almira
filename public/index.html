@@ -25,20 +25,20 @@
     <h1>The Garden <span>of</span> Almira</h1>
     <div class="ceb">Ang Hardin ni Almira</div>
     <div class="start">
-      <button id="begin">Magsugod <small>begin</small></button>
-      <button id="cont" hidden>Padayon <small>continue</small></button>
+      <button id="begin">Begin</button>
+      <button id="cont" hidden>Continue</button>
     </div>
     <div id="tacct" hidden></div>
-    <div class="hint-start"><kbd>W A S D</kbd> lakaw · walk &nbsp; <kbd>M</kbd> menu</div>
+    <div class="hint-start"><kbd>W A S D</kbd> walk &nbsp; <kbd>M</kbd> menu</div>
   </div>
-  <div class="foot">Mga bulak nga tambal · flowers that heal &nbsp;·&nbsp; inspired by the title by Erlinda K. Alburo</div>
+  <div class="foot">Inspired by the poems of Erlinda K. Alburo</div>
 </div>
 
 <div id="brand">Hardin ni Almira<small>Sugbo · Cebu</small></div>
 <div id="hint">click a flower to meet it · look for the lights</div>
 <div id="tip"></div>
 <div id="reticle"></div>
-<div id="keys" class="panel"><h3>Keys</h3><div class="kg"><b>W A S D</b><span>walk</span><b>← → · Q E</b><span>turn left / right</span><b>↑ ↓</b><span>forward / back</span><b>Shift</b><span>run</span><b>C</b><span>crouch (hold)</span><b>G</b><span>wave</span><b>L</b><span>sit down / stand up (duyan, papag)</span><b>F</b><span>fly mode (Space up · C down)</span><b>Z · wheel</b><span>hold Z or scroll to zoom</span><b>T</b><span>tour ⇄ walk</span><b>Space</b><span>jump (walking) · pause the tour</span><b>Tab</b><span>your own eyes ⇄ a camera behind you</span><b>R</b><span>back to the start</span><b>1 – 5</b><span>Buntag · Udto · Hapon · Kilumkilom · Gabii</span><b>, . · [ ]</b><span>earlier / later in the day</span><b>P</b><span>let time pass</span><b>M</b><span>menu</span><b>B</b><span>sound on / off</span><b>H</b><span>hide / show the panels</span><b>K</b><span>this list</span><b>Esc</b><span>free the mouse · close</span></div></div>
+<div id="keys" class="panel"><h3>Keys</h3><div class="kg"><b>W A S D</b><span>walk</span><b>← → · Q E</b><span>turn left / right</span><b>↑ ↓</b><span>forward / back</span><b>Shift</b><span>run</span><b>C</b><span>crouch (hold)</span><b>G</b><span>wave</span><b>L</b><span>sit down / stand up (duyan, papag)</span><b>F</b><span>fly mode (Space up · C down)</span><b>Z · wheel</b><span>hold Z or scroll to zoom</span><b>T</b><span>tour ⇄ walk</span><b>Space</b><span>jump (walking) · pause the tour</span><b>Tab</b><span>your own eyes ⇄ a camera behind you</span><b>R</b><span>back to the start</span><b>1 – 5</b><span>morning · noon · afternoon · dusk · night</span><b>, . · [ ]</b><span>earlier / later in the day</span><b>P</b><span>let time pass</span><b>M</b><span>menu</span><b>B</b><span>sound on / off</span><b>H</b><span>hide / show the panels</span><b>K</b><span>this list</span><b>Esc</b><span>free the mouse · close</span></div></div>
 <div id="qtoast" class="panel" hidden><span>The garden is running slowly on this computer.</span><button id="qlite">Switch to a lighter version</button><button id="qkeep">Keep</button></div>
 <div id="pit"><b>Pit Señor!</b><span>your bayong is full — the garden awakens, and what the lolas knew is yours to keep</span></div>
 
@@ -57,16 +57,16 @@
 </div>
 
 <div id="bar" class="panel">
-  <div class="mhead"><img src="/favicon.svg" alt=""><b>Pahulay</b><small>paused</small></div>
-  <button id="resume" class="big">Padayon <small>resume</small></button>
-  <div class="mrow tgroup"><span class="k">Oras</span><span class="lbl">Buntag</span><input id="time" type="range" min="0" max="100" value="45"><span class="lbl">Gabii</span><b id="tname">Hapon</b></div>
-  <div class="mrow"><span class="k">Adlaw</span><button id="autotime" title="let time pass (P)" aria-label="let time pass">Pass time</button></div>
-  <div class="mrow"><span class="k">Tingog</span><button id="sound" title="sound on / off (B)">Sound on</button></div>
-  <div class="mrow"><span class="k">Hulagway</span><span class="qpick"><button id="qprev" aria-label="lighter" title="lighter, faster">‹</button><b id="qbtn" title="picture quality: Lite runs best on most laptops">Quality</b><button id="qnext" aria-label="more detail" title="more detail">›</button></span></div>
-  <div class="mrow"><span class="k">Kamera</span><button id="mode">Walk</button></div>
-  <div class="mrow" id="steerrow"><span class="k">Lakaw</span><span class="qpick"><button id="steerprev" aria-label="change how you walk">‹</button><b id="steerval" title="walk with a joystick or with arrows">Joystick</b><button id="steernext" aria-label="change how you walk">›</button></span></div>
+  <div class="mhead"><img src="/favicon.svg" alt=""><b>Paused</b></div>
+  <button id="resume" class="big">Resume</button>
+  <div class="mrow tgroup"><span class="k">Time</span><span class="lbl">Morning</span><input id="time" type="range" min="0" max="100" value="45"><span class="lbl">Night</span><b id="tname">Afternoon</b></div>
+  <div class="mrow"><span class="k">Day</span><button id="autotime" title="let time pass (P)" aria-label="let time pass">Pass time</button></div>
+  <div class="mrow"><span class="k">Sound</span><button id="sound" title="sound on / off (B)">Sound on</button></div>
+  <div class="mrow"><span class="k">Picture</span><span class="qpick"><button id="qprev" aria-label="lighter" title="lighter, faster">‹</button><b id="qbtn" title="picture quality: Lite runs best on most laptops">Quality</b><button id="qnext" aria-label="more detail" title="more detail">›</button></span></div>
+  <div class="mrow"><span class="k">View</span><button id="mode">Walk</button></div>
+  <div class="mrow" id="steerrow"><span class="k">Walk</span><span class="qpick"><button id="steerprev" aria-label="change how you walk">‹</button><b id="steerval" title="walk with a joystick or with arrows">Joystick</b><button id="steernext" aria-label="change how you walk">›</button></span></div>
   <div class="mrow"><span class="k">Keys</span><button id="keybtn" title="all keys (K)">Show all</button></div>
-  <div class="mrow" id="bodyrow"><span class="k">Lawas</span><span class="qpick"><button id="bodyprev" aria-label="previous body">‹</button><b id="bodyname" title="walk as Ikaw or as one of your MANGOs avatars">Ikaw</b><button id="bodynext" aria-label="next body">›</button></span><button id="bodysee" title="see who can walk in the garden">Tan-awa <small>see them</small></button></div>
+  <div class="mrow" id="bodyrow"><span class="k">Avatar</span><span class="qpick"><button id="bodyprev" aria-label="previous body">‹</button><b id="bodyname" title="walk as Ikaw or as one of your MANGOs avatars">Ikaw</b><button id="bodynext" aria-label="next body">›</button></span><button id="bodysee" title="see who can walk in the garden">See all</button></div>
   <div class="mrow" id="acctrow" hidden><span class="k">MANGOs</span><span class="acct"><span id="acctwho" hidden></span><button id="acctbtn">Log in with MANGOs</button></span></div>
   <div class="sep"></div>
 </div>

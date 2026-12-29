@@ -117,7 +117,8 @@ function walkStep(dt) {
     const runPad = (g ? Math.hypot(g.mx, g.my) > .92 : false) || !!(th && th.run);
     // the camera swings in behind them while Ikaw walks forward and you are not looking around yourself (easy steering with WASD alone)
     if (G.avatar.view === 'third' && fwd > .1 && G.avatar.speed > .4 && performance.now() - (P.lastLook || 0) > 1200) { let d = G.avatar.yaw - P.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); P.yaw += d * (1 - Math.exp(-dt * 1.1)); }
-    G.avatar.step(dt, { fwd, strafe, run: !!(keys.ShiftLeft || keys.ShiftRight) || runPad, jump: !!P.jump, sit: !!P.sit, crouch: !!keys.KeyC || !!(G.ikaw && G.ikaw.crouchHold), wave: !!keys.KeyG, yaw: P.yaw, pitch: P.pitch }, G.clock); P.jump = false; P.sit = false;
+    const to = G.ikaw && G.ikaw.stepTo && !fwd && !strafe ? G.ikaw.stepTo : null;   /* the last steps up to a flower (story/ikaw-story.js) */
+    G.avatar.step(dt, { fwd: to ? .75 : fwd, strafe: to ? 0 : strafe, run: !!(keys.ShiftLeft || keys.ShiftRight) || runPad, jump: !!P.jump, sit: !!P.sit, crouch: !!keys.KeyC || !!(G.ikaw && G.ikaw.crouchHold), wave: !!keys.KeyG, yaw: to ? to.yaw : P.yaw, pitch: P.pitch }, G.clock); P.jump = false; P.sit = false;
     G.walkSpeed = G.avatar.speed; G.avatar.placeCamera(dt, P.yaw, P.pitch); return;
   }
   const sp = (keys.ShiftLeft || keys.ShiftRight ? 6 : 3.2) * dt * (P.fly ? 1.6 : 1); let fx = 0, fz = 0;

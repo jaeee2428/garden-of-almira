@@ -2,7 +2,7 @@
 
 Every line the player hears or reads in the story, in play order. Written by `npm run manuscript` from the game's files: change the game, not this page.
 
-**361 lines · 0 checked by a Cebuano speaker.** The Cebuano is a draft until each line is marked ok in `manuscript-check.csv`. The poems are placeholders, not Erlinda K. Alburo's.
+**416 lines · 0 checked by a Cebuano speaker.** The Cebuano is a draft until each line is marked ok in `manuscript-check.csv`. The poems are placeholders, not Erlinda K. Alburo's.
 
 ## Titles · what each day is called
 
@@ -956,6 +956,173 @@ Every line the player hears or reads in the story, in play order. Written by `np
 
 **Lola Almira**: Ingon sila, usa ka dalaga gikan sa langit ang mipili nga magpabilin dinhi.  
 *They say a maiden from the sky chose to stay here.*
+
+## The living ink · patients and answers (the journal, optional)
+
+**Living ink (patient)**: Usa ka mangingisda. Tulo na ka gabii nga gi-ubo, ug dili makatulog ang iyang mga silingan.  
+*A fisherman. He has coughed for three nights, and his neighbours cannot sleep.*
+
+**Living ink (patient)**: Naay hubag sa iyang abaga, pula ug sakit. Dili siya makaalsa sa pukot.  
+*He has a boil on his shoulder, red and sore. He cannot lift the nets.*
+
+**Living ink (patient)**: Bag-o pa siyang nakabangon gikan sa sakit, unya nanglaba dayon. Karon, luya na usab siya.  
+*She was just up from a long illness, and went straight back to the washing. Now she is weak again.*
+
+**Living ink (patient)**: Naay lingin nga pula sa iyang bukton, ug katol kaayo.  
+*There is a red ring on his arm, and it itches.*
+
+**Living ink (patient)**: Sakit ang tutunlan sa magkakanta sa Flores. Ugma pa ang sunod nga awit.  
+*The singer of the Flores has a sore throat. The next song is tomorrow.*
+
+**Living ink (patient)**: Upat na ka adlaw ang taas nga hilanat. Sakit ang luyo sa iyang mga mata, ug naay gagmay nga pula sa panit.  
+*Four days of high fever. It hurts behind her eyes, and there are tiny red spots on her skin.*
+
+**Living ink (patient)**: Nagsayaw siya nga nagtiniil, ug nasamad og kinhason. Gamay ra ang samad, apan naay balas.  
+*She danced barefoot and cut her foot on a shell. The cut is small, but there is sand in it.*
+
+**Living ink (answer)**: Oo. Dugmokon ang putot, ug ibutang sa hubag.  
+*Yes. The buds or leaves, pounded soft and laid on the boil.*
+
+**Living ink (answer)**: Oo. Ang lab-as nga dahon, dugmokon ug itapal.  
+*Yes. Fresh santan leaves, pounded and laid on boils, sprains and bruises.*
+
+**Living ink (answer)**: Oo. Ang dahon sa lagundi, pabukalan alang sa ubo.  
+*Yes. Lagundi leaves, boiled, for cough. It is one of the ten plants the Department of Health promotes.*
+
+**Living ink (answer)**: Oo. Ang gamot sa lagundi, pinabukalan. Mao ang sulti sa mga mananambal sa San Remigio.  
+*Yes. Lagundi root, boiled, for relapse: so said the healers of San Remigio, in the north of Cebu.*
+
+**Living ink (answer)**: Oo. Ang bulak sa manul, pinabukalan alang sa ubo ug hilanat.  
+*Yes. Sampaguita flowers, boiled, are recorded for cough and fever.*
+
+**Living ink (answer)**: Oo. Ang duga, ihidhid sa buhok, aron dili mabughat. Ni Lola pa.  
+*Yes. The sap, rubbed on the hair, to keep the relapse away. So Lola did, in the book.*
+
+**Living ink (answer)**: Oo. Dugmokon ang dahon sa akapulko, ipahid sa buni.  
+*Yes. Akapulko leaves, pounded and rubbed on ringworm. It is one of the Department of Health’s ten.*
+
+**Living ink (answer)**: Oo. Ang dahon sa bayabas, pabukalan, pabugnawan, ug ihugas sa samad.  
+*Yes. Guava leaves, boiled and left to cool, to wash the wound. The Department of Health promotes it.*
+
+**Living ink (answer)**: Oo. Ang punoan sa kamya, pinabukalan, ilimugmog.  
+*Yes. Kamia stem, boiled, and used as a gargle for swollen tonsils.*
+
+**Living ink (warning)**: Hunong. Makahilo ang adelfa, ang tanang bahin niya. Ayaw tilawi. Ayaw sunoga.  
+*Stop. Adelfa is poison, every part of it. Do not taste it. Do not burn it.*
+
+**Living ink (warning)**: Walay laing ayo sa dama de noche. Ang iyang humot, igo na. Dili siya alang sa tsa.  
+*No healer wrote a cure for this one. She is kept for her scent, and she is not safe for tea.*
+
+**Living ink (word)**: Bulak  
+*flower*
+
+**Living ink (word)**: Putot  
+*bud*
+
+**Living ink (word)**: Dahon  
+*leaf*
+
+**Living ink (word)**: Punoan  
+*stem*
+
+**Living ink (word)**: Gamot  
+*root*
+
+**Living ink (word)**: Panit  
+*bark*
+
+**Living ink (word)**: Duga  
+*sap*
+
+**Living ink (word)**: Bunga  
+*fruit*
+
+**Living ink (word)**: Dugmoka  
+*Pound it, lay it on*
+
+**Living ink (word)**: Pabukali  
+*Boil it*
+
+**Living ink (word)**: Tuob  
+*Breathe the steam*
+
+**Living ink (word)**: Ipahid  
+*Rub it on*
+
+**Living ink (word)**: Ubo  
+*cough*
+
+**Living ink (word)**: Hubag  
+*a boil*
+
+**Living ink (word)**: Bughat  
+*relapse*
+
+**Living ink (word)**: Buni  
+*ringworm*
+
+**Living ink (word)**: Sakit sa tutunlan  
+*a sore throat*
+
+**Living ink (word)**: Samad  
+*a wound*
+
+**Living ink (word)**: Hilanat  
+*fever*
+
+**Living ink (word)**: Dengue  
+*dengue fever*
+
+**Living ink (word)**: Piang  
+*a sprain*
+
+**Living ink (word)**: Kabuhi ug panuhot  
+*wind in the belly*
+
+**Living ink (word)**: Sakit sa tiyan  
+*stomach ache*
+
+**Living ink (word)**: Sakit sa ngipon  
+*toothache*
+
+**Living ink (word)**: Rayuma  
+*aching joints*
+
+**Living ink (word)**: Sakit sa ulo  
+*headache*
+
+**Living ink (word)**: Katol  
+*itching*
+
+**Living ink (word)**: Pasma  
+*pasma*
+
+**Living ink (word)**: Kalibanga  
+*loose bowels*
+
+**Living ink (word)**: Alta presyon  
+*high blood pressure*
+
+**Living ink (word)**: Sip-on  
+*a cold*
+
+**Living ink (word)**: Kabalaka  
+*a troubled heart*
+
+**Living ink (word)**: Kakapoy  
+*tiredness*
+
+**Living ink (word)**: Kalimot  
+*forgetfulness*
+
+**Living ink**: Husto. Mao kini ang dalan.  
+*Right. High fever for days, pain behind the eyes, spots on the skin: these are signs of dengue. The healers of Cebu have a plant for it, and they too know when the hospital must take over.*
+
+**Living ink**: Dili gyud na sayop.  
+*That is never wrong. But for this one, the healers also wrote something down.*
+
+**Living ink**: Pananghid una, sama sa duol sa karaang kahoy.  
+*Ask leave first, the way you would near an old tree.*
 
 ## Fiesta scenes · garland, the book, the ending
 

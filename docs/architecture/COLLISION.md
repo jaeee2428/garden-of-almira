@@ -22,5 +22,6 @@ The garden has no general physics engine for walking: bodies (Ikaw, the neighbou
 ## Hair and clothes
 
 - **The braid** (`avatar/hair.js`) swings on a spring, and its tip must stay behind the back: a plane through the neck, facing the way the body faces, set back by about the depth of the upper back. A braid swung in is turned back out. Before this, it sank 5 to 15 cm into Ikaw's back when running. `?nokeepout` turns the rule off to compare.
+- **No joint may jump** (`G.actions.calmer`, `avatar/actions.js`): after every clip, spring and reach has posed a neighbour, each joint glides to that pose and never turns faster than a person could. `node tests/e2e/run.mjs smooth` measures it frame by frame, with the braid, the reach to a flower and who faces whom.
 - **Joints** stay within what each skeleton can do (`G.actions.limits`, `avatar/actions.js`), so arms and legs do not fold into the body; a foot that hangs off the root follows its shin (`avatar/body.js`).
 - Skirts and bun hair move with the bones they are skinned to; they are not simulated.

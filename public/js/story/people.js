@@ -118,6 +118,9 @@ G.systems.add('people', (t, dt) => {
   const TL = G.talkLine;
   for (const P of all) { if (!P.root.isEnabled()) continue;
     const dx = px - P.x, dz = pz - P.z, d = Math.hypot(dx, dz), name = P.name, talking = G.talkName === name, lineT = TL && TL.who === name ? t - TL.t0 : 99;
+    // spoken with: they turn round to you, body and all, and back to what they were doing afterwards (not at the table, and Bebe stays by Lola)
+    if (P.home0 === undefined || P.placed !== P.x + P.z) { P.home0 = P.yaw; P.placed = P.x + P.z; P.turnT = 0; }
+    if (!P.held && !P.sit) { P.turnT = Math.max(0, (P.turnT || 0) - dt); if (G.talkName && d < 5.5 && (talking || (G.ikaw && G.ikaw.with === name))) P.turnT = 2.5; const to = P.turnT > 0 ? Math.atan2(dx, dz) : P.home0; let q = to - P.yaw; q = Math.atan2(Math.sin(q), Math.cos(q)); if (Math.abs(q) > .01) { P.yaw += clamp(q * (1 - Math.exp(-dt * 4)), -2.4 * dt, 2.4 * dt); P.root.rotation.y = P.yaw; } }
     let want = 0; if (d < 7) { want = Math.atan2(dx, dz) - P.yaw; want = Math.atan2(Math.sin(want), Math.cos(want)); want = clamp(want, -1.2, 1.2) * G.smooth(7, 3, d); }
     const rolls = !talking && G.world && G.world.loud(P.x, P.z, 6); if (rolls) { const w = Math.atan2(rolls.x - P.x, rolls.z - P.z) - P.yaw; want = clamp(Math.atan2(Math.sin(w), Math.cos(w)), -1.2, 1.2); }   // something rolls by
     PH.stepSpring(P.look, want, 6, .8, dt);

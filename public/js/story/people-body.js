@@ -79,7 +79,7 @@ async function wear(o) {
     // far away they stand still (their clips are paused): nothing is hidden, it only costs less
     const c = scene.activeCamera.position, r = o.parent.getAbsolutePosition(), near = Math.hypot(c.x - r.x, c.z - r.z) < (G.qLevel ? 34 : 24); if (near !== rig.awake) { rig.awake = near; for (const k in clips) near ? clips[k].play(true) : clips[k].pause(); if (!near) return; } if (!near) return;
     const dt = Math.min(.1, scene.getEngine().getDeltaTime() / 1000); if (!o.clips) for (const [q, r0] of rest) q.rotationQuaternion.copyFrom(r0);
-    const y = o.yaw(); heads = rig.turn || (rig.turn = G.actions.turner({ get yaw() { return o.yaw(); } })); rig.right.set(Math.cos(y), 0, -Math.sin(y)); rig.fwd.set(Math.sin(y), 0, Math.cos(y)); o.act(rig, G.clock, dt); if (G.headFollow) G.headFollow(rig.hf || (rig.hf = {}), rig.look && rig.look.near ? rig.look.gaze : null, turnHead, rig.bone, dt, .8); face.step(dt, rig.look || {});
+    const y = o.yaw(); heads = rig.turn || (rig.turn = G.actions.turner({ get yaw() { return o.yaw(); } })); rig.right.set(Math.cos(y), 0, -Math.sin(y)); rig.fwd.set(Math.sin(y), 0, Math.cos(y)); o.act(rig, G.clock, dt); (rig.calm || (rig.calm = G.actions.calmer(['Abdomen', 'Torso', 'Chest', 'Neck', 'Head', 'Shoulder.L', 'Shoulder.R', 'UpperArm.L', 'UpperArm.R', 'LowerArm.L', 'LowerArm.R', 'Wrist.L', 'Wrist.R'].map(n => bone[n]))))(dt); if (G.headFollow) G.headFollow(rig.hf || (rig.hf = {}), rig.look && rig.look.near ? rig.look.gaze : null, turnHead, rig.bone, dt, .8); face.step(dt, rig.look || {});
     for (const k in W) clips[k].weight = W[k];
   });
   return rig;
@@ -102,8 +102,8 @@ function standing(P, name, file, colours, extra, face) {
       const talking = G.talkName === name, busy = P.arms.some(a => Math.abs(a.sh.rotation.x) > .14 || Math.abs(a.el.rotation.x) > .2) || Math.abs(P.gest.x) > .05, hop = clamp(P.hips.position.y - .82, 0, .3);
       ka = PH.damp(ka, busy ? 1 : 0, 7, dt); const k = G.ease.inOutSine(clamp(ka, 0, 1));
       R.W.talk = PH.damp(R.W.talk || 0, talking ? .9 * (1 - k) : 0, 5, dt); if (R.clips.jump) R.W.jump = PH.damp(R.W.jump || 0, hop > .01 ? .5 : 0, 12, dt); R.W.idle = 1 - R.W.talk - (R.W.jump || 0);
-      R.holder.position.y = hop; back(R, P.torso, P.neck, P.head); for (const a of P.arms) arm(R, a.sx, a.el, HAND, k);
-      const gy = P.root.position.y + .02; if (!P.held) G.footing(file, R.bone, gy, G.hFn, hop > .01 ? 0 : 1, dt, d => { R.holder.position.y += d / P.root.scaling.y; R.holder.computeWorldMatrix(true); }); } })
+      R.holder.position.y = hop; back(R, P.torso, P.neck, P.head); const rest = .16 * (1 - k); if (rest > .01) { turn(R.bone['UpperArm.L'], R.fwd, rest); turn(R.bone['UpperArm.R'], R.fwd, -rest); }   /* arms hang closer to the body than in the library's stance */ for (const a of P.arms) arm(R, a.sx, a.el, HAND, k);
+      const gy = P.root.position.y + .02; if (!P.held) G.footing(P.id, R.bone, gy, G.hFn, hop > .01 ? 0 : 1, dt, d => { R.holder.position.y += d / P.root.scaling.y; R.holder.computeWorldMatrix(true); }); } })
     .then(r => { P.body = r; return r; });
 }
 const seatedLola = L => { const n = q => scene.getTransformNodeByName(q), hide = ['lolaChest', 'lolaFace', 'lolaUA-1', 'lolaUA1', 'lolaFA-1', 'lolaFA1', 'lolaMouthIn'].map(q => scene.getMeshByName(q)).filter(Boolean), torso = n('lolaTorso'), neck = n('lolaNeck'), els = [[-1, n('lolaEl-1')], [1, n('lolaEl1')]];

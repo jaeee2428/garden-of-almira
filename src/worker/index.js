@@ -11,18 +11,20 @@
         The game keeps its own login for 30 days: an encrypted HttpOnly cookie holding only the MANGOs user id, name and picture.
         (MANGOs tokens last minutes and cannot be renewed, so the game does not depend on them after logging in.)
    Saves: /api/save keeps the story, bayong and garland under the MANGOs user id in Workers KV (binding SAVES).
+   Questions: /api/ask lets the journal's living ink page answer in words (src/worker/ask.js, docs/architecture/LIVING-INK.md).
    The game works the same with or without logging in.
 
    Settings (wrangler.jsonc "vars"):  MANGOS_CLIENT_ID, MANGOS_API, MANGOS_LOGIN_PAGE
    Secret (Cloudflare dashboard > the Worker > Settings > Variables and Secrets):  MANGOS_CLIENT_SECRET
    KV namespace (wrangler.jsonc kv_namespaces):  SAVES  ->  garden-of-almira-saves
-   Files:  index.js (routes) · mangos.js (login, who is playing, avatars) · saves.js · session.js (the encrypted cookie) · lib.js (helpers)
+   Files:  index.js (routes) · mangos.js (login, who is playing, avatars) · saves.js · ask.js (questions to the journal, worded by an AI) · session.js (the encrypted cookie) · lib.js (helpers)
    ===================================================================== */
 
 import { json } from './lib.js';
 import { configured } from './session.js';
 import { login, callback, me, logout, avatarModel } from './mangos.js';
 import { saves } from './saves.js';
+import { ask } from './ask.js';
 
 export default {
   async fetch(req, env) {
@@ -37,6 +39,7 @@ export default {
         case '/api/mangos/logout': return req.method === 'POST' ? logout() : json({ error: 'use POST' }, 405);
         case '/api/mangos/avatar-model': return avatarModel(req, env);
         case '/api/save': return saves(req, env);
+        case '/api/ask': return await ask(req, env);
       }
       return json({ error: 'not found' }, 404);
     } catch (e) {

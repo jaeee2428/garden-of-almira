@@ -3,6 +3,12 @@
 What a player (or the person keeping the game running) will notice. Newest first.
 
 ## 2026-12-29
+- **The living ink**, a new page in the journal: help a patient a day on an ink map of the garden, or ask it anything. Rules based on studies decide, a search finds the notes, and a free AI model words the answer, drawn as small sketches. `docs/architecture/LIVING-INK.md`.
+- **Telling Lola about the flower** is in English now (with the Cebuano under it), beside a drawing of the flower. What was right stays chosen.
+- **A finished page** shows only the flower and its poem: the pen draws the flower, colour washes in, and it turns into the photograph. Everything else is behind "About this flower".
+- **Plain words on every button, menu, goal and tab.** Cebuano stays in the story, always with its English.
+- **Picking a flower:** Ikaw steps up to it, the hand goes to the flower, takes it and brings it to the chest, filmed from the side.
+- **People face each other when they talk**, body and all. Lola is as big as Ikaw. The braid no longer trembles, and the neighbours' joints no longer jump. A new check on GitHub watches all of it frame by frame (`smooth`).
 - **A hen can no longer push the cow:** animals now make way for each other by weight. A walking cow used to slide 30 cm aside for a hen (the nightly test caught it).
 - **Nothing walks through solid things any more:** rocks taller than a shin, the trunks of the kalachuchi and tsampaka trees and banana stems are now solid, with a small gap so skin never touches stone or bark. Flowers and leaves stay soft and part as you pass. The rules: `docs/architecture/COLLISION.md`.
 - **Ikaw's braid stays out of the body:** it used to sink 5 to 15 cm into the back when running or looking up; now it is turned back out.

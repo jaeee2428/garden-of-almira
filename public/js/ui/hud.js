@@ -5,7 +5,7 @@
 const $ = id => document.getElementById(id), clamp = G.clamp;
 const slider = $('time'), tname = $('tname'), keysPanel = $('keys');
 let lastName = '';
-const showName = () => { const n = G.timeName(G.timeU); if (n !== lastName) { lastName = n; tname.textContent = n; } };
+const showName = () => { const n = G.timeName(G.timeU); if (n !== lastName) { lastName = n; tname.textContent = ({ Buntag: 'Morning', Udto: 'Noon', Hapon: 'Afternoon', Kilumkilom: 'Dusk', Gabii: 'Night', Kaadlawon: 'Dawn' })[n] || n; } };
 function setTime(u) { u = clamp(u, 0, 1); G.applyTime(u); slider.value = Math.round(u * 100); showName(); }
 slider.value = Math.round(G.timeU * 100);
 slider.oninput = () => { G.applyTime(slider.value / 100); showName(); };
