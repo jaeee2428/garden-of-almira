@@ -1,6 +1,6 @@
 # The living ink: the journal's AI
 
-A page in Lola's journal (tab **Living ink**, `J`). It is optional: no chapter waits for it. Players help one patient a day by choosing a plant, a part and a way to prepare it, or ask the journal anything and get the answer drawn as a small sketch while the words write themselves.
+A page in Lola's journal (tab **TINTA**, `J`; TINTA is the name in the paper, *Traceable Inference for Traditional-knowledge Answering*). It is optional: no chapter waits for it. Players help one patient a day by choosing a plant, a part and a way to prepare it, or ask the journal anything and get the answer drawn as a small sketch while the words write themselves.
 
 ## Why it counts as AI
 

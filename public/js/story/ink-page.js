@@ -1,5 +1,5 @@
 /* =====================================================================
-   story/ink-page.js - the journal's living ink page (tab "Living ink"): G.inkPage.render(left, right, ctx), .leave(), .waiting(st)
+   story/ink-page.js - the journal's living ink page (tab "TINTA": Traceable Inference for Traditional-knowledge Answering, the name in the paper): G.inkPage.render(left, right, ctx), .leave(), .waiting(st)
    Say "Tabi" and ink creeps over the empty page. Two things to do there, both optional (nothing in the chapters waits for them):
      a patient a day   a map of the garden: choose the plant, the part, the way; the rules in story/apothecary.js decide, and show how
      ask the journal   any question: it answers from its notes, drawn as three small sketches (the plant and its part, how it was
@@ -16,9 +16,9 @@ const caseFor = ch => A.CASES[Math.min(ch, A.CASES.length - 1)], done = st => st
 
 function render(L, R, ctx) {
   leave(); const { st, save } = ctx; let C = caseFor(st.ch), sel = {};
-  L.innerHTML = `<div class="ink"><h4></h4><p class="patient"><span class="c"></span><span class="e"></span></p>
+  L.innerHTML = `<div class="ink"><p class="hd">TINTA · the living ink</p><h4></h4><p class="patient"><span class="c"></span><span class="e"></span></p>
     <div class="act" aria-live="polite"><p class="lead"></p><p class="said"></p><div class="row"></div><details hidden><summary>How does it know?</summary><ul class="why"></ul><p class="src"></p></details></div>
-    <form><div class="days"></div><div class="line"><input type="text" maxlength="160" autocomplete="off" enterkeyhint="send" aria-label="Ask the journal about a plant or a complaint" placeholder="Ask the journal: what is good for a cough?"><button type="submit">Ask</button></div>
+    <form><div class="days"></div><div class="line"><input type="text" maxlength="160" autocomplete="off" enterkeyhint="send" aria-label="Ask the journal about a plant or a complaint" placeholder="Ask TINTA: what is good for a cough?"><button type="submit">Ask</button></div>
     <p class="fine">Answers can use AI and can be wrong. Tradition, not medical advice.</p></form></div>`;
   R.innerHTML = '<div class="inkmap"><canvas aria-hidden="true"></canvas><div class="spots"></div><span class="stamp" hidden>Helped</span></div>';
   const q = s => L.querySelector(s), title = q('h4'), lead = q('.lead'), said = q('.said'), row = q('.row'), why = q('details'), spots = R.querySelector('.spots'), stamp = R.querySelector('.stamp'), cv = R.querySelector('canvas'), P = pen = G.ink.pen(cv);

@@ -5,7 +5,7 @@
    Prefer buttons? Menu > Lakaw changes the joystick into four arrows: walk, turn left, turn right, step back (hold "walk" and Ikaw starts to run).
    Tap the down arrow to crouch, tap it again to stand.
    Buttons at the right: the big one does whatever is in reach (talk, pick, take: the same prompt as Enter / I), then jump, sit when a
-   seat is near, wave, and hold "Mata" to smell for flowers.
+   seat is near, wave, and hold "Lola's eyes" to find flowers by their scent.
    It turns on by itself: on a touch screen, or at the first touch on a laptop that has both. ?touch=1 turns it on for testing.
    Everything goes through the same doors as the keys (avatar/controls.js reads G.touch; buttons send the key they stand for), so the
    story does not know or care which one you use.
@@ -30,7 +30,7 @@ function build() {
     <button class="sit" aria-label="sit down or stand up">${icon('<path d="M7 4v9h9M16 13v7M7 13v7M7 13h9"/>')}<span></span></button>
     <button class="duck" aria-label="crouch">${icon('<path d="M12 4v9M7.5 9 12 13.5 16.5 9M5 19h14"/>')}</button>
     <button class="wave" aria-label="wave">${icon('<path d="M7 20c-2-2.4-3-4.6-3-6.5L5 7m4 8L8 5m5 8V4m4 10 1-8M7 20h7c3 0 4-2.5 4-6"/>')}</button>
-    <button class="mata" aria-label="hold to smell for flowers">${icon('<path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6z"/><circle cx="12" cy="12" r="2.6"/>')}<span>Mata</span></button>`;
+    <button class="mata" aria-label="hold for Lola’s eyes: scents glow">${icon('<path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6z"/><circle cx="12" cy="12" r="2.6"/>')}<span>Lola’s eyes</span></button>`;
   document.body.appendChild(ui); stick = ui.querySelector('.stick'); knob = stick.firstChild;
   const tap = (sel, fn, up) => { const b = ui.querySelector(sel); b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); b.classList.add('down'); fn(b); }); for (const n of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(n, e => { e.stopPropagation(); if (b.classList.contains('down')) { b.classList.remove('down'); if (up) up(b); } }); };
   tap('.act', b => { if (b.dataset.key) press(b.dataset.key); }); tap('.jump', () => { if (P.mode === 'walk' && !P.fly) P.jump = true; }); tap('.sit', () => press('KeyL')); tap('.duck', b => { const on = !P.keys.KeyC; key('KeyC', on ? 'keydown' : 'keyup'); b.classList.toggle('held', on); });
@@ -82,7 +82,7 @@ G.systems.add('touchUi', () => {
 }, { order: 96, every: 6 });
 
 // words that name keys, said for thumbs (story.js and the HUD pass their lines through this)
-G.sayTouch = h => (!T.on ? h : String(h).replace(/ ?\((Enter|J|I|L)\)/g, '').replace(/\s*·\s*press (<b>)?J(<\/b>)?/g, '').replace(/· <b>J<\/b> to read it/g, '· tap the book to read it').replace(/hold (<b>)?O(<\/b>)?/gi, 'hold <b>Mata</b>').replace(/click/g, 'tap'));
+G.sayTouch = h => (!T.on ? h : String(h).replace(/ ?\((Enter|J|I|L)\)/g, '').replace(/\s*·\s*press (<b>)?J(<\/b>)?/g, '').replace(/· <b>J<\/b> to read it/g, '· tap the book to read it').replace(/hold (<b>)?O(<\/b>)?( for Lola’s eyes)?/gi, 'hold <b>Lola’s eyes</b>').replace(/click/g, 'tap'));
 function turnOn() { if (T.on) return; T.on = true; document.documentElement.classList.add('touch'); document.body.classList.add('touch'); build(); G.touchChanged && G.touchChanged(); }
 if (G.params.get('touch') === '1' || (matchMedia('(pointer: coarse)').matches && navigator.maxTouchPoints > 0)) turnOn();
 

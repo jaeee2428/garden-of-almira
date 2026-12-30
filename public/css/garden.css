@@ -110,3 +110,5 @@
 #qtoast { position:fixed; left:50%; bottom:70px; transform:translateX(-50%); z-index:12; display:flex; gap:10px; align-items:center; padding:9px 13px; max-width:calc(100vw - 24px); flex-wrap:wrap; justify-content:center; }
 #qtoast[hidden] { display:none; }
 #qtoast span { font-style:italic; }
+/* the keys in two columns, so the whole list fits a short laptop screen */
+@media (min-width: 820px) { #keys { width: min(860px, calc(100vw - 30px)); } #keys .kg { grid-template-columns: auto 1fr auto 1fr; } }

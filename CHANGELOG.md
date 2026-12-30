@@ -3,6 +3,8 @@
 What a player (or the person keeping the game running) will notice. Newest first.
 
 ## 2026-12-30
+- **TINTA has its name in the game:** the journal tab "Living ink" is now **TINTA**, and it shows from the start (before you meet Lola it says how to open it).
+- **O is Lola's eyes** everywhere: the hint line, the phone button, the goals and the keys list called it "smell" or "Mata", or left it out.
 - **Nightly: a watch for tests that only pass sometimes.** The quick tests run once more with no second try, on a machine made four times slower. A test that quietly waits a fixed number of seconds now fails there, where it is expected, instead of failing a push at random.
 - The animal test no longer depends on where the dog and the cow happen to stand, or on how fast the machine is: it pushes until you stop getting nearer and then measures how deep inside the body you are.
 - The performance recorder marks a run that recorded fewer than 20 frames, so a device that stalls is visible in the results instead of quietly giving a wrong average.

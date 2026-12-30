@@ -66,7 +66,7 @@ ui.innerHTML = `
 <div id="st-garland"><div class="box"><div class="who">Lola Almira</div><div class="ceb"></div><div class="en"></div><div class="string"></div><div class="chips"></div><div class="bar"><span class="cnt"></span><button class="undo">Undo</button></div></div></div>
 <div id="st-book"><div class="leaf"><span class="num"></span><img alt=""><h4></h4><p class="c"></p><p class="e"></p></div></div>
 <div id="st-end"><div class="sheet"><h3></h3><p class="c"></p><p class="e"></p><div class="day"></div><p class="note"></p><div class="btns"><button class="walk">Keep walking</button><button class="again">Start again</button></div></div></div>
-<div id="st-keys"><b>Enter</b> talk · <b>I</b> pick · <b>J</b> journal · <b>O</b> smell · <b>N</b> next</div>`;
+<div id="st-keys"><b>Enter</b> talk · <b>I</b> pick · <b>J</b> journal · <b>O</b> Lola’s eyes · <b>N</b> next</div>`;
 const goalEl = $('st-goal'), goal = { set innerHTML(v) { goalEl.innerHTML = G.sayTouch ? G.sayTouch(v) : v; }, get innerHTML() { return goalEl.innerHTML; } };   // on a phone the line talks about thumbs, not keys
 const sub = $('st-sub'), card = $('st-card'), jr = $('st-journal'), tell = $('st-tell'), poem = $('st-poem'), steps = $('st-steps'), way = $('st-way'), prompt = $('st-prompt');
 
@@ -123,7 +123,7 @@ function refreshGoal() {
   if (!briefed()) { steps.innerHTML = ''; goal.innerHTML = 'Go to Lola. She will tell you about today'; return; }
   if (!id) { goal.innerHTML = '<b>' + esc(chapter().title) + '</b>' + (chapter().ten ? ' <small>' + esc(chapter().ten) + '</small>' : ''); return; }
   const pg = page(id), pk = st.picked[id];
-  const step = pk ? 'Bring it to Lola' : filled(id) ? 'Find the flower and pick it (hold O to smell for it)' : si === 1 ? 'Open the journal (J) and fill in the page' : 'Follow the marker to the clues';
+  const step = pk ? 'Bring it to Lola' : filled(id) ? 'Find the flower and pick it (hold O for Lola’s eyes: she finds it by its scent)' : si === 1 ? 'Open the journal (J) and fill in the page' : 'Follow the marker to the clues';
   goal.innerHTML = step + ' <span class="opt">' + n + ' / ' + TOTAL() + '</span>';
   if (waterOn()) goal.innerHTML += '<br><span class="opt">Water ' + '●'.repeat(st.can ?? CAN) + '○'.repeat(CAN - (st.can ?? CAN)) + ' · ' + (st.watered || []).length + ' / ' + chapter().water.length + ' plants</span>';
   { const ot = taleOpen(); if (ot) goal.innerHTML += '<br><span class="opt">Optional · ' + ({ iday: 'Nang Iday has a story to tell', radyo: 'the radio on the balcony is on', bebe: 'Bebe wants a story', pilar: 'Nang Pilar has a story to tell' })[OPT_BY[ot]] + '</span>'; }
@@ -198,8 +198,9 @@ jr.querySelector('.x').onclick = () => openJournal(false);
 function renderJournal() {
   const L = jr.querySelector('.left'), R = jr.querySelector('.right'), tabs = jr.querySelector('.tabs'), id = pageId();
   tabs.innerHTML = ''; G.inkPage.leave(); jr.classList.toggle('inky', jTab === 'ink');
-  [['page', 'Page'], ['all', 'Book'], ['tales', 'Stories'], ...(st.met ? [['ink', 'Living ink']] : [])].forEach(([k, n]) => { const b = el('button', (jTab === k ? 'on' : '') + (k === 'ink' && G.inkPage.waiting(st) ? ' waits' : ''), n); if (k === 'ink') b.title = 'Living ink: help a patient, or ask the journal'; b.onclick = () => { jTab = k; renderJournal(); }; tabs.appendChild(b); });
+  [['page', 'Page'], ['all', 'Book'], ['tales', 'Stories'], ['ink', 'TINTA']].forEach(([k, n]) => { const b = el('button', (jTab === k ? 'on' : '') + (k === 'ink' && G.inkPage.waiting(st) ? ' waits' : ''), n); if (k === 'ink') b.title = 'TINTA, the living ink: help a patient, or ask the journal'; b.onclick = () => { jTab = k; renderJournal(); }; tabs.appendChild(b); });
   if (jTab === 'ink' && st.met) { L.scrollTop = R.scrollTop = 0; G.inkPage.render(L, R, { st, save, known: k => st.solved.includes(k) }); return; }
+  if (jTab === 'ink') { L.innerHTML = '<p class="hd">The living ink</p><h4>TINTA</h4><p class="dim">TINTA lives in Lola’s book and answers questions about her plants. Greet Lola first, and she will give the book to you.</p>'; R.innerHTML = ''; return; }
   if (jTab === 'tales') {
     L.innerHTML = '<h4>Stories I heard</h4>' + Object.entries(S.tales).map(([k, t]) => st.tales.includes(k) ? `<p class="tale"><b>${esc(t.title)}</b>${t.ten ? ` <span class="ten">${esc(t.ten)}</span>` : ''}</p>` : '<p class="dim">Not heard yet</p>').join('');
     R.innerHTML = st.tales.length ? st.tales.map(k => `<p class="lolahand">${S.tales[k].lines.map(l => esc(l[1])).join(' ')}</p>`).join('') : '<p class="dim">Walk past people in the garden at the right hour, or sit with them (L).</p>'; return;
@@ -325,7 +326,7 @@ function brief() {                                              // Lola tells yo
   const intro = ch.intro || [], mem = ch.id === 'I' && G.memories ? G.memories.breakfast() : [];   // at breakfast they remember, after the small talk (memAt lines)
   const at = ch.memAt || 2, lines = [...intro.slice(0, at), ...mem, ...intro.slice(at), ...extra];
   if (ch.id === 'I' && G.interior && G.interior.talkShot && G.ikaw && G.ikaw.eating) { G.interior.talkShot(); say(lines, briefDone); } else act(lines, briefDone);
-  function briefDone() { st.briefed[ch.id] = true; save(); briefing = false; if (ch.brownout) toast('Hold <b>O</b> to smell the way');
+  function briefDone() { st.briefed[ch.id] = true; save(); briefing = false; if (ch.brownout) toast('Hold <b>O</b> for Lola’s eyes: follow the scent');
     if (ch.id === 'I' && G.interior && G.interior.toDoor) openPage(() => setTimeout(() => G.interior.toDoor(() => setTimeout(() => say(ch.door ? [ch.door] : [], () => toast('Go and find the clues')), 900)), 1100)); else openPage(); }
 }
 function openPage(cb) {
@@ -567,6 +568,7 @@ addEventListener('keyup', e => { if (e.code === 'KeyO') setMata(false); });
 // the R key (back to the start of the camera tour) has no place in the story: swallowed before avatar/controls.js sees it, and its line leaves the keys panel
 addEventListener('keydown', e => { if (e.code === 'KeyR' && e.target.tagName !== 'INPUT') { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
 [...document.querySelectorAll('#keys .kg b')].filter(b => /^R$/.test(b.textContent.trim())).forEach(b => { const n = b.nextElementSibling; b.remove(); if (n) n.remove(); });
+{ const kg = document.querySelector('#keys .kg'); if (kg) kg.prepend(...[['Enter', 'talk'], ['I', 'pick / take'], ['J', 'journal, with TINTA'], ['O', 'Lola’s eyes (hold): dim, but scents glow']].flatMap(([k, t]) => [el('b', '', k), el('span', '', t)])); }
 
 /* ---------- start ---------- */
 function start() {
