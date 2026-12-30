@@ -59,6 +59,11 @@ The order things were made in, and what each stage was for. Details of every cha
 - An asset test page and a performance recorder (`/test`, [how to use them](../workflows/TESTING.md)), matching the tests in Chapter 3 of the proposal.
 - The first run of the asset test found and mended: floating wedelia flowers, an orchid stem apart from its leaves, candle tops lit from the wrong side, a stiff shoulder towel, far versions that did not match the full plant, and leaves with far too many triangles.
 
+## Stage 9 · TINTA becomes part of the game (30 December 2026)
+
+- The journal opens on a living ink map of the garden. Each patient helped wakes one power on it, one for every chapter, and golden footprints lead to whatever is asked for ([how it works](../architecture/LIVING-INK.md)).
+- Many more things it can answer, all from the game's own notes, and lessons drawn one step at a time.
+
 ## What is next
 
 - The asset test answered by eye for all assets, and the performance test on a low-end laptop, a mid-range laptop and a phone.

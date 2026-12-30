@@ -3,6 +3,11 @@
 What a player (or the person keeping the game running) will notice. Newest first.
 
 ## 2026-12-30
+- **The journal opens on TINTA, and TINTA is a living map:** the garden in ink, with everyone's names and footprints moving where they really are.
+- **Every patient you help wakes an ink**, a new power on the map: footsteps, clues, the flowers you still need, who has a story, scents, the line of water, and at the end the whole map in colour.
+- **"Lead me there"** puts golden footprints on the ground of the garden, to any person, place, clue or flower.
+- **TINTA knows much more:** how every flower looks, smells and is called, the people, the trees and animals, Cebuano words, how to play, where someone is and what to do now. You can ask a follow-up ("what does it smell like?").
+- **"Show me, step by step"** turns an answer into up to nine drawings, from knowing the plant to when to see a doctor.
 - **TINTA has its name in the game:** the journal tab "Living ink" is now **TINTA**, and it shows from the start (before you meet Lola it says how to open it).
 - **O is Lola's eyes** everywhere: the hint line, the phone button, the goals and the keys list called it "smell" or "Mata", or left it out.
 - **Nightly: a watch for tests that only pass sometimes.** The quick tests run once more with no second try, on a machine made four times slower. A test that quietly waits a fixed number of seconds now fails there, where it is expected, instead of failing a push at random.

@@ -126,6 +126,6 @@ SOUNDS.forEach(([fn, name, on, arg], i) => LIST.push({ group: 'Sounds', id: 'tin
 const PARTS = [/^cov/, /^decor/, /^(palm|ban)I\d+L\d$/, /^hamPalm/,                                    // copies of the plants above, spread over the garden
   /^(fauna|itik|i|b|w\d*|e\d|eu|el|wl|wr|bd)$/, /^loose$/, /^face_/, /^(ShibaInu|Cow|Horse|Formal_\w+|iday|bebe|lola)_primitive\d+$/,   // parts of living things (tested as one body), and copies of loose things
   /^av_/, /^(lola|iday|bebe|pilar|bata\d)(Legs|Chest|Face|MouthIn|UA-?\d|FA-?\d)$/, /^person/,                                            // the older bodies built in code: shown only if a loaded one is missing
-  /^(flame|ik_flame|shroomGlow\d*|ringGlow|shoot|in_dust|in_steam)$/, /^(studio|test_)/];
+  /^(flame|ik_flame|shroomGlow\d*|ringGlow|shoot|in_dust|in_steam)$/, /^inkstep$/, /^(studio|test_)/];
 G.ASSETS = { list: LIST, limits: LIMITS, parts: PARTS, herd };
 })();

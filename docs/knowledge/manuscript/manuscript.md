@@ -2,7 +2,7 @@
 
 Every line the player hears or reads in the story, in play order. Written by `npm run manuscript` from the game's files: change the game, not this page.
 
-**416 lines · 0 checked by a Cebuano speaker.** The Cebuano is a draft until each line is marked ok in `manuscript-check.csv`. Poem lines marked *ours* were written for the game. Erlinda K. Alburo's own poems are in [`../book/`](../book/README.md).
+**465 lines · 0 checked by a Cebuano speaker.** The Cebuano is a draft until each line is marked ok in `manuscript-check.csv`. Poem lines marked *ours* were written for the game. Erlinda K. Alburo's own poems are in [`../book/`](../book/README.md).
 
 ## Titles · what each day is called
 
@@ -1114,6 +1114,153 @@ Every line the player hears or reads in the story, in play order. Written by `np
 
 **Living ink (word)**: Kalimot  
 *forgetfulness*
+
+**Living ink (word)**: Salamat  
+*thank you*
+
+**Living ink (word)**: Daghang salamat  
+*thank you very much*
+
+**Living ink (word)**: Maayong buntag  
+*good morning*
+
+**Living ink (word)**: Maayong udto  
+*good noon*
+
+**Living ink (word)**: Maayong hapon  
+*good afternoon*
+
+**Living ink (word)**: Maayong gabii  
+*good evening*
+
+**Living ink (word)**: Kumusta  
+*how are you*
+
+**Living ink (word)**: Oo  
+*yes*
+
+**Living ink (word)**: Dili  
+*no*
+
+**Living ink (word)**: Palihug  
+*please*
+
+**Living ink (word)**: Amping  
+*take care*
+
+**Living ink (word)**: Gihigugma ko ikaw  
+*I love you*
+
+**Living ink (word)**: Apo  
+*grandchild*
+
+**Living ink (word)**: Lola  
+*grandmother*
+
+**Living ink (word)**: Lolo  
+*grandfather*
+
+**Living ink (word)**: Bata  
+*child*
+
+**Living ink (word)**: Higala  
+*friend*
+
+**Living ink (word)**: Bulak  
+*flower*
+
+**Living ink (word)**: Dahon  
+*leaf*
+
+**Living ink (word)**: Gamot  
+*root*
+
+**Living ink (word)**: Kahoy  
+*tree*
+
+**Living ink (word)**: Tubig  
+*water*
+
+**Living ink (word)**: Dagat  
+*sea*
+
+**Living ink (word)**: Balay  
+*house*
+
+**Living ink (word)**: Adlaw  
+*sun*
+
+**Living ink (word)**: Bulan  
+*moon*
+
+**Living ink (word)**: Bituon  
+*star*
+
+**Living ink (word)**: Ulan  
+*rain*
+
+**Living ink (word)**: Hangin  
+*wind*
+
+**Living ink (word)**: Langgam  
+*bird*
+
+**Living ink (word)**: Iro  
+*dog*
+
+**Living ink (word)**: Iring  
+*cat*
+
+**Living ink (word)**: Isda  
+*fish*
+
+**Living ink (word)**: Humot  
+*fragrant*
+
+**Living ink (word)**: Pula  
+*red*
+
+**Living ink (word)**: Puti  
+*white*
+
+**Living ink (word)**: Dilaw  
+*yellow*
+
+**Living ink (word)**: Lunhaw  
+*green*
+
+**Living ink (word)**: Gamay  
+*small*
+
+**Living ink (word)**: Dako  
+*big*
+
+**Living ink (word)**: Nindot  
+*beautiful*
+
+**Living ink (word)**: Tabi  
+*excuse me (said to the unseen)*
+
+**Living ink (word)**: Tambal  
+*medicine*
+
+**Living ink (word)**: Doktor  
+*doctor*
+
+**Living ink (word)**: Kasingkasing  
+*heart*
+
+**Living ink (word)**: Mata  
+*eye*
+
+**Living ink (word)**: Basa  
+*to read*
+
+**Living ink (word)**: Sugilanon  
+*story*
+
+**Living ink (word)**: Balak  
+*poem*
 
 **Living ink**: Husto. Mao kini ang dalan.  
 *Right. High fever for days, pain behind the eyes, spots on the skin: these are signs of dengue. The healers of Cebu have a plant for it, and they too know when the hospital must take over.*

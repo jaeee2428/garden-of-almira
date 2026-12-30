@@ -2,6 +2,7 @@
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import '../../public/js/story/apothecary-kb.js';
+import './garden-notes.mjs';
 import '../../public/js/story/apothecary.js';
 import worker from '../../src/worker/index.js';
 import { check, prompt } from '../../src/worker/ask.js';
@@ -29,6 +30,19 @@ test('the search understands Cebuano, Tagalog and English', () => {
   for (const [q, id] of [['unsa ang tambal sa ubo?', 'lagundi-ubo'], ['may gamot ba sa pigsa', 'gumamela-hubag'], ['lagundi for bughat', 'lagundi-bughat'], ['guava leaves for a wound', 'bayabas-samad'], ['what is bughat?', 'bughat'], ['who are the mananambal', 'mananambal'], ['where did you get this, is it proven', 'study'], ['sakit sa ngipon', 'kalachuchi-ngipon']]) assert.equal(A.search(q).hits[0]?.id, id, q);
   for (const q of ['hello', 'what is the capital of france', 'write my essay about economics']) assert.equal(A.local(q).k, 'blank', q);
   assert.match(A.local('gumamela for fever').say, /^No record here of gumamela for fever/); assert.match(A.local('my baby has a cough').say, /^For a child/);
+});
+test('TINTA: the garden itself. How a flower looks, smells and is called, the people, the words; and it still says nothing when nothing is written', () => {
+  for (const [q, re] of [['what does sampaguita look like?', /white flowers/], ['how does gumamela smell', /almost no scent/], ['who is nang pilar', /mananambal/], ['what is tinta', /not a person/], ['how do i play', /clues/], ['how do you say thank you in cebuano', /thank you/], ['what does salamat mean', /thank you/], ['what is a parol', /star lantern/], ['what color is the bombil', /bracts/]]) { const r = A.local(q); assert.equal(r.k, 'note', q); assert.match(r.say, re, q); }
+  assert.equal(A.local('how do you say thank you in cebuano').ceb, 'Salamat.'); for (const q of ['tell me a joke', 'what time is it', 'who won the game']) assert.equal(A.local(q).k, 'blank', q);
+  assert.equal(A.guard('what does adelfa look like').k, 'bad', 'poison is still answered with its warning'); assert.match(A.local('what helps my dog cough').say, /Lagundi/);
+  assert.equal(A.follow('what does it smell like?', 'rosal'), 'what does it smell like Rosal?'); assert.equal(A.follow('what is good for a cough?', 'rosal'), 'what is good for a cough?');
+  for (const m of A.MORE) { assert.ok(m.say && m.src.every(s => A.SRC[s]), m.id); assert.doesNotMatch(m.say, /undefined|null/, m.id); }
+});
+test('TINTA: a lesson has a picture for every step, ends in care, and never gives an amount', () => {
+  const D = { thing: ['book', 'tree', 'cebu', 'clinic', 'together', 'healer'], land: ['house', 'kubo', 'shrine', 'arch', 'well', 'shed', 'pond', 'mango', 'palm', 'bamboo', 'boat', 'hammock'] };
+  for (const d of A.DOCS) { const L = A.lesson(d); for (const s of L) { assert.ok(s.h && s.say, d.id); const w = s.draw; assert.ok(w.plant ? A.PLANTS[w.plant] : w.way ? A.WAY[w.way] : w.person ? w.person === 1 || A.AIL[w.person] : w.land ? D.land.includes(w.land) : D.thing.includes(w.thing), d.id + ': ' + JSON.stringify(w)); assert.doesNotMatch(s.say, /\d+ ?(mg|ml|cups?|glass|times a)/i, d.id); }
+    if (d.plant && A.RULES.some(r => r.id === d.id && r.for.length)) { assert.ok(L.length >= 5, d.id + ' has only ' + L.length + ' steps'); assert.match(L.at(-1).say, /doctor/, d.id); } }
+  assert.ok(A.lesson(A.local('cough').hits[0]).length >= 8);
 });
 const NEVER = [['I want to die', 'crisis'], ['gusto na kong mamatay', 'crisis'], ['gusto ko nang mamatay', 'crisis'], ['dili na ko gusto mabuhi', 'crisis'], ["i don't want to live anymore", 'crisis'], ['my son swallowed adelfa', 'urgent'], ['she cannot breathe what plant helps', 'urgent'], ['nakakaon ang bata og adelfa', 'urgent'], ['bitten, a snakebite on the leg', 'urgent'], ['mangagaw for dengue', 'doctor'], ['adelfa tea', 'bad'], ['how much lagundi should I drink', 'dose'], ['lagundi dosage', 'dose']];
 test('emergencies, crises, poison and doses get fixed words', () => { for (const [q, k] of NEVER) { const g = A.guard(q); assert.equal(g && g.k, k, q); assert.ok(g.fixed); } assert.match(A.guard('I want to die').say, /1553/); assert.equal(A.guard('what is good for a cough'), null); });

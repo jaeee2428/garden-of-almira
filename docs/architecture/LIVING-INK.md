@@ -1,6 +1,26 @@
 # The living ink: the journal's AI
 
-A page in Lola's journal (tab **TINTA**, `J`; TINTA is the name in the paper, *Traceable Inference for Traditional-knowledge Answering*). It is optional: no chapter waits for it. Players help one patient a day by choosing a plant, a part and a way to prepare it, or ask the journal anything and get the answer drawn as a small sketch while the words write themselves.
+A page in Lola's journal (tab **TINTA**, `J`; TINTA is the name in the paper, *Traceable Inference for Traditional-knowledge Answering*). The journal opens on it once you have met Lola. It is a map that is alive, a patient a day, and an ink you can ask. No chapter waits for it, but it makes every chapter easier to play.
+
+## The living map
+
+The right page is the garden, drawn in ink from the real places of the 3D world (`public/js/story/ink-map.js`). Names walk on it with their footprints where the people and animals truly are. Beside it: what to do now, today's page, today's patient, and questions that fit the chapter.
+
+**Helping a patient wakes an ink, and an ink is a power on the map.** This is how what a player learns about plants helps the game itself:
+
+| Patient of chapter | Ink that wakes | What the map then shows |
+|---|---|---|
+| I | Footsteps | Everyone in the garden, walking |
+| II | Clues | A ring where today's page has a clue |
+| III | Unnamed flowers | A question mark where a flower you still need grows |
+| IV | Untold things | A star beside whoever has a story or a flower for you |
+| V | Scent | Where the strong scents are, for Lola's eyes |
+| VI | The line of water | The order of the watering |
+| VII | Colour | The whole map in colour |
+
+An ink stays awake. Patients of earlier chapters can still be helped, so nobody misses one. **Lead me there** (on any person, place, clue or flower) puts golden footprints on the ground of the garden, from you to it, until you arrive.
+
+The map never names a flower that the player has not named: asking where it grows gets "finish its page first".
 
 ## Why it counts as AI
 
@@ -34,9 +54,23 @@ Settings in `wrangler.jsonc`: `ASK_AI` (`"off"` turns the model off), `ASK_PER_D
 - No doses anywhere. The page says that answers can be wrong and are not medical advice.
 - Questions are not logged. A finished answer is kept for 30 days under a hash of the question, so the same question costs nothing twice.
 
+## What it can talk about
+
+| Kind | Where it is written |
+|---|---|
+| Healing plants, with sources | `apothecary-kb.js` |
+| Every flower: how it looks, smells, is called, and its story | the flower cards (`public/flowers/*/card.js`), read by `tinta-notes.js` |
+| Trees, animals and things of the yard; the people; how to play | `tinta-notes.js` |
+| Cebuano words and what they mean | `GLOSS` in `tinta-notes.js` |
+| Where someone or something is, and what to do now | `here` in `ink-page.js`, from the running game |
+
+A question can follow the one before ("what does it smell like?"). Only healing questions can reach the model; the rest is answered from the game's own notes at once, and what nobody wrote down is still answered with "I do not know".
+
+**Show me, step by step** turns an answer into a lesson (`lesson` in `apothecary.js`): know the plant, the part, each step of the preparation, what it was for, who remembers it, and when to go to a doctor, one drawing for each.
+
 ## Adding knowledge
 
-Everything it knows is in `public/js/story/apothecary-kb.js`; the server bundles the same file.
+Everything it knows about healing is in `public/js/story/apothecary-kb.js`; the server bundles the same file.
 
 1. Add the source to `SRC` (title and link).
 2. Add a rule to `RULES`: plant, parts, way, complaint, the sentence, `tier` (`cebu`, `doh`, `book`, `record`) and `src`. Say where it was recorded if it was not the Philippines.

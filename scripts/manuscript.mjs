@@ -13,7 +13,7 @@ import vm from 'node:vm';
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..'), DIR = path.join(ROOT, 'docs/knowledge/manuscript');
 const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 const G = { INFO: {}, INFO_OTHER: {}, params: new URLSearchParams() }, ctx = vm.createContext({ G, window: {}, console });
-for (const f of ['book', 'story-data', 'story-poems', 'apothecary-kb']) vm.runInContext(read(`public/js/story/${f}.js`), ctx);
+for (const f of ['book', 'story-data', 'story-poems', 'apothecary-kb', 'tinta-notes']) vm.runInContext(read(`public/js/story/${f}.js`), ctx);
 const cards = {}; vm.runInContext('G.flowerCard = c => { G.CARDS = G.CARDS || {}; G.CARDS[c.id] = c; }', ctx);
 for (const d of fs.readdirSync(path.join(ROOT, 'public/flowers'))) { const f = `public/flowers/${d}/card.js`; if (fs.existsSync(path.join(ROOT, f))) vm.runInContext(read(f), ctx); }
 Object.assign(cards, G.CARDS);
@@ -51,7 +51,7 @@ for (const c of S.chapters) {
 for (const [k, t] of Object.entries(S.tales || {})) { sec(`Tale ${k} · ${t.title} · ${t.ten || t.type}`); lines(t.lines); }
 { const Q = ctx.G.APO, cap = t => t[0].toUpperCase() + t.slice(1); sec('The living ink · patients and answers (the journal, optional)');
   for (const c of Q.CASES) add('Living ink (patient)', c.ceb, c.en, 'written'); for (const r of Q.RULES) if (r.ceb) add('Living ink (answer)', r.ceb, r.say, 'written'); for (const w of Object.values(Q.WARN)) add('Living ink (warning)', w.ceb, w.say, 'written');
-  for (const [k, a] of Object.entries({ ...Q.PART, ...Q.WAY, ...Q.AIL })) if (k) add('Living ink (word)', cap(a[0]), a[1], 'word');
+  for (const [k, a] of Object.entries({ ...Q.PART, ...Q.WAY, ...Q.AIL })) if (k) add('Living ink (word)', cap(a[0]), a[1], 'word'); for (const [c, e] of Q.GLOSS) add('Living ink (word)', cap(c), e, 'word');
   const src = read('public/js/story/ink-page.js'), re = new RegExp(`write\\((?:lead|said), ${STR}, ${STR}`, 'g'); let m; while ((m = re.exec(src))) { const a = vm.runInNewContext(m[1]), b = vm.runInNewContext(m[2]); if (a) add('Living ink', a, b, 'written'); } }
 { const F = S.fiesta || {}; sec('Fiesta scenes · garland, the book, the ending');
   const walk = o => { if (Array.isArray(o)) { if (typeof o[0] === 'string') { if (o.length === 3) add(o[0] || 'Narration', o[1], o[2], o[0] ? 'spoken' : 'narration'); else if (o.length === 2) add('Lola Almira', o[0], o[1]); } else o.forEach(walk); } else if (o && typeof o === 'object') { if (typeof o.ceb === 'string') add('Epilogue', o.ceb, o.en, 'narration'); if (typeof o.title === 'string') add('Title', o.title, o.ten, 'title'); Object.values(o).forEach(v => typeof v === 'object' && walk(v)); } };

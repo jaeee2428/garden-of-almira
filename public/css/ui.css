@@ -335,7 +335,7 @@ body:has(#lawaspick.on) #title .plate, body:has(#lawaspick.on) #title .foot { op
 #st-journal .inkmap .stamp { position: absolute; right: 2%; top: 2%; color: #2f6b35; border: 2px solid #2f6b35; } #st-journal .inkmap .stamp[hidden] { display: none; }
 @media (max-width: 900px), (max-height: 460px) { #st-journal .inkmap .spot { font-size: 16px; padding: 2px 5px; } #st-journal .inkmap { width: min(100%, 78vh); } }
 @media (prefers-reduced-motion: reduce) { #st-journal .ink i, #st-journal .inkmap .spot { animation: none; opacity: 1; } }
-#st-journal .ink h4 small { font: italic 500 .5em var(--serif); color: #6d4f30; margin-left: .5em; } #st-journal .ink form { margin-top: auto; padding-top: .6em; } #st-journal .ink form[hidden], #st-journal .ink .patient[hidden] { display: none; } #st-journal .ink .days { margin: 0 0 .4em; }
+#st-journal .ink h4 small { font: italic 500 .5em var(--serif); color: #6d4f30; margin-left: .5em; } #st-journal .ink form { margin-top: auto; padding-top: .6em; } #st-journal .ink form[hidden], #st-journal .ink .patient[hidden] { display: none; } #st-journal .ink .days { margin: 0 0 .4em; flex-wrap: wrap; }
 #st-journal .ink .row button.ask { font: italic 500 1.08em/1.15 var(--serif); color: #2f4f7a; }
 #st-journal .inkmap .cap { position: absolute; transform: translate(-50%, -50%); font: 600 1.2em/1 var(--hand); color: #4a2412; white-space: nowrap; animation: inkin .6s both; text-shadow: 0 0 5px #f0e3c4, 0 0 5px #f0e3c4; } #st-journal .inkmap .stamp { top: auto; bottom: 1%; }
 #st-journal .bank button small, #st-journal .slot small { display: block; font: italic 500 .62em/1.1 var(--serif); color: #8b6a3e; } #st-journal .slot.ok { line-height: 1.05; }
@@ -366,3 +366,16 @@ body:has(#lawaspick.on) #title .plate, body:has(#lawaspick.on) #title .foot { op
 body:has(#st-tell.on, #st-poem.on) #st-sub { opacity: 0 !important; pointer-events: none; }
 @media (max-width: 900px) and (orientation: landscape) { #st-poem.on { flex-direction: row !important; align-items: center !important; padding: 12px 28px !important; gap: 32px !important; } #st-poem .sheet { max-height: 92vh !important; width: 58vw !important; } #st-poem .done { flex: none; } }
 @media (max-width: 900px) and (orientation: landscape) { #st-poem .verse.book, #st-poem .verse.book .col.en { font-size: 14px !important; } }
+
+/* ---------- TINTA's living map (story/ink-map.js): footprints and names over the drawn garden ---------- */
+#st-journal .inkmap .feet { transition: opacity .8s; pointer-events: none; }
+#st-journal .inkmap .who { position: absolute; transform: translate(-50%, 9px); padding: 1px 7px; min-height: 26px; font: 600 1.02em/1 var(--hand); color: #3a2413; background: rgba(240,227,196,.82); border-radius: 2px; white-space: nowrap; transition: left .12s linear, top .12s linear; z-index: 3; }
+#st-journal .inkmap .who.me { color: #9c2016; z-index: 4; } #st-journal .inkmap .who.beast { font-size: .82em; background: none; color: #6d4f30; z-index: 2; } #st-journal .inkmap .who.star::after { content: ' ★'; color: #b06a10; }
+#st-journal .inkmap .who::before { content: ''; position: absolute; inset: -9px -4px; }
+#st-journal .inkmap .spot.place { font: italic 500 .86em/1 var(--serif); color: #6d4f30; min-height: 26px; z-index: 1; }
+#st-journal .inkmap .spot.ring { width: 44px; height: 44px; border: 3px solid #9c2016; border-radius: 47% 53% 50% 50%; opacity: .85; z-index: 1; } #st-journal .inkmap .spot.q { font-size: 1.9em; color: #9c2016; z-index: 1; }
+#st-journal .inkmap .spot.num { width: 28px; min-height: 28px; padding: 0; border: 1.5px solid #2f4f7a; border-radius: 50%; color: #2f4f7a; font-size: 1em; background: rgba(240,227,196,.8); z-index: 1; } #st-journal .inkmap .spot.num.ok { opacity: .5; text-decoration: line-through; }
+#st-journal .inkmap .spot.bloom { width: 30px; height: 30px; min-height: 30px; padding: 0; } #st-journal .inkmap .spot.bloom::before { content: ''; position: absolute; inset: 9px; border-radius: 50%; background: radial-gradient(circle, #f6d77a 22%, #c2486e 26%); }
+#st-journal .inkmap .spot.scent { width: 44px; height: 44px; } #st-journal .inkmap .spot.scent::before { content: '\223F\223F'; position: absolute; inset: 0; font: 600 19px/44px var(--serif); color: #8a5a8c; transform: rotate(-90deg); animation: curl 3s ease-in-out infinite alternate; } @keyframes curl { from { opacity: .45; } to { opacity: 1; } }
+#st-journal .ink .row .main { color: #9c2016; } #st-journal .ink .woke { margin: .5em 0 0 !important; font: 1.15em/1.25 var(--hand); color: #2f6b35; } #st-journal .ink .days .chip { opacity: 1; width: auto; height: auto; min-width: 0; min-height: 36px; padding: 2px 0; border: 0; border-radius: 0; font-size: 1.02em; color: #2f4f7a; margin-right: 1.1em; text-align: left; border-bottom: 1px solid rgba(47,79,122,.35); }
+@media (prefers-reduced-motion: reduce) { #st-journal .inkmap .who { transition: none; } #st-journal .inkmap .spot.scent::before { animation: none; } }

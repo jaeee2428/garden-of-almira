@@ -2,7 +2,7 @@
 
 [← all scenes](README.md) · [← Tale alitaptap](15-tale-alitaptap.md) · [Fiesta scenes →](17-fiesta-scenes.md)
 
-55 lines. Cebuano first, the English subtitle in italics under it.
+104 lines. Cebuano first, the English subtitle in italics under it.
 
 **LIVING INK (PATIENT)** (written in the journal)  
 Usa ka mangingisda. Tulo na ka gabii nga gi-ubo, ug dili makatulog ang iyang mga silingan.  
@@ -211,6 +211,202 @@ Kakapoy
 **LIVING INK (WORD)** (choice on screen)  
 Kalimot  
 *forgetfulness*
+
+**LIVING INK (WORD)** (choice on screen)  
+Salamat  
+*thank you*
+
+**LIVING INK (WORD)** (choice on screen)  
+Daghang salamat  
+*thank you very much*
+
+**LIVING INK (WORD)** (choice on screen)  
+Maayong buntag  
+*good morning*
+
+**LIVING INK (WORD)** (choice on screen)  
+Maayong udto  
+*good noon*
+
+**LIVING INK (WORD)** (choice on screen)  
+Maayong hapon  
+*good afternoon*
+
+**LIVING INK (WORD)** (choice on screen)  
+Maayong gabii  
+*good evening*
+
+**LIVING INK (WORD)** (choice on screen)  
+Kumusta  
+*how are you*
+
+**LIVING INK (WORD)** (choice on screen)  
+Oo  
+*yes*
+
+**LIVING INK (WORD)** (choice on screen)  
+Dili  
+*no*
+
+**LIVING INK (WORD)** (choice on screen)  
+Palihug  
+*please*
+
+**LIVING INK (WORD)** (choice on screen)  
+Amping  
+*take care*
+
+**LIVING INK (WORD)** (choice on screen)  
+Gihigugma ko ikaw  
+*I love you*
+
+**LIVING INK (WORD)** (choice on screen)  
+Apo  
+*grandchild*
+
+**LIVING INK (WORD)** (choice on screen)  
+Lola  
+*grandmother*
+
+**LIVING INK (WORD)** (choice on screen)  
+Lolo  
+*grandfather*
+
+**LIVING INK (WORD)** (choice on screen)  
+Bata  
+*child*
+
+**LIVING INK (WORD)** (choice on screen)  
+Higala  
+*friend*
+
+**LIVING INK (WORD)** (choice on screen)  
+Bulak  
+*flower*
+
+**LIVING INK (WORD)** (choice on screen)  
+Dahon  
+*leaf*
+
+**LIVING INK (WORD)** (choice on screen)  
+Gamot  
+*root*
+
+**LIVING INK (WORD)** (choice on screen)  
+Kahoy  
+*tree*
+
+**LIVING INK (WORD)** (choice on screen)  
+Tubig  
+*water*
+
+**LIVING INK (WORD)** (choice on screen)  
+Dagat  
+*sea*
+
+**LIVING INK (WORD)** (choice on screen)  
+Balay  
+*house*
+
+**LIVING INK (WORD)** (choice on screen)  
+Adlaw  
+*sun*
+
+**LIVING INK (WORD)** (choice on screen)  
+Bulan  
+*moon*
+
+**LIVING INK (WORD)** (choice on screen)  
+Bituon  
+*star*
+
+**LIVING INK (WORD)** (choice on screen)  
+Ulan  
+*rain*
+
+**LIVING INK (WORD)** (choice on screen)  
+Hangin  
+*wind*
+
+**LIVING INK (WORD)** (choice on screen)  
+Langgam  
+*bird*
+
+**LIVING INK (WORD)** (choice on screen)  
+Iro  
+*dog*
+
+**LIVING INK (WORD)** (choice on screen)  
+Iring  
+*cat*
+
+**LIVING INK (WORD)** (choice on screen)  
+Isda  
+*fish*
+
+**LIVING INK (WORD)** (choice on screen)  
+Humot  
+*fragrant*
+
+**LIVING INK (WORD)** (choice on screen)  
+Pula  
+*red*
+
+**LIVING INK (WORD)** (choice on screen)  
+Puti  
+*white*
+
+**LIVING INK (WORD)** (choice on screen)  
+Dilaw  
+*yellow*
+
+**LIVING INK (WORD)** (choice on screen)  
+Lunhaw  
+*green*
+
+**LIVING INK (WORD)** (choice on screen)  
+Gamay  
+*small*
+
+**LIVING INK (WORD)** (choice on screen)  
+Dako  
+*big*
+
+**LIVING INK (WORD)** (choice on screen)  
+Nindot  
+*beautiful*
+
+**LIVING INK (WORD)** (choice on screen)  
+Tabi  
+*excuse me (said to the unseen)*
+
+**LIVING INK (WORD)** (choice on screen)  
+Tambal  
+*medicine*
+
+**LIVING INK (WORD)** (choice on screen)  
+Doktor  
+*doctor*
+
+**LIVING INK (WORD)** (choice on screen)  
+Kasingkasing  
+*heart*
+
+**LIVING INK (WORD)** (choice on screen)  
+Mata  
+*eye*
+
+**LIVING INK (WORD)** (choice on screen)  
+Basa  
+*to read*
+
+**LIVING INK (WORD)** (choice on screen)  
+Sugilanon  
+*story*
+
+**LIVING INK (WORD)** (choice on screen)  
+Balak  
+*poem*
 
 **LIVING INK** (written in the journal)  
 Husto. Mao kini ang dalan.  

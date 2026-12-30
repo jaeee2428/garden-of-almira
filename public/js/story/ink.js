@@ -112,6 +112,30 @@ function pen(cv) {
     for (const [id, x, y] of list) at(x * 6 - 60, y * 6 - 118, .2, () => (id ? DRAW[id]() : (root(300, 560, -1.57, 240, 5, 1), ball(300, 300, 46, 3))));
     [[318, 578, .1], [306, 545, -.2], [312, 512, .1], [334, 482, .5], [344, 448, 0], [318, 412, -.5], [290, 372, -.7], [250, 338, -.4], [248, 300, .5], [290, 276, 1.2], [336, 264, 1.3], [382, 244, 1.1], [420, 214, .7], [436, 172, .2]].forEach(([x, y, a], i) => { const s = i % 2 ? 5 : -5, u = [Math.sin(a), -Math.cos(a)], c = [x + u[1] * -s, y + u[0] * s]; S([[c[0] - u[0] * 6, c[1] - u[1] * 6], [c[0], c[1]], [c[0] + u[0] * 6, c[1] + u[1] * 6]], 6.5, '#8a5a2c'); });   // someone's slippers went up the path
   }
+  /* the landmarks, each about 100 across with its foot at y = 40: small on the living map (story/ink-map.js), large in a lesson */
+  const LAND = {
+    house() { S([[-52, 40], [-52, -4], [50, -4], [50, 40], [-52, 40]], 2.4); S([[-66, -4], [-38, -44], [34, -44], [64, -4], [-66, -4]], 2.8); for (let i = 0; i < 6; i++) S([[-50 + i * 20, -5], [-32 + i * 13, -43]], .9); S([[-52, 18], [50, 18]], 1.6); for (const x of [-36, -12, 12, 36]) S([[x - 7, 14], [x - 7, 2], [x + 7, 2], [x + 7, 14]], 1.4); S([[-8, 40], [-8, 26], [0, 22], [8, 26], [8, 40]], 1.8); },
+    kubo() { for (const x of [-28, 28]) S([[x, 40], [x, 14]], 2.4); S([[-36, 14], [36, 14]], 2.4); S([[-32, 14], [-30, -10], [30, -10], [32, 14]], 2); S([[-46, -8], [0, -48], [46, -8], [-46, -8]], 2.8); for (let i = 0; i < 6; i++) S([[-34 + i * 14, -9], [-14 + i * 6, -36]], .9); S([[4, 40], [2, 14]], 1.4); S([[14, 40], [12, 14]], 1.4); for (const y of [22, 31]) S([[3, y], [13, y]], 1.2); },
+    shrine() { S([[-30, 40], [30, 40]], 2.6); for (const x of [-22, 22]) S([[x, 40], [x, -14]], 2.2); S([[-34, -14], [0, -40], [34, -14], [-34, -14]], 2.4); S([[0, 34], [0, -8]], 3.2); S([[-11, 6], [11, 6]], 3.2); },
+    arch() { S([[-24, 40], [-24, -8], [0, -38], [24, -8], [24, 40]], 2.8); S([[-15, 40], [-15, -6], [0, -26], [15, -6], [15, 40]], 1.6); for (const [x, y] of [[-20, 10], [-18, -14], [0, -33], [19, -12], [20, 12]]) bloom(x, y, 5, 7, 3, '#c2286e', x, .6, 0); },
+    well() { S([[-28, 12], [0, 3], [28, 12], [0, 21], [-28, 12]], 2.2); S([[-28, 12], [-25, 34], [0, 42], [25, 34], [28, 12]], 2.2); for (const x of [-25, 25]) S([[x, 10], [x, -28]], 2.2); S([[-36, -26], [0, -46], [36, -26], [-36, -26]], 2.2); S([[0, -28], [0, 4]], 1.2); },
+    shed() { for (const x of [-32, 32]) S([[x, 40], [x, -8]], 2.4); S([[-44, -4], [-18, -34], [46, -20], [30, -4], [-44, -4]], 2.6); S([[-30, 24], [30, 24]], 2.2); for (let i = 0; i < 5; i++) petal(-22 + i * 11, -4, 1.57, 15, 4, LEAF, 0); },
+    pond() { S([[-46, 14], [-22, -6], [18, -8], [46, 8], [30, 30], [-14, 34], [-46, 14]], 2.4); for (const [x, y] of [[-20, 14], [14, 6], [12, 22]]) { S([[x - 9, y], [x, y - 4], [x + 9, y], [x, y + 4], [x - 9, y]], 1.4); } bloom(-20, 8, 5, 10, 4, '#e58bb2', -2.6, .5, 0); S([[24, 20], [31, 18], [38, 20]], 1); },
+    mango() { S([[-5, 40], [-3, 12], [-14, -4]], 3); S([[6, 40], [4, 12], [14, -4]], 3); S(Array.from({ length: 15 }, (_, i) => [Math.cos(i * TAU / 14) * (i % 2 ? 40 : 34), -14 + Math.sin(i * TAU / 14) * (i % 2 ? 27 : 22)]), 2.4); for (const [x, y] of [[-16, -8], [8, -18], [20, -4]]) petal(x, y, 1.57, 10, 5, '#ffc23a', 0); },
+    palm() { S([[4, 40], [-2, 10], [2, -20]], 3.2); for (const a of [-2.9, -2.3, -1.5, -.8, -.2]) S([[2, -20], [2 + Math.cos(a) * 20, -24 + Math.sin(a) * 14], [2 + Math.cos(a) * 36, -14 + Math.sin(a) * 8]], 2); },
+    bamboo() { for (let i = 0; i < 5; i++) { const x = -14 + i * 7; S([[x * .5, 40], [x, 0], [x * 1.9, -40]], 1.8); petal(x * 1.7, -30, i % 2 ? .4 : 2.7, 15, 3, LEAF, 0); petal(x * 1.2, -8, i % 2 ? .7 : 2.4, 13, 3, LEAF, 0); } },
+    boat() { S([[-44, 14], [-24, 28], [24, 28], [46, 12], [-44, 14]], 2.6); S([[0, 14], [0, -40]], 2.2); S([[2, -38], [30, 2], [2, 6]], 2); S([[-34, 38], [36, 38]], 1.8); for (const x of [-18, 18]) S([[x, 22], [x, 38]], 1.4); },
+    hammock() { at(-34, 0, .8, LAND.palm); at(36, 0, .8, LAND.palm); S([[-30, 8], [0, 28], [32, 8]], 2.6, '#9c2016'); },
+  };
+  /** the garden's own map, true to the world: XY(x, z) gives the place on the page. Beds are tufts, the path is the real path. */
+  function world({ xy, path, lands, beds, sea }) {
+    for (const [x, y, a, l] of [[4, 596, -.6, 90], [596, 4, 2.1, 90], [596, 596, -2.4, 80]]) root(x, y, a, l, 3.6, 2);
+    for (const s of [-1, 1]) S(path.map(([x, z], i) => { const [a, b] = xy(x, z), [c, d] = xy(...path[Math.min(path.length - 1, i + 1)]), l = Math.hypot(c - a, d - b) || 1; return [a - (d - b) / l * 6 * s, b + (c - a) / l * 6 * s]; }), 1.8);
+    for (let j = 0; j < sea; j++) for (let k = 0; k < 2; k++) S(Array.from({ length: 4 }, (_, i) => [6 + k * 20 + i * 6, 40 + j * 62 + k * 26 + (i % 2 ? -4 : 3)]), 1.4);
+    for (const [k, x, z, s] of lands) at(...xy(x, z), s, LAND[k]);
+    for (const [x, z] of beds) { const [a, b] = xy(x, z); for (const d of [-.7, 0, .7]) S([[a, b + 4], [a + d * 7, b - 6]], 1.1, '#8a7a4a'); }
+  }
+  function part(id, xy) { DRAW[id](); if (xy) S(Array.from({ length: 11 }, (_, i) => [(xy[0] + (50 - xy[0]) * .3) * 6 + Math.cos(i * TAU / 10) * 58, xy[1] * 6 + Math.sin(i * TAU / 10) * 46]), 4, '#9c2016'); }
   function answer(plant, way) { at(186, -6, .37, DRAW[plant]); root(296, 214, 1.57, 96, 3.5, 1); at(75, 138, .76, WAYS[way]); }
 
   /* ---------- putting it on the page ---------- */
@@ -127,7 +151,8 @@ function pen(cv) {
   const kick = () => { if (!raf) raf = requestAnimationFrame(frame); };
   /** draw(what, ms) writes a new drawing and resolves when it is (nearly) done, or never if another one started first. */
   function draw(build, ms) { const me = ++turn, had = L.length; clearTimeout(timer); cv.style.opacity = 0; return new Promise(ok => { timer = setTimeout(() => { if (me !== turn) return; L = []; F = []; B = []; T = [0, 0, 1]; fillAt = blotAt = 0; faint = 1; seed = 11; build(); schedule(ms); size(); cv.style.opacity = 1; t0 = performance.now(); kick(); timer = setTimeout(() => { if (me === turn) ok(); }, still ? 0 : ms * .8); }, had && !still ? 420 : 0); }); }
-  return { map: list => draw(() => map(list), 3600), plant: (id, ms = 2000) => draw(() => DRAW[id](), ms), strip: o => draw(() => strip(o), 3600), thing: k => draw(() => THINGS[k](), 2200), answer: (p, w) => draw(() => answer(p, w), 2100), has: id => !!DRAW[id],
+  return { world: o => draw(() => world(o), 3000), land: k => draw(() => at(300, 300, 4.6, LAND[k]), 1500), way: w => draw(() => WAYS[w](), 1700), person: u => draw(() => person(u), 1700), part: (id, xy) => draw(() => part(id, xy), 1900),
+    map: list => draw(() => map(list), 3600), plant: (id, ms = 2000) => draw(() => DRAW[id](), ms), strip: o => draw(() => strip(o), 3600), thing: k => draw(() => THINGS[k](), 2200), answer: (p, w) => draw(() => answer(p, w), 2100), has: id => !!DRAW[id],
     colour() { fillAt = performance.now(); kick(); }, blots() { B = Array.from({ length: 9 }, (_, i) => ({ x: R(110, 490), y: R(90, 400), r: R(12, 44), d: i * 110, k: Array.from({ length: 14 }, () => R(.75, 1.2)), run: R(15, 60) })); blotAt = performance.now(); kick(); },
     fade(o) { cv.style.opacity = o; }, resize() { if (L.length) { size(); kick(); } }, stop() { turn++; clearTimeout(timer); if (raf) cancelAnimationFrame(raf); raf = 0; }, strokes: () => L.length };
 }

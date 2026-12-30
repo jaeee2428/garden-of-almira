@@ -92,3 +92,5 @@ body.touch:has(#st-sub.on) #touch { opacity: 0; } body.touch:has(#st-sub.on) #to
 }
 .touch #st-journal .x .k { display: none; }
 .touch #st-journal .x, .touch #st-journal .tabs button { min-height: 40px; }
+/* held upright: TINTA's map first, its words under it */
+@media (orientation: portrait) { .touch #st-journal.inky .pg.right { order: -1; } .touch #st-journal.inky .inkmap { width: min(100%, 52vh); } }

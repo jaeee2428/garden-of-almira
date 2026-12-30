@@ -122,9 +122,10 @@ function refreshGoal() {
   if (chId === 'fiesta') { goal.innerHTML = st.done ? 'The garden is yours now' : st.garland ? 'Read Lola the book' : 'Go to Lola and thread her a garland'; return; }
   if (!briefed()) { steps.innerHTML = ''; goal.innerHTML = 'Go to Lola. She will tell you about today'; return; }
   if (!id) { goal.innerHTML = '<b>' + esc(chapter().title) + '</b>' + (chapter().ten ? ' <small>' + esc(chapter().ten) + '</small>' : ''); return; }
-  const pg = page(id), pk = st.picked[id];
+  const pg = page(id), pk = st.picked[id], tinta = G.inkPage.waiting(st);
   const step = pk ? 'Bring it to Lola' : filled(id) ? 'Find the flower and pick it (hold O for Lola’s eyes: she finds it by its scent)' : si === 1 ? 'Open the journal (J) and fill in the page' : 'Follow the marker to the clues';
   goal.innerHTML = step + ' <span class="opt">' + n + ' / ' + TOTAL() + '</span>';
+  if (tinta) goal.innerHTML += '<br><span class="opt">TINTA (J) · a patient is waiting</span>';
   if (waterOn()) goal.innerHTML += '<br><span class="opt">Water ' + '●'.repeat(st.can ?? CAN) + '○'.repeat(CAN - (st.can ?? CAN)) + ' · ' + (st.watered || []).length + ' / ' + chapter().water.length + ' plants</span>';
   { const ot = taleOpen(); if (ot) goal.innerHTML += '<br><span class="opt">Optional · ' + ({ iday: 'Nang Iday has a story to tell', radyo: 'the radio on the balcony is on', bebe: 'Bebe wants a story', pilar: 'Nang Pilar has a story to tell' })[OPT_BY[ot]] + '</span>'; }
   { const so = ['bebe', 'iday', 'pilar'].filter(b => sideOffers(b).length); if (so.length && !st.extra && briefed()) goal.innerHTML += '<br><span class="opt">Optional · ' + so.map(b => ({ bebe: 'Bebe', iday: 'Nang Iday', pilar: 'Nang Pilar' })[b]).join(', ') + ' has a flower for your book</span>'; }
@@ -165,7 +166,8 @@ function waterAt(hit) {
 }
 function refill() { st.can = CAN; save(); const w = G.L.well; if (G.splash) G.splash(w.x, G.hFn(w.x, w.z) + .8, w.z, 30); if (!st.fills) { st.fills = 1; say([['Ikaw', 'Timba, unya punoa ang rigadera. Sama sa gibuhat ni Lola kaniadto.', 'Draw the bucket, fill the can. Just as Lola used to.']]); } refreshGoal(); }
 
-function wayTarget0() {                                        // where the marker points: Lola, the lamp, the next clue place
+function wayTarget0(plain) { if (pin && !plain) { const e = pin.at(); return { pos: new V3(e.x, G.hFn(e.x, e.z) + 1.7, e.z), lbl: pin.lbl }; }
+                                         // where the marker points: Lola, the lamp, the next clue place
   const lp = G.lola.pos(), lola = new V3(lp.x, lp.y + 1.1, lp.z);
   if (!st.met) return { pos: lola, lbl: 'Lola' };
   if (brownoutNow() && !st.lamp) return { pos: HS.lampPos(), lbl: 'lamp' };
@@ -193,13 +195,27 @@ G.systems.add('storyWay', () => {
 
 /* ---------- journal (J) ---------- */
 let jTab = 'page', pick = null;
-function openJournal(on = !jr.classList.contains('on')) { jr.classList.toggle('on', on); document.body.classList.toggle('st-jopen', on); IK.reading(on); if (on) { if (document.pointerLockElement) document.exitPointerLock(); renderJournal(); } else G.inkPage.leave(); }
+function openJournal(on = !jr.classList.contains('on'), tab = 'ink') { if (on && !jr.classList.contains('on')) jTab = tab === 'ink' && !st.met ? 'page' : tab;              // the book opens on TINTA's living map
+  jr.classList.toggle('on', on); document.body.classList.toggle('st-jopen', on); IK.reading(on); if (on) { if (document.pointerLockElement) document.exitPointerLock(); renderJournal(); } else G.inkPage.leave(); }
 jr.querySelector('.x').onclick = () => openJournal(false);
+// what the garden tells TINTA (story/ink-page.js): today's work, and where things stand
+const near1 = id => { let b = null, bd = 1e9; for (const p of spotsOf(id)) { const d = Math.hypot(p.x - G.avatar.x, p.z - G.avatar.z); if (d < bd) { bd = d; b = p; } } return b; }, asPos = p => ({ x: p.x, z: p.z, pos: { x: p.x, z: p.z } });
+let pin = null;
+const inkCtx = () => ({ st, save, known: k => st.solved.includes(k), title: chapter().ten || chapter().title, goal: () => goalText(), target: () => wayTarget0(true),
+  page: () => { const id = briefed() && pageId(); if (!id) return null; const F = st.fill[id] || {}; return { left: page(id).blanks.filter(([k, a]) => F[k] !== a).length, picked: !!st.picked[id] }; },
+  openPage: () => { jTab = 'page'; renderJournal(); }, pin: p => { pin = p; openJournal(false); G.inkMap.lead({ at: p.at, done: () => { pin = null; toast('Here · ' + esc(p.lbl)); } }); },
+  clues: () => { const id = briefed() && pageId(); if (!id) return []; const f = st.found[id] || []; return page(id).clues.flatMap((c, i) => { if (c.kind !== 'place' || f.includes(i)) return []; const w = c.who === 'Nang Iday' ? PPL.iday : c.who === 'Nang Pilar' ? PPL.pilar : where[c.at]; return w ? [{ lbl: ['Nang Iday', 'Nang Pilar'].includes(c.who) ? c.who : NAMES[c.at] || c.at, pos: { x: w.x, z: w.z } }] : []; }); },
+  flowers: () => [...chapter().pages, st.extra].filter(id => id && !st.solved.includes(id)).flatMap(id => { const p = near1(id); return p ? [asPos(p)] : []; }),
+  scents: () => G.FLOWER_ORDER.filter(id => STRONG.test(info(id).scent || '')).flatMap(id => { const p = near1(id); return p ? [{ ...asPos(p), scent: info(id).scent }] : []; }),
+  water: () => (chapter().water || []).flatMap(id => { const p = near1(id); return p ? [{ ...asPos(p), done: (st.watered || []).includes(id) }] : []; }),
+  solved: () => st.solved.flatMap(id => { const p = near1(id); return p ? [{ id, ...asPos(p) }] : []; }), nearest: id => { const p = near1(id); return p && { x: p.x, z: p.z }; },
+  offers: () => ['iday', 'bebe', 'pilar'].filter(k => (sideOffers(k).length && !st.extra && briefed()) || (taleOpen() && OPT_BY[taleOpen()] === k) || (k === 'pilar' && !st.herbs && briefed())) });
+function goalText() { const c = $('st-goal').cloneNode(true); c.querySelectorAll('.opt, br').forEach(e => e.remove()); return c.textContent.trim().replace(/\.$/, '').replace('Open the journal (J) and fill in the page', 'You have the clues. Fill in today’s page'); }
 function renderJournal() {
   const L = jr.querySelector('.left'), R = jr.querySelector('.right'), tabs = jr.querySelector('.tabs'), id = pageId();
   tabs.innerHTML = ''; G.inkPage.leave(); jr.classList.toggle('inky', jTab === 'ink');
   [['page', 'Page'], ['all', 'Book'], ['tales', 'Stories'], ['ink', 'TINTA']].forEach(([k, n]) => { const b = el('button', (jTab === k ? 'on' : '') + (k === 'ink' && G.inkPage.waiting(st) ? ' waits' : ''), n); if (k === 'ink') b.title = 'TINTA, the living ink: help a patient, or ask the journal'; b.onclick = () => { jTab = k; renderJournal(); }; tabs.appendChild(b); });
-  if (jTab === 'ink' && st.met) { L.scrollTop = R.scrollTop = 0; G.inkPage.render(L, R, { st, save, known: k => st.solved.includes(k) }); return; }
+  if (jTab === 'ink' && st.met) { L.scrollTop = R.scrollTop = 0; G.inkPage.render(L, R, inkCtx()); return; }
   if (jTab === 'ink') { L.innerHTML = '<p class="hd">The living ink</p><h4>TINTA</h4><p class="dim">TINTA lives in Lola’s book and answers questions about her plants. Greet Lola first, and she will give the book to you.</p>'; R.innerHTML = ''; return; }
   if (jTab === 'tales') {
     L.innerHTML = '<h4>Stories I heard</h4>' + Object.entries(S.tales).map(([k, t]) => st.tales.includes(k) ? `<p class="tale"><b>${esc(t.title)}</b>${t.ten ? ` <span class="ten">${esc(t.ten)}</span>` : ''}</p>` : '<p class="dim">Not heard yet</p>').join('');
@@ -589,7 +605,7 @@ function start() {
     const lift = () => setTimeout(() => { $('st-black').classList.add('slow'); black(false); setTimeout(() => $('st-black').classList.remove('slow'), 2000); }, ch.id === 'I' ? 2200 : 600);
     chapterCard(ch, () => { if (later) lift(); if (st.ch > 0 && !params.has('walk') && !params.has('cam') && !params.has('at')) dayStart(ch, ch.id === 'I' ? morning : () => { if (st.met && ch.id !== 'fiesta' && briefed()) openPage(); refreshGoal(); }); else { if (st.met && ch.id !== 'fiesta' && briefed()) openPage(); refreshGoal(); } }); }
   refreshGoal();
-  if (shot === 'journal') { st.met = true; st.briefed[chapter().id] = true; IK.hasBook(true); openPage(); const id = pageId(); page(id).clues.forEach((c, i) => foundClue(id, i, true)); cur = null; q.length = 0; sub.classList.remove('on'); openJournal(true); refreshGoal(); }
+  if (shot === 'journal') { jTab = 'page'; st.met = true; st.briefed[chapter().id] = true; IK.hasBook(true); openPage(); const id = pageId(); page(id).clues.forEach((c, i) => foundClue(id, i, true)); cur = null; q.length = 0; sub.classList.remove('on'); openJournal(true); refreshGoal(); }
   if (shot === 'tell') { st.met = true; st.briefed[chapter().id] = true; openPage(); st.picked[pageId()] = true; cur = null; q.length = 0; sub.classList.remove('on'); openTell(); refreshGoal(); }
   if (shot === 'poem') { st.met = true; st.briefed[chapter().id] = true; openPage(); cur = null; q.length = 0; sub.classList.remove('on'); solvePage(); }
   if (shot === 'memory') { st.met = true; IK.hasBook(true); G.interior.breakfast(() => {}); G.interior.talkShot(); G.memories.show(params.get('mem') || 'herbarium'); }
