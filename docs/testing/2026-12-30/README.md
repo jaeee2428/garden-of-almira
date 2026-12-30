@@ -19,7 +19,7 @@ What the first runs found and what was done:
 | A horse's or cow's hoof could snap across in one frame | every joint of an animal is now eased, as the people's already were |
 | The mango and bamboo leaves had far too many triangles | they are simpler; Full now draws about half the triangles it did (18.9 → 9.6 million in the test view) |
 | The far versions of a plant were shorter, thinner and paler than the full one, so plants changed as you walked up | the simpler versions are matched to the full one |
-| People are over the 30,000-triangle limit at Balanced and Full | the limit was raised to 50,000 for those levels, because the smoother skin and faces are wanted. **Please check you agree with this before reporting pass rates.** |
+| People are over the 30,000-triangle limit at Balanced and Full | the limit was raised to 50,000 for those levels, because the smoother skin and faces are wanted. Agreed by the researcher on 30 December 2026; the seven people now measure 32,192 to 46,780. At Lite the limit stays 30,000. |
 
 ## 2. Performance test — `performance-trial-2026-12-30.csv`
 

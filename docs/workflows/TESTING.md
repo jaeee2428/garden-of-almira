@@ -24,7 +24,25 @@ Every plant, person, animal, building, object and sound, shown alone in a studio
 
 An asset **passes** when every measure passes and every answer is Yes. Its first complete answer is kept as the **first round**. After a fix, measure and answer again: that is the **final round**. The table at the bottom gives the share that passed in each round, for each kind.
 
-The list and the limits are in `public/js/dev/asset-list.js`. A new model that is not in the list makes the first test, "Nothing left out", fail.
+### The size limits
+
+The most triangles one asset of a kind may have, at full, medium and far detail. An asset over its limit fails **Size**.
+
+| Kind | Full | Medium | Far | Why this number |
+|---|---|---|---|---|
+| Flowers | 60,000 | 9,000 | 3,500 | one hero plant with every petal; hundreds are planted, but only the near ones are drawn in full |
+| Trees | 90,000 | 40,000 | 20,000 | one palm, banana or ilang-ilang |
+| Groves | 400,000 | | | every mango or bamboo of its kind together, drawn as one |
+| Small plants | 4,000 | 4,000 | 4,000 | a weed drawn hundreds of times: it must stay cheap at every level |
+| People | 50,000 (30,000 at Lite) | | | smoother skin and faces are wanted at Balanced and Full |
+| Animals | 10,000 | | | |
+| Buildings | 30,000 | | | the house, the bahay kubo, the hut |
+| Objects | 12,000 | | | jars, pots, the bangka, the lanterns |
+| Inside the house | 8,000 | | | one piece of furniture |
+| Land | 90,000 | | | the ground, the sea, the sky, the pond |
+| Any loaded file | 700 KB | | | the people and animals that come from a `.glb` file |
+
+The list and these limits are in `public/js/dev/asset-list.js`, and they are the numbers the page tests against, so change them there and the test follows. A new model that is not in the list makes the first test, "Nothing left out", fail.
 
 ## Performance test
 
